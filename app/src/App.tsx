@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
+import { useConnection } from "wagmi";
 
 import { LiveApp, type Tab } from "./components/Live";
-import { CUSDC_MOCK, EXPLORER, USDC_MOCK, VAULT_ADDRESS } from "./lib/config";
+import { CHAIN, CUSDC_MOCK, EXPLORER, USDC_MOCK, VAULT_ADDRESS } from "./lib/config";
 import { parsePayrollCsv } from "./lib/csv";
 
 const TABS: { id: Tab; label: string; art: string; alt: string; blurb: string }[] = [
@@ -42,6 +43,30 @@ const TABS: { id: Tab; label: string; art: string; alt: string; blurb: string }[
   },
 ];
 
+/**
+ * Connected-wallet pill in the header, visible in both Sample and Live
+ * modes. One wagmi connection drives the whole page, so the top of the
+ * page always reflects it — connecting inside the app must never leave
+ * the home/header looking disconnected. Clicking jumps back to Live.
+ * Renders nothing when no wallet is connected (Sample needs none).
+ */
+function HeaderWallet({ onOpenLive }: { onOpenLive: () => void }) {
+  const { address, chainId, isConnected } = useConnection();
+  if (!isConnected || !address) return null;
+  const short = `${address.slice(0, 6)}…${address.slice(-4)}`;
+  const network = chainId === CHAIN.id ? "BSC testnet" : "wrong network";
+  return (
+    <button
+      type="button"
+      className="tag wallet-pill"
+      onClick={onOpenLive}
+      title={`Connected as ${address} — open Live mode`}
+    >
+      {short} · {network}
+    </button>
+  );
+}
+
 export default function App() {
   const claimLink = typeof window !== "undefined" && window.location.hash.startsWith("#/claim");
   const [mode, setMode] = useState<"sample" | "live">(claimLink ? "live" : "sample");
@@ -56,7 +81,9 @@ export default function App() {
           <span>Kalyptra</span>
           <span className="tag">BSC testnet</span>
         </div>
-        <div className="mode-toggle" role="tablist" aria-label="Mode">
+        <div className="top-actions">
+          <HeaderWallet onOpenLive={() => setMode("live")} />
+          <div className="mode-toggle" role="tablist" aria-label="Mode">
           <button
             role="tab"
             aria-selected={mode === "sample"}
@@ -73,6 +100,7 @@ export default function App() {
           >
             Live · BSC testnet
           </button>
+          </div>
         </div>
       </header>
 
