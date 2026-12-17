@@ -1,0 +1,40 @@
+import { createConfig as createWagmiConfig, http } from "wagmi";
+import { injected } from "wagmi/connectors/injected";
+import { bscTestnet } from "wagmi/chains";
+import { createConfig as createZamaConfig } from "@zama-fhe/react-sdk/wagmi";
+import { bscTestnet as fheBscTestnet } from "@zama-fhe/sdk/chains";
+import { web } from "@zama-fhe/sdk/web";
+import { isAddress, type Address } from "viem";
+
+// BNB Smart Chain testnet (97) — the only network Kalyptra targets.
+// Zama Protocol went live here 15 Dec 2026; BSC mainnet is planned Q1 2027.
+export const CHAIN = bscTestnet;
+export const EXPLORER = "https://testnet.bscscan.com";
+
+// Official Zama test tokens on chain 97 (verified on-chain 17 Dec 2026,
+// both 6 decimals). cUSDCMock is the ERC-7984 confidential wrapper;
+// USDCMock is its public ERC-20 underlying. Re-verify in
+// zama-ai/protocol-registry before relying on these.
+export const USDC_MOCK: Address = "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC";
+export const CUSDC_MOCK: Address = "0xbD875FBC6048461f703691793049Da082CeF9e78";
+
+// KalyptraVault deployment. Unset until contracts/ is deployed to BSC
+// testnet — payroll/claim/prove panels say so honestly instead of faking it.
+// Set VITE_KALYPTRA_VAULT_ADDRESS in app/.env (see app/.env.example).
+const vaultEnv = import.meta.env.VITE_KALYPTRA_VAULT_ADDRESS as string | undefined;
+export const VAULT_ADDRESS: Address | null =
+  vaultEnv && isAddress(vaultEnv) ? vaultEnv : null;
+
+export const wagmiConfig = createWagmiConfig({
+  chains: [CHAIN],
+  connectors: [injected()],
+  transports: { [CHAIN.id]: http() },
+});
+
+// The bscTestnet preset carries the Zama protocol addresses and the shared
+// testnet relayer (https://relayer.testnet.zama.org, no API key needed).
+export const zamaConfig = createZamaConfig({
+  chains: [fheBscTestnet],
+  wagmiConfig,
+  relayers: { [fheBscTestnet.id]: web() },
+});
