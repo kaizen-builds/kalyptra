@@ -1,1 +1,133 @@
-{"chainId":97,"contracts":{"USDCMock":"0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC","cUSDCMock":"0xbD875FBC6048461f703691793049Da082CeF9e78","confidentialTokenRegistry":"0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43","kalyptraVault":null},"explorer":"https://testnet.bscscan.com","network":"BNB Smart Chain testnet","notes":["USDCMock and cUSDCMock verified on-chain via BSC testnet RPC on 17 Dec 2026: both exist, both 6 decimals.","An earlier marketing-site footer listed a contract address with no code on chain 97; it was not a real deployment and has been removed from all Kalyptra material.","Zama Protocol went live on BSC testnet 15 Dec 2026 (FHEVM v0.14). BSC mainnet is planned Q1 2027; Kalyptra targets testnet only."],"status":"KalyptraVault not yet deployed. Official Zama tokens below are live; the vault address will be recorded here with its deploy tx hash and block number after deployment. Do not trust any other Kalyptra contract address.","zamaProtocol":{"acl":"0x9Adac873Ae2f737AF011f0778305Cff0B220ac36","fhevmExecutor":"0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08","inputVerifier":"0xDd378841F0125656b97818d9d371e1027Df4c424","kmsVerifier":"0x1F7CAD0c05fDED5F988683AdfDB4F242b310cdcB","protocolConfig":"0xC320dd3d4e15D8E4c20dff42fE09Aa936A88b3ED","relayerUrl":"https://relayer.testnet.zama.org"}}
+{
+  "chainId": 97,
+  "contracts": {
+    "USDCMock": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+    "cUSDCMock": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "confidentialTokenRegistry": "0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43",
+    "kalyptraVault": "0x8df6ddfa1e0556f15d52c55e8ecef056597d7060"
+  },
+  "explorer": "https://testnet.bscscan.com",
+  "network": "BNB Smart Chain testnet",
+  "notes": [
+    "USDCMock and cUSDCMock verified on-chain via BSC testnet RPC on 17 Dec 2026: both exist, both 6 decimals.",
+    "An earlier marketing-site footer listed a contract address with no code on chain 97; it was not a real deployment and has been removed from all Kalyptra material.",
+    "Zama Protocol went live on BSC testnet 15 Dec 2026 (FHEVM v0.14). BSC mainnet is planned Q1 2027; Kalyptra targets testnet only."
+  ],
+  "status": "KalyptraVault deployed and live end-to-end run completed on BSC testnet 17 Dec 2026. All tx hashes below are real chain-97 transactions.",
+  "zamaProtocol": {
+    "acl": "0x9Adac873Ae2f737AF011f0778305Cff0B220ac36",
+    "fhevmExecutor": "0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08",
+    "inputVerifier": "0xDd378841F0125656b97818d9d371e1027Df4c424",
+    "kmsVerifier": "0x1F7CAD0c05fDED5F988683AdfDB4F242b310cdcB",
+    "protocolConfig": "0xC320dd3d4e15D8E4c20dff42fE09Aa936A88b3ED",
+    "relayerUrl": "https://relayer.testnet.zama.org"
+  },
+  "kalyptraVaultDeployment": {
+    "address": "0x8df6ddfa1e0556f15d52c55e8ecef056597d7060",
+    "deployTx": "0x955d5d958f307766bfa78eea498a44de6de4d443cf217ff091076c14a5235e31",
+    "block": 149024694,
+    "deployer": "0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78"
+  },
+  "liveRun": {
+    "date": "2026-12-17",
+    "steps": [
+      {
+        "step": "mint",
+        "tx": "0xc40cf2658f9d135d068751d1c245f988a52b8f75f95d4889b8f3bae80e77f27d",
+        "amount": "1000 USDC",
+        "publicBalance": "1000000000"
+      },
+      {
+        "step": "approve",
+        "tx": "0xc9618a5ab47a02183d95752f5df0821f8901ee8c9964095de0162f0b63223788",
+        "spender": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+        "amount": "1000 USDC"
+      },
+      {
+        "step": "shield",
+        "tx": "0x08d6b8992469f67fb1feebefed1c69bbdab5d5b3eb8346999b640481d0c38597",
+        "amount": "1000 cUSDC"
+      },
+      {
+        "step": "decrypt-balance",
+        "decrypted": "1000000000",
+        "human": "1000 cUSDC"
+      },
+      {
+        "step": "private-send",
+        "tx": "0xbc5c4743d4db20572606bcb0223d3b7109d8d135d42c62cab5ca833bf9178e1d",
+        "to": "0xa2EDf636cad0e87A94AA95E7142DDA473c4ea911",
+        "amount": "25 cUSDC (encrypted on-chain)"
+      },
+      {
+        "step": "recipient-decrypt",
+        "decrypted": "25000000",
+        "human": "25 cUSDC"
+      },
+      {
+        "step": "operator-grant",
+        "tx": "0xb1d3635d1a448522ef9df24dd0a71deec7a44d2396139718e90a042d34b55603",
+        "operator": "0x8df6ddfa1e0556f15d52c55e8ecef056597d7060",
+        "until": 1797524614
+      },
+      {
+        "step": "vault-deposit",
+        "tx": "0xd5decc09c041d57e1498e76152547a2bd16795c0c4c0575954f3cc2ce5986a80",
+        "amount": "600 cUSDC (encrypted)"
+      },
+      {
+        "step": "vault-balance-decrypt",
+        "decrypted": "600000000",
+        "human": "600 cUSDC"
+      },
+      {
+        "step": "payroll",
+        "tx": "0xc7c1cca2ea277f418fa7fe0394c45dd828593fba1fa09dbe98e58f98c29f448b",
+        "runId": "0x615f9a9958e5a565f9f6551ba2a3c1afb5482668080a56386c2d86ba319a9e88",
+        "recipients": [
+          "0xa2EDf636cad0e87A94AA95E7142DDA473c4ea911",
+          "0x3D4F5bB7dfD89e6e429144F3638D3a13D649E334"
+        ],
+        "amounts": "100 + 150 cUSDC (encrypted)"
+      },
+      {
+        "step": "payroll-verify",
+        "bDecrypted": "125 cUSDC (25 send + 100 payroll)",
+        "cDecrypted": "150 cUSDC"
+      },
+      {
+        "step": "claim-create",
+        "tx": "0x43557c9639927997753064aa59db91188e3980f6a0c0ec300005c6d983b48729",
+        "claimId": "0xc8dfae379fcda9182003a220e7a98d25020d7f408a71e3021a2d201d90c4ecda",
+        "boundTo": "0xa2EDf636cad0e87A94AA95E7142DDA473c4ea911",
+        "escrowDecrypted": "50 cUSDC"
+      },
+      {
+        "step": "claim-redeem",
+        "tx": "0x96ac7ede49bc8036b46f52aeb2c15656ed4c29e96053b7e062648cb095e3879e",
+        "claimant": "0xa2EDf636cad0e87A94AA95E7142DDA473c4ea911",
+        "bDecryptedAfter": "175 cUSDC (125 + 50 claim)"
+      },
+      {
+        "step": "proof-create",
+        "tx": "0xf0a4a43b96c764a1e8210fd6b4bfd7afe171624aa984ec6d7228ab8f308561cc",
+        "proofId": "0",
+        "threshold": "300 cUSDC",
+        "vaultBalance": "350 cUSDC"
+      },
+      {
+        "step": "proof-reveal",
+        "tx": "0xd21b82b9a2f05eb94fce3c333333b2c5d9af0be0267894f1de7c7974ee288547",
+        "outcome": "YES",
+        "revealedOnChain": true,
+        "outcomeOnChain": true
+      },
+      {
+        "step": "unshield",
+        "tx": "0x28fbfd0fc12f71fda6fbef80e817a7e6ed21093f8979a8e4c76a6965f1d47508",
+        "amount": "10 cUSDC -> 10 USDC public"
+      }
+    ]
+  }
+}
