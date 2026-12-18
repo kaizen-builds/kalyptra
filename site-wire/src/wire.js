@@ -20,10 +20,19 @@ import {
 } from "viem";
 import { bscTestnet as viemBscTestnet } from "viem/chains";
 import { privateKeyToAccount } from "viem/accounts";
-import { ZamaSDK } from "@zama-fhe/sdk";
-import { createConfig } from "@zama-fhe/sdk/viem";
-import { web } from "@zama-fhe/sdk/web";
-import { bscTestnet as fheBscTestnet } from "@zama-fhe/sdk/chains";
+// The Zama SDK (and its FHE code) is loaded only when a step needs it, so
+// balances, links, proofs and Add funds don't wait for it.
+let sdkMods;
+const loadSdk = () =>
+  (sdkMods ||= Promise.all([
+    import("@zama-fhe/sdk"),
+    import("@zama-fhe/sdk/viem"),
+    import("@zama-fhe/sdk/web"),
+    import("@zama-fhe/sdk/chains"),
+  ]).catch((e) => {
+    sdkMods = undefined;
+    throw e;
+  }));
 
 export const USDC = "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC";
 export const CUSDC = "0xbD875FBC6048461f703691793049Da082CeF9e78";
@@ -59,8 +68,11 @@ const VAULT_ABI = parseAbi([
 ]);
 const ERC20_ABI = parseAbi([
   "function balanceOf(address) view returns (uint256)",
+  "function allowance(address owner, address spender) view returns (uint256)",
+  "function approve(address spender, uint256 amount) returns (bool)",
   "function mint(address to, uint256 amount)",
 ]);
+const WRAPPER_ABI = parseAbi(["function wrap(address to, uint256 amount)"]);
 
 // ------------------------------------------------------------ helpers
 
@@ -129,6 +141,9 @@ function human(e) {
 const publicClient = createPublicClient({
   chain: viemBscTestnet,
   transport: fallback([http("https://bsc-testnet-rpc.publicnode.com"), http("https://bsc-testnet.bnbchain.org")]),
+  // BSC testnet makes a block about every half second; viem's default
+  // 4 second polling made every confirmation feel slow.
+  pollingInterval: 1000,
 });
 
 async function walletProvider() {
@@ -161,27 +176,69 @@ async function ensureChain(p) {
   try {
     await p.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x61" }] });
   } catch (e) {
+    if (/rejected|denied|cancel/i.test(String(e?.message || ""))) throw e;
+    // Many mobile wallets don't have BSC testnet yet: offer to add it.
+    try {
+      await p.request({
+        method: "wallet_addEthereumChain",
+        params: [
+          {
+            chainId: "0x61",
+            chainName: "BNB Smart Chain Testnet",
+            nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
+            rpcUrls: ["https://bsc-testnet-rpc.publicnode.com", "https://bsc-testnet.bnbchain.org"],
+            blockExplorerUrls: ["https://testnet.bscscan.com"],
+          },
+        ],
+      });
+    } catch {}
+    const now = await p.request({ method: "eth_chainId" }).catch(() => null);
+    if (now && parseInt(now, 16) === CHAIN_ID) return;
     throw new Error("Switch your wallet to BNB Smart Chain testnet, then try again.");
   }
 }
 
-const sdks = new Map();
-async function ctx(a) {
+// Wallet only (no FHE): enough for plain transactions like Add funds.
+const wallets = new Map();
+async function wctx(a) {
   const address = getAddress(a);
   const p = await walletProvider();
   const accs = await p.request({ method: "eth_accounts" });
   if (!accs || !accs[0] || accs[0].toLowerCase() !== address.toLowerCase())
     throw new Error("Your wallet switched accounts. Reconnect and try again.");
-  let c = sdks.get(address);
+  let c = wallets.get(address);
   if (!c || c.provider !== p) {
-    const walletClient = createWalletClient({ account: address, chain: viemBscTestnet, transport: custom(p) });
-    const sdk = new ZamaSDK(
-      createConfig({ chains: [fheBscTestnet], publicClient, walletClient, relayers: { [CHAIN_ID]: web({ offloadEncrypt: false }) } }),
-    );
-    c = { address, provider: p, walletClient, sdk, token: sdk.createWrappedToken(CUSDC) };
-    sdks.set(address, c);
+    const walletClient = createWalletClient({ account: address, chain: viemBscTestnet, transport: custom(p), pollingInterval: 1000 });
+    c = { address, provider: p, walletClient };
+    wallets.set(address, c);
   }
   return c;
+}
+
+// Wallet plus the Zama SDK, for anything encrypted.
+async function ctx(a) {
+  const c = await wctx(a);
+  if (!c.sdk) {
+    const [{ ZamaSDK }, { createConfig }, { web }, { bscTestnet: fheBscTestnet }] = await loadSdk();
+    c.sdk = new ZamaSDK(
+      createConfig({
+        chains: [fheBscTestnet],
+        publicClient,
+        walletClient: c.walletClient,
+        relayers: { [CHAIN_ID]: web({ offloadEncrypt: false }) },
+      }),
+    );
+    c.token = c.sdk.createWrappedToken(CUSDC);
+  }
+  return c;
+}
+
+async function sendTx(c, address, abi, functionName, args) {
+  await ensureChain(c.provider);
+  const hash = await c.walletClient.writeContract({ address, abi, functionName, args, chain: viemBscTestnet, account: c.address });
+  const r = await publicClient.waitForTransactionReceipt({ hash });
+  if (r.status !== "success") throw new Error("The transaction failed on chain. Nothing was moved.");
+  return hash;
 }
 
 async function write(c, fn, args) {
@@ -338,29 +395,27 @@ export const real = {
   async wrap(a, amount, step) {
     if (!(amount > 0)) throw new Error("Enter an amount above zero.");
     try {
-      const c = await ctx(a);
+      // Making USDC private is a plain wrap: no encryption in the browser.
+      const c = await wctx(a);
       await ensureChain(c.provider);
       const units = toUnits(amount);
-      const pub = await publicClient.readContract({ address: USDC, abi: ERC20_ABI, functionName: "balanceOf", args: [c.address] });
+      const [pub, allowed] = await Promise.all([
+        publicClient.readContract({ address: USDC, abi: ERC20_ABI, functionName: "balanceOf", args: [c.address] }),
+        publicClient.readContract({ address: USDC, abi: ERC20_ABI, functionName: "allowance", args: [c.address, CUSDC] }),
+      ]);
       step("sign");
       if (pub < units) {
         // Testnet only: mint the missing test USDC from the public faucet.
-        const hash = await c.walletClient.writeContract({
-          address: USDC,
-          abi: ERC20_ABI,
-          functionName: "mint",
-          args: [c.address, units - pub],
-          chain: viemBscTestnet,
-          account: c.address,
-        });
-        await publicClient.waitForTransactionReceipt({ hash });
+        const hash = await sendTx(c, USDC, ERC20_ABI, "mint", [c.address, units - pub]);
         record(a, { kind: "receive", title: "Test USDC", counterparty: "Testnet faucet", amount: 0, publicNote: fmt(fromUnits(units - pub)) + " test USDC minted · public" }, hash);
       }
-      const res = await c.token.shield(units, { approvalStrategy: "exact", onShieldSubmitted: () => step("confirm") });
+      if (allowed < units) await sendTx(c, USDC, ERC20_ABI, "approve", [CUSDC, units]);
+      step("confirm");
+      const hash = await sendTx(c, CUSDC, WRAPPER_ABI, "wrap", [c.address, units]);
       const tx = record(
         a,
         { kind: "wrap", title: "Made private", counterparty: "USDC → cUSDC", amount, publicNote: fmt(amount) + " USDC wrapped · this step is public" },
-        res.txHash,
+        hash,
       );
       step("done");
       return tx;
@@ -475,7 +530,7 @@ export const real = {
         notice(msg);
         throw new Error(msg);
       }
-      const c = await ctx(a);
+      const c = await wctx(a);
       const { hash } = await write(c, "refundClaim", [k.claimId]);
       if (l) l.status = "revoked";
       record(a, { kind: "receive", title: "Link refunded", counterparty: (l && l.note) || "Claim link", amount: l ? l.amount : 0, publicNote: "Unclaimed link money returned · amount encrypted" }, hash);
@@ -498,7 +553,7 @@ export const real = {
     const k = linkKeys(code);
     if (!k) throw new Error("This link doesn't exist.");
     try {
-      const c = await ctx(a);
+      const c = await wctx(a);
       const cl = await readClaim(k.claimId);
       if (cl.funder === zeroAddress) throw new Error("This link doesn't exist.");
       const st = linkStatus(cl);
