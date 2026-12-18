@@ -1,5 +1,7 @@
 # Kalyptra
 
+[![CI](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml)
+
 **Private USDC on BNB Chain. If payment amounts were public, payroll would
 publish everyone's salary — so balances and amounts are encrypted with Zama
 FHE, and only the wallets you choose can read the numbers.**
@@ -10,10 +12,20 @@ decrypts → payroll from CSV → expiring claim link → yes/no proof-of-funds 
 unshield. No API, no agents, no backend. Built for the Zama track of the
 BNB Chain Privacy Hackathon (Zama Developer Program Season 6).
 
+> **Live:** <https://kalyptra-app.vercel.app> · **App:** <https://kalyptra-app.vercel.app/app>
+>
 > **Try it in 2 minutes, no wallet:** open the app and stay in **Sample
-> account** mode — a clearly labelled simulation of the full loop. Switch
-> to **Live · BSC testnet** with a browser wallet + tBNB for real encrypted
-> transactions. Live demo: _deployment pending — see checklist below._
+> account** mode — a clearly labelled simulation of the full loop. Connect a
+> browser wallet on BSC testnet with tBNB for real encrypted transactions.
+
+<p align="center">
+  <img src="docs/img/landing.webp" alt="Kalyptra landing page: Keep your money private on BNB Chain" width="100%">
+</p>
+<p align="center">
+  <img src="docs/img/app.webp" alt="Kalyptra app: private balance, actions and activity" width="74%">
+  &nbsp;
+  <img src="docs/img/app-mobile.webp" alt="Kalyptra app on a phone" width="22%">
+</p>
 
 ## Who can decrypt what
 
@@ -137,9 +149,9 @@ with recorded tx hashes before submission.
 |---|---|---|
 | Functioning app on Zama Protocol, BSC testnet | KalyptraVault deployed; full live run with tx hashes (above) | ✅ |
 | Smart contract + frontend codebase | `contracts/`, `app/` in this repo | ✅ |
-| Working demo on a website | Sample + live app; host the `app/` build | ⏳ hosting pending |
+| Working demo on a website | <https://kalyptra-app.vercel.app> (sample + live) | ✅ |
 | Clear, well-structured documentation | This README, `docs/ARCHITECTURE.md`, `docs/CONFIDENTIALITY.md` | ✅ |
-| 3-minute video demo | Script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) | ⏳ record after deploy |
+| 3-minute video demo | Script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) | ⏳ to record |
 | X thread / article | Draft: [docs/X_THREAD.md](docs/X_THREAD.md) | ⏳ publish with links filled |
 | Use case — confidentiality essential | Payroll/claims/proof break if amounts public (above) | ✅ |
 | Confidentiality design — who decrypts | Table above + `docs/CONFIDENTIALITY.md` | ✅ |
@@ -158,7 +170,8 @@ Q1 2027; Kalyptra targets testnet only. See [SECURITY.md](SECURITY.md).
 
 ## Roadmap (honest, post-hackathon)
 
-- Host demo; record video; publish thread. *(submission, not roadmap)*
+- Record video; publish thread. *(submission, not roadmap)*
+- Bring the hosted app's source into `app/` so the live bundle builds from this repo (see [web/README.md](web/README.md)).
 - Benchmark payroll batch size against the real HCU budget; raise the
   20-recipient cap only with measurements.
 - Compile-spike OpenZeppelin confidential-contracts against FHEVM 0.14+;
@@ -173,8 +186,11 @@ Deliberately not planned: API/agent surface, backend PII store, fiat rails.
 ```
 app/         React + Vite + TS + wagmi + Zama react-sdk (sample + live)
 contracts/   Hardhat 3 + FHEVM 0.14: KalyptraVault, interface, mock, tests
-docs/        Architecture, confidentiality, video script, X thread draft
+landing/     Landing page served at / on kalyptra-app.vercel.app
+web/         Live-site wiring: app theme layer, entry page, Vercel routing
+docs/        Architecture, confidentiality, video script, X thread, screenshots
 research/    Pre-build research (winners, Zama docs, references)
+.github/     CI: contract tests, app tests and build on every push
 ```
 
 ## Licence
