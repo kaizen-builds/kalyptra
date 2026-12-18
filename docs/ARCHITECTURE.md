@@ -127,7 +127,7 @@ Then `runPayroll(runId, recipients, encryptedAmounts, inputProofs)` pays
 each line from the vault balance with the all-or-nothing guard above.
 `runId` is single-use per employer, so the same signed transaction cannot
 be replayed. The app derives it from the CSV contents plus the current
-time, so a second click on "Run payroll" is a new run and pays again.
+time, so a second click on "Pay N people" is a new run and pays again.
 Salary handles are
 ACL-granted to employer and that employee, so both can verify the line.
 Roster and timing are public; amounts are not. The CSV is parsed in the

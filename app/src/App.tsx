@@ -1,45 +1,46 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { useConnection } from "wagmi";
+import { useState, type ReactNode } from "react";
+import { useConnection, useDisconnect } from "wagmi";
 
 import { LiveApp, type Tab } from "./components/Live";
+import { SampleApp } from "./components/Sample";
+import { WhoSees } from "./components/ui";
 import { CHAIN, CUSDC_MOCK, EXPLORER, USDC_MOCK, VAULT_ADDRESS } from "./lib/config";
-import { parsePayrollCsv } from "./lib/csv";
 
 const TABS: { id: Tab; label: string; short: string; title: string; blurb: string }[] = [
   {
     id: "balance",
-    label: "Balance",
+    label: "Home",
     short: "Home",
-    title: "Balance",
-    blurb: "Shield USDC into an encrypted balance only you can read.",
+    title: "Home",
+    blurb: "Your private balance and what you can do with it.",
   },
   {
     id: "send",
     label: "Send",
     short: "Send",
     title: "Send",
-    blurb: "Pay one person without publishing the amount.",
+    blurb: "Pay any wallet on BNB Chain. The amount stays hidden.",
   },
   {
     id: "payroll",
     label: "Payroll",
     short: "Payroll",
     title: "Payroll",
-    blurb: "Pay a whole team from a CSV. Salaries stay encrypted.",
+    blurb: "Pay your whole team at once. Nobody can look up who got what.",
   },
   {
     id: "claims",
     label: "Claim links",
     short: "Links",
     title: "Claim links",
-    blurb: "Send an expiring link. The amount stays encrypted. Treat the link like cash.",
+    blurb: "Send money as a link that expires. The amount stays hidden. Treat the link like cash.",
   },
   {
     id: "prove",
     label: "Prove funds",
     short: "Prove",
     title: "Prove funds",
-    blurb: "Prove you hold at least X. Reveal yes or no, nothing else.",
+    blurb: "Show you hold at least an amount. They see yes or no, never your balance.",
   },
 ];
 
@@ -130,6 +131,7 @@ function ModeSwitch({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
  */
 function NetBox({ mode }: { mode: Mode }) {
   const { address, chainId, isConnected } = useConnection();
+  const { disconnect } = useDisconnect();
   const connected = isConnected && !!address;
   const wrong = connected && chainId !== CHAIN.id;
   return (
@@ -137,8 +139,13 @@ function NetBox({ mode }: { mode: Mode }) {
       <i />
       <div>
         {connected ? `${address.slice(0, 6)}…${address.slice(-4)}` : mode === "live" ? "No wallet connected" : "Sample account"}
-        <span>{wrong ? "Wrong network: switch to BSC testnet" : mode === "live" || connected ? "BNB Chain testnet · 97" : "Simulated, nothing on-chain"}</span>
+        <span>{wrong ? "Wrong network: switch to BNB Chain testnet" : mode === "live" || connected ? "BNB Chain testnet" : "Simulated, nothing on-chain"}</span>
       </div>
+      {connected && (
+        <button type="button" className="lnk" onClick={() => disconnect()}>
+          Disconnect
+        </button>
+      )}
     </div>
   );
 }
@@ -196,36 +203,18 @@ export default function App() {
             <h1>{active.title}</h1>
             <p>{active.blurb}</p>
           </div>
-          <span className={`chip${mode === "sample" ? " smp" : ""}`}>
-            {mode === "sample" ? "Sample · not on-chain" : "Live · BNB Chain testnet"}
-          </span>
+          {mode === "sample" && <span className="chip smp">Sample · nothing on-chain</span>}
         </div>
 
-        <section className="card">
-          {mode === "sample" ? <SampleApp tab={tab} goLive={() => setMode("live")} /> : <LiveApp tab={tab} />}
-        </section>
+        <div className="view">
+          {mode === "sample" ? (
+            <SampleApp tab={tab} goTab={go} goLive={() => setMode("live")} />
+          ) : (
+            <LiveApp tab={tab} goTab={go} goSample={() => setMode("sample")} />
+          )}
+        </div>
 
-        <section className="who">
-          <h2>Who can see what</h2>
-          <div className="tw">
-            <table>
-              <thead>
-                <tr>
-                  <th>Data</th>
-                  <th>Encrypted?</th>
-                  <th>Who can read it</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>Your cUSDC balance</td><td>Yes</td><td>Only you</td></tr>
-                <tr><td>Send, salary and claim amounts</td><td>Yes</td><td>Sender and recipient, each their own</td></tr>
-                <tr><td>Proof-of-funds result</td><td>One bit revealed</td><td>Everyone, yes or no only, never the balance</td></tr>
-                <tr><td>Addresses, timing, payroll roster, claim existence</td><td>No</td><td>Everyone (amounts are hidden, not identities)</td></tr>
-                <tr><td>Shield and unshield amounts</td><td>No</td><td>Everyone: privacy lives between entry and exit</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+        {tab === "balance" && <WhoSees />}
 
         <footer className="foot-note">
           <p>
@@ -265,141 +254,6 @@ export default function App() {
           </button>
         ))}
       </nav>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Sample mode: a clearly-labelled, local simulation so a judge can walk the
-// whole loop in two minutes with no wallet. No fake transaction hashes, no
-// pretending — every number here is sample data.
-
-function SampleApp({ tab, goLive }: { tab: Tab; goLive: () => void }) {
-  const [balance, setBalance] = useState(4280);
-  const [revealed, setRevealed] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
-  const [sendTo, setSendTo] = useState("0x1111111111111111111111111111111111111111");
-  const [sendAmount, setSendAmount] = useState("120");
-  const [csv, setCsv] = useState(
-    "address,amount,label\n0x1111111111111111111111111111111111111111,1250.50,Ada\n0x2222222222222222222222222222222222222222,900,Ben\n0x3333333333333333333333333333333333333333,640,Cleo",
-  );
-  const [claimAmount, setClaimAmount] = useState("75");
-  const [claimLink, setClaimLink] = useState<string | null>(null);
-  const [threshold, setThreshold] = useState("1000");
-  const parsed = useMemo(() => parsePayrollCsv(csv), [csv]);
-  const fmt = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2 });
-
-  return (
-    <div>
-      <p className="mono acct">sample account · 0x5a…mple</p>
-
-      {tab === "balance" && (
-        <>
-          <div className="balance-card veiled">
-            <span className="label">Encrypted cUSDC (sample)</span>
-            <strong>{revealed ? fmt(balance) : "••••••"}</strong>
-            <button className="btn" onClick={() => setRevealed(!revealed)}>
-              {revealed ? "Veil it again" : "Reveal my balance"}
-            </button>
-            <span className="hint">
-              In live mode this is an FHE ciphertext on BSC testnet; revealing signs a decryption
-              permit only your wallet can use.
-            </span>
-          </div>
-          <div className="row">
-            <button className="btn" onClick={() => { setBalance(balance + 500); setNote("Sample: minted + shielded 500.00. Entry amount would be public on-chain."); }}>
-              Mint + shield 500
-            </button>
-            <button className="btn" onClick={() => { setBalance(Math.max(0, balance - 200)); setNote("Sample: unshielded 200.00. Exit amount would be public on-chain."); }}>
-              Unshield 200
-            </button>
-          </div>
-        </>
-      )}
-
-      {tab === "send" && (
-        <>
-          <label className="field">Recipient<input value={sendTo} onChange={(e) => setSendTo(e.target.value)} /></label>
-          <label className="field">Amount (cUSDC)<input inputMode="decimal" value={sendAmount} onChange={(e) => setSendAmount(e.target.value)} /></label>
-          <button
-            className="btn primary"
-            onClick={() => {
-              const amt = Number(sendAmount) || 0;
-              if (amt > balance) return setNote(`Sample: balance is ${fmt(balance)} — on-chain ERC-7984 would silently move only ${fmt(balance)}. Kalyptra warns first.`);
-              setBalance(balance - amt);
-              setNote(`Sample: sent ${fmt(amt)} privately. An explorer would show the two addresses and no amount.`);
-            }}
-          >
-            Send privately
-          </button>
-        </>
-      )}
-
-      {tab === "payroll" && (
-        <>
-          <label className="field">
-            Payroll CSV (parsed locally; salaries encrypted before any tx in live mode)
-            <textarea rows={5} value={csv} onChange={(e) => setCsv(e.target.value)} spellCheck={false} />
-          </label>
-          {parsed.errors.map((e) => <p key={e} className="status err">{e}</p>)}
-          <button
-            className="btn primary"
-            disabled={parsed.errors.length > 0}
-            onClick={() => {
-              const total = parsed.lines.reduce((s, l) => s + Number(l.amount), 0);
-              if (total > balance) return setNote(`Sample: payroll total ${fmt(total)} exceeds balance ${fmt(balance)}. Lines the vault cannot cover pay exactly zero on-chain, never a silent partial.`);
-              setBalance(balance - total);
-              setNote(`Sample: paid ${parsed.lines.length} people, total ${fmt(total)}. Each salary encrypted; roster and timing public, amounts not.`);
-            }}
-          >
-            Run payroll
-          </button>
-        </>
-      )}
-
-      {tab === "claims" && (
-        <>
-          <label className="field">Amount (cUSDC)<input inputMode="decimal" value={claimAmount} onChange={(e) => setClaimAmount(e.target.value)} /></label>
-          <button
-            className="btn primary"
-            onClick={() => {
-              const amt = Number(claimAmount) || 0;
-              if (amt > balance) return setNote("Sample: not enough balance to escrow that claim.");
-              setBalance(balance - amt);
-              setClaimLink(`${window.location.origin}${window.location.pathname}#/claim?secret=sample-secret&key=sample-key`);
-              setNote(`Sample: escrowed ${fmt(amt)} behind an expiring link. In live mode the secret + one-time signing key live in the link fragment, and redemption is bound to the claimant so a mempool copy is useless.`);
-            }}
-          >
-            Create claim link (7 days)
-          </button>
-          {claimLink && <label className="field">Sample link<textarea rows={2} readOnly value={claimLink} /></label>}
-        </>
-      )}
-
-      {tab === "prove" && (
-        <>
-          <label className="field">Prove balance is at least (cUSDC)<input inputMode="decimal" value={threshold} onChange={(e) => setThreshold(e.target.value)} /></label>
-          <button
-            className="btn primary"
-            onClick={() =>
-              setNote(
-                `Sample proof: ${balance >= (Number(threshold) || 0) ? "YES" : "NO"} — balance ≥ ${fmt(Number(threshold) || 0)}. Only that bit is revealed; funds lock until the proof expires in live mode.`,
-              )
-            }
-          >
-            Prove it
-          </button>
-        </>
-      )}
-
-      {note && <p className="status ok">{note}</p>}
-      <p className="hint">
-        Sample balance: {revealed ? fmt(balance) : "••••••"} cUSDC ·{" "}
-        <button type="button" className="lnk" onClick={goLive}>
-          Switch to Live
-        </button>{" "}
-        for real encrypted transactions on BNB Chain testnet.
-      </p>
     </div>
   );
 }
