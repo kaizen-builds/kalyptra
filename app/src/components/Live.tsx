@@ -105,7 +105,7 @@ function VaultGate({ children }: { children: ReactNode }) {
 
 export function LiveApp({ tab }: { tab: Tab }) {
   const { address, chainId, isConnected } = useConnection();
-  const { connect, isPending: connecting } = useConnect();
+  const { connect, isPending: connecting, error: connectError } = useConnect();
   const { disconnect } = useDisconnect();
   const { switchChain } = useSwitchChain();
 
@@ -113,12 +113,24 @@ export function LiveApp({ tab }: { tab: Tab }) {
     return (
       <div className="panel-note">
         <p>
-          Live mode talks to BNB Smart Chain testnet (97) and Zama's official cUSDC wrapper.
-          You need a browser wallet and a little tBNB for gas.
+          Live mode uses real transactions on BNB Smart Chain testnet (97) and Zama's official
+          cUSDC wrapper. You need a browser wallet (MetaMask, Rabby, OKX…) and a little free
+          test BNB for gas from the{" "}
+          <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noreferrer">
+            BNB testnet faucet
+          </a>
+          . Test USDC is free: mint it on the Balance page once connected.
         </p>
         <button className="btn primary" disabled={connecting} onClick={() => connect({ connector: injected() })}>
           {connecting ? "Connecting…" : "Connect wallet"}
         </button>
+        {connectError && (
+          <p className="status err" role="alert">
+            {/provider not found/i.test(connectError.message)
+              ? "No browser wallet found. Install one (or open this page in your wallet's browser), or try the Sample mode."
+              : connectError.message}
+          </p>
+        )}
       </div>
     );
   }
