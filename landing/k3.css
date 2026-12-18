@@ -1,0 +1,30 @@
+/* round 3: fewer images, one real figure */
+.zband{background:var(--ink)}
+.zband::after{display:none}
+.zband::before{content:"";position:absolute;right:-12%;top:-30%;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(44,119,79,.35),rgba(44,119,79,0));z-index:-1;pointer-events:none}
+.card-body{padding:28px 26px 26px;gap:12px}
+.card{min-height:220px;align-content:start}
+.card-wide{grid-template-columns:1fr!important}
+.card .card-body::before{content:attr(data-n);font:500 12px/1 var(--mono);letter-spacing:.08em;color:var(--green);margin-bottom:18px}
+.card-plain .card-body::before{color:var(--mint)}
+.closing-art{object-position:88% 30%}
+@media (min-width:900px){.closing-art{object-position:100% 30%}.closing{min-height:560px}}
+.stage-art{object-position:50% 40%}
+.credit{font:500 11px/1.4 var(--mono);color:var(--mute);letter-spacing:.02em}
+/* round 4: emmy's discus thrower, recoloured green, kept whole */
+.stage-art.disco{object-fit:cover;object-position:100% 0;scale:none!important;z-index:0}
+.stage .float{z-index:2}
+@media (min-width:700px){
+  .stage{aspect-ratio:16/9!important}
+  .f-bal{left:28px;right:auto;bottom:28px;width:330px}
+  .f-got{display:none}
+}
+@media (min-width:1100px){
+  .f-got{display:flex;left:388px;bottom:28px}
+}
+@media (max-width:699px){
+  .stage{aspect-ratio:auto;display:flex;flex-direction:column;gap:12px;padding:0 12px 12px}
+  .stage-art.disco{position:relative;inset:auto;display:block;width:calc(100% + 24px);height:auto;aspect-ratio:16/9;margin:0 -12px}
+  .stage .float{position:relative;inset:auto;left:auto;right:auto;top:auto;bottom:auto;width:auto}
+  .f-tx{order:1}.f-bal{order:2}
+}

@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Kalyptra · Private money on BNB Chain</title>
+  <meta name="description" content="Kalyptra keeps your USDC balance and every amount you send encrypted on BNB Chain, powered by Zama FHE. Pay one person or a whole team, and only the wallets you choose can read the numbers." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/k.css" />
+  <link rel="stylesheet" href="/k3.css" />
+  <link rel="stylesheet" href="/k4.css" />
+  <meta property="og:title" content="Kalyptra · Private money on BNB Chain" />
+  <meta property="og:description" content="Your USDC balance and every amount you send, encrypted on BNB Chain with Zama FHE." />
+  <meta property="og:image" content="https://kalyptra-app.vercel.app/img/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+.zby,.nav-open{white-space:nowrap}
+@media (max-width:560px){.nav-open{display:none}.nav-pill{gap:10px;padding:0 8px 0 16px}}
+.hero .btn-soft{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.hero .btn-soft:hover{background:var(--tint)}
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="-6 -6 76 76"><g fill="currentColor"><path d="M 35.33 12.38 A 7.88 7.88 0 0 1 41.80 0.00 L 58.26 0.00 A 6.24 6.24 0 0 1 63.17 10.10 L 48.38 28.91 A 0.98 0.98 0 0 1 46.81 28.86 Z"/><path d="M 12.38 28.81 A 7.88 7.88 0 0 1 0.00 22.34 L 0.00 5.88 A 6.24 6.24 0 0 1 10.10 0.97 L 28.91 15.76 A 0.98 0.98 0 0 1 28.86 17.33 Z"/><path d="M 28.81 51.76 A 7.88 7.88 0 0 1 22.34 64.14 L 5.88 64.14 A 6.24 6.24 0 0 1 0.97 54.04 L 15.76 35.23 A 0.98 0.98 0 0 1 17.33 35.28 Z"/><path d="M 51.76 35.33 A 7.88 7.88 0 0 1 64.14 41.80 L 64.14 58.26 A 6.24 6.24 0 0 1 54.04 63.17 L 35.23 48.38 A 0.98 0.98 0 0 1 35.28 46.81 Z"/><path d="M 29.13 18.13 A 1.75 1.75 0 0 1 31.59 17.83 L 46.00 29.14 A 1.75 1.75 0 0 1 46.30 31.60 L 35.01 46.00 A 1.75 1.75 0 0 1 32.55 46.30 L 18.14 35.01 A 1.75 1.75 0 0 1 17.84 32.55 Z"/></g></symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="nav-pill">
+      <a class="brand" href="/" aria-label="Kalyptra home">
+        <svg class="brand-mark" aria-hidden="true"><use href="#mark"/></svg>
+        <span>Kalyptra</span>
+      </a>
+      <a class="zby-link" href="#zama" aria-label="Powered by Zama"><span class="zby"><span>Powered by</span><b class="zlogo">Zama</b></span></a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#readers">Who reads what</a>
+        <a href="#how">How it works</a>
+        <a href="#inside">The app</a>
+        <a href="#payroll">Payroll</a>
+        <a href="#zama">Zama</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-act">
+        <a class="nav-open" href="/app">Open app</a>
+        <a class="btn btn-ink btn-sm" href="/app?connect=1">Connect wallet</a>
+        <button class="nav-burger" type="button" aria-expanded="false" aria-controls="nav-sheet" aria-label="Open menu"><svg class="b" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6.5h12M3 11.5h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="x" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+    <nav class="nav-sheet" id="nav-sheet" aria-label="Menu">
+      <a href="#readers">Who reads what <span>/</span></a>
+      <a href="#how">How it works <span>//</span></a>
+      <a href="#inside">Inside the app <span>///</span></a>
+      <a href="#payroll">Payroll <span>////</span></a>
+      <a href="#zama">Zama <span>FHE</span></a>
+      <a href="#faq">FAQ <span>?</span></a>
+      <div class="ns-cta"><a class="btn btn-soft" href="/app">Open app</a><a class="btn btn-ink" href="/app?connect=1">Connect wallet</a></div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-top">
+        <a class="zchip" href="#zama"><span class="zchip-k">Powered by Zama FHE</span><span class="zchip-sep" aria-hidden="true"></span><span>Live on BNB Chain testnet</span><span aria-hidden="true" class="zchip-arr">→</span></a>
+        <h1 class="h-hero"><span class="ln"><span>Your money,</span></span> <span class="ln"><span class="accent">under a veil.</span></span></h1>
+        <p class="lede hero-lede">Kalyptra keeps your USDC balance and every amount you send encrypted on BNB Chain. The person you pay can open what they got. Everyone else sees that a payment happened, never how much.</p>
+        <div class="cta">
+          <a class="btn btn-green btn-lg" href="/app/send">Send a private payment</a>
+          <a class="btn btn-soft btn-lg" href="/app?sample=1">Look around a sample account</a>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="stage">
+          <img class="stage-art disco" src="/img/disco-hero.webp" width="1800" height="1013" alt="The Discobolus, the classical Greek discus thrower, printed as a green halftone" fetchpriority="high" />
+
+          <div class="float f-bal" aria-label="A private balance in the Kalyptra app">
+            <div class="fb-top"><span class="fb-k"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Private balance</span><span class="tag tag-g">encrypted</span></div>
+            <div class="fb-num"><span class="dots">•••••••</span><span class="fb-unit">USDC</span></div>
+            <div class="fb-btns"><span>Send</span><span>Payroll</span><span>Prove</span></div>
+          </div>
+
+          <div class="float f-tx" aria-label="What the BNB testnet explorer shows for a payment">
+            <div class="ft-head"><span class="ml">Explorer · BSC testnet</span><span class="ft-ok">Success</span></div>
+            <dl>
+              <div><dt>Method</dt><dd>Confidential transfer</dd></div>
+              <div><dt>To</dt><dd class="mono">0x5e19…c044</dd></div>
+              <div><dt>Amount</dt><dd class="mono cipher" data-scramble>0x9f2c4e…41a7</dd></div>
+            </dl>
+          </div>
+
+          <div class="float f-got" aria-label="The person you paid opens the amount">
+            <span class="av" data-tone="1" aria-hidden="true">RC</span>
+            <span><b>Ryan Cooper opened it</b><small>Received 1,200.00 USDC</small></span>
+          </div>
+        </div>
+        <p class="veil-cap"><span class="veil-word" lang="el">κάλυπτρα</span> Greek for veil. A veil shows the shape and keeps the detail, which is how your money looks on chain.</p>
+      </div>
+
+      <div class="mq" aria-hidden="true">
+        <div class="mq-track">
+          <span>Encrypted balances</span><svg><use href="#mark"/></svg><span>Encrypted amounts</span><svg><use href="#mark"/></svg><span>Payroll in one run</span><svg><use href="#mark"/></svg><span>Claim links</span><svg><use href="#mark"/></svg><span>Proof of funds</span><svg><use href="#mark"/></svg><span>Your keys, always</span><svg><use href="#mark"/></svg>
+          <span>Encrypted balances</span><svg><use href="#mark"/></svg><span>Encrypted amounts</span><svg><use href="#mark"/></svg><span>Payroll in one run</span><svg><use href="#mark"/></svg><span>Claim links</span><svg><use href="#mark"/></svg><span>Proof of funds</span><svg><use href="#mark"/></svg><span>Your keys, always</span><svg><use href="#mark"/></svg>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <dl class="facts">
+          <div><dt>Network</dt><dd>BNB Smart Chain testnet</dd></div>
+          <div><dt>Encryption</dt><dd>Zama FHE</dd></div>
+          <div><dt>Money</dt><dd>USDC, test tokens</dd></div>
+          <div><dt>Keys</dt><dd>Your own wallet</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sec sheet-up" id="readers">
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow"><span class="slash">/</span> Who reads what</p>
+          <h2 class="h2">Every number has its own <span class="mutep">list of readers.</span></h2>
+          <p class="sub">On a plain token, anyone with your address can read your balance. In Kalyptra, each encrypted value carries an access list, and only wallets on it can open the number. Pick who is looking.</p>
+        </div>
+
+        <div class="lens">
+          <div class="seg" role="tablist" aria-label="Choose who is looking">
+            <button role="tab" aria-selected="true" data-who="anyone">The public</button>
+            <button role="tab" aria-selected="false" data-who="you">You</button>
+            <button role="tab" aria-selected="false" data-who="paid">Who you paid</button>
+            <button role="tab" aria-selected="false" data-who="lender">Your lender</button>
+          </div>
+          <div class="lens-card" role="tabpanel" aria-live="polite">
+            <div class="lens-head"><span>What they look at</span><span>What they get</span></div>
+            <div class="lens-row" data-row="balance"><span class="lens-k">Your balance</span><span class="lens-v"></span></div>
+            <div class="lens-row" data-row="payment"><span class="lens-k">A payment you sent</span><span class="lens-v"></span></div>
+            <div class="lens-row" data-row="payroll"><span class="lens-k">Payroll total</span><span class="lens-v"></span></div>
+            <div class="lens-row" data-row="proof"><span class="lens-k">Proof you hold 1,000+</span><span class="lens-v"></span></div>
+            <div class="lens-row" data-row="who"><span class="lens-k">Who paid whom</span><span class="lens-v"></span></div>
+            <p class="lens-note" id="lens-note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sec-soft" id="how">
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow"><span class="slash">//</span> How a private payment works</p>
+          <h2 class="h2">The contract does the math <span class="mutep">without seeing it.</span></h2>
+          <span class="zby"><span>Powered by</span><b class="zlogo">Zama</b></span>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <div class="step-top"><span class="step-n">/</span><span class="ml">Your device</span></div>
+            <div class="mini mini-enc">
+              <div class="mi-in"><span class="ml">Amount</span><b>1,200.00</b><span class="mi-u">USDC</span></div>
+              <div class="mi-arrow" aria-hidden="true">↓ encrypted before you sign</div>
+              <div class="mi-out mono" data-scramble2>0x9f2c4e…41a7</div>
+            </div>
+            <h3>Encrypted on your device</h3>
+            <p>You type the amount and the wallet you are paying. It is encrypted in your browser before you sign, so the plain figure never reaches the chain.</p>
+          </li>
+          <li class="step">
+            <div class="step-top"><span class="step-n">//</span><span class="ml">BNB Chain</span></div>
+            <div class="mini mini-math">
+              <div><span class="ml">Your balance</span><span class="mono">0xb89e74…5a3f</span></div>
+              <div><span class="ml">minus amount</span><span class="mono">0x9f2c4e…41a7</span></div>
+              <div class="mm-res"><span class="ml">New balance</span><span class="mono">0x51ad08…e3c7</span></div>
+              <div class="mm-ok"><span class="ml">Enough to cover it?</span><span class="tag tag-g">encrypted yes</span></div>
+            </div>
+            <h3>Computed while encrypted</h3>
+            <p>The token contract checks you can cover it, takes it from your balance and adds it to theirs, all on encrypted values. Zama's FHE does the arithmetic.</p>
+          </li>
+          <li class="step">
+            <div class="step-top"><span class="step-n">///</span><span class="ml">Their phone</span></div>
+            <div class="mini mini-open">
+              <div class="mo-who"><span class="av" data-tone="1" aria-hidden="true">RC</span><span><b>Ryan Cooper</b><small>Product designer</small></span></div>
+              <div class="mo-amt">+1,200.00 <small>USDC</small></div>
+              <div class="mo-note"><span class="tag">your balance</span><span class="mono cipher">sealed to them</span></div>
+            </div>
+            <h3>Opened by its reader</h3>
+            <p>The person you paid signs a request and the amount opens on their phone. Your balance stays sealed to them, and the explorer never sees either number.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec" id="zama">
+      <div class="wrap">
+        <div class="zband">
+          <div class="zband-in">
+            <p class="zb-pre">Powered by</p>
+            <p class="zb-word">Zama<span class="zb-sq" aria-hidden="true"></span></p>
+            <p class="zb-lede">Kalyptra's token runs on Zama's fully homomorphic encryption. The contract on BNB Chain adds, subtracts and compares amounts while they stay encrypted, so the chain never needs the plain numbers.</p>
+            <ol class="zb-cols">
+              <li><span class="zb-n">01</span><b>Encrypt</b><span>in your browser, before you sign</span></li>
+              <li><span class="zb-n">02</span><b>Compute</b><span>on encrypted values, on BNB Chain</span></li>
+              <li><span class="zb-n">03</span><b>Decrypt</b><span>only for the wallets you allow</span></li>
+            </ol>
+            <a class="link-light" href="https://docs.zama.ai" target="_blank" rel="noreferrer">Read Zama's FHE docs <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sec-soft" id="inside">
+      <div class="wrap app-grid">
+        <div class="head head-l">
+          <p class="eyebrow"><span class="slash">/</span> Inside the app</p>
+          <h2 class="h2">Four screens. <span class="mutep">One tap each.</span></h2>
+          <p class="sub">Hold, send, pay a team and prove what you have. Every screen does one job, and every number stays sealed until you choose to open it. Try it on the phone.</p>
+          <div class="picks" role="tablist" aria-label="App screens"><button role="tab" aria-selected="true" data-s="0"><span class="pk-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg></span><span><b>Balance</b><small>Tap to unveil it, tap again to hide.</small></span><span class="pk-n">/</span></button><button role="tab" aria-selected="false" data-s="1"><span class="pk-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span><b>Send</b><small>Watch the amount get sealed before it leaves.</small></span><span class="pk-n">//</span></button><button role="tab" aria-selected="false" data-s="2"><span class="pk-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M21 19c0-2-1-3.6-3-4.4"/></svg></span><span><b>Payroll</b><small>One run, every line sealed on its own.</small></span><span class="pk-n">///</span></button><button role="tab" aria-selected="false" data-s="3"><span class="pk-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span><b>Prove</b><small>Share a yes or no, never the balance.</small></span><span class="pk-n">////</span></button></div>
+        </div>
+        <div>
+          <div class="phone" aria-label="Kalyptra app preview">
+            <div class="p-scr">
+              <div class="p-sb"><span>9:41</span><span class="p-isl"></span><span>5G</span></div>
+              <div class="p-ah"><span class="zby"><span>Powered by</span><b class="zlogo">Zama</b></span><span class="p-wal">0x7a3f…e21c</span></div>
+              <div class="p-views">
+                <div class="p-v on">
+                  <div class="p-c"><span class="ml">Private balance</span><div class="p-big veil" id="p-bal">4,820.00</div><span class="tag tag-g">USDC · encrypted</span>
+                    <div class="p-row"><button class="dk" id="p-rv" type="button">Unveil</button><button type="button" data-to="1">Send</button></div></div>
+                  <div class="p-c" style="padding-block:6px"><div class="p-li"><span>Paid Emily Parker</span><span class="mono">0x5a30…fcd2</span></div><div class="p-li"><span>From 0x91c4…</span><span class="mono">0xe02b…7a11</span></div><div class="p-li"><span>Payroll · 4 people</span><span class="mono">0x3016…d2b8</span></div></div>
+                </div>
+                <div class="p-v">
+                  <div class="p-c"><span class="ml">Send to</span><div style="font-size:17px;font-weight:500;margin:6px 0 12px">Emily Parker</div><span class="ml">Amount</span><div class="p-big"><span id="p-amt">250</span> <small style="font-size:14px;color:var(--mute)">USDC</small></div>
+                    <div class="p-row"><button type="button" data-add="50">+50</button><button type="button" data-add="250">+250</button><button type="button" data-add="-250">−250</button></div></div>
+                  <div class="p-c p-steps" id="p-sp"><div>Encrypted in your browser</div><div>Balance checked on chain</div><div>Sealed for Emily's wallet</div></div>
+                  <button class="p-go gr" id="p-send" type="button">Send privately</button>
+                </div>
+                <div class="p-v">
+                  <div class="p-c"><span class="ml">december-week-3.csv</span><div class="p-big" style="font-size:24px">4 people</div><div class="p-meter"><i id="p-pm"></i></div><span class="ml" id="p-pt">Ready</span></div>
+                  <div class="p-c" style="padding-block:6px" id="p-pl"></div>
+                  <button class="p-go" id="p-run" type="button">Run payroll</button>
+                </div>
+                <div class="p-v">
+                  <div class="p-c"><span class="ml">Prove I hold at least</span><div class="p-big" id="p-thr">1,000 USDC</div><input class="p-range" type="range" id="p-sl" min="500" max="6000" step="250" value="1000" aria-label="Proof amount" /><div class="p-li" style="border-top:1px solid var(--line)"><span>Readable by</span><span>Your lender</span></div></div>
+                  <button class="p-go gr" id="p-prv" type="button">Create proof</button>
+                  <div class="p-ok" id="p-ok" aria-live="polite"></div>
+                </div>
+              </div>
+              <div class="p-dock" role="tablist" aria-label="App navigation"><button role="tab" aria-selected="true" data-s="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>Balance</button><button role="tab" aria-selected="false" data-s="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Send</button><button role="tab" aria-selected="false" data-s="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M21 19c0-2-1-3.6-3-4.4"/></svg>Payroll</button><button role="tab" aria-selected="false" data-s="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Prove</button></div>
+            </div>
+          </div>
+          <p class="app-note">Sample numbers. <a href="/app?sample=1">Open the real sample account →</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="payroll">
+      <div class="wrap pay-grid">
+        <div class="head head-l">
+          <p class="eyebrow"><span class="slash">///</span> Payroll</p>
+          <h2 class="h2">Payroll is the same payment, <span class="mutep">for the whole team.</span></h2>
+          <span class="zby"><span>Powered by</span><b class="zlogo">Zama</b></span>
+          <p class="sub">Upload a sheet and Kalyptra sends every line in one run. Each person can open their own pay and nobody else's. The explorer shows that payroll ran, but not a single figure.</p>
+          <ul class="ticks">
+            <li>Every amount encrypted in your browser</li>
+            <li>The encrypted total is checked against your encrypted balance first</li>
+            <li>No wallet yet? They get a claim link in the same run</li>
+          </ul>
+          <div class="cta cta-l">
+            <a class="btn btn-ink btn-lg" href="/app/payroll">Run a payroll</a>
+            <a class="arrow" href="/app?sample=1">See a sample run <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+
+        <div class="sheet" aria-label="Example payroll run: what you see and what the explorer sees">
+          <div class="sheet-bar"><span class="sb-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ml">december-week-3.csv · 4 people</span></div>
+          <div class="toggle" role="tablist" aria-label="Whose view">
+            <button role="tab" aria-selected="true" data-view="you">You see</button>
+            <button role="tab" aria-selected="false" data-view="pub">Explorer sees</button>
+          </div>
+          <ul class="pay" data-view="you">
+            <li><span class="pp"><span class="av" data-tone="1" aria-hidden="true">RC</span><span class="pp-id"><b>Ryan Cooper</b><small>Product designer</small></span></span><span class="pv"><span class="you">1,200.00</span><span class="pub mono">0x9f2c4e…41a7</span></span></li>
+            <li><span class="pp"><span class="av" data-tone="2" aria-hidden="true">EP</span><span class="pp-id"><b>Emily Parker</b><small>Backend engineer</small></span></span><span class="pv"><span class="you">950.00</span><span class="pub mono">0xb89e74…5a3f</span></span></li>
+            <li><span class="pp"><span class="av" data-tone="3" aria-hidden="true">MR</span><span class="pp-id"><b>Marcus Reed</b><small>Freelance illustrator · claim link</small></span></span><span class="pv"><span class="you">1,100.00</span><span class="pub mono">0x51ad08…e3c7</span></span></li>
+            <li><span class="pp"><span class="av" data-tone="4" aria-hidden="true">SM</span><span class="pp-id"><b>Sarah Mitchell</b><small>Marketing lead</small></span></span><span class="pv"><span class="you">650.00</span><span class="pub mono">0x2b7d10…91ae</span></span></li>
+            <li class="pay-total"><span class="pp"><span class="pp-id"><b>Run total</b></span></span><span class="pv"><span class="you">3,900.00 <small>USDC</small></span><span class="pub mono">0x3016fc…d2be</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sec-soft" id="uses">
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow"><span class="slash">////</span> Beyond payments</p>
+          <h2 class="h2">The same veil, <span class="mutep">for the rest of your money.</span></h2>
+        </div>
+        <div class="cards">
+          <a class="card card-wide" href="/app/prove">
+            <div class="card-body" data-n="I · Prove">
+              <h3>Proof of funds <span aria-hidden="true">→</span></h3>
+              <p>A landlord or lender asks whether you can cover something. Give them a yes or no for one amount, readable only by their wallet and only until a date you choose. Your balance stays hidden throughout.</p>
+              <p class="dots-tags">Yes or no<i></i>One reader<i></i>Expires<i></i>Revocable</p>
+            </div>
+          </a>
+          <a class="card" href="/app/send?mode=link">
+            <div class="card-body" data-n="II · Claim">
+              <h3>Claim links <span aria-hidden="true">→</span></h3>
+              <p>Pay someone who doesn't have a wallet yet. When they open the link and connect one, the amount lands in their own encrypted balance.</p>
+              <p class="dots-tags">One use<i></i>Amount encrypted</p>
+            </div>
+          </a>
+          <a class="card" href="/app">
+            <div class="card-body" data-n="III · Hold">
+              <h3>A private balance <span aria-hidden="true">→</span></h3>
+              <p>Keep USDC at an address you share without the balance being one lookup away. Only your wallet can open the number.</p>
+              <p class="dots-tags">Only you<i></i>Decrypted in your browser</p>
+            </div>
+          </a>
+          <a class="card card-plain" href="/check">
+            <div class="card-body" data-n="IV · Check">
+              <h3>Check a proof <span aria-hidden="true">→</span></h3>
+              <p>Someone sent you a proof link? Connect the wallet it was made for and read the yes or no. Nothing else about their balance is shown.</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="public">
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow"><span class="slash">/</span> What's public</p>
+          <h2 class="h2">What the veil <span class="mutep">doesn't cover.</span></h2>
+          <p class="sub">Encryption hides the numbers, not the fact that you use a blockchain. Here is the honest split.</p>
+        </div>
+        <div class="split">
+          <div class="split-c">
+            <p class="ml">Anyone can see</p>
+            <ul>
+              <li>Wallet addresses on each transfer</li>
+              <li>That a transfer happened, and when</li>
+              <li>USDC moving into or out of Kalyptra</li>
+              <li>The contract code</li>
+            </ul>
+          </div>
+          <div class="split-c split-veil">
+            <p class="ml">Encrypted on-chain</p>
+            <ul>
+              <li>Your balance</li>
+              <li>Amounts sent and received</li>
+              <li>Each line of a payroll run</li>
+              <li>Claim link amounts</li>
+              <li>The balance behind a proof</li>
+            </ul>
+          </div>
+        </div>
+        <p class="keys">You sign every transaction from your own wallet. Kalyptra never holds your keys.</p>
+      </div>
+    </section>
+
+    <section class="sec sec-soft" id="faq">
+      <div class="wrap faq-grid">
+        <div class="head head-l">
+          <p class="eyebrow"><span class="slash">?</span> Questions</p>
+          <h2 class="h2">Good to know.</h2>
+        </div>
+        <div class="faq">
+          <details open>
+            <summary>What is Kalyptra?</summary>
+            <p>A wallet app for private money on BNB Chain. Your USDC balance and the amounts you send are stored encrypted, so you can pay people, run payroll and prove funds without putting your numbers on show.</p>
+          </details>
+          <details>
+            <summary>Who can see my balance?</summary>
+            <p>Only wallets on that number's access list. Your balance opens for your wallet alone. A payment opens for you and the person you paid. Everyone else sees an encrypted value.</p>
+          </details>
+          <details>
+            <summary>What does the explorer show?</summary>
+            <p>Wallet addresses, the time, and that a confidential transfer ran. The amount appears as a long 0x code that can't be turned back into a number without a key you granted.</p>
+          </details>
+          <details>
+            <summary>What is Zama FHE?</summary>
+            <p>Fully homomorphic encryption lets a contract do math on encrypted numbers without decrypting them. Kalyptra uses Zama's FHE so balances can be checked, added and subtracted while they stay encrypted.</p>
+          </details>
+          <details>
+            <summary>Can I pay someone without a wallet?</summary>
+            <p>Yes. Send a claim link. The amount waits in the link, encrypted, until they connect a wallet and claim it into their own private balance.</p>
+          </details>
+          <details>
+            <summary>Which wallets work?</summary>
+            <p>A browser wallet such as MetaMask or Rabby, switched to BNB Smart Chain testnet. You sign everything from it, and Kalyptra never holds your keys.</p>
+          </details>
+          <details>
+            <summary>Is the contract actually live?</summary>
+            <p>Yes, on testnet. The Kalyptra vault is deployed on BNB Smart Chain testnet at <a href="https://testnet.bscscan.com/address/0x8df6ddfa1e0556f15d52c55e8ecef056597d7060" target="_blank" rel="noreferrer" class="mono" style="color:var(--green);word-break:break-all">0x8df6…7060</a>, and a full run of shield, send, payroll, claim link and proof has gone through it.</p>
+          </details>
+          <details>
+            <summary>Is this real money?</summary>
+            <p>Not yet. Kalyptra runs on the BNB Smart Chain testnet with test tokens only.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap">
+        <div class="closing">
+          <canvas class="closing-art" aria-hidden="true" data-halftone="/img/athena-face-map.jpg" data-mode="light" data-bg="#1d4f35" data-ink="#2c774f" data-lazy="1"></canvas>
+          <div class="closing-in">
+            <h2 class="h-close">Try it on <br>BNB testnet.</h2>
+            <p>Connect a wallet, or look around a sample account first. Test tokens only.</p>
+            <div class="cta">
+              <a class="btn btn-paper btn-lg" href="/app?connect=1">Connect wallet</a>
+              <a class="btn btn-ghost-light btn-lg" href="/app?sample=1">Try a sample account</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="brand" href="/" aria-label="Kalyptra home"><svg class="brand-mark" aria-hidden="true"><use href="#mark"/></svg><span>Kalyptra</span></a>
+          <p>Private money on BNB Chain.</p>
+          <p class="foot-z"><span class="zb-sq" aria-hidden="true"></span>Powered by Zama FHE</p>
+        </div>
+        <div><p class="ml">App</p><a href="/app">Balance</a><a href="/app/send">Send</a><a href="/app/payroll">Payroll</a><a href="/app/prove">Proofs</a></div>
+        <div><p class="ml">Learn</p><a href="#readers">Who reads what</a><a href="#how">How it works</a><a href="#public">What's public</a><a href="/check">Check a proof</a></div>
+        <div><p class="ml">Network</p><a href="https://testnet.bscscan.com" target="_blank" rel="noreferrer">BNB testnet explorer</a><a href="https://docs.zama.ai" target="_blank" rel="noreferrer">Zama docs</a><a href="https://testnet.bscscan.com/address/0x8df6ddfa1e0556f15d52c55e8ecef056597d7060" target="_blank" rel="noreferrer">Vault contract ↗</a><a href="https://github.com/kaizen-builds/kalyptra" target="_blank" rel="noreferrer">Source on GitHub ↗</a></div>
+      </div>
+      <p class="foot-word" aria-hidden="true">Kalyptra</p>
+      <div class="foot-base"><span>© 2026 Kalyptra</span><span class="credit">Art: the Discobolus and a marble head of Athena, public domain</span><span>Test tokens only. Not investment, legal or tax advice.</span></div>
+    </div>
+  </footer>
+
+  <script src="/k.js" defer></script>
+<script src="/k4.js" defer></script>
+</body>
+</html>
