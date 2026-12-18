@@ -35,8 +35,8 @@ proof-of-funds comparison all happen under encryption.
 
 **4/** The hard parts we handled instead of hand-waving:
 
-• ERC-7984 transfers silently move min(amount, balance) — payroll lines
-pay in full or exactly zero, never a silent partial salary.
+• ERC-7984 transfers never revert on a short balance, they silently move 0 —
+payroll lines pay in full or exactly zero, never a partial salary.
 • Claim secrets are visible in the mempool — redemption is signed for the
 claimant, so a copied secret is useless.
 • Proof-of-funds locks the funds, so the yes can't be gamed a block later.

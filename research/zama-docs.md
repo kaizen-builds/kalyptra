@@ -137,7 +137,9 @@ event OperatorSet(address indexed holder, address indexed operator, uint48 until
 
 Semantics that bite:
 
-- **No revert on insufficient balance.** Transfer moves
+- **No revert on insufficient balance.** *(Correction, 18 Dec: this moves
+  the full amount or 0, not `min(requested, balance)` — see
+  docs/ARCHITECTURE.md.)* Transfer moves
   `min(requested, balance)` via `FHE.select(success, amount, 0)` and returns
   the actual `transferred` euint64 (transient ACL to caller). A transfer from
   an empty balance "succeeds" and moves zero. Any Kalyptra flow that must know

@@ -15,6 +15,9 @@ operator grants are unlimited-amount until expiry — Kalyptra requests
 10-minute windows, but during a window a compromised vault could move a
 wallet's full cUSDC balance. Claim links are bearer instruments unless
 bound. ACL grants and publicly-decryptable proof bits are permanent.
+The official cUSDC wrapper is owned and upgradeable by its issuer, who can
+pause it, block addresses and add observers able to decrypt wrapper-held
+balances and amounts (see docs/CONFIDENTIALITY.md, "Token owner powers").
 Details: [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) and
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#threat-model-and-key-trust).
 

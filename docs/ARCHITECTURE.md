@@ -71,13 +71,21 @@ and local 31337 for tests).
 
 ## FHE constraints that shaped the design
 
-1. **Silent partial transfers.** ERC-7984 transfers never revert on
-   insufficient balance; they move `min(requested, balance)` and return the
-   actual `moved` handle. A successful tx does **not** mean full payment.
-   Every Kalyptra flow either credits only the returned `moved` handle
-   (deposit) or guards with `FHE.select(FHE.le(amount, balance), amount, 0)`
-   so a shortfall pays exactly zero (withdraw, payroll lines, claim
-   funding) — never a silent partial salary.
+1. **Silent zero transfers.** ERC-7984 transfers never revert on
+   insufficient balance. The official cUSDC wrapper moves the full amount
+   or **0** (`transferred = FHE.select(success, amount, 0)` in
+   [`ERC7984Upgradeable._update`](https://github.com/zama-ai/protocol-apps/blob/main/contracts/wrapper/src/wrapper/token/ERC7984Upgradeable.sol)),
+   and returns the `transferred` handle. A successful tx does **not** mean
+   payment. Every Kalyptra flow either credits only the returned
+   `transferred`/`moved` handle (deposit, claim funding) or guards with
+   `FHE.select(FHE.le(amount, balance), amount, 0)` so a shortfall pays
+   exactly zero (withdraw, payroll lines) — never a partial salary.
+
+   Earlier versions of these docs, the contract comments and the test mock
+   assumed a partial `min(requested, balance)` transfer. That is wrong for
+   the official token. The vault's logic holds either way; the contract
+   comments are left unchanged so the source still matches the deployed
+   bytecode.
 2. **`setOperator` is unlimited.** There is no encrypted allowance;
    an operator can move any amount until its timestamp. Kalyptra prefers
    pre-funding the vault once over standing grants, requests a 10-minute
@@ -117,8 +125,10 @@ Employer shields, sets a 10-minute operator grant, and deposits an
 encrypted amount into their vault balance (credited = actual `moved`).
 Then `runPayroll(runId, recipients, encryptedAmounts, inputProofs)` pays
 each line from the vault balance with the all-or-nothing guard above.
-`runId` is single-use per employer (app derives it from CSV contents + a
-nonce), so re-submitting a file cannot double-pay. Salary handles are
+`runId` is single-use per employer, so the same signed transaction cannot
+be replayed. The app derives it from the CSV contents plus the current
+time, so a second click on "Run payroll" is a new run and pays again.
+Salary handles are
 ACL-granted to employer and that employee, so both can verify the line.
 Roster and timing are public; amounts are not. The CSV is parsed in the
 browser and never uploaded — there is no employee-PII store to breach.
@@ -132,9 +142,11 @@ over the whole wallet balance for the duration of the run.
 Creator escrows cUSDC under `claimId = keccak256(secret)` with an expiry.
 The secret is generated client-side and travels only in the link
 **fragment** (`#/claim?secret=…&key=…`), which browsers never send to a
-server. Funding is all-or-nothing: an underfunded creation refunds the
-partial amount in the same tx and escrows zero (creator decrypts the claim
-amount to confirm before sending the link).
+server. Funding is all-or-nothing: with the official token an underfunded
+creation moves 0 and the claim escrows 0 (the contract's partial-refund
+branch is defensive and never fires). The creator confirms funding by
+revealing their wallet balance and checking it dropped by the amount
+before sharing the link.
 
 The secret is visible in calldata/mempool at redemption, so redemption is
 bound two ways, either or both:
@@ -233,8 +245,9 @@ deployment and appears nowhere in this repo. Re-verify all addresses in
 
 Automated (in repo, run in CI):
 
-- `contracts/`: 18 cleartext/mock-FHEVM tests — silent-partial token
-  semantics, deposit crediting actual `moved`, operator expiry,
+- `contracts/`: 18 cleartext/mock-FHEVM tests — mock-token transfer
+  semantics (the mock moves partial amounts; the official token moves all
+  or 0), deposit crediting actual `moved`, operator expiry,
   all-or-nothing withdraw, ACL denial for third parties, payroll happy
   path + underfunded lines pay zero + replay/batch guards, claim
   bound/ephemeral/expiry/refund/underfunded/duplicate, proof exact-threshold

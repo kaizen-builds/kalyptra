@@ -44,6 +44,14 @@ anonymity, and the UI says so wherever it matters.
   coprocessors, and on relayer availability for decryption. No single
   party decrypts alone; a threshold collusion would break amount privacy.
   Testnet relayer is shared and keyless.
+- **Token owner powers.** Kalyptra uses Zama's official cUSDC wrapper,
+  which Kalyptra does not control. In Zama's published source
+  ([`ConfidentialWrapper.sol`](https://github.com/zama-ai/protocol-apps/blob/main/contracts/wrapper/src/wrapper/ConfidentialWrapper.sol))
+  the wrapper's owner can upgrade it, pause transfers, block addresses,
+  and add **observers** who can decrypt every value the wrapper holds
+  access to (wallet balances and transfer amounts). We have not verified
+  whether the deployed testnet token has any observers configured. Values
+  only the vault holds access to (vault balances) are outside that reach.
 - **Metadata.** Payroll roster and timing are public by design — employees
   can see they were paid in the same run as colleagues, just not how much.
   If roster privacy matters, that is a different product.

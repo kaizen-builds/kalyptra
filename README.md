@@ -75,13 +75,15 @@ testnet and verified by decryption. Full record in
 
 1. **Private balance** — shield USDC into cUSDC; reveal via a decryption
    permit only your wallet can use.
-2. **Private send** — amount encrypted; parties and timing public. The UI
-   warns about ERC-7984's silent `min(amount, balance)` semantics instead
-   of letting a shortfall surprise you.
+2. **Private send** — amount encrypted; parties and timing public. The
+   official cUSDC wrapper never reverts on a short balance: the transfer
+   succeeds and moves 0. The UI says so and asks you to reveal your balance
+   first.
 3. **Payroll CSV** — pre-fund an encrypted vault balance, pay up to 20
    people per run. Salaries encrypted in-browser; CSV never uploads.
-   Underfunded lines pay exactly zero, never a silent partial. Single-use
-   run ids prevent double-pay on resubmission.
+   Underfunded lines pay exactly zero, never a partial salary. Run ids are
+   single-use on-chain, but the app creates a new id on every click, so
+   pressing "Run payroll" twice pays twice: run it once.
 4. **Expiring claim links** — escrow behind a secret in the link fragment;
    redemption is bound to the claimant (address and/or ephemeral signature)
    so a mempool copy is useless. Funder refunds after expiry.
@@ -102,7 +104,7 @@ BSC testnet:  USDCMock ──shield──▶ cUSDCMock (ERC-7984, official)
   off-chain: coprocessors + threshold KMS via relayer.testnet.zama.org
 ```
 
-Design decisions, FHE constraints (silent partials, unlimited operators,
+Design decisions, FHE constraints (silent zero transfers, unlimited operators,
 per-handle ACL, input binding), threat model and the live test plan:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -145,13 +147,17 @@ No private keys or secrets belong in this repo — see `.env.example` and
 
 | Suite | Command | Covers |
 |---|---|---|
-| Contracts (18 tests) | `cd contracts && npm test` | Silent-partial token semantics, deposit crediting actual moved, operator expiry, all-or-nothing withdraw, ACL denial, payroll + underfunded-zero + replay/batch guards, claim bound/ephemeral/expiry/refund, proof threshold edge + forged-reveal rejection + lock |
-| App unit (4 tests) | `cd app && npm test` | Payroll CSV parsing/validation, 6-decimal base-unit conversion |
+| Contracts (18 tests) | `cd contracts && npm test` | Mock-token transfer semantics (see note below), deposit crediting actual moved, operator expiry, all-or-nothing withdraw, ACL denial, payroll + underfunded-zero + replay/batch guards, claim bound/ephemeral/expiry/refund, proof threshold edge + forged-reveal rejection + lock |
+| App unit (21 tests) | `cd app && npm test` | Payroll CSV parsing, amount-input validation, 6-decimal conversion, transaction-receipt checks, vault error ABI matches the contract |
 | App build | `cd app && npm run build` | Typecheck + production bundle |
 | CI | `.github/workflows/ci.yml` | All of the above on every push |
 
 Cleartext/mock FHEVM tests simulate encryption, ACL and public decryption
-locally. They are necessary, not sufficient: the manual BSC-testnet gate in
+locally. Note: the test token (`MockConfidentialToken`) moves
+`min(requested, balance)`, while the official cUSDC wrapper moves the full
+amount or 0 (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#fhe-constraints-that-shaped-the-design)).
+Kalyptra's vault is correct under both; the partial-amount test cases
+cover a situation the official token cannot produce. They are necessary, not sufficient: the manual BSC-testnet gate in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#end-to-end-test-plan) must pass
 with recorded tx hashes before submission.
 
