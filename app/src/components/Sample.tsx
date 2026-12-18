@@ -1,0 +1,506 @@
+// Sample mode: a clearly labelled local simulation, so anyone can walk the
+// whole flow in two minutes with no wallet. Nothing here touches the chain:
+// no transactions, no transaction hashes, every number is sample data.
+import { useMemo, useState, type ReactNode } from "react";
+
+import { fromBaseUnits, parsePayrollCsv, parseUsdcAmount, toBaseUnits } from "../lib/csv";
+import type { Tab } from "./Live";
+import { AmountField, Choice, Dots, I, More, Sheet, initials } from "./ui";
+
+const SAMPLE_CSV =
+  "address,amount,label\n0x1111111111111111111111111111111111111111,1250.50,Ada Okafor\n0x2222222222222222222222222222222222222222,900,Ben Mensah\n0x3333333333333333333333333333333333333333,640,Cleo Park";
+const RECIPIENT = "0x5e19a3b0c2d14f7e8a9b6c1d2e3f40a5b6c7c044";
+
+const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+
+function Note({ children }: { children: ReactNode }) {
+  return children ? <p className="status ok">{children}</p> : null;
+}
+
+function Err({ check }: { check: { ok: true } | { ok: false; error: string } }) {
+  return check.ok ? null : <p className="err">{check.error}</p>;
+}
+
+export function SampleApp({ tab, goTab, goLive }: { tab: Tab; goTab: (t: Tab) => void; goLive: () => void }) {
+  const [priv, setPriv] = useState(4_280_000_000n);
+  const [wallet, setWallet] = useState(1_250_000_000n);
+  const [vault, setVault] = useState(0n);
+  const [shown, setShown] = useState(false);
+
+  const common = { priv, setPriv, wallet, setWallet, vault, setVault, shown, setShown };
+
+  return (
+    <>
+      {tab === "balance" && <SampleHome {...common} goTab={goTab} />}
+      {tab === "send" && <SampleSend {...common} />}
+      {tab === "payroll" && <SamplePayroll {...common} />}
+      {tab === "claims" && <SampleClaims {...common} />}
+      {tab === "prove" && <SampleProve {...common} />}
+      <p className="foot-note">
+        This is a sample.{" "}
+        <button type="button" className="lnk" onClick={goLive}>
+          Switch to Live
+        </button>{" "}
+        for real encrypted transactions on BNB Chain testnet.
+      </p>
+    </>
+  );
+}
+
+type S = {
+  priv: bigint;
+  setPriv: (v: bigint) => void;
+  wallet: bigint;
+  setWallet: (v: bigint) => void;
+  vault: bigint;
+  setVault: (v: bigint) => void;
+  shown: boolean;
+  setShown: (v: boolean) => void;
+};
+
+function SampleHome({ priv, setPriv, wallet, setWallet, shown, setShown, goTab }: S & { goTab: (t: Tab) => void }) {
+  const [sheet, setSheet] = useState<"mint" | "shield" | "unshield" | null>(null);
+  const [amount, setAmount] = useState("100");
+  const [note, setNote] = useState<string | null>(null);
+  const amt = parseUsdcAmount(amount);
+  const open = (k: "mint" | "shield" | "unshield", def: string) => {
+    setAmount(def);
+    setNote(null);
+    setSheet(k);
+  };
+  const close = () => setSheet(null);
+
+  const act = () => {
+    if (!amt.ok) return;
+    const v = amt.value;
+    if (sheet === "mint") {
+      setWallet(wallet + v);
+      setNote(`Sample: ${fromBaseUnits(v)} test USDC added to your wallet.`);
+    } else if (sheet === "shield") {
+      if (v > wallet) return setNote("Sample: that's more than your wallet holds.");
+      setWallet(wallet - v);
+      setPriv(priv + v);
+      setNote(`Sample: ${fromBaseUnits(v)} is now private. On-chain, this deposit amount is public.`);
+    } else if (sheet === "unshield") {
+      if (v > priv) return setNote("Sample: that's more than your private balance.");
+      setPriv(priv - v);
+      setWallet(wallet + v);
+      setNote(`Sample: cashed out ${fromBaseUnits(v)}. On-chain, the cash-out amount is public.`);
+    }
+  };
+
+  const titles = { mint: "Get test USDC", shield: "Add funds", unshield: "Cash out" } as const;
+  const buttons = { mint: "Get test USDC", shield: "Add privately", unshield: "Cash out" } as const;
+  const hints = {
+    mint: "Free test USDC. It lands in your wallet, where anyone can see it.",
+    shield: "Move USDC from your wallet into your private balance. This step is public, like any deposit. After that, amounts are hidden.",
+    unshield: "Move money from your private balance back to your wallet as USDC. The amount you cash out is public.",
+  } as const;
+
+  return (
+    <>
+      <section className="card bal" aria-label="Balances">
+        <div>
+          <div className="top">
+            <span className="lbl">Private balance</span>
+            <span className="chip">
+              <I n="lock" />
+              Only you
+            </span>
+          </div>
+          <div className="num">
+            {shown ? (
+              <>
+                {fromBaseUnits(priv)}
+                <small>cUSDC</small>
+              </>
+            ) : (
+              <Dots />
+            )}
+          </div>
+          <div>
+            <button type="button" className="txt" onClick={() => setShown(!shown)}>
+              <I n="eye" />
+              {shown ? "Hide again" : "Reveal"}
+            </button>
+          </div>
+          <p className="note">Stored on-chain encrypted. In Live mode, revealing asks your wallet to sign once.</p>
+        </div>
+        <div>
+          <div className="top">
+            <span className="lbl">In your wallet</span>
+            <span className="chip pub">Public</span>
+          </div>
+          <div className="num">
+            {fromBaseUnits(wallet)}
+            <small>USDC</small>
+          </div>
+          <p className="note">Anyone can see this on the explorer. Add it to your private balance to hide it.</p>
+        </div>
+      </section>
+
+      <div className="acts">
+        <button type="button" className="act" onClick={() => open("mint", "100")}>
+          <span className="ic">
+            <I n="mint" />
+          </span>
+          <b>Get test USDC</b>
+          <span>Free test money, straight to your wallet.</span>
+        </button>
+        <button type="button" className="act" onClick={() => open("shield", "500")}>
+          <span className="ic">
+            <I n="add" />
+          </span>
+          <b>Add</b>
+          <span>Move USDC from your wallet into your private balance.</span>
+        </button>
+        <button type="button" className="act" onClick={() => goTab("send")}>
+          <span className="ic">
+            <I n="send" />
+          </span>
+          <b>Send</b>
+          <span>Pay any wallet. The amount stays hidden.</span>
+        </button>
+        <button type="button" className="act" onClick={() => open("unshield", "200")}>
+          <span className="ic">
+            <I n="out" />
+          </span>
+          <b>Cash out</b>
+          <span>Move money back to your wallet as USDC.</span>
+        </button>
+      </div>
+
+      {sheet && (
+        <Sheet title={titles[sheet]} onClose={close}>
+          <p className="hint">{hints[sheet]}</p>
+          <AmountField id="s-amt" label="Amount" value={amount} onChange={setAmount} token={sheet === "unshield" ? "cUSDC" : "USDC"}>
+            <p className="hint">
+              {sheet === "unshield"
+                ? `Private balance: ${shown ? fromBaseUnits(priv) : "hidden"}`
+                : `In your wallet: ${fromBaseUnits(wallet)} USDC`}
+            </p>
+            <Err check={amt} />
+          </AmountField>
+          <button className="btn primary" disabled={!amt.ok} onClick={act}>
+            {buttons[sheet]}
+          </button>
+          <Note>{note}</Note>
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+function SampleSend({ priv, setPriv, shown }: S) {
+  const [to, setTo] = useState(RECIPIENT);
+  const [amount, setAmount] = useState("120");
+  const [note, setNote] = useState<string | null>(null);
+  const amt = parseUsdcAmount(amount);
+  const okTo = /^0x[0-9a-fA-F]{40}$/.test(to);
+  return (
+    <div className="two">
+      <section className="card fcard">
+        <div className="f">
+          <label className="lbl" htmlFor="s-to">
+            To
+          </label>
+          <input id="s-to" autoComplete="off" spellCheck={false} value={to} onChange={(e) => setTo(e.target.value.trim())} />
+          {to !== "" && !okTo && <p className="err">That isn't a wallet address. It starts with 0x and has 42 characters.</p>}
+        </div>
+        <AmountField id="s-send" label="Amount" value={amount} onChange={setAmount} token="cUSDC">
+          <p className="hint">Private balance: {shown ? `${fromBaseUnits(priv)} cUSDC` : "hidden"}</p>
+          <Err check={amt} />
+        </AmountField>
+      </section>
+      <aside className="card sum">
+        <h3>Before you send</h3>
+        <div className="pv">
+          <div>
+            <span>You send</span>
+            <b>{amt.ok ? `${fromBaseUnits(amt.value)} cUSDC` : "—"}</b>
+          </div>
+          <div>
+            <span>To</span>
+            <span className="mono">{okTo ? short(to) : "—"}</span>
+          </div>
+          <div>
+            <span>The explorer shows</span>
+            <span>Who and when, not how much</span>
+          </div>
+        </div>
+        <button
+          className="btn primary"
+          disabled={!okTo || !amt.ok}
+          onClick={() => {
+            if (!amt.ok) return;
+            if (amt.value > priv)
+              return setNote("Sample: that's more than your private balance. On-chain, the send would go through but move 0.");
+            setPriv(priv - amt.value);
+            setNote(`Sample: sent ${fromBaseUnits(amt.value)} privately. The explorer would show the two wallets and no amount.`);
+          }}
+        >
+          Send privately
+        </button>
+        <Note>{note}</Note>
+      </aside>
+    </div>
+  );
+}
+
+function SampleVault({ priv, setPriv, vault, setVault, shown, intro, def }: S & { intro: string; def: string }) {
+  const [amount, setAmount] = useState(def);
+  const [note, setNote] = useState<string | null>(null);
+  const amt = parseUsdcAmount(amount);
+  return (
+    <section className="card fcard">
+      <h3 className="ct">
+        <span className="n">1</span>Put money in the vault
+      </h3>
+      <p className="hint">{intro}</p>
+      <div className="vrow">
+        <span className="lbl">In the vault</span>
+        <span className="vnum">{shown ? `${fromBaseUnits(vault)} cUSDC` : "••••••"}</span>
+      </div>
+      <AmountField id="s-fund" label="Move in from your private balance" value={amount} onChange={setAmount} token="cUSDC">
+        <Err check={amt} />
+      </AmountField>
+      <button
+        className="btn"
+        disabled={!amt.ok}
+        onClick={() => {
+          if (!amt.ok) return;
+          if (amt.value > priv) return setNote("Sample: that's more than your private balance. On-chain, the token would move 0.");
+          setPriv(priv - amt.value);
+          setVault(vault + amt.value);
+          setNote(`Sample: moved ${fromBaseUnits(amt.value)} into the vault.`);
+        }}
+      >
+        Move into vault
+      </button>
+      <Note>{note}</Note>
+    </section>
+  );
+}
+
+function SamplePayroll(s: S) {
+  const [csv, setCsv] = useState(SAMPLE_CSV);
+  const [paid, setPaid] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const parsed = useMemo(() => parsePayrollCsv(csv), [csv]);
+  const total = parsed.lines.reduce((t, l) => t + toBaseUnits(l.amount), 0n);
+  const n = parsed.lines.length;
+  return (
+    <div className="two">
+      <div className="stack">
+        <SampleVault {...s} def="3000" intro="Payroll is paid from your vault. Fill it once, then pay the whole team from it." />
+        <section className="card fcard">
+          <h3 className="ct">
+            <span className="n">2</span>Your team
+          </h3>
+          <div className="f">
+            <label className="lbl" htmlFor="s-csv">
+              Paste a list: wallet, amount, name
+            </label>
+            <textarea id="s-csv" rows={5} value={csv} onChange={(e) => { setCsv(e.target.value); setPaid(false); }} spellCheck={false} />
+            <p className="hint">One person per line, up to 20. The list stays in this browser.</p>
+            {parsed.errors.map((e) => (
+              <p key={e} className="err">
+                {e}
+              </p>
+            ))}
+          </div>
+          {n > 0 && parsed.errors.length === 0 && (
+            <div className="list team">
+              {parsed.lines.map((l, i) => (
+                <div className="it" key={`${l.address}-${i}`}>
+                  <span className="av">{initials(l.label || "#")}</span>
+                  <div>
+                    <b>{l.label || `Person ${i + 1}`}</b>
+                    <small className="mono">{short(l.address)}</small>
+                  </div>
+                  <span className="amt">{fromBaseUnits(toBaseUnits(l.amount))}</span>
+                  <span className={`stt${paid ? " done" : ""}`}>{paid ? "Paid" : "Ready"}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+      <aside className="card sum">
+        <h3>This run</h3>
+        <div className="num sm">
+          {parsed.errors.length === 0 ? fromBaseUnits(total) : "—"}
+          <small>cUSDC</small>
+        </div>
+        <div className="pv">
+          <div>
+            <span>Comes out of</span>
+            <span>Your vault</span>
+          </div>
+          <div>
+            <span>The public sees</span>
+            <span>{n} payments, no amounts</span>
+          </div>
+          <div>
+            <span>Each person sees</span>
+            <span>Only their own pay</span>
+          </div>
+        </div>
+        <p className="st">If the vault can't cover someone, they get 0, never part.</p>
+        <button
+          className="btn primary"
+          disabled={parsed.errors.length > 0 || n === 0}
+          onClick={() => {
+            if (total > s.vault) {
+              setNote(`Sample: the vault holds ${fromBaseUnits(s.vault)}, less than ${fromBaseUnits(total)}. Move money in first (step 1). On-chain, uncovered people would get 0.`);
+              return;
+            }
+            s.setVault(s.vault - total);
+            setPaid(true);
+            setNote(`Sample: paid ${n} people. Each can open only their own amount.`);
+          }}
+        >
+          Pay {n} {n === 1 ? "person" : "people"}
+        </button>
+        <Note>{note}</Note>
+      </aside>
+    </div>
+  );
+}
+
+function SampleClaims({ priv, setPriv }: S) {
+  const [amount, setAmount] = useState("75");
+  const [who, setWho] = useState<"anyone" | "one">("anyone");
+  const [days, setDays] = useState("7");
+  const [link, setLink] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const amt = parseUsdcAmount(amount);
+  return (
+    <div className="two">
+      <section className="card fcard">
+        <AmountField id="s-claim" label="Amount" value={amount} onChange={setAmount} token="cUSDC">
+          <p className="hint">Comes from your private balance.</p>
+          <Err check={amt} />
+        </AmountField>
+        <div className="f">
+          <span className="lbl">Who can claim it</span>
+          <Choice
+            label="Who can claim it"
+            value={who}
+            onChange={setWho}
+            options={[
+              { v: "anyone", label: "Anyone with the link" },
+              { v: "one", label: "One wallet only" },
+            ]}
+          />
+        </div>
+        <div className="f">
+          <span className="lbl">Expires after</span>
+          <Choice
+            label="Expires after"
+            value={days}
+            onChange={setDays}
+            options={[
+              { v: "1", label: "1 day" },
+              { v: "7", label: "7 days" },
+              { v: "30", label: "30 days" },
+            ]}
+          />
+        </div>
+      </section>
+      <aside className="card sum">
+        <h3>Before you create</h3>
+        <div className="pv">
+          <div>
+            <span>Amount</span>
+            <b>{amt.ok ? `${fromBaseUnits(amt.value)} cUSDC` : "—"}</b>
+          </div>
+          <div>
+            <span>Who can claim</span>
+            <span>{who === "anyone" ? "Anyone with the link" : "One wallet"}</span>
+          </div>
+          <div>
+            <span>Expires in</span>
+            <span>{days} {days === "1" ? "day" : "days"}</span>
+          </div>
+          <div>
+            <span>The explorer shows</span>
+            <span>A link exists, not the amount</span>
+          </div>
+        </div>
+        <button
+          className="btn primary"
+          disabled={!amt.ok}
+          onClick={() => {
+            if (!amt.ok) return;
+            if (amt.value > priv) return setNote("Sample: that's more than your private balance. On-chain, the link would hold 0.");
+            setPriv(priv - amt.value);
+            setLink(`${window.location.origin}${window.location.pathname}#/claim?secret=sample&key=sample`);
+            setNote(`Sample: ${fromBaseUnits(amt.value)} is waiting behind a link for ${days} ${days === "1" ? "day" : "days"}.`);
+          }}
+        >
+          Create link
+        </button>
+        <Note>{note}</Note>
+        {link && (
+          <div className="linkbox">
+            <span className="lbl">Sample link (not real)</span>
+            <input readOnly value={link} aria-label="Sample claim link" onFocus={(e) => e.target.select()} />
+            <p className="hint">In Live mode, anyone with the link can claim it. Treat it like cash.</p>
+          </div>
+        )}
+      </aside>
+    </div>
+  );
+}
+
+function SampleProve(s: S) {
+  const [threshold, setThreshold] = useState("1000");
+  const [lock, setLock] = useState("24");
+  const [answer, setAnswer] = useState<boolean | null>(null);
+  const amt = parseUsdcAmount(threshold);
+  return (
+    <div className="two">
+      <div className="stack">
+        <SampleVault {...s} def="1500" intro="The proof checks your vault balance. Put in at least the amount you want to prove." />
+        <section className="card fcard">
+          <h3 className="ct">
+            <span className="n">2</span>Make the proof
+          </h3>
+          <AmountField id="s-th" label="At least this much" value={threshold} onChange={(v) => { setThreshold(v); setAnswer(null); }} token="cUSDC">
+            <p className="hint">This number is public. Your balance is not.</p>
+            <Err check={amt} />
+          </AmountField>
+          <div className="f">
+            <span className="lbl">Lock my vault money for</span>
+            <Choice
+              label="Lock my vault money for"
+              value={lock}
+              onChange={setLock}
+              options={[
+                { v: "24", label: "1 day" },
+                { v: "72", label: "3 days" },
+                { v: "168", label: "7 days" },
+              ]}
+            />
+            <p className="hint">Your vault money can't move until then, so the answer stays true.</p>
+          </div>
+        </section>
+      </div>
+      <aside className="card sum">
+        <h3>What they'll see</h3>
+        <div className="res">
+          <span className="lbl">Holds at least {amt.ok ? fromBaseUnits(amt.value) : "—"} cUSDC?</span>
+          <span className={`serif${answer === null ? "" : answer ? " yes" : " no"}`}>
+            {answer === null ? "—" : answer ? "Yes" : "No"}
+          </span>
+          <span className="hint">{answer === null ? "Create the proof to see the answer." : "Sample: they would see only this answer."}</span>
+        </div>
+        <button className="btn primary" disabled={!amt.ok} onClick={() => amt.ok && setAnswer(s.vault >= amt.value)}>
+          Create proof
+        </button>
+        <More>In Live mode the check runs on encrypted data and only one yes/no is ever made public.</More>
+      </aside>
+    </div>
+  );
+}

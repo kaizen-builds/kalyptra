@@ -34,7 +34,7 @@ testnet run, not re-checked since), or **unverified**.
 - Testnet only, unaudited, mock tokens.
 - Vault withdraw and claim refund exist in the contract but have no button
   in the app.
-- Pressing "Run payroll" twice pays twice (a new run id per click).
+- Pressing "Pay N people" twice pays twice (a new run id per click).
 - The payroll cap of 20 people per run has not been measured against
   Zama's per-transaction compute limit; the recorded run paid 2.
 

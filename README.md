@@ -83,7 +83,7 @@ testnet and verified by decryption. Full record in
    people per run. Salaries encrypted in-browser; CSV never uploads.
    Underfunded lines pay exactly zero, never a partial salary. Run ids are
    single-use on-chain, but the app creates a new id on every click, so
-   pressing "Run payroll" twice pays twice: run it once.
+   pressing "Pay N people" twice pays twice: press it once.
 4. **Expiring claim links** — escrow behind a secret in the link fragment;
    redemption is bound to the claimant (address and/or ephemeral signature)
    so a mempool copy is useless. Funder refunds after expiry.

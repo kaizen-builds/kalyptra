@@ -46,6 +46,7 @@ import {
   toBaseUnits,
 } from "../lib/csv";
 import { confirmTx, describeError } from "../lib/tx";
+import { AmountField, Choice, Dots, I, More, Sheet, initials } from "./ui";
 
 export type Tab = "balance" | "send" | "payroll" | "claims" | "prove";
 
@@ -56,7 +57,7 @@ function short(addr: string): string {
 function TxLink({ hash }: { hash: string }) {
   return (
     <a href={`${EXPLORER}/tx/${hash}`} target="_blank" rel="noreferrer">
-      view tx {hash.slice(0, 10)}…
+      View on BscScan
     </a>
   );
 }
@@ -83,13 +84,19 @@ function useAction() {
 
 /** Inline validation message under an input; renders nothing when valid. */
 function FieldError({ check }: { check: { ok: true } | { ok: false; error: string } }) {
-  return check.ok ? null : <p className="status err">{check.error}</p>;
+  return check.ok ? null : <p className="err">{check.error}</p>;
 }
 
+/** Status for one action, shown right under its button. */
 function ActionStatus({ a }: { a: ReturnType<typeof useAction> }) {
   return (
     <>
-      {a.pending && <p className="status">{a.pending}</p>}
+      {a.pending && (
+        <p className="status" role="status">
+          <span className="spin" aria-hidden="true" />
+          {a.pending}
+        </p>
+      )}
       {a.note && <p className="status ok">{a.note}</p>}
       {a.error && (
         <p className="status err" role="alert">
@@ -103,13 +110,13 @@ function ActionStatus({ a }: { a: ReturnType<typeof useAction> }) {
 function VaultGate({ children }: { children: ReactNode }) {
   if (!VAULT_ADDRESS) {
     return (
-      <div className="panel-note">
-        <strong>KalyptraVault is not deployed to BSC testnet yet.</strong> The contract is
-        written and unit-tested in <code>contracts/</code> (18 cleartext-FHEVM tests). Deploy it
-        with <code>npm run deploy:bsc-testnet</code>, set{" "}
-        <code>VITE_KALYPTRA_VAULT_ADDRESS</code>, and this panel goes live. Nothing here is
-        simulated in live mode.
-      </div>
+      <section className="card pad">
+        <h3 className="ct">Not available yet</h3>
+        <p className="hint">
+          This needs the KalyptraVault contract, which is not deployed on BNB Chain testnet in
+          this build. Nothing on this page is simulated in Live mode.
+        </p>
+      </section>
     );
   }
   return <>{children}</>;
@@ -117,7 +124,7 @@ function VaultGate({ children }: { children: ReactNode }) {
 
 // ---------------------------------------------------------------------------
 
-export function LiveApp({ tab }: { tab: Tab }) {
+export function LiveApp({ tab, goTab, goSample }: { tab: Tab; goTab: (t: Tab) => void; goSample: () => void }) {
   const { address, chainId, isConnected } = useConnection();
   const { connect, isPending: connecting, error: connectError } = useConnect();
   const { disconnect } = useDisconnect();
@@ -125,50 +132,68 @@ export function LiveApp({ tab }: { tab: Tab }) {
 
   if (!isConnected || !address) {
     return (
-      <div className="panel-note">
+      <section className="card gate">
+        <span className="gic">
+          <I n="lock" />
+        </span>
+        <h2>Connect your wallet</h2>
         <p>
-          Live mode uses real transactions on BNB Smart Chain testnet (97) and Zama's official
-          cUSDC wrapper. You need a browser wallet (MetaMask, Rabby, OKX…) and a little free
-          test BNB for gas from the{" "}
-          <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noreferrer">
-            BNB testnet faucet
-          </a>
-          . Test USDC is free: mint it on the Balance page once connected.
+          Live mode makes real transactions on BNB Chain testnet. Everything is free test money.
         </p>
+        <ol className="how">
+          <li>Use a browser wallet like MetaMask, Rabby or OKX.</li>
+          <li>
+            Get free test BNB for fees from the{" "}
+            <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noreferrer">
+              BNB testnet faucet
+            </a>
+            .
+          </li>
+          <li>Then get free test USDC on the Home page.</li>
+        </ol>
         <button className="btn primary" disabled={connecting} onClick={() => connect({ connector: injected() })}>
           {connecting ? "Connecting…" : "Connect wallet"}
         </button>
         {connectError && (
           <p className="status err" role="alert">
             {/provider not found/i.test(connectError.message)
-              ? "No browser wallet found. Install one (or open this page in your wallet's browser), or try the Sample mode."
+              ? "No browser wallet found. Install one, or open this page in your wallet's browser."
               : connectError.message}
           </p>
         )}
-      </div>
+        <p className="hint">
+          No wallet?{" "}
+          <button type="button" className="lnk" onClick={goSample}>
+            Try the sample
+          </button>{" "}
+          first. Nothing there touches the chain.
+        </p>
+      </section>
     );
   }
   if (chainId !== CHAIN.id) {
     return (
-      <div className="panel-note">
-        <p>Connected as {short(address)}, but on the wrong network. Kalyptra runs on BSC testnet (97).</p>
+      <section className="card gate">
+        <h2>Wrong network</h2>
+        <p>Your wallet ({short(address)}) is on another network. Kalyptra runs on BNB Chain testnet.</p>
         <button className="btn primary" onClick={() => switchChain({ chainId: CHAIN.id })}>
-          Switch to BSC testnet
+          Switch to BNB Chain testnet
         </button>
-      </div>
+      </section>
     );
   }
 
   return (
     <>
-      <div className="wallet-bar">
+      <div className="acct-line">
+        <i />
         <span className="mono">{short(address)}</span>
-        <span className="tag">BSC testnet · 97</span>
-        <button className="btn ghost" onClick={() => disconnect()}>
+        <span>BNB Chain testnet</span>
+        <button type="button" className="lnk" onClick={() => disconnect()}>
           Disconnect
         </button>
       </div>
-      {tab === "balance" && <BalancePanel account={address} />}
+      {tab === "balance" && <BalancePanel account={address} goTab={goTab} />}
       {tab === "send" && <SendPanel account={address} />}
       {tab === "payroll" && (
         <VaultGate>
@@ -189,11 +214,19 @@ export function LiveApp({ tab }: { tab: Tab }) {
   );
 }
 
-// ------------------------------------------------------------------ balance
+// --------------------------------------------------------------------- home
 
-function BalancePanel({ account }: { account: Address }) {
-  const a = useAction();
-  const [amount, setAmount] = useState("100");
+type HomeSheet = "mint" | "shield" | "unshield" | null;
+
+function BalancePanel({ account, goTab }: { account: Address; goTab: (t: Tab) => void }) {
+  const revealA = useAction();
+  const mintA = useAction();
+  const shieldA = useAction();
+  const unshieldA = useAction();
+  const [sheet, setSheet] = useState<HomeSheet>(null);
+  const [mintAmount, setMintAmount] = useState("100");
+  const [shieldAmount, setShieldAmount] = useState("100");
+  const [unshieldAmount, setUnshieldAmount] = useState("50");
   const { writeContractAsync } = useWriteContract();
   const publicClient = usePublicClient();
 
@@ -213,118 +246,217 @@ function BalancePanel({ account }: { account: Address }) {
   const shield = useShield({ address: CUSDC_MOCK });
   const unshield = useUnshield(CUSDC_MOCK);
 
-  const amt = parseUsdcAmount(amount);
-  const parsed = () => requireAmount(amt);
+  const mintAmt = parseUsdcAmount(mintAmount);
+  const shieldAmt = parseUsdcAmount(shieldAmount);
+  const unshieldAmt = parseUsdcAmount(unshieldAmount);
+  const busy = (k: Exclude<HomeSheet, null>) =>
+    ({ mint: mintA, shield: shieldA, unshield: unshieldA })[k].pending;
+
+  const privateText =
+    balance.data !== undefined ? fromBaseUnits(balance.data) : null;
 
   return (
-    <div>
-      <div className="balance-grid">
-        <div className="balance-card">
-          <span className="label">Public USDC (USDCMock)</span>
-          <strong>{publicBalance !== undefined ? fromBaseUnits(publicBalance) : "—"}</strong>
-          <span className="hint">Visible to everyone. Entry and exit amounts are always public.</span>
-        </div>
-        <div className="balance-card veiled">
-          <span className="label">Encrypted cUSDC</span>
-          {permit.data ? (
-            <strong>
-              {balance.data !== undefined
-                ? fromBaseUnits(balance.data)
-                : balance.isError
-                  ? "decrypt failed"
-                  : "decrypting…"}
-            </strong>
-          ) : (
-            <>
-              <strong className="cipher">••••••</strong>
+    <>
+      <section className="card bal" aria-label="Balances">
+        <div>
+          <div className="top">
+            <span className="lbl">Private balance</span>
+            <span className="chip">
+              <I n="lock" />
+              Only you
+            </span>
+          </div>
+          <div className="num">
+            {permit.data ? (
+              privateText !== null ? (
+                <>
+                  {privateText}
+                  <small>cUSDC</small>
+                </>
+              ) : (
+                <span className="num-msg">{balance.isError ? "Couldn't decrypt. Try again later." : "Decrypting…"}</span>
+              )
+            ) : (
+              <Dots />
+            )}
+          </div>
+          {!permit.data && (
+            <div>
               <button
-                className="btn"
-                disabled={grantPermit.isPending}
+                type="button"
+                className="txt"
+                disabled={grantPermit.isPending || !!revealA.pending}
                 onClick={() =>
-                  a.run("Sign the decryption permit in your wallet…", async () => {
+                  revealA.run("Sign once in your wallet to reveal it…", async () => {
                     await grantPermit.mutateAsync(
                       VAULT_ADDRESS ? [CUSDC_MOCK, VAULT_ADDRESS] : [CUSDC_MOCK],
                     );
                     await permit.refetch();
-                    return "Permit granted — only your wallet can decrypt this balance.";
+                    return "Revealed on this device only. Nobody else can read it.";
                   })
                 }
               >
-                Reveal my balance
+                <I n="eye" />
+                Reveal
               </button>
-            </>
+            </div>
           )}
-          <span className="hint">On-chain this is a ciphertext handle. Only you can decrypt it.</span>
+          <ActionStatus a={revealA} />
+          <p className="note">Stored on-chain encrypted. Revealing asks your wallet to sign once.</p>
         </div>
-      </div>
+        <div>
+          <div className="top">
+            <span className="lbl">In your wallet</span>
+            <span className="chip pub">Public</span>
+          </div>
+          <div className="num">
+            {publicBalance !== undefined ? fromBaseUnits(publicBalance) : "—"}
+            <small>USDC</small>
+          </div>
+          <p className="note">Anyone can see this on the explorer. Add it to your private balance to hide it.</p>
+        </div>
+      </section>
 
-      <label className="field">
-        Amount (USDC)
-        <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-      </label>
-      <FieldError check={amt} />
-      <div className="row">
-        <button
-          className="btn"
-          disabled={!!a.pending || !amt.ok}
-          onClick={() =>
-            a.run("Minting test USDC…", async () => {
-              const hash = await writeContractAsync({
-                address: USDC_MOCK,
-                abi: USDC_MOCK_ABI,
-                functionName: "mint",
-                args: [account, parsed()],
-              });
-              await confirmTx(publicClient, hash);
-              await refetchPublic();
-              return (
-                <>
-                  Minted test USDC. <TxLink hash={hash} />
-                </>
-              );
-            })
-          }
-        >
-          1 · Mint test USDC
+      <div className="acts">
+        <button type="button" className="act" onClick={() => setSheet("mint")}>
+          <span className="ic">
+            <I n="mint" />
+          </span>
+          <b>Get test USDC</b>
+          <span>{busy("mint") ?? "Free test money, straight to your wallet."}</span>
         </button>
-        <button
-          className="btn primary"
-          disabled={!!a.pending || !amt.ok}
-          onClick={() =>
-            a.run("Shielding (approve + wrap)…", async () => {
-              const res = await shield.mutateAsync({ amount: parsed(), approvalStrategy: "exact" });
-              await refetchPublic();
-              return (
-                <>
-                  Shielded — the amount is now encrypted. {res.txHash && <TxLink hash={res.txHash} />}
-                </>
-              );
-            })
-          }
-        >
-          2 · Shield
+        <button type="button" className="act" onClick={() => setSheet("shield")}>
+          <span className="ic">
+            <I n="add" />
+          </span>
+          <b>Add</b>
+          <span>{busy("shield") ?? "Move USDC from your wallet into your private balance."}</span>
         </button>
-        <button
-          className="btn"
-          disabled={!!a.pending || !amt.ok}
-          onClick={() =>
-            a.run("Unshielding (unwrap + public decrypt + finalize)…", async () => {
-              const res = await unshield.mutateAsync({ amount: parsed() });
-              await refetchPublic();
-              return (
-                <>
-                  Unshielded back to public USDC. The exit amount becomes public.{" "}
-                  {res.txHash && <TxLink hash={res.txHash} />}
-                </>
-              );
-            })
-          }
-        >
-          Unshield
+        <button type="button" className="act" onClick={() => goTab("send")}>
+          <span className="ic">
+            <I n="send" />
+          </span>
+          <b>Send</b>
+          <span>Pay any wallet. The amount stays hidden.</span>
+        </button>
+        <button type="button" className="act" onClick={() => setSheet("unshield")}>
+          <span className="ic">
+            <I n="out" />
+          </span>
+          <b>Cash out</b>
+          <span>{busy("unshield") ?? "Move money back to your wallet as USDC."}</span>
         </button>
       </div>
-      <ActionStatus a={a} />
-    </div>
+      <p className="foot-note">New here? Get test USDC first, then Add it to your private balance.</p>
+
+      {sheet === "mint" && (
+        <Sheet title="Get test USDC" onClose={() => setSheet(null)}>
+          <p className="hint">
+            Free test USDC on BNB Chain testnet. It lands in your wallet, where anyone can see it.
+          </p>
+          <AmountField id="mint-amt" label="Amount" value={mintAmount} onChange={setMintAmount} token="USDC">
+            <FieldError check={mintAmt} />
+          </AmountField>
+          <button
+            className="btn primary"
+            disabled={!!mintA.pending || !mintAmt.ok}
+            onClick={() =>
+              mintA.run("Confirm in your wallet…", async () => {
+                const hash = await writeContractAsync({
+                  address: USDC_MOCK,
+                  abi: USDC_MOCK_ABI,
+                  functionName: "mint",
+                  args: [account, requireAmount(mintAmt)],
+                });
+                await confirmTx(publicClient, hash);
+                await refetchPublic();
+                return (
+                  <>
+                    Done. The test USDC is in your wallet. <TxLink hash={hash} />
+                  </>
+                );
+              })
+            }
+          >
+            Get test USDC
+          </button>
+          <ActionStatus a={mintA} />
+        </Sheet>
+      )}
+
+      {sheet === "shield" && (
+        <Sheet title="Add funds" onClose={() => setSheet(null)}>
+          <p className="hint">
+            Move USDC from your wallet into your private balance. This step is public, like any
+            deposit. After that, amounts are hidden.
+          </p>
+          <AmountField id="shield-amt" label="Amount" value={shieldAmount} onChange={setShieldAmount} token="USDC">
+            <p className="hint">
+              In your wallet: {publicBalance !== undefined ? fromBaseUnits(publicBalance) : "—"} USDC
+            </p>
+            <FieldError check={shieldAmt} />
+          </AmountField>
+          <button
+            className="btn primary"
+            disabled={!!shieldA.pending || !shieldAmt.ok}
+            onClick={() =>
+              shieldA.run("Confirm in your wallet (approve, then add)…", async () => {
+                const res = await shield.mutateAsync({ amount: requireAmount(shieldAmt), approvalStrategy: "exact" });
+                await refetchPublic();
+                return (
+                  <>
+                    Added. That amount is now private. {res.txHash && <TxLink hash={res.txHash} />}
+                  </>
+                );
+              })
+            }
+          >
+            Add privately
+          </button>
+          <ActionStatus a={shieldA} />
+          <More>
+            Your wallet asks you to sign twice: approve the exact amount, then wrap it into
+            cUSDC, Zama's confidential USDC on BNB Chain testnet (1 cUSDC = 1 USDC).
+          </More>
+        </Sheet>
+      )}
+
+      {sheet === "unshield" && (
+        <Sheet title="Cash out" onClose={() => setSheet(null)}>
+          <p className="hint">
+            Move money from your private balance back to your wallet as USDC. The amount you cash
+            out is public.
+          </p>
+          <AmountField id="unshield-amt" label="Amount" value={unshieldAmount} onChange={setUnshieldAmount} token="cUSDC">
+            <p className="hint">Private balance: {privateText ?? "hidden"}</p>
+            <FieldError check={unshieldAmt} />
+          </AmountField>
+          <button
+            className="btn primary"
+            disabled={!!unshieldA.pending || !unshieldAmt.ok}
+            onClick={() =>
+              unshieldA.run("Cashing out. This can take a minute…", async () => {
+                const res = await unshield.mutateAsync({ amount: requireAmount(unshieldAmt) });
+                await refetchPublic();
+                return (
+                  <>
+                    Cashed out. The USDC is back in your wallet.{" "}
+                    {res.txHash && <TxLink hash={res.txHash} />}
+                  </>
+                );
+              })
+            }
+          >
+            Cash out
+          </button>
+          <ActionStatus a={unshieldA} />
+          <More>
+            Three steps run for you: unwrap the cUSDC, a public decryption of the amount by
+            Zama's network, then a final transaction that pays out the USDC.
+          </More>
+        </Sheet>
+      )}
+    </>
   );
 }
 
@@ -332,66 +464,109 @@ function BalancePanel({ account }: { account: Address }) {
 
 function SendPanel({ account }: { account: Address }) {
   const a = useAction();
+  const permitA = useAction();
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("10");
   const permit = useHasPermit({ contractAddresses: [CUSDC_MOCK] });
   const grantPermit = useGrantPermit();
+  const balance = useConfidentialBalance(
+    { address: CUSDC_MOCK, account },
+    { enabled: !!permit.data },
+  );
   const transfer = useConfidentialTransfer({ address: CUSDC_MOCK });
   const amt = parseUsdcAmount(amount);
-  void account;
+  const badTo = to !== "" && !isAddress(to);
 
   return (
-    <div>
-      <p className="lede">
-        A private send: sender, recipient and timing are public, the amount is encrypted. If your
-        encrypted balance is below the amount, the send still succeeds but moves 0 — reveal your
-        balance first so you know the full amount can move.
-      </p>
-      {!permit.data && (
+    <div className="two">
+      <section className="card fcard">
+        <div className="f">
+          <label className="lbl" htmlFor="send-to">
+            To
+          </label>
+          <input
+            id="send-to"
+            placeholder="0x… wallet address"
+            autoComplete="off"
+            spellCheck={false}
+            value={to}
+            onChange={(e) => setTo(e.target.value.trim())}
+          />
+          {badTo && <p className="err">That isn't a wallet address. It starts with 0x and has 42 characters.</p>}
+        </div>
+        <AmountField id="send-amt" label="Amount" value={amount} onChange={setAmount} token="cUSDC">
+          <p className="hint">
+            Private balance:{" "}
+            {permit.data ? (balance.data !== undefined ? `${fromBaseUnits(balance.data)} cUSDC` : "decrypting…") : "hidden"}
+          </p>
+          <FieldError check={amt} />
+        </AmountField>
+      </section>
+
+      <aside className="card sum">
+        <h3>Before you send</h3>
+        <div className="pv">
+          <div>
+            <span>You send</span>
+            <b>{amt.ok ? `${fromBaseUnits(amt.value)} cUSDC` : "—"}</b>
+          </div>
+          <div>
+            <span>To</span>
+            <span className="mono">{isAddress(to) ? short(to) : "—"}</span>
+          </div>
+          <div>
+            <span>The explorer shows</span>
+            <span>Who and when, not how much</span>
+          </div>
+        </div>
+        {!permit.data && (
+          <p className="st warn">
+            Reveal your balance first. If you send more than you have, the send goes through but
+            moves 0.{" "}
+            <button
+              type="button"
+              className="lnk"
+              disabled={grantPermit.isPending || !!permitA.pending}
+              onClick={() =>
+                permitA.run("Sign once in your wallet…", async () => {
+                  await grantPermit.mutateAsync([CUSDC_MOCK]);
+                  await permit.refetch();
+                  return "Revealed on this device only.";
+                })
+              }
+            >
+              Reveal balance
+            </button>
+          </p>
+        )}
+        <ActionStatus a={permitA} />
         <button
-          className="btn"
-          disabled={grantPermit.isPending}
+          className="btn primary"
+          disabled={!!a.pending || !isAddress(to) || !amt.ok}
           onClick={() =>
-            a.run("Sign the decryption permit…", async () => {
-              await grantPermit.mutateAsync([CUSDC_MOCK]);
-              await permit.refetch();
-              return "Permit granted.";
+            a.run("Encrypting the amount. Confirm in your wallet…", async () => {
+              const res = await transfer.mutateAsync({
+                to: to as Address,
+                amount: requireAmount(amt),
+              });
+              return (
+                <>
+                  Sent. The explorer shows who and when, never the amount.{" "}
+                  {res.txHash && <TxLink hash={res.txHash} />}
+                </>
+              );
             })
           }
         >
-          Grant decryption permit first
+          Send privately
         </button>
-      )}
-      <label className="field">
-        Recipient address
-        <input placeholder="0x…" value={to} onChange={(e) => setTo(e.target.value.trim())} />
-      </label>
-      <label className="field">
-        Amount (cUSDC)
-        <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-      </label>
-      <FieldError check={amt} />
-      <button
-        className="btn primary"
-        disabled={!!a.pending || !isAddress(to) || !amt.ok}
-        onClick={() =>
-          a.run("Encrypting amount and sending…", async () => {
-            const res = await transfer.mutateAsync({
-              to: to as Address,
-              amount: requireAmount(amt),
-            });
-            return (
-              <>
-                Sent privately. The explorer shows the parties, never the amount.{" "}
-                {res.txHash && <TxLink hash={res.txHash} />}
-              </>
-            );
-          })
-        }
-      >
-        Send privately
-      </button>
-      <ActionStatus a={a} />
+        <ActionStatus a={a} />
+        <More>
+          The amount is encrypted in your browser before it leaves, and only you and the
+          recipient can decrypt it. The token never moves part of an amount: if your balance is too
+          low, it moves 0 and the transaction still succeeds.
+        </More>
+      </aside>
     </div>
   );
 }
@@ -445,18 +620,16 @@ function useVaultFunding(account: Address) {
   return { vault, ensureOperator, encryptForVault, writeVault, isOperator };
 }
 
-function OperatorWarning() {
-  return (
-    <p className="hint warn">
-      Funding asks you to set the vault as a token <em>operator</em> for 10 minutes. ERC-7984 has
-      no per-amount allowance: an operator can move any amount until it expires. Kalyptra only
-      pulls the exact encrypted amount you approve here, and the grant expires on its own.
-    </p>
-  );
-}
+const OPERATOR_NOTE =
+  "Moving money in asks your wallet to let the vault move your cUSDC for 10 minutes. The token has no per-amount allowance, so for those 10 minutes the vault could move any amount. Kalyptra only pulls the exact encrypted amount you enter, and the permission ends on its own.";
 
-function VaultBalance({ account }: { account: Address }) {
-  const vault = VAULT_ADDRESS as Address;
+/** Step 1 of Payroll and Prove: vault balance + move money in. */
+function FundVault({ account, defaultAmount, intro }: { account: Address; defaultAmount: string; intro: string }) {
+  const a = useAction();
+  const revealA = useAction();
+  const [fundAmount, setFundAmount] = useState(defaultAmount);
+  const fundAmt = parseUsdcAmount(fundAmount);
+  const { vault, ensureOperator, encryptForVault, writeVault } = useVaultFunding(account);
   const permit = useHasPermit({ contractAddresses: [vault] });
   const grantPermit = useGrantPermit();
   const { data: handle, refetch } = useReadContract({
@@ -474,28 +647,62 @@ function VaultBalance({ account }: { account: Address }) {
   const value = handle ? decrypted.data?.[handle as Hex] : undefined;
 
   return (
-    <div className="balance-card veiled">
-      <span className="label">Encrypted vault balance</span>
-      {permit.data ? (
-        <strong>{typeof value === "bigint" ? fromBaseUnits(value) : "••••••"}</strong>
-      ) : (
-        <>
-          <strong className="cipher">••••••</strong>
+    <section className="card fcard">
+      <h3 className="ct">
+        <span className="n">1</span>Put money in the vault
+      </h3>
+      <p className="hint">{intro}</p>
+      <div className="vrow">
+        <span className="lbl">In the vault</span>
+        <span className="vnum">
+          {permit.data ? (typeof value === "bigint" ? `${fromBaseUnits(value)} cUSDC` : "0.00 cUSDC") : "••••••"}
+        </span>
+        {!permit.data && (
           <button
-            className="btn"
-            disabled={grantPermit.isPending}
-            onClick={async () => {
-              await grantPermit.mutateAsync([vault, CUSDC_MOCK]);
-              await permit.refetch();
-              await refetch();
-            }}
+            type="button"
+            className="txt"
+            disabled={grantPermit.isPending || !!revealA.pending}
+            onClick={() =>
+              revealA.run("Sign once in your wallet…", async () => {
+                await grantPermit.mutateAsync([vault, CUSDC_MOCK]);
+                await permit.refetch();
+                await refetch();
+                return null;
+              })
+            }
           >
-            Reveal vault balance
+            <I n="eye" />
+            Reveal
           </button>
-        </>
-      )}
-      <span className="hint">Funds payroll and proof-of-funds. Only you can decrypt it.</span>
-    </div>
+        )}
+      </div>
+      <ActionStatus a={revealA} />
+      <AmountField id="fund-amt" label="Move in from your private balance" value={fundAmount} onChange={setFundAmount} token="cUSDC">
+        <FieldError check={fundAmt} />
+      </AmountField>
+      <button
+        className="btn"
+        disabled={!!a.pending || !fundAmt.ok}
+        onClick={() =>
+          a.run("Confirm in your wallet (allow the vault, then move in)…", async () => {
+            const value = requireAmount(fundAmt);
+            await ensureOperator();
+            const enc = await encryptForVault(value);
+            const hash = await writeVault("deposit", [enc.handle, enc.inputProof]);
+            return (
+              <>
+                Done. Reveal the vault balance above to check the full amount arrived.{" "}
+                <TxLink hash={hash} />
+              </>
+            );
+          })
+        }
+      >
+        Move into vault
+      </button>
+      <ActionStatus a={a} />
+      <More>{OPERATOR_NOTE} If your private balance is below the amount, the token moves 0.</More>
+    </section>
   );
 }
 
@@ -508,96 +715,114 @@ const SAMPLE_CSV = `address,amount,label
 function PayrollPanel({ account }: { account: Address }) {
   const a = useAction();
   const [csv, setCsv] = useState(SAMPLE_CSV);
-  const [fundAmount, setFundAmount] = useState("3000");
-  const fundAmt = parseUsdcAmount(fundAmount);
-  const { ensureOperator, encryptForVault, writeVault } = useVaultFunding(account);
+  const { encryptForVault, writeVault } = useVaultFunding(account);
   const parsed = useMemo(() => parsePayrollCsv(csv), [csv]);
   const total = parsed.lines.reduce((sum, l) => sum + toBaseUnits(l.amount), 0n);
+  const n = parsed.lines.length;
 
   return (
-    <div>
-      <VaultBalance account={account} />
-      <p className="lede">
-        Pre-fund the vault once, then pay the whole team from it. Salaries are encrypted in your
-        browser; the chain sees who was paid and when, never how much. The CSV never leaves this
-        machine in plaintext.
-      </p>
-      <OperatorWarning />
-      <label className="field">
-        Fund vault (cUSDC)
-        <input inputMode="decimal" value={fundAmount} onChange={(e) => setFundAmount(e.target.value)} />
-      </label>
-      <FieldError check={fundAmt} />
-      <button
-        className="btn"
-        disabled={!!a.pending || !fundAmt.ok}
-        onClick={() =>
-          a.run("Setting operator (10 min) and depositing…", async () => {
-            const value = requireAmount(fundAmt);
-            await ensureOperator();
-            const enc = await encryptForVault(value);
-            const hash = await writeVault("deposit", [enc.handle, enc.inputProof]);
-            return (
-              <>
-                Vault funded. Reveal the vault balance to confirm the exact amount landed.{" "}
-                <TxLink hash={hash} />
-              </>
-            );
-          })
-        }
-      >
-        Fund vault
-      </button>
+    <div className="two">
+      <div className="stack">
+        <FundVault
+          account={account}
+          defaultAmount="3000"
+          intro="Payroll is paid from your vault. Fill it once, then pay the whole team from it."
+        />
+        <section className="card fcard">
+          <h3 className="ct">
+            <span className="n">2</span>Your team
+          </h3>
+          <div className="f">
+            <label className="lbl" htmlFor="csv">
+              Paste a list: wallet, amount, name
+            </label>
+            <textarea id="csv" rows={5} value={csv} onChange={(e) => setCsv(e.target.value)} spellCheck={false} />
+            <p className="hint">One person per line, up to 20. The list stays in this browser.</p>
+            {parsed.errors.map((e) => (
+              <p key={e} className="err">
+                {e}
+              </p>
+            ))}
+          </div>
+          {n > 0 && parsed.errors.length === 0 && (
+            <div className="list team">
+              {parsed.lines.map((l, i) => (
+                <div className="it" key={`${l.address}-${i}`}>
+                  <span className="av">{initials(l.label || "#")}</span>
+                  <div>
+                    <b>{l.label || `Person ${i + 1}`}</b>
+                    <small className="mono">{short(l.address)}</small>
+                  </div>
+                  <span className="amt">{fromBaseUnits(toBaseUnits(l.amount))}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
 
-      <label className="field">
-        Payroll CSV — address,amount[,label] · max 20 lines per run
-        <textarea rows={6} value={csv} onChange={(e) => setCsv(e.target.value)} spellCheck={false} />
-      </label>
-      {parsed.errors.map((e) => (
-        <p key={e} className="status err">
-          {e}
+      <aside className="card sum">
+        <h3>This run</h3>
+        <div className="num sm">
+          {parsed.errors.length === 0 ? fromBaseUnits(total) : "—"}
+          <small>cUSDC</small>
+        </div>
+        <div className="pv">
+          <div>
+            <span>Comes out of</span>
+            <span>Your vault</span>
+          </div>
+          <div>
+            <span>The public sees</span>
+            <span>{n} payments, no amounts</span>
+          </div>
+          <div>
+            <span>Each person sees</span>
+            <span>Only their own pay</span>
+          </div>
+        </div>
+        <p className="st">
+          Press once. Each press pays everyone again. If the vault can't cover someone, they get 0,
+          never part.
         </p>
-      ))}
-      {parsed.lines.length > 0 && parsed.errors.length === 0 && (
-        <p className="hint">
-          {parsed.lines.length} recipients · total {fromBaseUnits(total)} cUSDC (visible only to
-          you, here in the browser)
-        </p>
-      )}
-      <button
-        className="btn primary"
-        disabled={!!a.pending || parsed.errors.length > 0}
-        onClick={() =>
-          a.run("Encrypting salaries and running payroll…", async () => {
-            const encs = [];
-            for (const line of parsed.lines) {
-              encs.push(await encryptForVault(toBaseUnits(line.amount)));
-            }
-            // Single-use run id from contents + time. The contract rejects a
-            // reused id, but every click makes a new one: a second click on
-            // "Run payroll" is a second payroll.
-            const runId = keccak256(
-              toHex(`${csv}|${account}|${Date.now()}`),
-            );
-            const hash = await writeVault("runPayroll", [
-              runId,
-              parsed.lines.map((l) => l.address as Address),
-              encs.map((e) => e.handle),
-              encs.map((e) => e.inputProof),
-            ]);
-            return (
-              <>
-                Payroll run submitted. Each employee decrypts their own balance to verify; lines
-                the vault could not cover paid exactly zero, never a silent partial.{" "}
-                <TxLink hash={hash} />
-              </>
-            );
-          })
-        }
-      >
-        Run payroll
-      </button>
-      <ActionStatus a={a} />
+        <button
+          className="btn primary"
+          disabled={!!a.pending || parsed.errors.length > 0 || n === 0}
+          onClick={() =>
+            a.run("Encrypting each amount. Confirm in your wallet…", async () => {
+              const encs = [];
+              for (const line of parsed.lines) {
+                encs.push(await encryptForVault(toBaseUnits(line.amount)));
+              }
+              // Single-use run id from contents + time. The contract rejects a
+              // reused id, but every click makes a new one: a second click on
+              // "Run payroll" is a second payroll.
+              const runId = keccak256(
+                toHex(`${csv}|${account}|${Date.now()}`),
+              );
+              const hash = await writeVault("runPayroll", [
+                runId,
+                parsed.lines.map((l) => l.address as Address),
+                encs.map((e) => e.handle),
+                encs.map((e) => e.inputProof),
+              ]);
+              return (
+                <>
+                  Paid. Each person can open only their own amount. Anyone the vault couldn't
+                  cover got 0. <TxLink hash={hash} />
+                </>
+              );
+            })
+          }
+        >
+          Pay {n} {n === 1 ? "person" : "people"}
+        </button>
+        <ActionStatus a={a} />
+        <More>
+          Every amount is encrypted in your browser, one per person, before anything is sent. The
+          chain records who was paid and when, never how much.
+        </More>
+      </aside>
     </div>
   );
 }
@@ -620,14 +845,24 @@ function parseClaimFragment(): ClaimLink | null {
   return { secret: secret as Hex, ephemeralKey: key as Hex };
 }
 
+const DAY_OPTIONS = [
+  { v: "1", label: "1 day" },
+  { v: "7", label: "7 days" },
+  { v: "30", label: "30 days" },
+];
+
 function ClaimsPanel({ account }: { account: Address }) {
   const a = useAction();
+  const redeemA = useAction();
   const [amount, setAmount] = useState("25");
-  const [boundTo, setBoundTo] = useState("");
+  const [who, setWho] = useState<"anyone" | "one">("anyone");
+  const [boundInput, setBoundInput] = useState("");
+  const boundTo = who === "one" ? boundInput : "";
   const [days, setDays] = useState("7");
   const amt = parseUsdcAmount(amount);
   const ttl = parseWholeNumber(days, 1, 365, "days");
   const [link, setLink] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [incoming, setIncoming] = useState<ClaimLink | null>(null);
   const { vault, ensureOperator, encryptForVault, writeVault } = useVaultFunding(account);
 
@@ -636,126 +871,199 @@ function ClaimsPanel({ account }: { account: Address }) {
   }, []);
 
   return (
-    <div>
+    <div className="stack">
       {incoming && (
-        <div className="panel-note">
-          <p>
-            <strong>You opened a claim link.</strong> The amount is encrypted; it lands in your
-            cUSDC balance when you redeem, and only you can decrypt it afterwards.
+        <section className="card incoming">
+          <span className="gic">
+            <I n="link" />
+          </span>
+          <div>
+            <h3>Someone sent you money</h3>
+            <p className="hint">
+              Claim it to your wallet. The amount stays hidden; reveal your balance on Home
+              afterwards to see it.
+            </p>
+            <button
+              className="btn primary"
+              disabled={!!redeemA.pending}
+              onClick={() =>
+                redeemA.run("Confirm in your wallet…", async () => {
+                  const ephemeral = privateKeyToAccount(incoming.ephemeralKey);
+                  const claimId = keccak256(incoming.secret);
+                  const digest = keccak256(
+                    encodeAbiParameters(parseAbiParameters("bytes32, address, uint256, address"), [
+                      claimId,
+                      account,
+                      BigInt(CHAIN.id),
+                      vault,
+                    ]),
+                  );
+                  const signature = await ephemeral.signMessage({ message: { raw: digest } });
+                  const hash = await writeVault("claim", [incoming.secret, signature]);
+                  return (
+                    <>
+                      Claimed to {short(account)}. Reveal your balance on Home to see the amount.{" "}
+                      <TxLink hash={hash} />
+                    </>
+                  );
+                })
+              }
+            >
+              Claim to {short(account)}
+            </button>
+            <ActionStatus a={redeemA} />
+          </div>
+        </section>
+      )}
+
+      <div className="two">
+        <section className="card fcard">
+          <AmountField id="claim-amt" label="Amount" value={amount} onChange={setAmount} token="cUSDC">
+            <p className="hint">Comes from your private balance.</p>
+            <FieldError check={amt} />
+          </AmountField>
+          <div className="f">
+            <span className="lbl">Who can claim it</span>
+            <Choice
+              label="Who can claim it"
+              value={who}
+              onChange={setWho}
+              options={[
+                { v: "anyone", label: "Anyone with the link" },
+                { v: "one", label: "One wallet only" },
+              ]}
+            />
+            {who === "one" && (
+              <>
+                <input
+                  aria-label="Wallet that can claim"
+                  placeholder="0x… wallet address"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={boundInput}
+                  onChange={(e) => setBoundInput(e.target.value.trim())}
+                />
+                {boundInput !== "" && !isAddress(boundInput) && (
+                  <p className="err">That isn't a wallet address. It starts with 0x and has 42 characters.</p>
+                )}
+              </>
+            )}
+          </div>
+          <div className="f">
+            <span className="lbl">Expires after</span>
+            <Choice label="Expires after" value={days} onChange={setDays} options={DAY_OPTIONS} />
+            <FieldError check={ttl} />
+          </div>
+        </section>
+
+        <aside className="card sum">
+          <h3>Before you create</h3>
+          <div className="pv">
+            <div>
+              <span>Amount</span>
+              <b>{amt.ok ? `${fromBaseUnits(amt.value)} cUSDC` : "—"}</b>
+            </div>
+            <div>
+              <span>Who can claim</span>
+              <span>{who === "anyone" ? "Anyone with the link" : isAddress(boundInput) ? short(boundInput) : "—"}</span>
+            </div>
+            <div>
+              <span>Expires in</span>
+              <span>{days} {days === "1" ? "day" : "days"}</span>
+            </div>
+            <div>
+              <span>The explorer shows</span>
+              <span>A link exists, not the amount</span>
+            </div>
+          </div>
+          <p className="st">
+            If your private balance is below this amount, the link holds 0. Check your balance on
+            Home dropped before you share it.
           </p>
           <button
             className="btn primary"
-            disabled={!!a.pending}
+            disabled={!!a.pending || (boundTo !== "" && !isAddress(boundTo)) || (who === "one" && boundTo === "") || !amt.ok || !ttl.ok}
             onClick={() =>
-              a.run("Redeeming claim…", async () => {
-                const ephemeral = privateKeyToAccount(incoming.ephemeralKey);
-                const claimId = keccak256(incoming.secret);
-                const digest = keccak256(
-                  encodeAbiParameters(parseAbiParameters("bytes32, address, uint256, address"), [
-                    claimId,
-                    account,
-                    BigInt(CHAIN.id),
-                    vault,
-                  ]),
-                );
-                const signature = await ephemeral.signMessage({ message: { raw: digest } });
-                const hash = await writeVault("claim", [incoming.secret, signature]);
+              a.run("Confirm in your wallet (allow the vault, then create)…", async () => {
+                const value = requireAmount(amt);
+                const lifetime = requireAmount(ttl);
+                await ensureOperator();
+                const secret = keccak256(toHex(crypto.randomUUID()));
+                const claimId = keccak256(secret);
+                const ephemeralKey = generatePrivateKey();
+                const ephemeral = privateKeyToAccount(ephemeralKey);
+                const expiry = BigInt(Math.floor(Date.now() / 1000)) + lifetime * 86400n;
+                const enc = await encryptForVault(value);
+                const hash = await writeVault("createClaim", [
+                  claimId,
+                  boundTo ? (boundTo as Address) : zeroAddress,
+                  ephemeral.address,
+                  expiry,
+                  enc.handle,
+                  enc.inputProof,
+                ]);
+                const url = `${window.location.origin}${window.location.pathname}#/claim?secret=${secret}&key=${ephemeralKey}`;
+                setLink(url);
+                setCopied(false);
                 return (
                   <>
-                    Claim redeemed to {short(account)}. Reveal your balance to see the amount.{" "}
-                    <TxLink hash={hash} />
+                    Link created. Copy it below. <TxLink hash={hash} />
                   </>
                 );
               })
             }
           >
-            Redeem to {short(account)}
+            Create link
           </button>
-        </div>
-      )}
-
-      <p className="lede">
-        Escrow cUSDC behind a link that expires. The secret and a one-time signing key travel in
-        the link fragment (never sent to a server); redemption is signed for the claimant's
-        address, so anyone who copies the secret from the mempool cannot redirect the money.
-        Optionally bind the claim to one recipient address.
-      </p>
-      <OperatorWarning />
-      <label className="field">
-        Amount (cUSDC)
-        <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-      </label>
-      <FieldError check={amt} />
-      <label className="field">
-        Bind to recipient (optional, 0x…)
-        <input placeholder="leave empty for a bearer link" value={boundTo} onChange={(e) => setBoundTo(e.target.value.trim())} />
-      </label>
-      <label className="field">
-        Expires in (days)
-        <input inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} />
-      </label>
-      <FieldError check={ttl} />
-      <button
-        className="btn primary"
-        disabled={!!a.pending || (boundTo !== "" && !isAddress(boundTo)) || !amt.ok || !ttl.ok}
-        onClick={() =>
-          a.run("Setting operator (10 min) and escrowing claim…", async () => {
-            const value = requireAmount(amt);
-            const lifetime = requireAmount(ttl);
-            await ensureOperator();
-            const secret = keccak256(toHex(crypto.randomUUID()));
-            const claimId = keccak256(secret);
-            const ephemeralKey = generatePrivateKey();
-            const ephemeral = privateKeyToAccount(ephemeralKey);
-            const expiry = BigInt(Math.floor(Date.now() / 1000)) + lifetime * 86400n;
-            const enc = await encryptForVault(value);
-            const hash = await writeVault("createClaim", [
-              claimId,
-              boundTo ? (boundTo as Address) : zeroAddress,
-              ephemeral.address,
-              expiry,
-              enc.handle,
-              enc.inputProof,
-            ]);
-            const url = `${window.location.origin}${window.location.pathname}#/claim?secret=${secret}&key=${ephemeralKey}`;
-            setLink(url);
-            return (
-              <>
-                Claim created. If your balance was below this amount, the claim holds 0 and nothing
-                left your wallet: reveal your balance on the Balance page and check it dropped by
-                this amount before you share the link.{" "}
-                <TxLink hash={hash} />
-              </>
-            );
-          })
-        }
-      >
-        Create claim link
-      </button>
-      {link && (
-        <label className="field">
-          Claim link — anyone holding it can redeem (to their own address, or the bound one).
-          Treat it like cash.
-          <textarea rows={3} readOnly value={link} onFocus={(e) => e.target.select()} />
-        </label>
-      )}
-      <ActionStatus a={a} />
+          <ActionStatus a={a} />
+          {link && (
+            <div className="linkbox">
+              <span className="lbl">Your link</span>
+              <input readOnly value={link} aria-label="Claim link" onFocus={(e) => e.target.select()} />
+              <button
+                type="button"
+                className="btn"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(link);
+                    setCopied(true);
+                  } catch {
+                    setCopied(false);
+                  }
+                }}
+              >
+                {copied ? "Copied" : "Copy link"}
+              </button>
+              <p className="hint">Anyone with this link can claim it. Treat it like cash.</p>
+            </div>
+          )}
+          <More>
+            {OPERATOR_NOTE} The link carries a secret and a one-time key after the #, which
+            browsers never send to a server. Claiming is signed for the claimer's own wallet, so a
+            copied transaction can't redirect the money.
+          </More>
+        </aside>
+      </div>
     </div>
   );
 }
 
 // -------------------------------------------------------------------- prove
 
+const LOCK_OPTIONS = [
+  { v: "24", label: "1 day" },
+  { v: "72", label: "3 days" },
+  { v: "168", label: "7 days" },
+];
+
 function ProvePanel({ account }: { account: Address }) {
   const a = useAction();
   const [threshold, setThreshold] = useState("1000");
   const [lockHours, setLockHours] = useState("24");
-  const [fundAmount, setFundAmount] = useState("1500");
-  const fundAmt = parseUsdcAmount(fundAmount);
   const thresholdAmt = parseUsdcAmount(threshold);
   const lock = parseWholeNumber(lockHours, 1, 720, "hours");
   const [proofId, setProofId] = useState<string>("");
-  const { vault, ensureOperator, encryptForVault, writeVault } = useVaultFunding(account);
+  const { vault, writeVault } = useVaultFunding(account);
   const publicClient = usePublicClient();
   const decryptPublic = useDecryptPublicValues();
 
@@ -766,124 +1074,126 @@ function ProvePanel({ account }: { account: Address }) {
     args: [proofId ? BigInt(proofId) : 0n],
     query: { enabled: proofId !== "" },
   });
+  const found = !!proof && proof[0] !== zeroAddress;
+  const canReveal = proofId !== "" && !!proof && !proof[5];
+  const shownThreshold = found ? fromBaseUnits(proof[1]) : thresholdAmt.ok ? fromBaseUnits(thresholdAmt.value) : "—";
 
   return (
-    <div>
-      <VaultBalance account={account} />
-      <p className="lede">
-        Prove “my vault balance is at least X” revealing only yes or no. The comparison happens
-        under FHE; exactly one bit becomes publicly decryptable, and your funds stay locked
-        until the proof expires so the answer cannot be gamed by moving money out.
-      </p>
-      <OperatorWarning />
-      <label className="field">
-        Fund vault (cUSDC)
-        <input inputMode="decimal" value={fundAmount} onChange={(e) => setFundAmount(e.target.value)} />
-      </label>
-      <FieldError check={fundAmt} />
-      <button
-        className="btn"
-        disabled={!!a.pending || !fundAmt.ok}
-        onClick={() =>
-          a.run("Setting operator (10 min) and depositing…", async () => {
-            const value = requireAmount(fundAmt);
-            await ensureOperator();
-            const enc = await encryptForVault(value);
-            const hash = await writeVault("deposit", [enc.handle, enc.inputProof]);
-            return (
-              <>
-                Vault funded. <TxLink hash={hash} />
-              </>
-            );
-          })
-        }
-      >
-        Fund vault
-      </button>
+    <div className="two">
+      <div className="stack">
+        <FundVault
+          account={account}
+          defaultAmount="1500"
+          intro="The proof checks your vault balance. Put in at least the amount you want to prove."
+        />
+        <section className="card fcard">
+          <h3 className="ct">
+            <span className="n">2</span>Make the proof
+          </h3>
+          <AmountField id="th-amt" label="At least this much" value={threshold} onChange={setThreshold} token="cUSDC">
+            <p className="hint">This number is public. Your balance is not.</p>
+            <FieldError check={thresholdAmt} />
+          </AmountField>
+          <div className="f">
+            <span className="lbl">Lock my vault money for</span>
+            <Choice label="Lock my vault money for" value={lockHours} onChange={setLockHours} options={LOCK_OPTIONS} />
+            <p className="hint">Your vault money can't move until then, so the answer stays true.</p>
+            <FieldError check={lock} />
+          </div>
+        </section>
+      </div>
 
-      <label className="field">
-        Threshold to prove (cUSDC, public)
-        <input inputMode="decimal" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
-      </label>
-      <FieldError check={thresholdAmt} />
-      <label className="field">
-        Lock funds for (hours, 1–720)
-        <input inputMode="numeric" value={lockHours} onChange={(e) => setLockHours(e.target.value)} />
-      </label>
-      <FieldError check={lock} />
-      <button
-        className="btn primary"
-        disabled={!!a.pending || !thresholdAmt.ok || !lock.ok}
-        onClick={() =>
-          a.run("Creating proof and revealing the yes/no bit…", async () => {
-            const hash = await writeVault("createProof", [
-              requireAmount(thresholdAmt),
-              requireAmount(lock) * 3600n,
-            ]);
-            const receipt = await confirmTx(publicClient, hash);
-            const [created] = parseEventLogs({
-              abi: VAULT_ABI,
-              eventName: "ProofCreated",
-              logs: receipt.logs,
-            });
-            if (!created) throw new Error(`Proof transaction ${hash} succeeded but emitted no ProofCreated event.`);
-            const id = created.args.proofId;
-            setProofId(id.toString());
-            return (
-              <>
-                Proof #{id.toString()} created and funds locked. Now reveal the bit below.{" "}
-                <TxLink hash={hash} />
-              </>
-            );
-          })
-        }
-      >
-        Create proof
-      </button>
-
-      <label className="field">
-        Proof id (yours or someone else's — anyone can verify)
-        <input inputMode="numeric" value={proofId} onChange={(e) => setProofId(e.target.value.trim())} />
-      </label>
-      {proof && proof[0] !== zeroAddress && (
-        <p className="hint">
-          Holder {short(proof[0])} · threshold {fromBaseUnits(proof[1])} cUSDC · expires{" "}
-          {new Date(Number(proof[3]) * 1000).toLocaleString()} ·{" "}
-          {proof[5] ? (
-            <strong>revealed: {proof[6] ? "YES, at least the threshold" : "NO, below threshold"}</strong>
-          ) : (
-            "not yet revealed"
-          )}
-        </p>
-      )}
-      <button
-        className="btn"
-        disabled={!!a.pending || proofId === "" || !proof || proof[5]}
-        onClick={() =>
-          a.run("Publicly decrypting the single bit and recording it on-chain…", async () => {
-            if (!proof) throw new Error("proof not loaded");
-            const handle = proof[4] as Hex;
-            const res = await decryptPublic.mutateAsync([handle]);
-            const outcome = res.clearValues[handle];
-            if (typeof outcome !== "boolean") throw new Error("unexpected decryption result");
-            const hash = await writeVault("revealProof", [
-              BigInt(proofId),
-              outcome,
-              res.decryptionProof,
-            ]);
-            await refetchProof();
-            return (
-              <>
-                Revealed on-chain: <strong>{outcome ? "YES" : "NO"}</strong> — the balance itself
-                was never disclosed. <TxLink hash={hash} />
-              </>
-            );
-          })
-        }
-      >
-        Reveal yes/no on-chain
-      </button>
-      <ActionStatus a={a} />
+      <aside className="card sum">
+        <h3>What they'll see</h3>
+        <div className="res">
+          <span className="lbl">Holds at least {shownThreshold} cUSDC?</span>
+          <span className={`serif${found && proof[5] ? (proof[6] ? " yes" : " no") : ""}`}>
+            {found ? (proof[5] ? (proof[6] ? "Yes" : "No") : "Not revealed") : "—"}
+          </span>
+          <span className="hint">
+            {found
+              ? `Proof #${proofId} · ${short(proof[0])} · until ${new Date(Number(proof[3]) * 1000).toLocaleString()}`
+              : "Create the proof, then reveal the answer."}
+          </span>
+        </div>
+        {canReveal && found ? (
+          <button
+            className="btn primary"
+            disabled={!!a.pending}
+            onClick={() =>
+              a.run("Getting the yes/no from Zama's network. Then confirm in your wallet…", async () => {
+                if (!proof) throw new Error("proof not loaded");
+                const handle = proof[4] as Hex;
+                const res = await decryptPublic.mutateAsync([handle]);
+                const outcome = res.clearValues[handle];
+                if (typeof outcome !== "boolean") throw new Error("unexpected decryption result");
+                const hash = await writeVault("revealProof", [
+                  BigInt(proofId),
+                  outcome,
+                  res.decryptionProof,
+                ]);
+                await refetchProof();
+                return (
+                  <>
+                    The answer is <strong>{outcome ? "yes" : "no"}</strong>, now on-chain. Your
+                    balance was never shown. Share proof #{proofId}. <TxLink hash={hash} />
+                  </>
+                );
+              })
+            }
+          >
+            Reveal the answer
+          </button>
+        ) : (
+          <button
+            className="btn primary"
+            disabled={!!a.pending || !thresholdAmt.ok || !lock.ok}
+            onClick={() =>
+              a.run("Confirm in your wallet…", async () => {
+                const hash = await writeVault("createProof", [
+                  requireAmount(thresholdAmt),
+                  requireAmount(lock) * 3600n,
+                ]);
+                const receipt = await confirmTx(publicClient, hash);
+                const [created] = parseEventLogs({
+                  abi: VAULT_ABI,
+                  eventName: "ProofCreated",
+                  logs: receipt.logs,
+                });
+                if (!created) throw new Error(`Proof transaction ${hash} succeeded but emitted no ProofCreated event.`);
+                const id = created.args.proofId;
+                setProofId(id.toString());
+                return (
+                  <>
+                    Proof #{id.toString()} created and your vault money is locked. Now reveal the
+                    answer. <TxLink hash={hash} />
+                  </>
+                );
+              })
+            }
+          >
+            Create proof
+          </button>
+        )}
+        <ActionStatus a={a} />
+        <More label="Check any proof">
+          <label className="lbl" htmlFor="proof-id">
+            Proof number
+          </label>
+          <input
+            id="proof-id"
+            className="in"
+            inputMode="numeric"
+            placeholder="e.g. 3"
+            value={proofId}
+            onChange={(e) => setProofId(e.target.value.replace(/\D/g, ""))}
+          />
+          <p className="hint">
+            Anyone can look up a proof. The check runs on encrypted data and only one yes/no is
+            ever made public.
+          </p>
+        </More>
+      </aside>
     </div>
   );
 }
