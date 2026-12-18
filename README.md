@@ -51,8 +51,8 @@ exactly where they should be. [What the evidence shows](#what-the-evidence-shows
 
 Each finding links to its transaction or to the check that re-reads it.
 
-1. **The full loop works on the real Zama Protocol.** 12 transactions on BSC testnet, from minting test USDC to
-   cashing out, all succeeded and did what the record says, read from their own logs.
+1. **The full loop works on the real Zama Protocol.** The vault's deploy and 12 transactions on BSC testnet, from
+   minting test USDC to cashing out, all succeeded and did what the record says, read from their own logs.
    [Live on BSC testnet](#live-on-bsc-testnet)
 2. **Hidden amounts are not on chain.** The script searches each private transaction's calldata, every log topic and
    every log's data for the plaintext amount. 25, 600, 100, 150 and 50 USDC are not there. As a control, the same
@@ -191,7 +191,11 @@ An earlier vault from 17 Dec (`0x8df6…7060`) is retired: the app and this reco
 
 Every step ran against the real Zama Protocol, from three fresh test wallets, with
 [`app/scripts/live-run.mjs`](app/scripts/live-run.mjs): Zama's official SDK and the same contract calls as the app's
-buttons. The decrypted values were read with each wallet's own permit.
+buttons. The decrypted values were read with each wallet's own permit. The wallets:
+employer [`0x830B…16a6`](https://testnet.bscscan.com/address/0x830B33460dFBa6105A1753a5B7B8bD5DF39216a6) (deployed
+the vault and paid), employee B [`0xe742…e20E`](https://testnet.bscscan.com/address/0xe742EAbadcC8F343644a1a8253BDE0dad916e20E)
+(got the send, a salary and the claim link) and employee C
+[`0x5c97…2c3e`](https://testnet.bscscan.com/address/0x5c97F8bAB14276D7a4291212664a0AbaE5842c3e) (got a salary).
 
 | Step | Result | Transaction |
 |---|---|---|
@@ -249,7 +253,6 @@ Node ≥ 22.23.4, npm ≥ 10.
 ```bash
 node evidence/verify.mjs                 # every on-chain claim above, re-checked (no keys, no install)
 node evidence/verify.mjs --readme        # ...and rewrite the Measured table from the receipts
-KEYS_FILE=… STATE_FILE=… node app/scripts/live-run.mjs   # do the whole run yourself (3 test wallets; see the file)
 
 cd app && npm install && npm run dev     # the app; Sample mode needs nothing else
 cd app && npm test                       # 37 unit tests: amounts, CSV, receipts, contract errors, script constants
@@ -260,10 +263,28 @@ cd contracts && npm run test:coverage    # coverage (93% of the vault's lines)
 bash scripts/build-site.sh               # the whole website as Vercel builds it, into site-dist/
 ```
 
-Static analysis: [docs/SLITHER.md](docs/SLITHER.md). Deploying your own vault: set the deployer key in the
-Hardhat keystore (`npx hardhat keystore set BSC_TESTNET_PRIVATE_KEY`), run `npm run deploy:bsc-testnet` in
-`contracts/`, and put the address in `app/.env` as `VITE_KALYPTRA_VAULT_ADDRESS`. No key or secret belongs in this
-repository ([SECURITY.md](SECURITY.md)).
+Static analysis: [docs/SLITHER.md](docs/SLITHER.md).
+
+### Do the whole run yourself
+
+[`app/scripts/live-run.mjs`](app/scripts/live-run.mjs) deploys a fresh vault and runs every step above in about
+two minutes. It is how the current vault and record were made.
+
+1. `cd app && npm install`.
+2. Make three test wallets and write their keys to a file **outside the repository**:
+   `{"employer":{"key":"0x…"},"employeeB":{"key":"0x…"},"employeeC":{"key":"0x…"}}`.
+3. Send the employer about 0.01 tBNB. The script passes some to employee B for the claim.
+4. Run it. Progress is saved after every step, so a rerun resumes instead of paying twice:
+
+   ```bash
+   KEYS_FILE=/path/to/keys.json STATE_FILE=/path/to/state.json node app/scripts/live-run.mjs
+   ```
+
+It rewrites `contracts/deployments/bsc-testnet.json` with your vault and transactions, which
+`node evidence/verify.mjs` then checks. To point the app at your vault, set `VITE_KALYPTRA_VAULT_ADDRESS` in
+`app/.env`. Behind an HTTPS proxy, add `NODE_USE_ENV_PROXY=1`. Zama's SDK also reads
+`ethereum-sepolia-rpc.publicnode.com` to check its keys. No key or secret belongs in this repository
+([SECURITY.md](SECURITY.md)).
 
 The vault tests run against `MockConfidentialToken`, which moves `min(requested, balance)` on a short balance.
 The official token moves all or nothing. The vault is correct under both, and aligning the mock is listed for review
@@ -292,7 +313,7 @@ BNB Privacy Hackathon, Zama track. Deadline **15 Jan 2027, 23:59 UTC** on HackQu
 | Path | What is there |
 |---|---|
 | `contracts/` | `KalyptraVault.sol`, its tests (`test/`), the deploy module and the deployment record (`deployments/bsc-testnet.json`) |
-| `app/` | The app: React, Vite, wagmi and Zama's React SDK; Sample and Live modes |
+| `app/` | The app: React, Vite, wagmi and Zama's React SDK; Sample and Live modes. `scripts/live-run.mjs` does the whole run on chain |
 | `evidence/` | `verify.mjs`, which re-checks every on-chain claim in this README |
 | `landing/` | The site served at `/` |
 | `scripts/` | `build-site.sh`: the site at `/`, the app at `/app/` |
