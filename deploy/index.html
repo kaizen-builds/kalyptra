@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy the Kalyptra vault · BSC testnet</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b0b0c; --card:#141416; --line:#26262a; --text:#ededed; --muted:#9a9aa2; --ok:#5fd38d; --bad:#ff6b6b; --accent:#e8e3d3; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 6px; }
+  p.lead { color: var(--muted); margin: 0 0 28px; }
+  ol { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  li.step { counter-increment: s; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 16px; margin-bottom: 12px; }
+  li.step h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; display: flex; gap: 10px; align-items: center; }
+  li.step h2::before { content: counter(s); width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); display: inline-grid; place-items: center; font-size: 12px; color: var(--muted); }
+  li.step.done h2::before { content: "✓"; color: var(--ok); border-color: var(--ok); }
+  li.step p { margin: 4px 0 0; color: var(--muted); }
+  button { margin-top: 12px; background: var(--accent); color: #111; border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+  button[disabled] { opacity: .35; cursor: not-allowed; }
+  .out { margin-top: 10px; font-size: 13px; word-break: break-all; }
+  .out.ok { color: var(--ok); } .out.bad { color: var(--bad); }
+  code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); }
+  a { color: var(--accent); }
+  .wallets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wallets button { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .wallets img { width: 18px; height: 18px; }
+  details { margin-top: 24px; color: var(--muted); font-size: 13px; }
+  details dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 10px 0 0; }
+  details dt { color: var(--muted); } details dd { margin: 0; word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Deploy the Kalyptra vault</h1>
+  <p class="lead">This puts the fixed vault on BNB Smart Chain testnet from your own wallet. It uses test BNB only, never real money, and your keys never leave your wallet.</p>
+
+  <ol>
+    <li class="step" id="s-connect">
+      <h2>Connect your wallet</h2>
+      <p>Use a browser wallet such as MetaMask, Rabby, OKX or Trust.</p>
+      <div class="wallets" id="wallets"></div>
+      <div class="out" id="o-connect"></div>
+    </li>
+    <li class="step" id="s-chain">
+      <h2>Switch to BSC testnet</h2>
+      <p>Chain 97. Your wallet asks before adding or switching.</p>
+      <button id="b-chain" disabled>Switch network</button>
+      <div class="out" id="o-chain"></div>
+    </li>
+    <li class="step" id="s-check">
+      <h2>Check the contract and your test BNB</h2>
+      <p>Loads the exact build from the repo, checks its fingerprint, and does a dry run on the network before anything is sent.</p>
+      <button id="b-check" disabled>Run checks</button>
+      <div class="out" id="o-check"></div>
+    </li>
+    <li class="step" id="s-deploy">
+      <h2>Deploy</h2>
+      <p>Your wallet shows one contract deployment with no value attached. Approve it there.</p>
+      <button id="b-deploy" disabled>Deploy vault</button>
+      <div class="out" id="o-deploy"></div>
+    </li>
+  </ol>
+
+  <details>
+    <summary>What gets deployed</summary>
+    <dl>
+      <dt>Contract</dt><dd>KalyptraVault</dd>
+      <dt>Source</dt><dd><a id="src-link" target="_blank" rel="noopener">kaizen-builds/kalyptra</a></dd>
+      <dt>Token</dt><dd><code>0xbD875FBC6048461f703691793049Da082CeF9e78</code> (Zama's cUSDC test token)</dd>
+      <dt>Build</dt><dd>solc 0.8.27, optimizer 200 runs, cancun</dd>
+      <dt>Fingerprint</dt><dd><code id="fp"></code></dd>
+    </dl>
+  </details>
+</main>
+
+<script>
+(function () {
+  // The build is pinned to one commit of the public repo, and its sha256 is checked before use.
+  var COMMIT = "d867da5dc41c455d46029fa7a09ae839b9b47458";
+  var ARTIFACT = "https://raw.githubusercontent.com/kaizen-builds/kalyptra/" + COMMIT + "/deploy/KalyptraVault.json";
+  var EXPECTED = "1c9e88568236e8965ce1552975b199f9ed9807fbb93e364e2639caa024d31071";
+  var TOKEN = "0xbD875FBC6048461f703691793049Da082CeF9e78";
+  var CHAIN = 97, CHAIN_HEX = "0x61";
+  var EXPLORER = "https://testnet.bscscan.com";
+  var FAUCET = "https://www.bnbchain.org/en/testnet-faucet";
+
+  var $ = function (id) { return document.getElementById(id); };
+  $("fp").textContent = EXPECTED;
+  $("src-link").href = "https://github.com/kaizen-builds/kalyptra/tree/" + COMMIT;
+  $("src-link").textContent = "kaizen-builds/kalyptra @ " + COMMIT.slice(0, 7);
+
+  var provider = null, account = null, initcode = null, gas = null;
+  function say(id, html, cls) { var el = $(id); el.innerHTML = html; el.className = "out" + (cls ? " " + cls : ""); }
+  function done(id) { $(id).classList.add("done"); }
+  function err(e) { return (e && (e.shortMessage || e.message || (e.data && e.data.message))) || String(e); }
+  function rq(method, params) { return provider.request({ method: method, params: params || [] }); }
+  function short(a) { return a.slice(0, 6) + "…" + a.slice(-4); }
+
+  // Wallet discovery (EIP-6963), with window.ethereum as a fallback.
+  var found = {};
+  function addWallet(info, p) {
+    if (found[info.uuid]) return; found[info.uuid] = 1;
+    var b = document.createElement("button");
+    if (info.icon) { var i = document.createElement("img"); i.src = info.icon; i.alt = ""; b.appendChild(i); }
+    b.appendChild(document.createTextNode(info.name));
+    b.onclick = function () { connect(p, info.name); };
+    $("wallets").appendChild(b);
+  }
+  window.addEventListener("eip6963:announceProvider", function (e) { if (e.detail && e.detail.provider) addWallet(e.detail.info || { uuid: Math.random(), name: "Wallet" }, e.detail.provider); });
+  window.dispatchEvent(new Event("eip6963:requestProvider"));
+  setTimeout(function () {
+    if (!$("wallets").children.length) {
+      if (window.ethereum) addWallet({ uuid: "injected", name: "Browser wallet" }, window.ethereum);
+      else say("o-connect", "No browser wallet found. Open this page in a browser with a wallet extension, or in your wallet app's built-in browser.", "bad");
+    }
+  }, 400);
+
+  async function connect(p, name) {
+    try {
+      provider = p;
+      var accs = await rq("eth_requestAccounts");
+      account = accs[0];
+      say("o-connect", name + " connected: <code>" + account + "</code>", "ok"); done("s-connect");
+      $("b-chain").disabled = false;
+      if (p.on) { p.on("accountsChanged", function () { location.reload(); }); p.on("chainChanged", function () { location.reload(); }); }
+      var cid = parseInt(await rq("eth_chainId"), 16);
+      if (cid === CHAIN) { say("o-chain", "Already on BSC testnet.", "ok"); done("s-chain"); $("b-check").disabled = false; }
+    } catch (e) { say("o-connect", "Not connected: " + err(e), "bad"); }
+  }
+
+  $("b-chain").onclick = async function () {
+    try {
+      try { await rq("wallet_switchEthereumChain", [{ chainId: CHAIN_HEX }]); }
+      catch (e) {
+        if (e && (e.code === 4902 || /unrecognized|not added|unknown chain/i.test(err(e)))) {
+          await rq("wallet_addEthereumChain", [{ chainId: CHAIN_HEX, chainName: "BNB Smart Chain Testnet", nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 }, rpcUrls: ["https://bsc-testnet.bnbchain.org"], blockExplorerUrls: [EXPLORER] }]);
+        } else throw e;
+      }
+      if (parseInt(await rq("eth_chainId"), 16) !== CHAIN) throw new Error("wallet is still on another network");
+      say("o-chain", "On BSC testnet.", "ok"); done("s-chain"); $("b-check").disabled = false;
+    } catch (e) { say("o-chain", "Couldn't switch: " + err(e), "bad"); }
+  };
+
+  async function sha256hex(s) {
+    var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+
+  $("b-check").onclick = async function () {
+    $("b-check").disabled = true;
+    try {
+      say("o-check", "Loading the build…");
+      var a = await (await fetch(ARTIFACT, { cache: "no-store" })).json();
+      var bc = String(a.bytecode).toLowerCase();
+      if (await sha256hex(bc) !== EXPECTED) throw new Error("the build's fingerprint doesn't match, so nothing will be sent");
+      initcode = bc + "000000000000000000000000" + TOKEN.slice(2).toLowerCase();
+
+      if (parseInt(await rq("eth_chainId"), 16) !== CHAIN) throw new Error("switch to BSC testnet first");
+      say("o-check", "Build matches. Doing a dry run…");
+      await rq("eth_call", [{ from: account, data: initcode }, "latest"]);
+      var est = parseInt(await rq("eth_estimateGas", [{ from: account, data: initcode }]), 16);
+      gas = Math.ceil(est * 1.2);
+      var price = BigInt(await rq("eth_gasPrice"));
+      var need = BigInt(gas) * price;
+      var bal = BigInt(await rq("eth_getBalance", [account, "latest"]));
+      var fmt = function (w) { return (Number(w) / 1e18).toFixed(5); };
+      if (bal < need) {
+        say("o-check", "The dry run passed, but this wallet has " + fmt(bal) + " tBNB and the deploy needs about " + fmt(need) + " tBNB. Get free test BNB from the <a href=\"" + FAUCET + "\" target=\"_blank\" rel=\"noopener\">BNB Chain testnet faucet</a> for <code>" + account + "</code>, then run the checks again.", "bad");
+        $("b-check").disabled = false; return;
+      }
+      say("o-check", "Build matches, dry run passed, and you have " + fmt(bal) + " tBNB. The deploy costs about " + fmt(need) + " tBNB.", "ok");
+      done("s-check"); $("b-deploy").disabled = false;
+    } catch (e) { say("o-check", "Check failed: " + err(e), "bad"); $("b-check").disabled = false; }
+  };
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  $("b-deploy").onclick = async function () {
+    $("b-deploy").disabled = true;
+    try {
+      say("o-deploy", "Approve the deployment in your wallet…");
+      var hash = await rq("eth_sendTransaction", [{ from: account, data: initcode, gas: "0x" + gas.toString(16), value: "0x0" }]);
+      say("o-deploy", "Sent. Waiting for the block… <a href=\"" + EXPLORER + "/tx/" + hash + "\" target=\"_blank\" rel=\"noopener\">view transaction</a>");
+      var rc = null;
+      for (var i = 0; i < 90 && !rc; i++) { await sleep(2000); rc = await rq("eth_getTransactionReceipt", [hash]); }
+      if (!rc) throw new Error("no receipt yet; check the transaction link: " + hash);
+      if (parseInt(rc.status, 16) !== 1) throw new Error("the deployment reverted: " + hash);
+      var addr = rc.contractAddress;
+      // Confirm the new vault points at the right token.
+      var t = await rq("eth_call", [{ to: addr, data: "0xfc0c546a" }, "latest"]);
+      var tokenOk = ("0x" + t.slice(-40)).toLowerCase() === TOKEN.toLowerCase();
+      try { localStorage.setItem("kalyptra.vault.97", addr); } catch (e) {}
+      say("o-deploy",
+        "Deployed. Vault address: <code>" + addr + "</code><br>" +
+        (tokenOk ? "It points at Zama's cUSDC test token, as it should." : "Warning: its token address doesn't match.") + "<br>" +
+        "<a href=\"" + EXPLORER + "/address/" + addr + "\" target=\"_blank\" rel=\"noopener\">View on BscScan</a> · transaction <code>" + short(hash) + "</code>",
+        tokenOk ? "ok" : "bad");
+      done("s-deploy");
+    } catch (e) { say("o-deploy", "Not deployed: " + err(e), "bad"); $("b-deploy").disabled = false; }
+  };
+})();
+</script>
+</body>
+</html>
