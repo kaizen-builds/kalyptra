@@ -4,7 +4,7 @@
     "USDCMock": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
     "cUSDCMock": "0xbD875FBC6048461f703691793049Da082CeF9e78",
     "confidentialTokenRegistry": "0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43",
-    "kalyptraVault": "0x8df6ddfa1e0556f15d52c55e8ecef056597d7060"
+    "kalyptraVault": "0x436Da1D1857A6235C374E41f5F97245fA61aDc76"
   },
   "explorer": "https://testnet.bscscan.com",
   "network": "BNB Smart Chain testnet",
@@ -13,7 +13,7 @@
     "An earlier marketing-site footer listed a contract address with no code on chain 97; it was not a real deployment and has been removed from all Kalyptra material.",
     "Zama Protocol went live on BSC testnet 15 Dec 2026 (FHEVM v0.14). BSC mainnet is planned Q1 2027; Kalyptra targets testnet only."
   ],
-  "status": "KalyptraVault deployed and live end-to-end run completed on BSC testnet 17 Dec 2026. All tx hashes below are real chain-97 transactions.",
+  "status": "Fixed KalyptraVault deployed on BSC testnet 18 Dec 2026 (deployment id kalyptra-vault-v2). Live end-to-end run below was completed 17 Dec 2026 against the previous vault. All tx hashes are real chain-97 transactions.",
   "zamaProtocol": {
     "acl": "0x9Adac873Ae2f737AF011f0778305Cff0B220ac36",
     "fhevmExecutor": "0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08",
@@ -23,11 +23,19 @@
     "relayerUrl": "https://relayer.testnet.zama.org"
   },
   "kalyptraVaultDeployment": {
+    "address": "0x436Da1D1857A6235C374E41f5F97245fA61aDc76",
+    "deployTx": "0xc32c7bded64d9d94d433822c94c4a2056b8ae6e65129e2721ebe9e63bf181920",
+    "block": 149170114,
+    "date": "2026-12-18",
+    "deploymentId": "kalyptra-vault-v2",
+    "deployer": "0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78"
+  },
+  "previousVault": {
     "address": "0x8df6ddfa1e0556f15d52c55e8ecef056597d7060",
     "deployTx": "0x955d5d958f307766bfa78eea498a44de6de4d443cf217ff091076c14a5235e31",
     "block": 149024694,
-    "deployer": "0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A",
-    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78"
+    "note": "First vault deployed 17 Dec 2026. Its proof-of-funds answer was publicly decryptable; replaced by the fixed vault whose answer is readable only by the holder and one named verifier."
   },
   "liveRun": {
     "date": "2026-12-17",

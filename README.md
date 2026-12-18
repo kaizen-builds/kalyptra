@@ -33,7 +33,7 @@ Full model, inference risks and key trust: [docs/CONFIDENTIALITY.md](docs/CONFID
 |---|---|---|
 | USDCMock | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) | Public test USDC (official Zama, 6 dec) |
 | cUSDCMock | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | ERC-7984 confidential wrapper (official Zama, 6 dec) |
-| KalyptraVault | [`0x8df6ddfa1e0556f15d52c55e8ecef056597d7060`](https://testnet.bscscan.com/address/0x8df6ddfa1e0556f15d52c55e8ecef056597d7060) | Payroll, claim links, proof-of-funds escrow (this repo) |
+| KalyptraVault | [`0x436Da1D1857A6235C374E41f5F97245fA61aDc76`](https://testnet.bscscan.com/address/0x436Da1D1857A6235C374E41f5F97245fA61aDc76) | Payroll, claim links, proof-of-funds escrow (this repo) |
 
 Source of truth: [contracts/deployments/bsc-testnet.json](contracts/deployments/bsc-testnet.json)
 — trust no other Kalyptra contract address. (An earlier site footer listed an address with
@@ -43,8 +43,8 @@ no code on chain 97; it was not a deployment and is gone.)
 
 > This run used the first vault (`0x8df6…7060`), whose proof answer was
 > publicly decryptable. The vault was then fixed so only the holder and one
-> named verifier can read it; the fixed vault is deployed with
-> `deploy/index.html` and its address replaces the one above once live.
+> named verifier can read it. The fixed vault above was deployed
+> 18 Dec 2026, tx `0xc32c…1920`, block 149170114.
 
 Every step below was executed against the real Zama Protocol on BSC
 testnet and verified by decryption. Full record in
