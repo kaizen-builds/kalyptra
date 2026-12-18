@@ -3,7 +3,7 @@
 CI runs [Slither](https://github.com/crytic/slither) 0.11.6 on `KalyptraVault.sol` on every push and fails on
 any **high**-impact finding. There are none. Every medium and low finding is triaged below. The deployed vault
 cannot change (its source is verified as an exact match on
-[Sourcify](https://sourcify.dev/server/v2/contract/97/0x8df6ddfa1e0556f15d52c55e8ecef056597d7060)), so
+[Sourcify](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27)), so
 anything worth fixing is listed for a reviewed v2 in [PRODUCTION.md](PRODUCTION.md).
 
 Run it yourself:

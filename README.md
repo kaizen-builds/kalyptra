@@ -3,7 +3,7 @@
 [![track](https://img.shields.io/badge/BNB%20Privacy%20Hackathon-Zama%20track-ffd208)](#for-the-judges)
 [![CI](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml)
 [![On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml)
-[![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0x8df6ddfa1e0556f15d52c55e8ecef056597d7060)
+[![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27)
 [![tests](https://img.shields.io/badge/tests-18%20contract%20%C2%B7%2037%20app-1d4f35)](#run-it-yourself)
 [![coverage](https://img.shields.io/badge/vault%20line%20coverage-93%25-1d4f35)](docs/SLITHER.md#coverage)
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
@@ -19,7 +19,7 @@ publishes every salary, to anyone, for good. Kalyptra keeps the payment and hide
 > paid them and when. Nobody can see how much, and each person can open only their own amount. If your balance
 > can't cover someone, they get exactly zero, never part of their pay.
 
-**Proven on chain.** On 17 Dec 2026 the whole loop ran on BSC testnet against the real Zama Protocol: a private
+**Proven on chain.** On 18 Dec 2026 the whole loop ran on BSC testnet against the real Zama Protocol: a private
 send, a two-person payroll, a claim link and a proof of funds. Then one script searched every one of those
 transactions for the amounts. **The hidden amounts are not on chain.** The amounts that are public by design are,
 exactly where they should be. [What the evidence shows](#what-the-evidence-shows).
@@ -60,11 +60,11 @@ Each finding links to its transaction or to the check that re-reads it.
    which are public by design.
 3. **The explorer shows who and when, not how much.**
 
-   | | A public USDC transfer ([mint](https://testnet.bscscan.com/tx/0xc40cf2658f9d135d068751d1c245f988a52b8f75f95d4889b8f3bae80e77f27d#eventlog)) | A Kalyptra private send ([send](https://testnet.bscscan.com/tx/0xbc5c4743d4db20572606bcb0223d3b7109d8d135d42c62cab5ca833bf9178e1d#eventlog)) |
+   | | A public USDC transfer ([mint](https://testnet.bscscan.com/tx/0xf7952f33a0ec56593d9684297aa9256f3f5e6f3e9cd2312bb64e33aa55802dca#eventlog)) | A Kalyptra private send ([send](https://testnet.bscscan.com/tx/0x466d745696aa649f89d497874762178f0173901100a5d388ca4923472299cabd#eventlog)) |
    |---|---|---|
    | Event | `Transfer(from, to, value)` | `ConfidentialTransfer(from, to, amount)` |
    | From, to | visible | visible |
-   | Amount | `1000000000`, which is 1,000 USDC | `0x4c89fc1758da…`, an encrypted handle |
+   | Amount | `1000000000`, which is 1,000 USDC | `0x5a223cfa64b9…`, an encrypted handle |
 
 4. **Each person reads only their own amount.** Each wallet decrypted with its own permit during the run: the
    recipient read 25, then 125 after payroll, then 175 after the claim, and the second employee read 150. These
@@ -74,11 +74,10 @@ Each finding links to its transaction or to the check that re-reads it.
    chain today. The balance was never published, and the vault stored the answer only after checking Zama's KMS
    signatures on it.
 6. **The deployed vault is this repository's code.** Sourcify reports an exact match, creation and runtime, for
-   [`0x8df6…7060`](https://sourcify.dev/server/v2/contract/97/0x8df6ddfa1e0556f15d52c55e8ecef056597d7060). A
+   [`0x2f14…0e27`](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27). A
    local build is byte-identical apart from the token address set at deploy.
 7. **Permissions end on their own.** The vault's permission to move the run's cUSDC expired without anyone revoking
-   it. The app asks for 10 minutes. The scripted run on 17 Dec used about an hour (3,597 s), and the script reports
-   that figure.
+   it. The run used the app's 10-minute window, and the script checks both the window and that it has passed.
 8. **Static analysis found nothing high, and the rest is triaged.** Slither runs in CI: 0 high-impact findings.
    Each medium finding is explained, and the two worth changing are written up for a reviewed v2.
    [docs/SLITHER.md](docs/SLITHER.md)
@@ -102,23 +101,23 @@ Each finding links to its transaction or to the check that re-reads it.
 
 ### Measured
 
-Gas for each step of the 17 Dec live run, read from the receipts. The full loop, from minting to cashing out, took
-4 min 49 s of chain time.
+Gas for each step of the 18 Dec live run, read from the receipts. The full loop, from minting to cashing out, took
+2 min 3 s of chain time.
 
 <!-- measured:start (written by evidence/verify.mjs --readme; do not edit by hand) -->
 | Action | Gas used | Transaction |
 |---|---:|---|
-| Get test USDC (mint) | 52,575 | [0xc40cf265…](https://testnet.bscscan.com/tx/0xc40cf2658f9d135d068751d1c245f988a52b8f75f95d4889b8f3bae80e77f27d) |
-| Add: wrap into cUSDC | 374,961 | [0x08d6b899…](https://testnet.bscscan.com/tx/0x08d6b8992469f67fb1feebefed1c69bbdab5d5b3eb8346999b640481d0c38597) |
-| Private send | 581,914 | [0xbc5c4743…](https://testnet.bscscan.com/tx/0xbc5c4743d4db20572606bcb0223d3b7109d8d135d42c62cab5ca833bf9178e1d) |
-| Allow the vault (time-limited) | 51,210 | [0xb1d3635d…](https://testnet.bscscan.com/tx/0xb1d3635d1a448522ef9df24dd0a71deec7a44d2396139718e90a042d34b55603) |
-| Move into the vault | 690,471 | [0xd5decc09…](https://testnet.bscscan.com/tx/0xd5decc09c041d57e1498e76152547a2bd16795c0c4c0575954f3cc2ce5986a80) |
-| Payroll, 2 people | 1,483,194 | [0xc7c1cca2…](https://testnet.bscscan.com/tx/0xc7c1cca2ea277f418fa7fe0394c45dd828593fba1fa09dbe98e58f98c29f448b) |
-| Create a claim link | 1,091,032 | [0x43557c96…](https://testnet.bscscan.com/tx/0x43557c9639927997753064aa59db91188e3980f6a0c0ec300005c6d983b48729) |
-| Claim a link | 459,153 | [0x96ac7ede…](https://testnet.bscscan.com/tx/0x96ac7ede49bc8036b46f52aeb2c15656ed4c29e96053b7e062648cb095e3879e) |
-| Create a proof | 297,901 | [0xf0a4a43b…](https://testnet.bscscan.com/tx/0xf0a4a43b96c764a1e8210fd6b4bfd7afe171624aa984ec6d7228ab8f308561cc) |
-| Reveal the proof's answer | 391,369 | [0xd21b82b9…](https://testnet.bscscan.com/tx/0xd21b82b9a2f05eb94fce3c333333b2c5d9af0be0267894f1de7c7974ee288547) |
-| Cash out (final step) | 415,594 | [0x28fbfd0f…](https://testnet.bscscan.com/tx/0x28fbfd0fc12f71fda6fbef80e817a7e6ed21093f8979a8e4c76a6965f1d47508) |
+| Get test USDC (mint) | 52,575 | [0xf7952f33…](https://testnet.bscscan.com/tx/0xf7952f33a0ec56593d9684297aa9256f3f5e6f3e9cd2312bb64e33aa55802dca) |
+| Add: wrap into cUSDC | 374,961 | [0x11acb503…](https://testnet.bscscan.com/tx/0x11acb50365c7f7b3b89126f1c8b3f10a77afca33e6f9eb23eafd7366b24717e0) |
+| Private send | 581,914 | [0x466d7456…](https://testnet.bscscan.com/tx/0x466d745696aa649f89d497874762178f0173901100a5d388ca4923472299cabd) |
+| Allow the vault for 10 minutes | 51,210 | [0x99156d87…](https://testnet.bscscan.com/tx/0x99156d87c35ad02604abce70ea6a270e68a7f6e4085d064b4df70f185d0b7473) |
+| Move into the vault | 690,471 | [0x18e71f37…](https://testnet.bscscan.com/tx/0x18e71f373e67d91a398b691d887aebc4bd73b9e66314154cc94c33393ffd2cc5) |
+| Payroll, 2 people | 1,483,230 | [0x9d2dc8ef…](https://testnet.bscscan.com/tx/0x9d2dc8efa3b501d9e374ec8149f6a372cf3bd8b7ce22eb412b24d05d62ea9e17) |
+| Create a claim link | 1,091,020 | [0x057cf076…](https://testnet.bscscan.com/tx/0x057cf07662eeeaa9cbb5a3f6265679f3e7f3de4cbfabe4629ea528c254a6429d) |
+| Claim a link | 459,133 | [0x58de468d…](https://testnet.bscscan.com/tx/0x58de468dcc1612d07a33c50c558a20c1510e2511fd695b0fa52d2a7e4c60a393) |
+| Create a proof | 297,913 | [0x47aaf217…](https://testnet.bscscan.com/tx/0x47aaf2172d7ae86dc1955850cfcb2f7d4d690effc63cac55879c62a2680a1a80) |
+| Reveal the proof's answer | 391,345 | [0x467df6a8…](https://testnet.bscscan.com/tx/0x467df6a8b4dd4656f2d9d5345574acde2f152cc669dd2fdd21be59780e5aa653) |
+| Cash out (final step) | 415,594 | [0xc7cb7275…](https://testnet.bscscan.com/tx/0xc7cb7275cbf5279b109a7901ac8a5c9acc37b41353f908fcb563bbcedd4e1497) |
 
 On-chain checks by `node evidence/verify.mjs`: **55 passed, 0 failed** (2026-12-18).
 <!-- measured:end -->
@@ -127,9 +126,9 @@ On-chain checks by `node evidence/verify.mjs`: **55 passed, 0 failed** (2026-12-
 
 1. Open the app with **[no wallet](https://kalyptra-app.vercel.app/app/?sample=1)**. Sample mode walks the whole loop
    with local numbers, and it is labelled "Sample · nothing on-chain".
-2. Open the **[private send](https://testnet.bscscan.com/tx/0xbc5c4743d4db20572606bcb0223d3b7109d8d135d42c62cab5ca833bf9178e1d#eventlog)**
+2. Open the **[private send](https://testnet.bscscan.com/tx/0x466d745696aa649f89d497874762178f0173901100a5d388ca4923472299cabd#eventlog)**
    on BscScan and read its logs: two addresses and an encrypted handle. Then open the
-   **[mint](https://testnet.bscscan.com/tx/0xc40cf2658f9d135d068751d1c245f988a52b8f75f95d4889b8f3bae80e77f27d#eventlog)**.
+   **[mint](https://testnet.bscscan.com/tx/0xf7952f33a0ec56593d9684297aa9256f3f5e6f3e9cd2312bb64e33aa55802dca#eventlog)**.
    The amount is right there.
 3. Run the checks. You need Node 22, no keys and no installs:
 
@@ -182,26 +181,29 @@ adding funds and cashing out stays encrypted.
 |---|---|---|
 | USDCMock | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) | Public test USDC (Zama's, 6 decimals) |
 | cUSDCMock | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | Zama's official ERC-7984 wrapper for it ([Sourcify](https://sourcify.dev/server/v2/contract/97/0xbD875FBC6048461f703691793049Da082CeF9e78)) |
-| KalyptraVault | [`0x8df6ddfa1e0556f15d52c55e8ecef056597d7060`](https://testnet.bscscan.com/address/0x8df6ddfa1e0556f15d52c55e8ecef056597d7060) | Payroll, claim links and proofs, from this repository ([Sourcify](https://sourcify.dev/server/v2/contract/97/0x8df6ddfa1e0556f15d52c55e8ecef056597d7060), exact match) |
+| KalyptraVault | [`0x2f1456db5efacefbd4977c031dd919df8b0e0e27`](https://testnet.bscscan.com/address/0x2f1456db5efacefbd4977c031dd919df8b0e0e27) | Payroll, claim links and proofs, from this repository ([Sourcify](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27), exact match) |
 
 The only source of truth for addresses and hashes is
 [`contracts/deployments/bsc-testnet.json`](contracts/deployments/bsc-testnet.json). Trust no other Kalyptra address.
+An earlier vault from 17 Dec (`0x8df6…7060`) is retired: the app and this record no longer use it.
 
-### The full loop, 17 Dec 2026
+### The full loop, 18 Dec 2026
 
-Every step ran against the real Zama Protocol. The decrypted values were read with each wallet's own permit.
+Every step ran against the real Zama Protocol, from three fresh test wallets, with
+[`app/scripts/live-run.mjs`](app/scripts/live-run.mjs): Zama's official SDK and the same contract calls as the app's
+buttons. The decrypted values were read with each wallet's own permit.
 
 | Step | Result | Transaction |
 |---|---|---|
-| Deploy KalyptraVault | 18,029 bytes, block 149,024,694 | [`0x955d…5e31`](https://testnet.bscscan.com/tx/0x955d5d958f307766bfa78eea498a44de6de4d443cf217ff091076c14a5235e31) |
-| Get 1,000 test USDC, approve | public, as designed | [mint](https://testnet.bscscan.com/tx/0xc40cf2658f9d135d068751d1c245f988a52b8f75f95d4889b8f3bae80e77f27d) · [approve](https://testnet.bscscan.com/tx/0xc9618a5ab47a02183d95752f5df0821f8901ee8c9964095de0162f0b63223788) |
-| Add 1,000 to the private balance | owner decrypted **1,000** | [`0x08d6…8597`](https://testnet.bscscan.com/tx/0x08d6b8992469f67fb1feebefed1c69bbdab5d5b3eb8346999b640481d0c38597) |
-| Private send of 25 | recipient decrypted **25**; not on the explorer | [`0xbc5c…8e1d`](https://testnet.bscscan.com/tx/0xbc5c4743d4db20572606bcb0223d3b7109d8d135d42c62cab5ca833bf9178e1d) |
-| Allow the vault, move 600 in | vault decrypted **600** | [allow](https://testnet.bscscan.com/tx/0xb1d3635d1a448522ef9df24dd0a71deec7a44d2396139718e90a042d34b55603) · [move in](https://testnet.bscscan.com/tx/0xd5decc09c041d57e1498e76152547a2bd16795c0c4c0575954f3cc2ce5986a80) |
-| Payroll: 100 and 150 | employees decrypted **125** (25 + 100) and **150** | [`0xc7c1…448b`](https://testnet.bscscan.com/tx/0xc7c1cca2ea277f418fa7fe0394c45dd828593fba1fa09dbe98e58f98c29f448b) |
-| Claim link of 50, locked to one wallet and signed | claimed; that wallet decrypted **175** | [create](https://testnet.bscscan.com/tx/0x43557c9639927997753064aa59db91188e3980f6a0c0ec300005c6d983b48729) · [claim](https://testnet.bscscan.com/tx/0x96ac7ede49bc8036b46f52aeb2c15656ed4c29e96053b7e062648cb095e3879e) |
-| Proof: at least 300, over a vault of 350 | **YES** on chain; the balance never shown | [create](https://testnet.bscscan.com/tx/0xf0a4a43b96c764a1e8210fd6b4bfd7afe171624aa984ec6d7228ab8f308561cc) · [reveal](https://testnet.bscscan.com/tx/0xd21b82b9a2f05eb94fce3c333333b2c5d9af0be0267894f1de7c7974ee288547) |
-| Cash out 10 | back to public USDC, amount public | [`0x28fb…7508`](https://testnet.bscscan.com/tx/0x28fbfd0fc12f71fda6fbef80e817a7e6ed21093f8979a8e4c76a6965f1d47508) |
+| Deploy KalyptraVault | 18,029 bytes, block 149,243,512 | [`0x30aa…0c9e`](https://testnet.bscscan.com/tx/0x30aa31066e417b1c613a0544432982b43084753e784560248c04526532940c9e) |
+| Get 1,000 test USDC, approve | public, as designed | [mint](https://testnet.bscscan.com/tx/0xf7952f33a0ec56593d9684297aa9256f3f5e6f3e9cd2312bb64e33aa55802dca) · [approve](https://testnet.bscscan.com/tx/0xc74de8ca7035bc89dd164b6b66b540f21c53598192ca4a20b744ee30787bef2a) |
+| Add 1,000 to the private balance | owner decrypted **1,000** | [`0x11ac…17e0`](https://testnet.bscscan.com/tx/0x11acb50365c7f7b3b89126f1c8b3f10a77afca33e6f9eb23eafd7366b24717e0) |
+| Private send of 25 | recipient decrypted **25**; not on the explorer | [`0x466d…cabd`](https://testnet.bscscan.com/tx/0x466d745696aa649f89d497874762178f0173901100a5d388ca4923472299cabd) |
+| Allow the vault, move 600 in | vault decrypted **600** | [allow](https://testnet.bscscan.com/tx/0x99156d87c35ad02604abce70ea6a270e68a7f6e4085d064b4df70f185d0b7473) · [move in](https://testnet.bscscan.com/tx/0x18e71f373e67d91a398b691d887aebc4bd73b9e66314154cc94c33393ffd2cc5) |
+| Payroll: 100 and 150 | employees decrypted **125** (25 + 100) and **150** | [`0x9d2d…9e17`](https://testnet.bscscan.com/tx/0x9d2dc8efa3b501d9e374ec8149f6a372cf3bd8b7ce22eb412b24d05d62ea9e17) |
+| Claim link of 50, locked to one wallet and signed | claimed; that wallet decrypted **175** | [create](https://testnet.bscscan.com/tx/0x057cf07662eeeaa9cbb5a3f6265679f3e7f3de4cbfabe4629ea528c254a6429d) · [claim](https://testnet.bscscan.com/tx/0x58de468dcc1612d07a33c50c558a20c1510e2511fd695b0fa52d2a7e4c60a393) |
+| Proof: at least 300, over a vault of 350 | **YES** on chain; the balance never shown | [create](https://testnet.bscscan.com/tx/0x47aaf2172d7ae86dc1955850cfcb2f7d4d690effc63cac55879c62a2680a1a80) · [reveal](https://testnet.bscscan.com/tx/0x467df6a8b4dd4656f2d9d5345574acde2f152cc669dd2fdd21be59780e5aa653) |
+| Cash out 10 | back to public USDC, amount public | [`0xc7cb…1497`](https://testnet.bscscan.com/tx/0xc7cb7275cbf5279b109a7901ac8a5c9acc37b41353f908fcb563bbcedd4e1497) |
 
 ## Who can read what
 
@@ -247,6 +249,7 @@ Node ≥ 22.23.4, npm ≥ 10.
 ```bash
 node evidence/verify.mjs                 # every on-chain claim above, re-checked (no keys, no install)
 node evidence/verify.mjs --readme        # ...and rewrite the Measured table from the receipts
+KEYS_FILE=… STATE_FILE=… node app/scripts/live-run.mjs   # do the whole run yourself (3 test wallets; see the file)
 
 cd app && npm install && npm run dev     # the app; Sample mode needs nothing else
 cd app && npm test                       # 37 unit tests: amounts, CSV, receipts, contract errors, script constants

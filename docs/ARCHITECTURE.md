@@ -227,7 +227,7 @@ deployed yet instead of simulating.
 | USDCMock (underlying, 6 dec) | `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC` |
 | cUSDCMock (ERC-7984 wrapper, 6 dec) | `0xbD875FBC6048461f703691793049Da082CeF9e78` |
 | Confidential token registry | `0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43` |
-| KalyptraVault | `0x8df6ddfa1e0556f15d52c55e8ecef056597d7060` (deployed 17 Dec 2026; live run in deployments JSON) |
+| KalyptraVault | `0x2f1456db5efacefbd4977c031dd919df8b0e0e27` (deployed 18 Dec 2026; live run in deployments JSON) |
 | ACL | `0x9Adac873Ae2f737AF011f0778305Cff0B220ac36` |
 | FHEVMExecutor (coprocessor) | `0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08` |
 | InputVerifier | `0xDd378841F0125656b97818d9d371e1027Df4c424` |

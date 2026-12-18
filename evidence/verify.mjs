@@ -140,7 +140,7 @@ check(lc(wordAddr(word(await call(VAULT, SEL.token), 0))) === CUSDC, "KalyptraVa
   check(Number(r.blockNumber) === D.kalyptraVaultDeployment.block, "in the recorded block", String(D.kalyptraVaultDeployment.block));
 }
 
-section("Live run, 17 Dec 2026: every transaction succeeded, sent where recorded");
+section(`Live run, ${D.liveRun.date}: every transaction succeeded, sent where recorded`);
 const EXPECT_TO = {
   mint: USDC,
   approve: USDC,
@@ -274,7 +274,7 @@ const GAS_ROWS = [
   ["Get test USDC (mint)", "mint"],
   ["Add: wrap into cUSDC", "shield"],
   ["Private send", "private-send"],
-  ["Allow the vault (time-limited)", "operator-grant"],
+  ["Allow the vault for 10 minutes", "operator-grant"],
   ["Move into the vault", "vault-deposit"],
   ["Payroll, 2 people", "payroll"],
   ["Create a claim link", "claim-create"],
