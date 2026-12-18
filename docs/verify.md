@@ -19,7 +19,7 @@ workflow runs it on every push to `main` and once a day.
 | Part | What it checks |
 |---|---|
 | **Deployments** | Every recorded address has code on chain 97. USDCMock and cUSDCMock have 6 decimals. cUSDCMock's `underlying()` is USDCMock. The vault's `token()` is cUSDCMock. The vault was created by the recorded deploy transaction, from the recorded deployer, in the recorded block |
-| **Live run** | All 12 transactions of the 17 Dec run succeeded, were sent from the recorded wallet and went to the recorded contract |
+| **Live run** | All 12 transactions of the 18 Dec run succeeded, were sent from the recorded wallet and went to the recorded contract |
 | **What each transaction did** | Read from each transaction's own logs. Mint: 1,000 USDC, amount public. Add funds: 1,000 USDC in, cUSDC out as an encrypted amount. Private send: two addresses and a handle. Operator: the vault was allowed until the recorded time, and that time has passed. Vault deposit: `Deposited(wallet)` with no amount. Payroll: the recorded run id, 2 people, one encrypted transfer to each. Claim link: locked to the recorded wallet, no amount, claimed and not refunded today. Proof: threshold 300 USDC, answer YES, and `getProof(0)` agrees today. Cash out: 10 USDC back, amount public |
 | **Privacy** | Each hidden amount (25, 600, 100, 150, 50 USDC) is searched as its 8-byte value in the calldata, every log topic and every log's data of its transaction. It must not be found. As a control, the same search must find the public amounts: 1,000 in the mint and the add-funds step, 300 in the proof and 10 in the cash out |
 | **Measured** | Gas per step and the chain time of the whole loop, from the receipts and block timestamps. Printed, and written to the README with `--readme` |
