@@ -1,0 +1,11 @@
+{
+  "name": "kalyptra-wire",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@zama-fhe/sdk": "3.9.2",
+    "esbuild": "0.25.12",
+    "viem": "2.58.4"
+  }
+}
