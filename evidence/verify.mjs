@@ -274,7 +274,7 @@ const GAS_ROWS = [
   ["Get test USDC (mint)", "mint"],
   ["Add: wrap into cUSDC", "shield"],
   ["Private send", "private-send"],
-  ["Allow the vault for 10 minutes", "operator-grant"],
+  ["Allow the vault (time-limited)", "operator-grant"],
   ["Move into the vault", "vault-deposit"],
   ["Payroll, 2 people", "payroll"],
   ["Create a claim link", "claim-create"],
