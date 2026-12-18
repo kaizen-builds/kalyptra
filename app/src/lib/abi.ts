@@ -6,6 +6,7 @@ export const VAULT_ABI = parseAbi([
   "function token() view returns (address)",
   "function vaultBalanceOf(address account) view returns (bytes32)",
   "function lockedUntil(address account) view returns (uint64)",
+  "function payrollRunUsed(address employer, bytes32 runId) view returns (bool)",
   "function deposit(bytes32 encryptedAmount, bytes inputProof)",
   "function withdraw(bytes32 encryptedAmount, bytes inputProof)",
   "function runPayroll(bytes32 runId, address[] recipients, bytes32[] encryptedAmounts, bytes[] inputProofs)",

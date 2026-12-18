@@ -126,9 +126,12 @@ encrypted amount into their vault balance (credited = actual `moved`).
 Then `runPayroll(runId, recipients, encryptedAmounts, inputProofs)` pays
 each line from the vault balance with the all-or-nothing guard above.
 `runId` is single-use per employer, so the same signed transaction cannot
-be replayed. The app derives it from the CSV contents plus the current
-time, so a second click on "Pay N people" is a new run and pays again.
-Salary handles are
+be replayed. The app derives it from the employer, the list and a pay
+period (`app/src/lib/ids.ts`), so a second click on "Pay N people" for the
+same list and period is refused, and the app checks `payrollRunUsed` first.
+To pay the same list again, the employer changes the period. The employer
+can take money back out with `withdraw` ("Take out"), except while a proof
+of funds locks the vault. Salary handles are
 ACL-granted to employer and that employee, so both can verify the line.
 Roster and timing are public; amounts are not. The CSV is parsed in the
 browser and never uploaded — there is no employee-PII store to breach.

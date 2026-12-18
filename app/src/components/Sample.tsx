@@ -248,35 +248,73 @@ function SampleSend({ priv, setPriv, shown }: S) {
 }
 
 function SampleVault({ priv, setPriv, vault, setVault, shown, intro, def }: S & { intro: string; def: string }) {
+  const [mode, setMode] = useState<"in" | "out">("in");
   const [amount, setAmount] = useState(def);
+  const [outAmount, setOutAmount] = useState("100");
   const [note, setNote] = useState<string | null>(null);
   const amt = parseUsdcAmount(amount);
+  const outAmt = parseUsdcAmount(outAmount);
   return (
     <section className="card fcard">
       <h3 className="ct">
-        <span className="n">1</span>Put money in the vault
+        <span className="n">1</span>Your vault
       </h3>
       <p className="hint">{intro}</p>
       <div className="vrow">
         <span className="lbl">In the vault</span>
         <span className="vnum">{shown ? `${fromBaseUnits(vault)} cUSDC` : "••••••"}</span>
       </div>
-      <AmountField id="s-fund" label="Move in from your private balance" value={amount} onChange={setAmount} token="cUSDC">
-        <Err check={amt} />
-      </AmountField>
-      <button
-        className="btn"
-        disabled={!amt.ok}
-        onClick={() => {
-          if (!amt.ok) return;
-          if (amt.value > priv) return setNote("Sample: that's more than your private balance. On-chain, the token would move 0.");
-          setPriv(priv - amt.value);
-          setVault(vault + amt.value);
-          setNote(`Sample: moved ${fromBaseUnits(amt.value)} into the vault.`);
+      <Choice
+        label="Vault action"
+        value={mode}
+        onChange={(m) => {
+          setMode(m);
+          setNote(null);
         }}
-      >
-        Move into vault
-      </button>
+        options={[
+          { v: "in", label: "Move in" },
+          { v: "out", label: "Take out" },
+        ]}
+      />
+      {mode === "in" ? (
+        <>
+          <AmountField id="s-fund" label="Move in from your private balance" value={amount} onChange={setAmount} token="cUSDC">
+            <Err check={amt} />
+          </AmountField>
+          <button
+            className="btn"
+            disabled={!amt.ok}
+            onClick={() => {
+              if (!amt.ok) return;
+              if (amt.value > priv) return setNote("Sample: that's more than your private balance. On-chain, the token would move 0.");
+              setPriv(priv - amt.value);
+              setVault(vault + amt.value);
+              setNote(`Sample: moved ${fromBaseUnits(amt.value)} into the vault.`);
+            }}
+          >
+            Move into vault
+          </button>
+        </>
+      ) : (
+        <>
+          <AmountField id="s-out" label="Take out to your private balance" value={outAmount} onChange={setOutAmount} token="cUSDC">
+            <Err check={outAmt} />
+          </AmountField>
+          <button
+            className="btn"
+            disabled={!outAmt.ok}
+            onClick={() => {
+              if (!outAmt.ok) return;
+              if (outAmt.value > vault) return setNote("Sample: that's more than the vault holds. On-chain, nothing would move.");
+              setVault(vault - outAmt.value);
+              setPriv(priv + outAmt.value);
+              setNote(`Sample: took ${fromBaseUnits(outAmt.value)} back to your private balance.`);
+            }}
+          >
+            Take out of vault
+          </button>
+        </>
+      )}
       <Note>{note}</Note>
     </section>
   );
@@ -284,11 +322,15 @@ function SampleVault({ priv, setPriv, vault, setVault, shown, intro, def }: S & 
 
 function SamplePayroll(s: S) {
   const [csv, setCsv] = useState(SAMPLE_CSV);
-  const [paid, setPaid] = useState(false);
+  const [period, setPeriod] = useState(() => new Date().toLocaleString("en-US", { month: "long", year: "numeric" }));
+  const [paidRuns, setPaidRuns] = useState<Set<string>>(() => new Set());
   const [note, setNote] = useState<string | null>(null);
   const parsed = useMemo(() => parsePayrollCsv(csv), [csv]);
   const total = parsed.lines.reduce((t, l) => t + toBaseUnits(l.amount), 0n);
   const n = parsed.lines.length;
+  // Same rule as Live: one payment per list and pay period.
+  const runKey = `${period.trim().replace(/\s+/g, " ").toLowerCase()}|${parsed.lines.map((l) => `${l.address.toLowerCase()}:${toBaseUnits(l.amount)}`).join(",")}`;
+  const paid = paidRuns.has(runKey);
   return (
     <div className="two">
       <div className="stack">
@@ -301,7 +343,7 @@ function SamplePayroll(s: S) {
             <label className="lbl" htmlFor="s-csv">
               Paste a list: wallet, amount, name
             </label>
-            <textarea id="s-csv" rows={5} value={csv} onChange={(e) => { setCsv(e.target.value); setPaid(false); }} spellCheck={false} />
+            <textarea id="s-csv" rows={5} value={csv} onChange={(e) => setCsv(e.target.value)} spellCheck={false} />
             <p className="hint">One person per line, up to 20. The list stays in this browser.</p>
             {parsed.errors.map((e) => (
               <p key={e} className="err">
@@ -346,17 +388,28 @@ function SamplePayroll(s: S) {
             <span>Only their own pay</span>
           </div>
         </div>
-        <p className="st">If the vault can't cover someone, they get 0, never part.</p>
+        <div className="f">
+          <label className="lbl" htmlFor="s-period">
+            Pay period
+          </label>
+          <input id="s-period" value={period} onChange={(e) => setPeriod(e.target.value)} autoComplete="off" />
+          <p className="hint">This list is paid once per period. To pay it again, change the period.</p>
+        </div>
+        {paid ? (
+          <p className="st">Already paid: this list for {period.trim()}. Nobody is paid twice.</p>
+        ) : (
+          <p className="st">If the vault can't cover someone, they get 0, never part.</p>
+        )}
         <button
           className="btn primary"
-          disabled={parsed.errors.length > 0 || n === 0}
+          disabled={parsed.errors.length > 0 || n === 0 || period.trim() === "" || paid}
           onClick={() => {
             if (total > s.vault) {
               setNote(`Sample: the vault holds ${fromBaseUnits(s.vault)}, less than ${fromBaseUnits(total)}. Move money in first (step 1). On-chain, uncovered people would get 0.`);
               return;
             }
             s.setVault(s.vault - total);
-            setPaid(true);
+            setPaidRuns(new Set(paidRuns).add(runKey));
             setNote(`Sample: paid ${n} people. Each can open only their own amount.`);
           }}
         >
@@ -373,83 +426,128 @@ function SampleClaims({ priv, setPriv }: S) {
   const [who, setWho] = useState<"anyone" | "one">("anyone");
   const [days, setDays] = useState("7");
   const [link, setLink] = useState<string | null>(null);
+  const [held, setHeld] = useState<bigint | null>(null);
+  const [pasted, setPasted] = useState("");
+  const [refundNote, setRefundNote] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const amt = parseUsdcAmount(amount);
+  const matches = link !== null && pasted.trim() === link;
   return (
-    <div className="two">
+    <div className="stack">
+      <div className="two">
+        <section className="card fcard">
+          <AmountField id="s-claim" label="Amount" value={amount} onChange={setAmount} token="cUSDC">
+            <p className="hint">Comes from your private balance.</p>
+            <Err check={amt} />
+          </AmountField>
+          <div className="f">
+            <span className="lbl">Who can claim it</span>
+            <Choice
+              label="Who can claim it"
+              value={who}
+              onChange={setWho}
+              options={[
+                { v: "anyone", label: "Anyone with the link" },
+                { v: "one", label: "One wallet only" },
+              ]}
+            />
+          </div>
+          <div className="f">
+            <span className="lbl">Expires after</span>
+            <Choice
+              label="Expires after"
+              value={days}
+              onChange={setDays}
+              options={[
+                { v: "1", label: "1 day" },
+                { v: "7", label: "7 days" },
+                { v: "30", label: "30 days" },
+              ]}
+            />
+          </div>
+        </section>
+        <aside className="card sum">
+          <h3>Before you create</h3>
+          <div className="pv">
+            <div>
+              <span>Amount</span>
+              <b>{amt.ok ? `${fromBaseUnits(amt.value)} cUSDC` : "—"}</b>
+            </div>
+            <div>
+              <span>Who can claim</span>
+              <span>{who === "anyone" ? "Anyone with the link" : "One wallet"}</span>
+            </div>
+            <div>
+              <span>Expires in</span>
+              <span>{days} {days === "1" ? "day" : "days"}</span>
+            </div>
+            <div>
+              <span>The explorer shows</span>
+              <span>A link exists, not the amount</span>
+            </div>
+          </div>
+          <button
+            className="btn primary"
+            disabled={!amt.ok}
+            onClick={() => {
+              if (!amt.ok) return;
+              if (amt.value > priv) return setNote("Sample: that's more than your private balance. On-chain, the link would hold 0.");
+              setPriv(priv - amt.value);
+              setHeld(amt.value);
+              setLink(`${window.location.origin}${window.location.pathname}#/claim?secret=sample&key=sample`);
+              setNote(`Sample: ${fromBaseUnits(amt.value)} is waiting behind a link for ${days} ${days === "1" ? "day" : "days"}.`);
+            }}
+          >
+            Create link
+          </button>
+          <Note>{note}</Note>
+          {link && (
+            <div className="linkbox">
+              <span className="lbl">Sample link (not real)</span>
+              <input readOnly value={link} aria-label="Sample claim link" onFocus={(e) => e.target.select()} />
+              <p className="hint">In Live mode, anyone with the link can claim it. Treat it like cash.</p>
+            </div>
+          )}
+        </aside>
+      </div>
       <section className="card fcard">
-        <AmountField id="s-claim" label="Amount" value={amount} onChange={setAmount} token="cUSDC">
-          <p className="hint">Comes from your private balance.</p>
-          <Err check={amt} />
-        </AmountField>
+        <h3 className="ct">Take back a link nobody claimed</h3>
         <div className="f">
-          <span className="lbl">Who can claim it</span>
-          <Choice
-            label="Who can claim it"
-            value={who}
-            onChange={setWho}
-            options={[
-              { v: "anyone", label: "Anyone with the link" },
-              { v: "one", label: "One wallet only" },
-            ]}
+          <label className="lbl" htmlFor="s-refund">
+            Paste the link you created
+          </label>
+          <input
+            id="s-refund"
+            placeholder="https://…#/claim?secret=…"
+            autoComplete="off"
+            spellCheck={false}
+            value={pasted}
+            onChange={(e) => setPasted(e.target.value)}
           />
-        </div>
-        <div className="f">
-          <span className="lbl">Expires after</span>
-          <Choice
-            label="Expires after"
-            value={days}
-            onChange={setDays}
-            options={[
-              { v: "1", label: "1 day" },
-              { v: "7", label: "7 days" },
-              { v: "30", label: "30 days" },
-            ]}
-          />
-        </div>
-      </section>
-      <aside className="card sum">
-        <h3>Before you create</h3>
-        <div className="pv">
-          <div>
-            <span>Amount</span>
-            <b>{amt.ok ? `${fromBaseUnits(amt.value)} cUSDC` : "—"}</b>
-          </div>
-          <div>
-            <span>Who can claim</span>
-            <span>{who === "anyone" ? "Anyone with the link" : "One wallet"}</span>
-          </div>
-          <div>
-            <span>Expires in</span>
-            <span>{days} {days === "1" ? "day" : "days"}</span>
-          </div>
-          <div>
-            <span>The explorer shows</span>
-            <span>A link exists, not the amount</span>
-          </div>
+          {pasted.trim() !== "" && (
+            <p className="hint">
+              {matches && held !== null
+                ? "Sample: not claimed. In Live mode you can take it back once it expires; here the wait is skipped."
+                : matches
+                  ? "Sample: already taken back."
+                  : "Sample: paste the sample link you created above."}
+            </p>
+          )}
         </div>
         <button
-          className="btn primary"
-          disabled={!amt.ok}
+          className="btn"
+          disabled={!matches || held === null}
           onClick={() => {
-            if (!amt.ok) return;
-            if (amt.value > priv) return setNote("Sample: that's more than your private balance. On-chain, the link would hold 0.");
-            setPriv(priv - amt.value);
-            setLink(`${window.location.origin}${window.location.pathname}#/claim?secret=sample&key=sample`);
-            setNote(`Sample: ${fromBaseUnits(amt.value)} is waiting behind a link for ${days} ${days === "1" ? "day" : "days"}.`);
+            if (held === null) return;
+            setPriv(priv + held);
+            setRefundNote(`Sample: ${fromBaseUnits(held)} is back in your private balance.`);
+            setHeld(null);
           }}
         >
-          Create link
+          Take it back
         </button>
-        <Note>{note}</Note>
-        {link && (
-          <div className="linkbox">
-            <span className="lbl">Sample link (not real)</span>
-            <input readOnly value={link} aria-label="Sample claim link" onFocus={(e) => e.target.select()} />
-            <p className="hint">In Live mode, anyone with the link can claim it. Treat it like cash.</p>
-          </div>
-        )}
-      </aside>
+        <Note>{refundNote}</Note>
+      </section>
     </div>
   );
 }

@@ -12,7 +12,7 @@ review before anyone makes them. Every "today" line is checked by `node evidence
 | The deployed vault is this repo's source | [Sourcify exact match](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27), creation and runtime |
 | Contract behaviour | 18 Hardhat tests, 93% line coverage on `KalyptraVault.sol` ([SLITHER.md](SLITHER.md#coverage)) |
 | Static analysis | Slither in CI, 0 high, every other finding triaged in [SLITHER.md](SLITHER.md) |
-| App | 37 unit tests (amount parsing, CSV, transaction outcomes, contract error names, proof-script constants); type-checked; built in CI |
+| App | 43 unit tests (amount parsing, CSV, payroll run ids, claim links, transaction outcomes, contract error names, proof-script constants); type-checked; built in CI |
 
 ## Before mainnet
 
@@ -32,17 +32,18 @@ review before anyone makes them. Every "today" line is checked by `node evidence
 
 ## Changes that need independent review (not made)
 
-These touch token accounting, permissions or confidential transfers. Per this project's rules they are written up
-here, not implemented.
+R2 to R5 touch token accounting, permissions or confidential transfers. Per this project's rules they are written
+up here, not implemented. R1 and R6 changed only the app, called functions the vault already had, and were done
+on 18 Dec 2026.
 
 | # | Change | Why | Where |
 |---|---|---|---|
-| R1 | **Payroll run id: one per pay period, not one per click.** Today the app makes a new run id on every press, so a second press pays everyone again. Deriving the id from the CSV and an explicit pay period would let the contract's existing `PayrollRunAlreadyUsed` check stop a double payment. | Double-pay risk (UI copy currently warns: "press once") | `app/src/components/Live.tsx` (`runPayroll`), no contract change |
+| R1 | **Done, 18 Dec.** Payroll run id: one per pay period, not one per click. The id is derived from the employer, the list and a "Pay period" field (`app/src/lib/ids.ts`), so the contract's existing `PayrollRunAlreadyUsed` check stops a second press. The app reads `payrollRunUsed` first and says "Already paid". | Double-pay risk | `app/`, no contract change |
 | R2 | **Record a claim before calling the token** (checks, effects, interactions) in `createClaim`. | Slither `reentrancy-no-eth`. Not exploitable with the deployed token, which never calls back on these functions, but that token is upgradeable | v2 `KalyptraVault.sol` |
 | R3 | **Compare what moved** in `claim` and `refundClaim`, as `runPayroll` and `withdraw` already do. | Slither `unused-return` on `confidentialTransfer` | v2 `KalyptraVault.sol` |
 | R4 | **Make the test token all-or-nothing**, like the official one. `MockConfidentialToken` moves `min(requested, balance)`, so the "underfunded" tests exercise a behaviour mainnet will not have. | Test fidelity | `contracts/contracts/mocks/MockConfidentialToken.sol`, `contracts/test/` |
 | R5 | **Fund the vault without an operator.** ERC-7984 operators can move any amount until they expire. The app asks for 10 minutes, and the 18 Dec run used the same window (`verify.mjs` reports 599 s). The official token's `confidentialTransferAndCall` sends to a receiver hook, so a v2 vault could accept deposits pushed by the user and never need an operator. | Smaller permission | v2 `KalyptraVault.sol`, app |
-| R6 | **Withdraw and refund in the app.** The vault has `withdraw` and `refundClaim`, but the app has no screen for either yet. Today they can only be called from a block explorer or a script. | Users can always get money back | `app/` |
+| R6 | **Done, 18 Dec.** Withdraw and refund in the app. The vault card has "Take out" (`withdraw`, disabled while a proof locks the vault), and Claim links has "Take back a link nobody claimed" (`refundClaim`, after expiry, funder only). | Users can always get money back | `app/`, no contract change |
 
 ## Out of scope
 

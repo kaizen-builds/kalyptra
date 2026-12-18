@@ -1,4 +1,4 @@
-import { createConfig as createWagmiConfig, http } from "wagmi";
+import { createConfig as createWagmiConfig, fallback, http } from "wagmi";
 import { injected } from "wagmi/connectors/injected";
 import { bscTestnet } from "wagmi/chains";
 import { createConfig as createZamaConfig } from "@zama-fhe/react-sdk/wagmi";
@@ -28,7 +28,10 @@ export const VAULT_ADDRESS: Address | null =
 export const wagmiConfig = createWagmiConfig({
   chains: [CHAIN],
   connectors: [injected()],
-  transports: { [CHAIN.id]: http() },
+  // Reads go to the same BNB Chain RPC Zama's SDK uses for chain 97, then
+  // viem's default (data-seed-prebsc-1-s1:8545), which stopped answering
+  // on 18 Dec 2026 and left balances and vault reads empty.
+  transports: { [CHAIN.id]: fallback([http(fheBscTestnet.network), http()]) },
 });
 
 // The bscTestnet preset carries the Zama protocol addresses and the shared
