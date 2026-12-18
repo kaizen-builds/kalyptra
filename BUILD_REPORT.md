@@ -22,7 +22,7 @@ pushed to GitHub, nothing deployed, production site untouched.
   mint → shield → permit/decrypt → send → vault deposit → payroll CSV →
   claim create/redeem → proof create/reveal → unshield. Vault panels state
   honestly when `VITE_KALYPTRA_VAULT_ADDRESS` is unset.
-- Docs: `README.md` (judge-facing, submission checklist mapping Season 6
+- Docs: `README.md` (judge-facing, submission checklist mapping the Zama track
   requirements + judging criteria to evidence), `docs/ARCHITECTURE.md`,
   `docs/CONFIDENTIALITY.md`, `docs/VIDEO_SCRIPT.md`, `docs/X_THREAD.md`,
   `SECURITY.md`, `LICENSE` (MIT), `.env.example`, `app/.env.example`,

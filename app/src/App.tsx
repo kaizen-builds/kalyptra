@@ -185,7 +185,7 @@ export default function App() {
             <> · KalyptraVault deployment pending (see repo)</>
           )}
         </p>
-        <p>Built with Zama FHE for the BNB Chain Privacy Hackathon, Zama track (Season 6).</p>
+        <p>Built with Zama FHE for the BNB Privacy Hackathon, Zama track.</p>
       </footer>
     </div>
   );

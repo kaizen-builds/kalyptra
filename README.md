@@ -9,8 +9,9 @@ FHE, and only the wallets you choose can read the numbers.**
 Kalyptra (κάλυπτρα, “veil”) is a narrow, end-to-end loop on **BNB Smart
 Chain testnet (97)**: mint test USDC → shield → private send → recipient
 decrypts → payroll from CSV → expiring claim link → yes/no proof-of-funds →
-unshield. No API, no agents, no backend. Built for the Zama track of the
-BNB Chain Privacy Hackathon (Zama Developer Program Season 6).
+unshield. No API, no agents, no backend. Built for the **Zama — Confidential
+Onchain Finance** track of the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon)
+(hosted by BNB Chain, 15 Dec 2026 – 15 Jan 2027).
 
 > **Live:** <https://kalyptra-app.vercel.app> · **App:** <https://kalyptra-app.vercel.app/app>
 >
@@ -143,10 +144,13 @@ locally. They are necessary, not sufficient: the manual BSC-testnet gate in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#end-to-end-test-plan) must pass
 with recorded tx hashes before submission.
 
-## Submission checklist (Season 6)
+## Submission checklist (BNB Privacy Hackathon · Zama track)
+
+Deadline: **15 Jan 2027, 23:59 UTC** on HackQuest. Every entry needs four links: codebase, app website, X post, video pitch.
 
 | Requirement / criterion | Evidence | Status |
 |---|---|---|
+| HackQuest links: codebase · app website · X post · video | This repo · <https://kalyptra-app.vercel.app> · thread and video pending | ⏳ |
 | Functioning app on Zama Protocol, BSC testnet | KalyptraVault deployed; full live run with tx hashes (above) | ✅ |
 | Smart contract + frontend codebase | `contracts/`, `app/` in this repo | ✅ |
 | Working demo on a website | <https://kalyptra-app.vercel.app> (sample + live) | ✅ |
