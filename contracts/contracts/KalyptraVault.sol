@@ -21,7 +21,8 @@ import {IERC7984} from "./interfaces/IERC7984.sol";
 ///            ephemeral key from the link, so a mempool observer who sees
 ///            the secret cannot redirect the money.
 ///         3. Proof-of-funds — the vault computes `balance >= threshold`
-///            under FHE and makes only that one bit publicly decryptable.
+///            under FHE and lets exactly one named verifier (and the
+///            holder) decrypt that one bit. Nobody else learns the answer.
 ///            A separate contract cannot do this over the wallet balance:
 ///            it has no ACL access to the token's balance handle, and
 ///            delegated decryption is not delegated computation.
@@ -36,8 +37,7 @@ import {IERC7984} from "./interfaces/IERC7984.sol";
 ///        here or by another sender.
 ///      - ACL grants are per-handle and permanent. After every state update
 ///        the new handle is re-granted to this contract and its owner.
-///        Nothing here is ever made publicly decryptable except a proof's
-///        single result bit.
+///        Nothing here is ever made publicly decryptable.
 ///      - `setOperator` on the token is unlimited-amount until expiry.
 ///        Deposit/claim funding needs it; the app requests a short window
 ///        and says so in plain language.
@@ -108,12 +108,13 @@ contract KalyptraVault is ZamaBscConfig {
 
     struct Proof {
         address holder;
+        /// @dev The one address (besides the holder) allowed to decrypt
+        ///      the yes/no result.
+        address verifier;
         uint64 threshold;
         uint64 createdAt;
         uint64 expiresAt;
         ebool result;
-        bool revealed;
-        bool outcome;
     }
 
     mapping(uint256 proofId => Proof proof) private _proofs;
@@ -137,10 +138,10 @@ contract KalyptraVault is ZamaBscConfig {
     event ProofCreated(
         uint256 indexed proofId,
         address indexed holder,
+        address indexed verifier,
         uint64 threshold,
         uint64 expiresAt
     );
-    event ProofRevealed(uint256 indexed proofId, bool outcome);
 
     error ZeroAddress();
     error VaultLocked(uint64 lockedUntil);
@@ -160,7 +161,7 @@ contract KalyptraVault is ZamaBscConfig {
     error ExpiryTooFar();
     error BadProofLock();
     error ProofNotFound(uint256 proofId);
-    error ProofAlreadyRevealed(uint256 proofId);
+    error BadVerifier();
 
     constructor(IERC7984 token_) {
         if (address(token_) == address(0)) revert ZeroAddress();
@@ -391,18 +392,29 @@ contract KalyptraVault is ZamaBscConfig {
     // Proof-of-funds
     // ------------------------------------------------------------------
 
-    /// @notice Prove `vaultBalance >= threshold` revealing only yes/no.
-    /// @dev Computes the comparison under FHE and makes exactly that ebool
-    ///      publicly decryptable — permanently, for that handle only. The
-    ///      balance handle itself is never disclosed. Funds are locked
-    ///      until expiry so the attestation cannot be gamed by moving
-    ///      money out a block later. Threshold, holder and timing are
-    ///      public; repeated proofs at different thresholds can binary-
-    ///      search the balance, so verifiers should ask once (see
-    ///      docs/CONFIDENTIALITY.md).
+    /// @notice Prove `vaultBalance >= threshold` to one verifier, revealing
+    ///         only yes/no, and keep the funds in place until `expiresAt`.
+    /// @dev Computes the comparison under FHE and ACL-grants the resulting
+    ///      ebool to the holder and the named verifier only. It is never
+    ///      made publicly decryptable, so the chain and everyone else see
+    ///      only that a proof exists (holder, verifier, threshold, expiry).
+    ///      The verifier reads the bit with an EIP-712 user decryption
+    ///      through the Zama relayer. Funds are locked until expiry so the
+    ///      answer stays true for the whole window; after `expiresAt` the
+    ///      answer is stale and the app stops treating it as valid. ACL
+    ///      grants are permanent, so the verifier can still decrypt the old
+    ///      bit later, but it only ever attested the window. Repeated
+    ///      proofs at different thresholds could narrow down the balance,
+    ///      which is why only the holder can create them.
     /// @param threshold Public threshold in base units (6 decimals).
-    /// @param lockSeconds How long funds stay locked / proof stays fresh.
-    function createProof(uint64 threshold, uint64 lockSeconds) external returns (uint256 proofId) {
+    /// @param lockSeconds How long funds stay locked / proof stays valid.
+    /// @param verifier The one address allowed to read the answer.
+    function createProof(
+        uint64 threshold,
+        uint64 lockSeconds,
+        address verifier
+    ) external returns (uint256 proofId) {
+        if (verifier == address(0) || verifier == msg.sender) revert BadVerifier();
         if (lockSeconds < MIN_PROOF_LOCK || lockSeconds > MAX_PROOF_LOCK) revert BadProofLock();
         uint64 expiresAt = uint64(block.timestamp) + lockSeconds;
         if (expiresAt > lockedUntil[msg.sender]) {
@@ -412,41 +424,22 @@ contract KalyptraVault is ZamaBscConfig {
         ebool result = FHE.ge(_vaultBalance[msg.sender], FHE.asEuint64(threshold));
         FHE.allowThis(result);
         FHE.allow(result, msg.sender);
-        FHE.makePubliclyDecryptable(result);
+        FHE.allow(result, verifier);
 
         proofId = nextProofId++;
         _proofs[proofId] = Proof({
             holder: msg.sender,
+            verifier: verifier,
             threshold: threshold,
             createdAt: uint64(block.timestamp),
             expiresAt: expiresAt,
-            result: result,
-            revealed: false,
-            outcome: false
+            result: result
         });
-        emit ProofCreated(proofId, msg.sender, threshold, expiresAt);
+        emit ProofCreated(proofId, msg.sender, verifier, threshold, expiresAt);
     }
 
-    /// @notice Record the publicly decrypted yes/no on-chain.
-    /// @dev Anyone may call this with the KMS-signed decryption (fetched
-    ///      off-chain via the relayer/SDK); `FHE.checkSignatures` reverts
-    ///      unless the proof really attests `outcome` for this proof's
-    ///      result handle. Nobody is obliged to complete the round trip —
-    ///      Kalyptra's frontend does it immediately after createProof.
-    function revealProof(uint256 proofId, bool outcome, bytes calldata decryptionProof) external {
-        Proof storage p = _proofs[proofId];
-        if (p.holder == address(0)) revert ProofNotFound(proofId);
-        if (p.revealed) revert ProofAlreadyRevealed(proofId);
-
-        bytes32[] memory handles = new bytes32[](1);
-        handles[0] = ebool.unwrap(p.result);
-        FHE.checkSignatures(handles, abi.encode(outcome), decryptionProof);
-
-        p.revealed = true;
-        p.outcome = outcome;
-        emit ProofRevealed(proofId, outcome);
-    }
-
+    /// @notice Proof metadata plus the encrypted result handle. Only the
+    ///         holder and the verifier can decrypt `result`.
     function getProof(
         uint256 proofId
     )
@@ -454,16 +447,16 @@ contract KalyptraVault is ZamaBscConfig {
         view
         returns (
             address holder,
+            address verifier,
             uint64 threshold,
             uint64 createdAt,
             uint64 expiresAt,
-            ebool result,
-            bool revealed,
-            bool outcome
+            ebool result
         )
     {
         Proof storage p = _proofs[proofId];
-        return (p.holder, p.threshold, p.createdAt, p.expiresAt, p.result, p.revealed, p.outcome);
+        if (p.holder == address(0)) revert ProofNotFound(proofId);
+        return (p.holder, p.verifier, p.threshold, p.createdAt, p.expiresAt, p.result);
     }
 
     // ------------------------------------------------------------------

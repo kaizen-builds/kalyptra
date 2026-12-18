@@ -13,11 +13,10 @@ export const VAULT_ABI = parseAbi([
   "function claim(bytes32 secret, bytes signature)",
   "function refundClaim(bytes32 claimId)",
   "function getClaim(bytes32 claimId) view returns (address funder, address boundTo, address ephemeral, uint64 expiry, bytes32 amount, bool claimed, bool refunded)",
-  "function createProof(uint64 threshold, uint64 lockSeconds) returns (uint256 proofId)",
-  "function revealProof(uint256 proofId, bool outcome, bytes decryptionProof)",
-  "function getProof(uint256 proofId) view returns (address holder, uint64 threshold, uint64 createdAt, uint64 expiresAt, bytes32 result, bool revealed, bool outcome)",
+  "function createProof(uint64 threshold, uint64 lockSeconds, address verifier) returns (uint256 proofId)",
+  "function getProof(uint256 proofId) view returns (address holder, address verifier, uint64 threshold, uint64 createdAt, uint64 expiresAt, bytes32 result)",
   "function nextProofId() view returns (uint256)",
-  "event ProofCreated(uint256 indexed proofId, address indexed holder, uint64 threshold, uint64 expiresAt)",
+  "event ProofCreated(uint256 indexed proofId, address indexed holder, address indexed verifier, uint64 threshold, uint64 expiresAt)",
 ]);
 
 // USDCMock test token: mint is a faucet convenience, not ERC-20 standard.

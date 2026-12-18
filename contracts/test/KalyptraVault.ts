@@ -409,50 +409,63 @@ void describe("KalyptraVault", async function () {
 
   // ---------------------------------------------------------------- proof
 
+  async function proofBit(
+    vault: Awaited<ReturnType<typeof deploy>>["vault"],
+    id: bigint,
+    reader: Address,
+  ): Promise<boolean> {
+    const [, , , , , result] = await vault.read.getProof([id]);
+    return fhevm.helpers.decryptBool({
+      ebool: result,
+      contractAddress: vault.address,
+      userAddress: reader,
+    });
+  }
+
   void it("proof: exact threshold is true, one base unit above balance is false", async function () {
     const { token, vault } = await deploy();
     await fund(token, vault, alice, 100n * USDC);
     await deposit(vault, alice, 100n * USDC);
 
-    await vault.write.createProof([100n * USDC, 3600n]);
-    const [, , , , resultTrue] = await vault.read.getProof([0n]);
-    const pubTrue = await fhevm.helpers.decryptPublicBoolWithSignatures({ ebool: resultTrue });
-    assert.equal(pubTrue.clearValue, true);
+    await vault.write.createProof([100n * USDC, 3600n, carol.account.address]);
+    assert.equal(await proofBit(vault, 0n, carol.account.address), true);
 
-    await vault.write.createProof([100n * USDC + 1n, 3600n]);
-    const [, , , , resultFalse] = await vault.read.getProof([1n]);
-    const pubFalse = await fhevm.helpers.decryptPublicBoolWithSignatures({ ebool: resultFalse });
-    assert.equal(pubFalse.clearValue, false);
+    await vault.write.createProof([100n * USDC + 1n, 3600n, carol.account.address]);
+    assert.equal(await proofBit(vault, 1n, carol.account.address), false);
   });
 
-  void it("proof: reveal records the KMS-signed bit and rejects a forged outcome", async function () {
+  void it("proof: only the holder and the named verifier can read the answer", async function () {
     const { token, vault } = await deploy();
     await fund(token, vault, alice, 100n * USDC);
     await deposit(vault, alice, 100n * USDC);
-    await vault.write.createProof([50n * USDC, 3600n]);
-    const [, , , , result] = await vault.read.getProof([0n]);
-    const pub = await fhevm.helpers.decryptPublicBoolWithSignatures({ ebool: result });
-    assert.equal(pub.clearValue, true);
+    await vault.write.createProof([50n * USDC, 3600n, carol.account.address]);
 
-    // Anyone may relay the reveal, but only with the true outcome + proof.
-    const vaultAsCarol = await as("KalyptraVault", vault, carol);
-    await assert.rejects(
-      vaultAsCarol.write.revealProof([0n, false, pub.checkSignaturesArgs.decryptionProof]),
-    );
-    await vaultAsCarol.write.revealProof([0n, true, pub.checkSignaturesArgs.decryptionProof]);
-    const [, , , , , revealed, outcome] = await vault.read.getProof([0n]);
-    assert.equal(revealed, true);
-    assert.equal(outcome, true);
-    await assert.rejects(
-      vaultAsCarol.write.revealProof([0n, true, pub.checkSignaturesArgs.decryptionProof]),
-    );
+    const [holder, verifier, threshold] = await vault.read.getProof([0n]);
+    assert.equal(holder.toLowerCase(), alice.account.address.toLowerCase());
+    assert.equal(verifier.toLowerCase(), carol.account.address.toLowerCase());
+    assert.equal(threshold, 50n * USDC);
+
+    assert.equal(await proofBit(vault, 0n, alice.account.address), true);
+    assert.equal(await proofBit(vault, 0n, carol.account.address), true);
+    // Anyone else, and public decryption, are refused by the ACL.
+    await assert.rejects(proofBit(vault, 0n, dave.account.address));
+    await assert.rejects(proofBit(vault, 0n, bob.account.address));
+    const [, , , , , result] = await vault.read.getProof([0n]);
+    await assert.rejects(fhevm.helpers.decryptPublicBoolWithSignatures({ ebool: result }));
+  });
+
+  void it("proof: verifier must be someone else and the proof must exist", async function () {
+    const { vault } = await deploy();
+    await assert.rejects(vault.write.createProof([1n, 3600n, zeroAddress]));
+    await assert.rejects(vault.write.createProof([1n, 3600n, alice.account.address]));
+    await assert.rejects(vault.read.getProof([7n]));
   });
 
   void it("proof: lock blocks withdraw and payroll until expiry", async function () {
     const { token, vault } = await deploy();
     await fund(token, vault, alice, 100n * USDC);
     await deposit(vault, alice, 100n * USDC);
-    await vault.write.createProof([50n * USDC, 3600n]);
+    await vault.write.createProof([50n * USDC, 3600n, carol.account.address]);
 
     const enc = await encrypt64(10n * USDC, vault.address, alice.account.address);
     await assert.rejects(vault.write.withdraw([enc.externalEuint64, enc.inputProof]));
@@ -471,7 +484,7 @@ void describe("KalyptraVault", async function () {
 
   void it("proof: lock bounds are enforced", async function () {
     const { vault } = await deploy();
-    await assert.rejects(vault.write.createProof([1n, 59n]));
-    await assert.rejects(vault.write.createProof([1n, 31n * 24n * 3600n]));
+    await assert.rejects(vault.write.createProof([1n, 59n, carol.account.address]));
+    await assert.rejects(vault.write.createProof([1n, 31n * 24n * 3600n, carol.account.address]));
   });
 });
