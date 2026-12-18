@@ -204,6 +204,8 @@ Build a monorepo from two official bases, do **not** fork a community payroll re
   Use short windows; prefer funding an escrow once over standing operators.
 - Transfers **do not revert on insufficient balance** — they move
   `min(requested, balance)` and return the actual `transferred` handle.
+  *(Correction, 18 Dec: the official wrapper moves the full amount or 0;
+  see docs/ARCHITECTURE.md.)*
   Every integrator must check it (`FHE.eq(transferred, requested)` +
   `FHE.select`), or payroll/claims silently underpay.
 - `requestDiscloseEncryptedAmount(euint64)` / `AmountDisclosed` event —

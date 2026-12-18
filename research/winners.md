@@ -1,5 +1,9 @@
 # Past Winners — Research for Kalyptra Repo Design
 
+> Note (18 Dec): the "Season 6" naming below comes from a Zama post that
+> was not re-verified. The official event is the **BNB Privacy Hackathon**
+> (HackQuest), Zama — Confidential Onchain Finance track.
+
 **Date:** 17 Dec 2026 · **Scope:** Zama Developer Program Mainnet Seasons 1–4 winners, PL Genesis (Protocol Labs) Zama winners, and the current BNB Chain Privacy Hackathon / Zama Season 6 brief. Focus: confidential tokens, payments, payroll, distribution/claims, wallets, proof/attestation — the closest analogues to Kalyptra (encrypted USDC balances/payments on BNB Smart Chain testnet via Zama FHE; private balance, private send, payroll CSV, expiring claim links, yes/no proof-of-funds; no API/agents).
 
 **Method & honesty notes**
