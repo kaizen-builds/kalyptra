@@ -32,7 +32,7 @@ const TABS: { id: Tab; label: string; short: string; title: string; blurb: strin
     label: "Claim links",
     short: "Links",
     title: "Claim links",
-    blurb: "Send an expiring link. The recipient redeems it privately.",
+    blurb: "Send an expiring link. The amount stays encrypted. Treat the link like cash.",
   },
   {
     id: "prove",

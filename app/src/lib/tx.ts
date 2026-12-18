@@ -1,0 +1,94 @@
+// Transaction confirmation and error messages for Kalyptra's own contract
+// calls (USDCMock mint and every KalyptraVault write). The Zama SDK hooks
+// (shield, unshield, confidential transfer, operator grant) already check
+// receipts themselves and throw TransactionRevertedError.
+
+import {
+  BaseError,
+  ContractFunctionRevertedError,
+  UserRejectedRequestError,
+  type Hash,
+} from "viem";
+
+/** How long to wait for a receipt before reporting "outcome unknown". */
+export const RECEIPT_TIMEOUT_MS = 120_000;
+
+interface ReceiptClient<R> {
+  waitForTransactionReceipt(args: { hash: Hash; timeout?: number }): Promise<R>;
+}
+
+/**
+ * Wait for `hash` to be mined and return its receipt only if it succeeded.
+ * Throws a plain-language error if the transaction reverted, if there is no
+ * client to confirm it with, or if the wait timed out (the outcome is then
+ * unknown, not failed, so the message says to check the explorer first).
+ */
+export async function confirmTx<R extends { status: "success" | "reverted" }>(
+  client: ReceiptClient<R> | undefined,
+  hash: Hash,
+): Promise<R> {
+  if (!client) {
+    throw new Error(
+      `Transaction ${hash} was sent, but there is no network connection to confirm it. Check it on BscScan before trying again.`,
+    );
+  }
+  let receipt: R;
+  try {
+    receipt = await client.waitForTransactionReceipt({ hash, timeout: RECEIPT_TIMEOUT_MS });
+  } catch (e) {
+    if (e instanceof Error && e.name === "WaitForTransactionReceiptTimeoutError") {
+      throw new Error(
+        `Transaction ${hash} was sent but not confirmed within 2 minutes. Check it on BscScan before trying again: it may still go through.`,
+        { cause: e },
+      );
+    }
+    throw e;
+  }
+  if (receipt.status !== "success") {
+    throw new Error(`Transaction ${hash} failed on-chain (reverted). Nothing was changed.`);
+  }
+  return receipt;
+}
+
+/** Plain-language hints for KalyptraVault's custom errors. */
+const VAULT_ERROR_HINTS: Record<string, string> = {
+  VaultLocked: "your vault is locked by an active proof-of-funds until it expires",
+  EmptyBatch: "the payroll has no lines",
+  BatchTooLarge: "a payroll run can pay at most 20 people",
+  LengthMismatch: "the payroll data is inconsistent",
+  PayrollRunAlreadyUsed: "this payroll run was already submitted",
+  ClaimAlreadyExists: "a claim with this link already exists",
+  ClaimNotFound: "no claim exists for this link",
+  ClaimAlreadySettled: "this link was already redeemed or refunded",
+  ClaimExpired: "this link has expired",
+  ClaimNotExpired: "the claim can only be refunded after it expires",
+  ClaimBoundToOther: "this link is locked to a different wallet",
+  BadClaimSignature: "the link is incomplete or damaged",
+  NotClaimFunder: "only the wallet that created the claim can refund it",
+  ExpiryInPast: "the expiry must be in the future",
+  ExpiryTooFar: "a claim can last at most 365 days",
+  BadProofLock: "the lock must be between 1 minute and 30 days",
+  ProofNotFound: "no proof exists with this id",
+  ProofAlreadyRevealed: "this proof was already revealed",
+  ZeroAddress: "an address is missing",
+};
+
+/** Turn a wallet, viem, contract or SDK error into one readable sentence. */
+export function describeError(e: unknown): string {
+  if (e instanceof BaseError) {
+    if (e.walk((x) => x instanceof UserRejectedRequestError)) {
+      return "You rejected the request in your wallet.";
+    }
+    const revert = e.walk((x) => x instanceof ContractFunctionRevertedError);
+    if (revert instanceof ContractFunctionRevertedError) {
+      const name = revert.data?.errorName;
+      if (name) {
+        const hint = VAULT_ERROR_HINTS[name];
+        return `The contract rejected this (${name})${hint ? `: ${hint}` : ""}.`;
+      }
+      if (revert.reason) return `The contract rejected this: ${revert.reason}`;
+    }
+    return e.shortMessage;
+  }
+  return e instanceof Error ? e.message : String(e);
+}

@@ -24,6 +24,9 @@ const AMOUNT_RE = /^\d+(\.\d{1,6})?$/;
 
 export const MAX_PAYROLL_BATCH = 20;
 
+/** Largest amount an euint64 can hold, in base units (≈ 18.4 trillion USDC). */
+export const MAX_BASE_UNITS = 2n ** 64n - 1n;
+
 export function parsePayrollCsv(text: string): CsvResult {
   const lines: PayrollLine[] = [];
   const errors: string[] = [];
@@ -52,6 +55,10 @@ export function parsePayrollCsv(text: string): CsvResult {
       errors.push(`${where}: "${amount}" is not a positive USDC amount (max 6 decimals)`);
       return;
     }
+    if (toBaseUnits(amount) > MAX_BASE_UNITS) {
+      errors.push(`${where}: "${amount}" is too large`);
+      return;
+    }
     const key = address.toLowerCase();
     if (seen.has(key)) {
       errors.push(`${where}: duplicate recipient ${address} — combine the lines first`);
@@ -72,8 +79,53 @@ export function parsePayrollCsv(text: string): CsvResult {
   return { lines, errors };
 }
 
+export type AmountCheck = { ok: true; value: bigint } | { ok: false; error: string };
+
+/**
+ * Validate a USDC amount typed by the user and convert it to base units.
+ * Accepts digits with up to 6 decimals ("25", "25.5", "0.000001"); rejects
+ * empty, zero, negative, commas, exponents, more than 6 decimals and
+ * anything above what an euint64 can hold.
+ */
+export function parseUsdcAmount(input: string): AmountCheck {
+  const s = input.trim();
+  if (s === "") return { ok: false, error: "Enter an amount." };
+  if (!AMOUNT_RE.test(s)) {
+    return {
+      ok: false,
+      error: /^\d*\.\d{7,}$/.test(s)
+        ? "USDC has 6 decimals: use at most 6 digits after the point."
+        : "Enter a number like 25 or 25.50 (digits only, no commas).",
+    };
+  }
+  const value = toBaseUnits(s);
+  if (value === 0n) return { ok: false, error: "Enter an amount above 0." };
+  if (value > MAX_BASE_UNITS) return { ok: false, error: "That amount is too large." };
+  return { ok: true, value };
+}
+
+/** The validated value, or throws the validation message (defence in depth). */
+export function requireAmount(check: AmountCheck): bigint {
+  if (!check.ok) throw new Error(check.error);
+  return check.value;
+}
+
+/**
+ * Validate a whole number in [min, max] typed by the user (days, hours).
+ */
+export function parseWholeNumber(input: string, min: number, max: number, unit: string): AmountCheck {
+  const s = input.trim();
+  if (!/^\d+$/.test(s) || Number(s) < min || Number(s) > max) {
+    return { ok: false, error: `Enter a whole number of ${unit} from ${min} to ${max}.` };
+  }
+  return { ok: true, value: BigInt(s) };
+}
+
 /** Decimal USDC string -> euint64 base units (6 decimals), exact. */
 export function toBaseUnits(amount: string): bigint {
+  // Never convert unvalidated text: "10.1234567" would otherwise silently
+  // become 11.234567 USDC.
+  if (!AMOUNT_RE.test(amount)) throw new Error(`"${amount}" is not a valid USDC amount (max 6 decimals)`);
   const [whole, frac = ""] = amount.split(".");
   return BigInt(whole) * 1_000_000n + BigInt(frac.padEnd(6, "0"));
 }

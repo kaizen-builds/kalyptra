@@ -18,6 +18,27 @@ export const VAULT_ABI = parseAbi([
   "function getProof(uint256 proofId) view returns (address holder, uint64 threshold, uint64 createdAt, uint64 expiresAt, bytes32 result, bool revealed, bool outcome)",
   "function nextProofId() view returns (uint256)",
   "event ProofCreated(uint256 indexed proofId, address indexed holder, uint64 threshold, uint64 expiresAt)",
+  // Custom errors, copied from KalyptraVault.sol so viem can name a revert
+  // (test/abi.test.ts checks this list against the contract source).
+  "error ZeroAddress()",
+  "error VaultLocked(uint64 lockedUntil)",
+  "error EmptyBatch()",
+  "error BatchTooLarge(uint256 size)",
+  "error LengthMismatch()",
+  "error PayrollRunAlreadyUsed(bytes32 runId)",
+  "error ClaimAlreadyExists(bytes32 claimId)",
+  "error ClaimNotFound(bytes32 claimId)",
+  "error ClaimAlreadySettled(bytes32 claimId)",
+  "error ClaimExpired(bytes32 claimId)",
+  "error ClaimNotExpired(bytes32 claimId)",
+  "error ClaimBoundToOther(address boundTo)",
+  "error BadClaimSignature()",
+  "error NotClaimFunder()",
+  "error ExpiryInPast()",
+  "error ExpiryTooFar()",
+  "error BadProofLock()",
+  "error ProofNotFound(uint256 proofId)",
+  "error ProofAlreadyRevealed(uint256 proofId)",
 ]);
 
 // USDCMock test token: mint is a faucet convenience, not ERC-20 standard.

@@ -27,6 +27,7 @@ import {
   isAddress,
   keccak256,
   parseAbiParameters,
+  parseEventLogs,
   toHex,
   zeroAddress,
   type Address,
@@ -36,7 +37,15 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 
 import { CHAIN, CUSDC_MOCK, EXPLORER, USDC_MOCK, VAULT_ADDRESS } from "../lib/config";
 import { USDC_MOCK_ABI, VAULT_ABI } from "../lib/abi";
-import { fromBaseUnits, parsePayrollCsv, toBaseUnits } from "../lib/csv";
+import {
+  fromBaseUnits,
+  parsePayrollCsv,
+  parseUsdcAmount,
+  parseWholeNumber,
+  requireAmount,
+  toBaseUnits,
+} from "../lib/csv";
+import { confirmTx, describeError } from "../lib/tx";
 
 export type Tab = "balance" | "send" | "payroll" | "claims" | "prove";
 
@@ -64,12 +73,17 @@ function useAction() {
     try {
       setNote(await fn());
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(describeError(e));
     } finally {
       setPending(null);
     }
   }
   return { pending, note, error, run };
+}
+
+/** Inline validation message under an input; renders nothing when valid. */
+function FieldError({ check }: { check: { ok: true } | { ok: false; error: string } }) {
+  return check.ok ? null : <p className="status err">{check.error}</p>;
 }
 
 function ActionStatus({ a }: { a: ReturnType<typeof useAction> }) {
@@ -199,7 +213,8 @@ function BalancePanel({ account }: { account: Address }) {
   const shield = useShield({ address: CUSDC_MOCK });
   const unshield = useUnshield(CUSDC_MOCK);
 
-  const parsed = () => toBaseUnits(amount || "0");
+  const amt = parseUsdcAmount(amount);
+  const parsed = () => requireAmount(amt);
 
   return (
     <div>
@@ -247,10 +262,11 @@ function BalancePanel({ account }: { account: Address }) {
         Amount (USDC)
         <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
       </label>
+      <FieldError check={amt} />
       <div className="row">
         <button
           className="btn"
-          disabled={!!a.pending}
+          disabled={!!a.pending || !amt.ok}
           onClick={() =>
             a.run("Minting test USDC…", async () => {
               const hash = await writeContractAsync({
@@ -259,7 +275,7 @@ function BalancePanel({ account }: { account: Address }) {
                 functionName: "mint",
                 args: [account, parsed()],
               });
-              await publicClient?.waitForTransactionReceipt({ hash });
+              await confirmTx(publicClient, hash);
               await refetchPublic();
               return (
                 <>
@@ -273,7 +289,7 @@ function BalancePanel({ account }: { account: Address }) {
         </button>
         <button
           className="btn primary"
-          disabled={!!a.pending}
+          disabled={!!a.pending || !amt.ok}
           onClick={() =>
             a.run("Shielding (approve + wrap)…", async () => {
               const res = await shield.mutateAsync({ amount: parsed(), approvalStrategy: "exact" });
@@ -290,7 +306,7 @@ function BalancePanel({ account }: { account: Address }) {
         </button>
         <button
           className="btn"
-          disabled={!!a.pending}
+          disabled={!!a.pending || !amt.ok}
           onClick={() =>
             a.run("Unshielding (unwrap + public decrypt + finalize)…", async () => {
               const res = await unshield.mutateAsync({ amount: parsed() });
@@ -321,14 +337,15 @@ function SendPanel({ account }: { account: Address }) {
   const permit = useHasPermit({ contractAddresses: [CUSDC_MOCK] });
   const grantPermit = useGrantPermit();
   const transfer = useConfidentialTransfer({ address: CUSDC_MOCK });
+  const amt = parseUsdcAmount(amount);
   void account;
 
   return (
     <div>
       <p className="lede">
-        A private send: sender, recipient and timing are public, the amount is encrypted.
-        ERC-7984 transfers move <code>min(amount, balance)</code> without reverting — check your
-        decrypted balance first so you know the full amount can move.
+        A private send: sender, recipient and timing are public, the amount is encrypted. If your
+        encrypted balance is below the amount, the send still succeeds but moves 0 — reveal your
+        balance first so you know the full amount can move.
       </p>
       {!permit.data && (
         <button
@@ -353,14 +370,15 @@ function SendPanel({ account }: { account: Address }) {
         Amount (cUSDC)
         <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
       </label>
+      <FieldError check={amt} />
       <button
         className="btn primary"
-        disabled={!!a.pending || !isAddress(to)}
+        disabled={!!a.pending || !isAddress(to) || !amt.ok}
         onClick={() =>
           a.run("Encrypting amount and sending…", async () => {
             const res = await transfer.mutateAsync({
               to: to as Address,
-              amount: toBaseUnits(amount || "0"),
+              amount: requireAmount(amt),
             });
             return (
               <>
@@ -420,7 +438,7 @@ function useVaultFunding(account: Address) {
       functionName: functionName as never,
       args: args as never,
     });
-    await publicClient?.waitForTransactionReceipt({ hash });
+    await confirmTx(publicClient, hash);
     return hash;
   }
 
@@ -491,6 +509,7 @@ function PayrollPanel({ account }: { account: Address }) {
   const a = useAction();
   const [csv, setCsv] = useState(SAMPLE_CSV);
   const [fundAmount, setFundAmount] = useState("3000");
+  const fundAmt = parseUsdcAmount(fundAmount);
   const { ensureOperator, encryptForVault, writeVault } = useVaultFunding(account);
   const parsed = useMemo(() => parsePayrollCsv(csv), [csv]);
   const total = parsed.lines.reduce((sum, l) => sum + toBaseUnits(l.amount), 0n);
@@ -508,13 +527,15 @@ function PayrollPanel({ account }: { account: Address }) {
         Fund vault (cUSDC)
         <input inputMode="decimal" value={fundAmount} onChange={(e) => setFundAmount(e.target.value)} />
       </label>
+      <FieldError check={fundAmt} />
       <button
         className="btn"
-        disabled={!!a.pending}
+        disabled={!!a.pending || !fundAmt.ok}
         onClick={() =>
           a.run("Setting operator (10 min) and depositing…", async () => {
+            const value = requireAmount(fundAmt);
             await ensureOperator();
-            const enc = await encryptForVault(toBaseUnits(fundAmount || "0"));
+            const enc = await encryptForVault(value);
             const hash = await writeVault("deposit", [enc.handle, enc.inputProof]);
             return (
               <>
@@ -552,8 +573,9 @@ function PayrollPanel({ account }: { account: Address }) {
             for (const line of parsed.lines) {
               encs.push(await encryptForVault(toBaseUnits(line.amount)));
             }
-            // Single-use run id derived from contents + nonce: re-submitting
-            // the same file cannot double-pay.
+            // Single-use run id from contents + time. The contract rejects a
+            // reused id, but every click makes a new one: a second click on
+            // "Run payroll" is a second payroll.
             const runId = keccak256(
               toHex(`${csv}|${account}|${Date.now()}`),
             );
@@ -603,6 +625,8 @@ function ClaimsPanel({ account }: { account: Address }) {
   const [amount, setAmount] = useState("25");
   const [boundTo, setBoundTo] = useState("");
   const [days, setDays] = useState("7");
+  const amt = parseUsdcAmount(amount);
+  const ttl = parseWholeNumber(days, 1, 365, "days");
   const [link, setLink] = useState<string | null>(null);
   const [incoming, setIncoming] = useState<ClaimLink | null>(null);
   const { vault, ensureOperator, encryptForVault, writeVault } = useVaultFunding(account);
@@ -661,6 +685,7 @@ function ClaimsPanel({ account }: { account: Address }) {
         Amount (cUSDC)
         <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
       </label>
+      <FieldError check={amt} />
       <label className="field">
         Bind to recipient (optional, 0x…)
         <input placeholder="leave empty for a bearer link" value={boundTo} onChange={(e) => setBoundTo(e.target.value.trim())} />
@@ -669,18 +694,21 @@ function ClaimsPanel({ account }: { account: Address }) {
         Expires in (days)
         <input inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} />
       </label>
+      <FieldError check={ttl} />
       <button
         className="btn primary"
-        disabled={!!a.pending || (boundTo !== "" && !isAddress(boundTo))}
+        disabled={!!a.pending || (boundTo !== "" && !isAddress(boundTo)) || !amt.ok || !ttl.ok}
         onClick={() =>
           a.run("Setting operator (10 min) and escrowing claim…", async () => {
+            const value = requireAmount(amt);
+            const lifetime = requireAmount(ttl);
             await ensureOperator();
             const secret = keccak256(toHex(crypto.randomUUID()));
             const claimId = keccak256(secret);
             const ephemeralKey = generatePrivateKey();
             const ephemeral = privateKeyToAccount(ephemeralKey);
-            const expiry = BigInt(Math.floor(Date.now() / 1000) + Number(days || "7") * 86400);
-            const enc = await encryptForVault(toBaseUnits(amount || "0"));
+            const expiry = BigInt(Math.floor(Date.now() / 1000)) + lifetime * 86400n;
+            const enc = await encryptForVault(value);
             const hash = await writeVault("createClaim", [
               claimId,
               boundTo ? (boundTo as Address) : zeroAddress,
@@ -693,8 +721,9 @@ function ClaimsPanel({ account }: { account: Address }) {
             setLink(url);
             return (
               <>
-                Claim escrowed. Confirm funding by decrypting the claim amount before sending the
-                link — an underfunded claim escrows zero and refunds you in the same tx.{" "}
+                Claim created. If your balance was below this amount, the claim holds 0 and nothing
+                left your wallet: reveal your balance on the Balance page and check it dropped by
+                this amount before you share the link.{" "}
                 <TxLink hash={hash} />
               </>
             );
@@ -722,6 +751,9 @@ function ProvePanel({ account }: { account: Address }) {
   const [threshold, setThreshold] = useState("1000");
   const [lockHours, setLockHours] = useState("24");
   const [fundAmount, setFundAmount] = useState("1500");
+  const fundAmt = parseUsdcAmount(fundAmount);
+  const thresholdAmt = parseUsdcAmount(threshold);
+  const lock = parseWholeNumber(lockHours, 1, 720, "hours");
   const [proofId, setProofId] = useState<string>("");
   const { vault, ensureOperator, encryptForVault, writeVault } = useVaultFunding(account);
   const publicClient = usePublicClient();
@@ -748,13 +780,15 @@ function ProvePanel({ account }: { account: Address }) {
         Fund vault (cUSDC)
         <input inputMode="decimal" value={fundAmount} onChange={(e) => setFundAmount(e.target.value)} />
       </label>
+      <FieldError check={fundAmt} />
       <button
         className="btn"
-        disabled={!!a.pending}
+        disabled={!!a.pending || !fundAmt.ok}
         onClick={() =>
           a.run("Setting operator (10 min) and depositing…", async () => {
+            const value = requireAmount(fundAmt);
             await ensureOperator();
-            const enc = await encryptForVault(toBaseUnits(fundAmount || "0"));
+            const enc = await encryptForVault(value);
             const hash = await writeVault("deposit", [enc.handle, enc.inputProof]);
             return (
               <>
@@ -771,23 +805,29 @@ function ProvePanel({ account }: { account: Address }) {
         Threshold to prove (cUSDC, public)
         <input inputMode="decimal" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
       </label>
+      <FieldError check={thresholdAmt} />
       <label className="field">
         Lock funds for (hours, 1–720)
         <input inputMode="numeric" value={lockHours} onChange={(e) => setLockHours(e.target.value)} />
       </label>
+      <FieldError check={lock} />
       <button
         className="btn primary"
-        disabled={!!a.pending}
+        disabled={!!a.pending || !thresholdAmt.ok || !lock.ok}
         onClick={() =>
           a.run("Creating proof and revealing the yes/no bit…", async () => {
             const hash = await writeVault("createProof", [
-              toBaseUnits(threshold || "0"),
-              BigInt(Number(lockHours || "24") * 3600),
+              requireAmount(thresholdAmt),
+              requireAmount(lock) * 3600n,
             ]);
-            const receipt = await publicClient?.waitForTransactionReceipt({ hash });
-            // ProofCreated is the last log; decode the id from its topic.
-            const log = receipt?.logs[receipt.logs.length - 1];
-            const id = log ? BigInt(log.topics[1] ?? "0x0") : 0n;
+            const receipt = await confirmTx(publicClient, hash);
+            const [created] = parseEventLogs({
+              abi: VAULT_ABI,
+              eventName: "ProofCreated",
+              logs: receipt.logs,
+            });
+            if (!created) throw new Error(`Proof transaction ${hash} succeeded but emitted no ProofCreated event.`);
+            const id = created.args.proofId;
             setProofId(id.toString());
             return (
               <>
