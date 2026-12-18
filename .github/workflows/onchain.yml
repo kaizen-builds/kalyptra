@@ -1,0 +1,25 @@
+name: On-chain proof
+
+# Re-reads every recorded Kalyptra address and transaction from a public BSC
+# testnet RPC (no keys). Separate from CI so a slow public RPC never blocks a
+# pull request.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: On-chain checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node evidence/verify.mjs

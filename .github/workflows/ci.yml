@@ -41,3 +41,27 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+
+  slither:
+    name: Slither
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: contracts/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+        working-directory: contracts
+      - name: Static analysis (fails on any high-impact finding; the rest are triaged in docs/SLITHER.md)
+        working-directory: contracts
+        run: |
+          pip install -q slither-analyzer==0.11.6 solc-select
+          solc-select install 0.8.27 && solc-select use 0.8.27
+          slither contracts/KalyptraVault.sol \
+            --solc-remaps "@fhevm/solidity/=node_modules/@fhevm/solidity/ encrypted-types/=node_modules/encrypted-types/" \
+            --filter-paths "node_modules|mocks" --exclude-dependencies --fail-high
