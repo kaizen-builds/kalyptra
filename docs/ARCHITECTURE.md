@@ -87,7 +87,8 @@ and local 31337 for tests).
    `FHE.allow` / `makePubliclyDecryptable` can never be revoked for that
    handle. The vault re-grants `allowThis` + `allow(owner)` after every
    balance update, grants payroll line handles to employer + employee only,
-   and makes exactly one thing publicly decryptable: a proof's result bit.
+   and grants a proof's result bit to the holder and the one named
+   verifier. Nothing is ever made publicly decryptable.
 4. **Encrypted inputs are bound to (contract, user).** A ciphertext made
    for the token cannot be replayed into the vault or by another sender.
    The app encrypts each amount for the exact contract that will call
@@ -161,13 +162,14 @@ a public badge), in-token proof (needs our own wrapper + OZ spike),
 user-decrypt-and-sign (self-attested), and the chosen design:
 
 **Escrow proof.** Funds sit in the vault, which owns the balance handle.
-`createProof(threshold, lockSeconds)` computes
-`ebool ok = FHE.ge(vaultBalance, threshold)`, makes only `ok` publicly
-decryptable, and **locks the funds until expiry** so the attestation
-cannot be gamed by moving money out a block later. Anyone fetches the
-KMS-signed decryption off-chain and calls `revealProof`; the contract
-verifies it with `FHE.checkSignatures` before recording yes/no. The app
-does the round trip immediately. Threshold, holder and timing are public.
+`createProof(threshold, lockSeconds, verifier)` computes
+`ebool ok = FHE.ge(vaultBalance, threshold)`, grants `ok` to the holder
+and the one named verifier only (`FHE.allow`), and **locks the funds
+until expiry** so the attestation cannot be gamed by moving money out a
+block later. The verifier reads the answer with a user decryption
+(EIP-712 permit through Zama's relayer); nobody else can, and nothing is
+made publicly decryptable. Threshold, holder, verifier and timing are
+public.
 Repeated proofs at different thresholds can binary-search a balance —
 verifiers should ask once (see `docs/CONFIDENTIALITY.md`).
 
@@ -177,7 +179,7 @@ Sample mode (default) is a labelled local simulation for a two-minute
 judge walkthrough — no wallet, no fake tx hashes. Live mode connects an
 injected wallet, forces chain 97, and wires: mint → shield → permit +
 decrypt → send → vault deposit → payroll CSV → claim create/redeem (link
-fragment auto-detected) → proof create/reveal → unshield. If
+fragment auto-detected) → proof create/read (holder or verifier) → unshield. If
 `VITE_KALYPTRA_VAULT_ADDRESS` is unset, vault panels say the vault is not
 deployed yet instead of simulating.
 

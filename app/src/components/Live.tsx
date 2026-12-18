@@ -14,7 +14,6 @@ import {
   useConfidentialIsOperator,
   useConfidentialSetOperator,
   useConfidentialTransfer,
-  useDecryptPublicValues,
   useDecryptValues,
   useEncrypt,
   useGrantPermit,
@@ -710,26 +709,39 @@ function ProvePanel({ account }: { account: Address }) {
   const [threshold, setThreshold] = useState("1000");
   const [lockHours, setLockHours] = useState("24");
   const [fundAmount, setFundAmount] = useState("1500");
+  const [verifier, setVerifier] = useState("");
   const [proofId, setProofId] = useState<string>("");
   const { vault, ensureOperator, encryptForVault, writeVault } = useVaultFunding(account);
   const publicClient = usePublicClient();
-  const decryptPublic = useDecryptPublicValues();
 
-  const { data: proof, refetch: refetchProof } = useReadContract({
+  const { data: proof } = useReadContract({
     address: vault,
     abi: VAULT_ABI,
     functionName: "getProof",
     args: [proofId ? BigInt(proofId) : 0n],
     query: { enabled: proofId !== "" },
   });
+  // getProof -> (holder, verifier, threshold, createdAt, expiresAt, result)
+  const me = account.toLowerCase();
+  const canRead =
+    !!proof && (proof[0].toLowerCase() === me || proof[1].toLowerCase() === me);
+  const permit = useHasPermit({ contractAddresses: [vault] });
+  const grantPermit = useGrantPermit();
+  const resultHandle = proof ? (proof[5] as Hex) : undefined;
+  const answer = useDecryptValues(
+    canRead && resultHandle ? [{ encryptedValue: resultHandle, contractAddress: vault }] : [],
+    { enabled: canRead && !!permit.data },
+  );
+  const bit = resultHandle ? answer.data?.[resultHandle] : undefined;
 
   return (
     <div>
       <VaultBalance account={account} />
       <p className="lede">
-        Prove “my vault balance is at least X” revealing only yes or no. The comparison happens
-        under FHE; exactly one bit becomes publicly decryptable, and your funds stay locked
-        until the proof expires so the answer cannot be gamed by moving money out.
+        Prove “my vault balance is at least X” to one person. The comparison happens under FHE,
+        and the yes or no can be decrypted only by you and the verifier you name, never by
+        anyone else. Your funds stay locked until the proof expires, so the answer cannot be
+        gamed by moving money out.
       </p>
       <OperatorWarning />
       <label className="field">
@@ -756,31 +768,36 @@ function ProvePanel({ account }: { account: Address }) {
       </button>
 
       <label className="field">
+        Verifier wallet (the one person who sees the answer)
+        <input value={verifier} placeholder="0x…" onChange={(e) => setVerifier(e.target.value.trim())} />
+      </label>
+      <label className="field">
         Threshold to prove (cUSDC, public)
         <input inputMode="decimal" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
       </label>
       <label className="field">
-        Lock funds for (hours, 1–720)
+        Valid until (hours from now, 1–720; funds stay locked until then)
         <input inputMode="numeric" value={lockHours} onChange={(e) => setLockHours(e.target.value)} />
       </label>
       <button
         className="btn primary"
-        disabled={!!a.pending}
+        disabled={!!a.pending || !isAddress(verifier) || verifier.toLowerCase() === me}
         onClick={() =>
-          a.run("Creating proof and revealing the yes/no bit…", async () => {
+          a.run("Creating the proof for your verifier…", async () => {
             const hash = await writeVault("createProof", [
               toBaseUnits(threshold || "0"),
               BigInt(Number(lockHours || "24") * 3600),
+              verifier as Address,
             ]);
             const receipt = await publicClient?.waitForTransactionReceipt({ hash });
-            // ProofCreated is the last log; decode the id from its topic.
+            // ProofCreated(proofId indexed, holder indexed, verifier indexed, ...) is the last log.
             const log = receipt?.logs[receipt.logs.length - 1];
             const id = log ? BigInt(log.topics[1] ?? "0x0") : 0n;
             setProofId(id.toString());
             return (
               <>
-                Proof #{id.toString()} created and funds locked. Now reveal the bit below.{" "}
-                <TxLink hash={hash} />
+                Proof #{id.toString()} created. Send that number to {short(verifier)}; only they
+                and you can read the answer. <TxLink hash={hash} />
               </>
             );
           })
@@ -790,47 +807,40 @@ function ProvePanel({ account }: { account: Address }) {
       </button>
 
       <label className="field">
-        Proof id (yours or someone else's — anyone can verify)
+        Proof id (to check one made for you)
         <input inputMode="numeric" value={proofId} onChange={(e) => setProofId(e.target.value.trim())} />
       </label>
       {proof && proof[0] !== zeroAddress && (
         <p className="hint">
-          Holder {short(proof[0])} · threshold {fromBaseUnits(proof[1])} cUSDC · expires{" "}
-          {new Date(Number(proof[3]) * 1000).toLocaleString()} ·{" "}
-          {proof[5] ? (
-            <strong>revealed: {proof[6] ? "YES, at least the threshold" : "NO, below threshold"}</strong>
+          Holder {short(proof[0])} · verifier {short(proof[1])} · threshold{" "}
+          {fromBaseUnits(proof[2])} cUSDC · valid until{" "}
+          {new Date(Number(proof[4]) * 1000).toLocaleString()} ·{" "}
+          {!canRead ? (
+            "only the holder and the verifier can read this answer"
+          ) : typeof bit === "boolean" ? (
+            <strong>{bit ? "YES, at least the threshold" : "NO, below the threshold"}</strong>
+          ) : permit.data ? (
+            "decrypting…"
           ) : (
-            "not yet revealed"
+            "sign a permit to read the answer"
           )}
         </p>
       )}
-      <button
-        className="btn"
-        disabled={!!a.pending || proofId === "" || !proof || proof[5]}
-        onClick={() =>
-          a.run("Publicly decrypting the single bit and recording it on-chain…", async () => {
-            if (!proof) throw new Error("proof not loaded");
-            const handle = proof[4] as Hex;
-            const res = await decryptPublic.mutateAsync([handle]);
-            const outcome = res.clearValues[handle];
-            if (typeof outcome !== "boolean") throw new Error("unexpected decryption result");
-            const hash = await writeVault("revealProof", [
-              BigInt(proofId),
-              outcome,
-              res.decryptionProof,
-            ]);
-            await refetchProof();
-            return (
-              <>
-                Revealed on-chain: <strong>{outcome ? "YES" : "NO"}</strong> — the balance itself
-                was never disclosed. <TxLink hash={hash} />
-              </>
-            );
-          })
-        }
-      >
-        Reveal yes/no on-chain
-      </button>
+      {canRead && !permit.data && (
+        <button
+          className="btn"
+          disabled={grantPermit.isPending}
+          onClick={() =>
+            a.run("Sign the decryption permit in your wallet…", async () => {
+              await grantPermit.mutateAsync([vault]);
+              await permit.refetch();
+              return "Permit granted. The answer is decrypted for your wallet only.";
+            })
+          }
+        >
+          Read the answer
+        </button>
+      )}
       <ActionStatus a={a} />
     </div>
   );

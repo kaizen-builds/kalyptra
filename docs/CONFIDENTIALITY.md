@@ -15,8 +15,8 @@ anonymity, and the UI says so wherever it matters.
 | Payroll total | In browser only | Employer | Never sent on-chain in plaintext |
 | Claim amount | Yes | Funder; claimant after redemption | Existence, funder, binding, expiry public |
 | Claim secret | Client-side only | Link holder | Chain stores `keccak256(secret)`; secret travels in URL fragment |
-| Proof-of-funds result | One bit revealed | Everyone | `balance ≥ threshold` yes/no; balance itself never disclosed |
-| Proof threshold / holder / expiry | No | Everyone | Verifier chooses the threshold |
+| Proof-of-funds result | Yes (one encrypted bit) | Holder and the one named verifier | `balance ≥ threshold` yes/no; balance never disclosed, never publicly decryptable |
+| Proof threshold / holder / verifier / expiry | No | Everyone | Public metadata; only the answer is encrypted |
 | Shield amount | No | Everyone | Public ERC-20 wrap |
 | Unshield amount | No | Everyone | Revealed at finalize step |
 | Addresses, tx timing, gas payer | No | Everyone | Graph is public |
@@ -31,7 +31,7 @@ anonymity, and the UI says so wherever it matters.
   hour later tells a story even though everything between was encrypted.
   This is inherent to wrapper designs; Kalyptra does not claim otherwise.
 - **ACL grants are permanent.** Handles granted to an employee, claimant or
-  the public (proof bit) stay decryptable forever. Revocation means moving
+  the verifier (proof bit) stay decryptable by them forever. Revocation means moving
   to a fresh handle and not granting it.
 - **Operator windows.** Funding the vault requires an ERC-7984 operator
   grant: unlimited amount until expiry. Kalyptra requests 10 minutes and

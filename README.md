@@ -21,7 +21,7 @@ BNB Chain Privacy Hackathon (Zama Developer Program Season 6).
 |---|---|---|
 | Your cUSDC balance | Yes | Only you |
 | Send / salary / claim amounts | Yes | Sender and recipient, each their own |
-| Proof-of-funds result | One bit revealed | Everyone — yes/no only, never the balance |
+| Proof-of-funds result | One encrypted bit | Holder and the one named verifier — yes/no only, never the balance |
 | Addresses, timing, payroll roster, claim existence | No | Everyone (amount-privacy, not anonymity) |
 | Shield / unshield amounts | No | Everyone — privacy lives between entry and exit |
 
@@ -41,6 +41,11 @@ no code on chain 97; it was not a deployment and is gone.)
 
 ### Live proof run — 17 Dec 2026 (real txs, chain 97)
 
+> This run used the first vault (`0x8df6…7060`), whose proof answer was
+> publicly decryptable. The vault was then fixed so only the holder and one
+> named verifier can read it; the fixed vault is deployed with
+> `deploy/index.html` and its address replaces the one above once live.
+
 Every step below was executed against the real Zama Protocol on BSC
 testnet and verified by decryption. Full record in
 [contracts/deployments/bsc-testnet.json](contracts/deployments/bsc-testnet.json).
@@ -54,7 +59,7 @@ testnet and verified by decryption. Full record in
 | Vault deposit 600 | vault balance decrypted: **600 cUSDC** | [0xd5de…6a80](https://testnet.bscscan.com/tx/0xd5decc09c041d57e1498e76152547a2bd16795c0c4c0575954f3cc2ce5986a80) |
 | Payroll 100 + 150 | recipients decrypted **125** (incl. earlier 25) and **150 cUSDC** | [0xc7c1…f448b](https://testnet.bscscan.com/tx/0xc7c1cca2ea277f418fa7fe0394c45dd828593fba1fa09dbe98e58f98c29f448b) |
 | Claim link 50, bound + ephemeral-signed | escrow decrypted 50; redeemed, claimant at **175 cUSDC** | [create](https://testnet.bscscan.com/tx/0x43557c9639927997753064aa59db91188e3980f6a0c0ec300005c6d983b48729) · [redeem](https://testnet.bscscan.com/tx/0x96ac7ede49bc8036b46f52aeb2c15656ed4c29e96053b7e062648cb095e3879e) |
-| Proof-of-funds ≥ 300 (vault 350) | revealed on-chain: **YES**, balance never disclosed | [create](https://testnet.bscscan.com/tx/0xf0a4a43b96c764a1e8210fd6b4bfd7afe171624aa984ec6d7228ab8f308561cc) · [reveal](https://testnet.bscscan.com/tx/0xd21b82b9a2f05eb94fce3c333333b2c5d9af0be0267894f1de7c7974ee288547) |
+| Proof-of-funds ≥ 300 (vault 350) | revealed on-chain: **YES**, balance never disclosed (earlier public-bit design, replaced: see below) | [create](https://testnet.bscscan.com/tx/0xf0a4a43b96c764a1e8210fd6b4bfd7afe171624aa984ec6d7228ab8f308561cc) · [reveal](https://testnet.bscscan.com/tx/0xd21b82b9a2f05eb94fce3c333333b2c5d9af0be0267894f1de7c7974ee288547) |
 | Unshield 10 | back to public USDC | [0x28fb…7508](https://testnet.bscscan.com/tx/0x28fbfd0fc12f71fda6fbef80e817a7e6ed21093f8979a8e4c76a6965f1d47508) |
 
 ## What it does
@@ -121,7 +126,7 @@ No private keys or secrets belong in this repo — see `.env.example` and
 
 | Suite | Command | Covers |
 |---|---|---|
-| Contracts (18 tests) | `cd contracts && npm test` | Silent-partial token semantics, deposit crediting actual moved, operator expiry, all-or-nothing withdraw, ACL denial, payroll + underfunded-zero + replay/batch guards, claim bound/ephemeral/expiry/refund, proof threshold edge + forged-reveal rejection + lock |
+| Contracts (19 tests) | `cd contracts && npm test` | Silent-partial token semantics, deposit crediting actual moved, operator expiry, all-or-nothing withdraw, ACL denial, payroll + underfunded-zero + replay/batch guards, claim bound/ephemeral/expiry/refund, proof threshold edge + only holder and verifier can read + lock |
 | App unit (4 tests) | `cd app && npm test` | Payroll CSV parsing/validation, 6-decimal base-unit conversion |
 | App build | `cd app && npm run build` | Typecheck + production bundle |
 | CI | `.github/workflows/ci.yml` | All of the above on every push |
