@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kalyptra app · sample account</title>
+<meta name="claude:search" content="A redesigned app screen for Kalyptra, a private USDC app on BNB Chain powered by Zama FHE, in a warm off-white Zcash-like style with a heavy serif for titles and big numbers, Inter for text and sharp black buttons. Desktop has a left sidebar with grouped links and a connect wallet button; phones get a compact header and a bottom tab bar. Pages for Home with a split private and public balance card, action tiles and activity that flips between your view and the public view, Send with a live preview of what the explorer shows, Payroll with a team list and run total, and Prove with a yes or no proof. Runs on a clearly labelled sample account.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ef;--card:#fff;--ink:#10231a;--text:#1b1f1d;--mute:#6d6a6b;--faint:#a29e9f;--line:#e4e1dd;--line2:#d6d2cd;--g:#2c774f;--tint:#e5efe8;--night:#14291e;--yellow:#f3c124;--zama:#ffd208;--err:#a8432f;
+--serif:'DM Serif Display',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 15px/1.55 var(--sans);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.serif{font-family:var(--serif);font-weight:400}
+.mono{font-family:var(--mono)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 24px;font:500 14px/1 var(--sans);letter-spacing:2px;white-space:nowrap;transition:background .2s,color .2s,opacity .2s}
+.b-blk{background:#000;color:#fff}.b-blk:hover{color:var(--yellow)}
+.b-ol{box-shadow:inset 0 0 0 1px #000}.b-ol:hover{background:#000;color:#fff}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.txt{font:500 13px/1 var(--sans);letter-spacing:1.6px;color:var(--ink);display:inline-flex;gap:8px;align-items:center;padding:8px 0}
+.txt:hover{color:var(--g)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* shell */
+.shell{display:grid;grid-template-columns:288px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:28px 20px 20px;border-right:1px solid var(--line2)}
+.lock{display:flex;align-items:center;gap:12px;padding:0 8px}
+.logo{display:flex;align-items:center;gap:9px;font:600 20px/1 var(--sans);letter-spacing:-.03em;color:var(--ink)}
+.logo svg{width:24px;height:24px;color:var(--g)}
+.zby{display:inline-flex;align-items:center;gap:6px;font:500 9.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#4a4547;padding-left:12px;border-left:1px solid var(--line2);height:20px;white-space:nowrap}
+.zby b{display:inline-grid;place-items:center;height:16px;padding:0 4px;border-radius:3px;background:var(--zama);color:#111;font:700 8px/1 var(--mono)}
+.grp{display:grid;gap:2px;padding:14px 0;border-bottom:1px solid var(--line)}
+.grp:first-of-type{margin-top:26px;border-top:1px solid var(--line)}
+.nv{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;font-size:14.5px;color:#3a3e3c;transition:background .2s,color .2s}
+.nv:hover{background:#e9e6e2;color:var(--ink)}
+.nv[aria-current=page]{background:var(--ink);color:#fff}
+.nv[aria-current=page] svg{color:var(--yellow)}
+.side .foot{margin-top:auto;display:grid;gap:10px}
+.net{display:flex;align-items:center;gap:10px;padding:12px;background:#e9e6e2;font-size:13.5px;line-height:1.25}
+.net i{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 0 4px #2c774f2e;flex:none}
+.net span{color:var(--mute);font-size:12px;display:block}
+.sample{font-size:12.5px;color:var(--mute);line-height:1.45;padding:0 4px}
+.sample b{color:var(--ink);font-weight:600}
+.side .btn{width:100%}
+
+.main{min-width:0;padding:44px clamp(24px,4vw,64px) 80px;max-width:1180px}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:32px}
+.ph h1{font:400 clamp(40px,4vw,54px)/1 var(--serif);color:var(--ink)}
+.ph p{color:var(--mute);margin-top:12px;max-width:560px}
+.card{background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.lbl{font:500 11.5px/1 var(--sans);letter-spacing:1.8px;text-transform:uppercase;color:var(--mute)}
+.sec-t{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:44px 0 14px}
+.sec-t h2{font:600 17px/1.2 var(--sans);color:var(--ink)}
+
+/* balance */
+.bal{display:grid;grid-template-columns:1.15fr .85fr}
+.bal>div{padding:30px 32px;display:flex;flex-direction:column;gap:14px;min-height:230px}
+.bal>div+div{border-left:1px solid var(--line)}
+.bal .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;background:var(--tint);color:var(--g);font:500 12px/1 var(--sans)}
+.chip.pub{background:#efece8;color:var(--mute)}
+.num{font:400 clamp(46px,5vw,64px)/1 var(--serif);color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:12px;min-height:64px}
+.num small{font:500 14px/1 var(--sans);color:var(--mute);letter-spacing:.5px}
+.dots{display:inline-flex;gap:9px;align-items:center;height:64px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.bal .note{color:var(--mute);font-size:13.5px;margin-top:auto}
+.bal .note code{font:400 12.5px var(--mono);color:var(--g)}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;box-shadow:0 0 0 1px var(--line);background:var(--line);gap:1px}
+.act{background:var(--card);padding:22px 22px 24px;text-align:left;display:flex;flex-direction:column;gap:6px;transition:background .2s}
+.act:hover{background:#faf9f7}
+.act .ic{width:38px;height:38px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--ink);margin-bottom:12px;color:var(--ink);transition:background .2s,color .2s}
+.act:hover .ic{background:var(--ink);color:var(--yellow)}
+.act b{font:600 15.5px/1.3 var(--sans);color:var(--ink)}
+.act span{font-size:13.5px;color:var(--mute);line-height:1.45}
+
+.seg{display:flex;box-shadow:inset 0 0 0 1px #000}
+.seg button{height:34px;padding:0 14px;font:500 12.5px/1 var(--sans);letter-spacing:1.2px}
+.seg button[aria-pressed=true]{background:#000;color:#fff}
+.list .it{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line)}
+.list .it:last-child{border:0}
+.list .ic{width:40px;height:40px;display:grid;place-items:center;background:#f1eeea;color:var(--ink)}
+.list b{display:block;font:500 15px/1.3 var(--sans);color:var(--ink)}
+.list small{color:var(--mute);font-size:13px}
+.amt{font:500 15px/1 var(--sans);color:var(--ink);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.amt.enc{font:400 13px var(--mono);color:var(--g)}
+.amt.lock{display:inline-flex;gap:6px;align-items:center;color:var(--mute);font:500 13px/1 var(--sans)}
+.foot-note{font-size:13px;color:var(--mute);margin-top:14px}
+
+/* forms */
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:20px;align-items:start}
+.fcard{padding:30px 32px}
+.f{display:grid;gap:10px;padding:20px 0;border-bottom:1px solid var(--line)}
+.f:first-child{padding-top:0}.f:last-of-type{border:0}
+.f input{height:50px;padding:0 16px;border:0;box-shadow:inset 0 0 0 1px var(--line2);background:#faf9f7;outline:0;font-size:15px;width:100%;transition:box-shadow .2s}
+.f input:focus{box-shadow:inset 0 0 0 1.5px var(--ink);background:#fff}
+.big{display:flex;align-items:center;gap:12px;box-shadow:inset 0 0 0 1px var(--line2);background:#faf9f7;padding:0 16px;transition:box-shadow .2s}
+.big:focus-within{box-shadow:inset 0 0 0 1.5px var(--ink);background:#fff}
+.big input{flex:1;min-width:0;height:84px;border:0;box-shadow:none!important;background:none!important;padding:0;font:400 44px/1 var(--serif);color:var(--ink)}
+.tok{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 6px;background:#fff;box-shadow:0 0 0 1px var(--line2);font:500 13.5px/1 var(--sans)}
+.tok i{width:22px;height:22px;border-radius:50%;background:#2775ca;display:grid;place-items:center;color:#fff;font:700 10px/1 var(--sans);font-style:normal}
+.hint{font-size:13px;color:var(--mute)}
+.hint .mx{color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:500}
+.opt{display:grid;grid-template-columns:1fr 1fr;box-shadow:inset 0 0 0 1px var(--line2)}
+.opt button{height:46px;font-size:14px;color:var(--mute)}
+.opt button[aria-pressed=true]{background:var(--ink);color:#fff}
+.sum{padding:26px 28px;display:grid;gap:16px;position:sticky;top:24px}
+.sum h3{font:600 16px/1.2 var(--sans);color:var(--ink)}
+.pv{background:#f6f4f1;padding:16px;display:grid;gap:10px;font-size:13.5px}
+.pv div{display:flex;justify-content:space-between;gap:10px}
+.pv span:first-child{color:var(--mute)}
+.pv code{font:400 12.5px var(--mono);color:var(--g)}
+.sum .btn{width:100%}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.steps i{height:3px;background:var(--line2);transition:background .3s}
+.steps i.on{background:var(--g)}
+.st{font-size:13px;color:var(--mute);min-height:20px}
+.ok{background:var(--tint);color:#1d4f35;padding:14px 16px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.err{color:var(--err);font-size:13px}
+
+/* payroll */
+.drop{border:1px dashed var(--line2);padding:34px 24px;text-align:center;display:grid;gap:10px;justify-items:center;background:#faf9f7}
+.drop b{font:600 16px/1.3 var(--sans);color:var(--ink)}
+.drop .cols{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.drop .cols span{font:400 12px/1 var(--mono);padding:7px 9px;box-shadow:inset 0 0 0 1px var(--line2);background:#fff}
+.team .it{grid-template-columns:40px minmax(0,1fr) auto auto}
+.av{width:40px;height:40px;display:grid;place-items:center;background:var(--ink);color:#fff;font:600 13px/1 var(--sans)}
+.stt{font:500 12px/1 var(--sans);color:var(--mute);min-width:64px;text-align:right}
+.stt.done{color:var(--g)}
+
+/* prove */
+.res{padding:26px;text-align:center;display:grid;gap:8px}
+.res .serif{font-size:54px;line-height:1;color:var(--ink)}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:#10231a59;opacity:0;visibility:hidden;transition:.25s;z-index:60}
+.sheet{position:fixed;z-index:61;right:0;top:0;bottom:0;width:min(460px,100%);background:var(--bg);padding:28px;transform:translateX(100%);transition:transform .35s var(--ease);display:flex;flex-direction:column;gap:18px;overflow:auto}
+.sheet-open .scrim{opacity:1;visibility:visible}.sheet-open .sheet{transform:none}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center}
+.sheet h2{font:400 34px/1 var(--serif);color:var(--ink)}
+.sheet .x{width:40px;height:40px;font-size:28px;font-weight:300}
+
+/* mobile */
+.mtop,.tabbar{display:none}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;font-size:14px;opacity:0;transition:.3s var(--ease);z-index:70;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1060px){.acts{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.sum{position:static}}
+@media(max-width:860px){
+ .shell{grid-template-columns:1fr}.side{display:none}
+ .mtop{display:flex;position:sticky;top:0;z-index:30;align-items:center;justify-content:space-between;gap:10px;height:60px;padding:0 16px;background:#f3f1efeb;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+ .mtop .logo{font-size:18px}.mtop .logo svg{width:22px;height:22px}
+ .mtop .zby{font-size:8.5px;padding-left:9px;gap:4px;height:16px}.mtop .zby b{height:14px;font-size:7px}
+ .mtop .btn{height:36px;padding:0 14px;font-size:12px;letter-spacing:1.2px}
+ .main{padding:24px 16px 110px}
+ .ph{margin-bottom:22px}.ph h1{font-size:40px}
+ .bal{grid-template-columns:1fr}.bal>div{min-height:0;padding:22px}.bal>div+div{border-left:0;border-top:1px solid var(--line)}
+ .acts{grid-template-columns:repeat(4,1fr);margin-top:12px}
+ .act{padding:14px 6px;align-items:center;text-align:center;gap:0}.act .ic{margin:0 0 8px}.act span{display:none}.act b{font-size:13px}
+ .fcard{padding:20px}.sum{padding:20px}
+ .list .it{padding:14px 16px;gap:12px}
+ .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .tabbar a{display:grid;justify-items:center;gap:4px;padding:10px 0 12px;font-size:11.5px;color:var(--mute)}
+ .tabbar a[aria-current=page]{color:var(--ink);font-weight:600}
+ .tabbar a[aria-current=page] svg{color:var(--g)}
+ .sheet{top:auto;width:100%;max-height:92vh;transform:translateY(100%)}
+ .toast{bottom:90px}
+}
+@media(max-width:380px){.mtop .zby{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></symbol>
+ <symbol id="send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/><path d="M11 13l9-9"/></symbol>
+ <symbol id="add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="out" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+ <symbol id="link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 1 0-5.6l2.4-2.4a4 4 0 0 1 5.6 5.6L16.5 13"/><path d="M14 10a4 4 0 0 1 0 5.6L11.6 18A4 4 0 0 1 6 12.4L7.5 11"/></symbol>
+ <symbol id="team" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 19c.6-3.5 2.8-5.5 6-5.5s5.4 2 6 5.5M15.5 14c2.8 0 4.8 1.6 5.5 5"/></symbol>
+ <symbol id="prove" viewBox="0 0 24 24"><path d="M12 3l7 2.7V11c0 4.8-3 7.9-7 9.5C8 18.9 5 15.8 5 11V5.7z"/><path d="M9 11.5l2.2 2.2L15.5 9.5"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+ <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+ <symbol id="in" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/></symbol>
+ <symbol id="ext" viewBox="0 0 24 24"><path d="M8 16 16 8M9 8h7v7"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<div class="shell">
+ <aside class="side" aria-label="App navigation">
+  <div class="lock"><a class="logo" href="#/home"><svg viewBox="-6 -6 76 76" aria-hidden="true"><g fill="currentColor"><path d="M 35.33 12.38 A 7.88 7.88 0 0 1 41.80 0.00 L 58.26 0.00 A 6.24 6.24 0 0 1 63.17 10.10 L 48.38 28.91 A 0.98 0.98 0 0 1 46.81 28.86 Z"/><path d="M 12.38 28.81 A 7.88 7.88 0 0 1 0.00 22.34 L 0.00 5.88 A 6.24 6.24 0 0 1 10.10 0.97 L 28.91 15.76 A 0.98 0.98 0 0 1 28.86 17.33 Z"/><path d="M 28.81 51.76 A 7.88 7.88 0 0 1 22.34 64.14 L 5.88 64.14 A 6.24 6.24 0 0 1 0.97 54.04 L 15.76 35.23 A 0.98 0.98 0 0 1 17.33 35.28 Z"/><path d="M 51.76 35.33 A 7.88 7.88 0 0 1 64.14 41.80 L 64.14 58.26 A 6.24 6.24 0 0 1 54.04 63.17 L 35.23 48.38 A 0.98 0.98 0 0 1 35.28 46.81 Z"/><path d="M 29.13 18.13 A 1.75 1.75 0 0 1 31.59 17.83 L 46.00 29.14 A 1.75 1.75 0 0 1 46.30 31.60 L 35.01 46.00 A 1.75 1.75 0 0 1 32.55 46.30 L 18.14 35.01 A 1.75 1.75 0 0 1 17.84 32.55 Z"/></g></svg>Kalyptra</a><span class="zby">Powered by <b>ZAMA</b></span></div>
+  <nav class="grp"><a class="nv" href="#/home"><svg class="i"><use href="#home"/></svg>Home</a></nav>
+  <nav class="grp">
+   <a class="nv" href="#/send"><svg class="i"><use href="#send"/></svg>Send</a>
+   <button class="nv" data-sheet="add"><svg class="i"><use href="#add"/></svg>Add funds</button>
+   <button class="nv" data-sheet="out"><svg class="i"><use href="#out"/></svg>Cash out</button>
+  </nav>
+  <nav class="grp">
+   <a class="nv" href="#/payroll"><svg class="i"><use href="#team"/></svg>Payroll</a>
+   <a class="nv" href="#/prove"><svg class="i"><use href="#prove"/></svg>Prove</a>
+  </nav>
+  <div class="foot">
+   <p class="sample"><b>Sample account.</b> Nothing here is real money or on chain.</p>
+   <div class="net"><i></i><div>BNB Chain<span>Testnet · chain 97</span></div></div>
+   <button class="btn b-blk" data-connect>Connect wallet</button>
+  </div>
+ </aside>
+
+ <div>
+  <header class="mtop">
+   <div class="lock" style="padding:0"><a class="logo" href="#/home"><svg viewBox="-6 -6 76 76" aria-hidden="true"><g fill="currentColor"><path d="M 35.33 12.38 A 7.88 7.88 0 0 1 41.80 0.00 L 58.26 0.00 A 6.24 6.24 0 0 1 63.17 10.10 L 48.38 28.91 A 0.98 0.98 0 0 1 46.81 28.86 Z"/><path d="M 12.38 28.81 A 7.88 7.88 0 0 1 0.00 22.34 L 0.00 5.88 A 6.24 6.24 0 0 1 10.10 0.97 L 28.91 15.76 A 0.98 0.98 0 0 1 28.86 17.33 Z"/><path d="M 28.81 51.76 A 7.88 7.88 0 0 1 22.34 64.14 L 5.88 64.14 A 6.24 6.24 0 0 1 0.97 54.04 L 15.76 35.23 A 0.98 0.98 0 0 1 17.33 35.28 Z"/><path d="M 51.76 35.33 A 7.88 7.88 0 0 1 64.14 41.80 L 64.14 58.26 A 6.24 6.24 0 0 1 54.04 63.17 L 35.23 48.38 A 0.98 0.98 0 0 1 35.28 46.81 Z"/><path d="M 29.13 18.13 A 1.75 1.75 0 0 1 31.59 17.83 L 46.00 29.14 A 1.75 1.75 0 0 1 46.30 31.60 L 35.01 46.00 A 1.75 1.75 0 0 1 32.55 46.30 L 18.14 35.01 A 1.75 1.75 0 0 1 17.84 32.55 Z"/></g></svg>Kalyptra</a><span class="zby">Powered by <b>ZAMA</b></span></div>
+   <button class="btn b-blk" data-connect>Connect</button>
+  </header>
+  <main class="main" id="view" tabindex="-1"></main>
+ </div>
+</div>
+
+<nav class="tabbar" aria-label="App navigation">
+ <a href="#/home"><svg class="i"><use href="#home"/></svg>Home</a>
+ <a href="#/send"><svg class="i"><use href="#send"/></svg>Send</a>
+ <a href="#/payroll"><svg class="i"><use href="#team"/></svg>Payroll</a>
+ <a href="#/prove"><svg class="i"><use href="#prove"/></svg>Prove</a>
+</nav>
+
+<div class="scrim" data-close></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const S={priv:4280.00,wallet:1250.00,shown:false,view:'you',
+ acts:[
+  {ic:'team',t:'Friday payroll',s:'4 people · 2h ago',a:-3910.00,pub:'4 confidential transfers'},
+  {ic:'in',t:'From Lumen Studio',s:'0x7a1c…e04b · 1d ago',a:1800.00,pub:'Confidential transfer'},
+  {ic:'prove',t:'Proof for your landlord',s:'At least 2,000 · 2d ago',proof:'Holds',pub:'Yes / no only'},
+  {ic:'link',t:'Claim link for Kemi',s:'Logo revisions · 3d ago',a:-150.00,pub:'Funds moved into a link'},
+  {ic:'add',t:'Made private',s:'USDC → private balance · 5d ago',a:5000.00,pub:'5,000.00 USDC',public:true}]};
+const fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const HEX='0123456789abcdef';
+const hx=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}let o='';for(let i=0;i<10;i++){h=Math.imul(h^(h>>>13),1597334677);o+=((h>>>0)%16).toString(16)}return '0x'+o.slice(0,6)+'…'+o.slice(6)};
+const ico=n=>`<svg class="i"><use href="#${n}"/></svg>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- pages ---------- */
+const P={};
+P.home=()=>`
+ <div class="ph"><div><h1>Home</h1><p>Your private balance and everything you've done with it.</p></div></div>
+ <section class="card bal" aria-label="Balances">
+  <div>
+   <div class="top"><span class="lbl">Private balance</span><span class="chip">${ico('lock')}Only you</span></div>
+   <div class="num" id="pnum">${S.shown?fmt(S.priv)+'<small>USDC</small>':'<span class="dots" aria-label="Hidden">'+'<i></i>'.repeat(6)+'</span>'}</div>
+   <div><button class="txt" id="reveal">${ico('eye')}${S.shown?'HIDE AGAIN':'REVEAL'}</button></div>
+   <p class="note">On chain this is stored sealed as <code>${hx('bal')}</code>. Revealing asks your wallet to sign.</p>
+  </div>
+  <div>
+   <div class="top"><span class="lbl">In your wallet</span><span class="chip pub">Public</span></div>
+   <div class="num">${fmt(S.wallet)}<small>USDC</small></div>
+   <p class="note">Anyone can see this on the explorer. Add it to your private balance to seal it.</p>
+  </div>
+ </section>
+ <div class="acts">
+  <button class="act" data-sheet="add"><span class="ic">${ico('add')}</span><b>Add</b><span>Move USDC from your wallet into your private balance.</span></button>
+  <a class="act" href="#/send"><span class="ic">${ico('send')}</span><b>Send</b><span>Pay a wallet or make a claim link. The amount stays sealed.</span></a>
+  <a class="act" href="#/payroll"><span class="ic">${ico('team')}</span><b>Payroll</b><span>Pay your team in one run. Nobody sees who earns what.</span></a>
+  <a class="act" href="#/prove"><span class="ic">${ico('prove')}</span><b>Prove</b><span>Show you hold at least an amount. They get yes or no.</span></a>
+ </div>
+ <div class="sec-t"><h2>Activity</h2><div class="seg" role="group" aria-label="View as"><button aria-pressed="${S.view==='you'}" data-v="you">You</button><button aria-pressed="${S.view==='pub'}" data-v="pub">The public</button></div></div>
+ <section class="card list" aria-label="Activity">${S.acts.map(a=>`<div class="it"><span class="ic">${ico(a.ic)}</span><div><b>${a.t}</b><small>${a.s}</small></div>${amtCell(a)}</div>`).join('')}</section>
+ <p class="foot-note">${S.view==='pub'?'This is what anyone can read on BscScan. Only money moving in and out shows a number.':'Only you see these amounts. Switch to the public view to compare.'}</p>`;
+function amtCell(a){
+ if(S.view==='pub')return a.public?`<span class="amt">${a.pub}</span>`:`<span class="amt enc">${a.proof?'yes / no':hx(a.t)}</span>`;
+ if(a.proof)return `<span class="amt">${a.proof}</span>`;
+ return S.shown||a.public?`<span class="amt">${a.a>0?'+':'−'}${fmt(Math.abs(a.a))}</span>`:`<span class="amt lock">${ico('lock')}••••••</span>`}
+
+P.send=()=>`
+ <div class="ph"><div><h1>Send</h1><p>Pay any wallet on BNB Chain, or make a link for someone without one.</p></div></div>
+ <div class="two">
+  <section class="card fcard">
+   <div class="f"><span class="lbl">How</span><div class="opt" role="group"><button aria-pressed="true" data-how="wallet">To a wallet</button><button aria-pressed="false" data-how="link">As a link</button></div></div>
+   <div class="f" id="tof"><label class="lbl" for="to">To</label><input id="to" placeholder="0x… address" value="0x5e19a3b0c2d14f7e8a9b6c1d2e3f40a5b6c7c044" autocomplete="off" spellcheck="false"></div>
+   <div class="f"><label class="lbl" for="amt">Amount</label><div class="big"><input id="amt" inputmode="decimal" value="1,200" autocomplete="off"><span class="tok"><i>$</i>USDC</span></div>
+    <p class="hint">Private balance: ${S.shown?fmt(S.priv):'hidden'} · <span class="mx" id="max">Use max</span></p><p class="err" id="aerr" hidden></p></div>
+   <div class="f"><label class="lbl" for="memo">Note for your records</label><input id="memo" placeholder="Only you see this" autocomplete="off"></div>
+  </section>
+  <aside class="card sum">
+   <h3>Before you send</h3>
+   <div class="pv"><div><span>You send</span><b id="pvYou">1,200.00 USDC</b></div><div><span>The explorer shows</span><code id="pvPub">${hx('1200')}</code></div><div><span>Who can read it</span><span id="pvWho">You and the recipient</span></div></div>
+   <div class="steps" aria-hidden="true"><i></i><i></i><i></i></div>
+   <p class="st" id="st">Encrypted on this device, then you sign once.</p>
+   <button class="btn b-blk" id="go">Send privately</button>
+  </aside>
+ </div>`;
+
+const TEAM=[['Ada Okafor','0x1111…1111',1250.50],['Ben Mensah','0x2222…2222',900],['Cleo Park','0x3333…3333',640],['Dayo Bello','claim link',1120]];
+P.payroll=()=>`
+ <div class="ph"><div><h1>Payroll</h1><p>Pay your whole team at once. Nobody can look up who got what.</p></div><a class="btn b-ol" href="#" id="tpl">Download template</a></div>
+ <div class="two">
+  <section>
+   <div class="card fcard">
+    <div class="drop"><b>Drop your team's CSV</b><p class="hint">One line per person. Leave the wallet blank and they get a claim link instead.</p><div class="cols"><span>name</span><span>wallet</span><span>amount</span></div><button class="txt" id="usesample">USE THE SAMPLE TEAM</button></div>
+   </div>
+   <div class="sec-t" style="margin-top:28px"><h2>Your team · ${TEAM.length} people</h2></div>
+   <div class="card list team">${TEAM.map((p,i)=>`<div class="it"><span class="av">${p[0].split(' ').map(w=>w[0]).join('')}</span><div><b>${p[0]}</b><small class="mono">${p[1]}</small></div><span class="amt">${fmt(p[2])}</span><span class="stt" data-i="${i}">Ready</span></div>`).join('')}</div>
+  </section>
+  <aside class="card sum">
+   <h3>This run</h3>
+   <div class="num" style="font-size:48px;min-height:0">${fmt(TEAM.reduce((s,p)=>s+p[2],0))}<small>USDC</small></div>
+   <div class="pv"><div><span>Comes out of</span><span>Private balance</span></div><div><span>The public sees</span><span>${TEAM.length} transfers, no amounts</span></div><div><span>Each person sees</span><span>Only their own pay</span></div></div>
+   <p class="st" id="pst">If your balance can't cover a line, that line pays zero. Never a partial.</p>
+   <button class="btn b-blk" id="run">Pay privately</button>
+  </aside>
+ </div>`;
+
+P.prove=()=>`
+ <div class="ph"><div><h1>Prove</h1><p>Show someone you hold at least an amount. They get yes or no, never your balance.</p></div></div>
+ <div class="two">
+  <section class="card fcard">
+   <div class="f"><label class="lbl" for="th">At least this much</label><div class="big"><input id="th" inputmode="decimal" value="2,000" autocomplete="off"><span class="tok"><i>$</i>USDC</span></div></div>
+   <div class="f"><label class="lbl" for="for">Who it's for</label><input id="for" value="Your landlord" autocomplete="off"></div>
+   <div class="f"><span class="lbl">Expires after</span><div class="opt" role="group" style="grid-template-columns:repeat(3,1fr)"><button aria-pressed="false" data-exp>1 day</button><button aria-pressed="true" data-exp>7 days</button><button aria-pressed="false" data-exp>30 days</button></div></div>
+  </section>
+  <aside class="card sum">
+   <h3>What they'll see</h3>
+   <div class="res" id="res" style="background:#f6f4f1"><span class="lbl">Holds at least 2,000.00 USDC?</span><span class="serif">—</span><span class="hint">Make the proof to get a link.</span></div>
+   <button class="btn b-blk" id="mk">Create proof</button>
+  </aside>
+ </div>`;
+
+/* ---------- router ---------- */
+function render(){
+ const r=(location.hash.replace('#/','')||'home').split('?')[0];const page=P[r]?r:'home';
+ $('#view').innerHTML=P[page]();
+ $$('.nv[href],.tabbar a').forEach(a=>a.getAttribute('href')==='#/'+page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ document.title=`${page[0].toUpperCase()+page.slice(1)} · Kalyptra app`;
+ bind[page]&&bind[page]();
+}
+addEventListener('hashchange',()=>{render();scrollTo(0,0);$('#view').focus({preventScroll:true})});
+
+const bind={};
+bind.home=()=>{
+ $('#reveal').onclick=()=>{if(!S.shown){$('#reveal').textContent='SIGNING…';setTimeout(()=>{S.shown=true;render();toast('Decrypted for this device only')},700)}else{S.shown=false;render()}};
+ $('.seg').onclick=e=>{const b=e.target.closest('button');if(b){S.view=b.dataset.v;render()}};
+};
+bind.send=()=>{
+ let how='wallet';const amt=$('#amt'),to=$('#to');
+ const upd=()=>{const raw=amt.value.replace(/[^0-9.]/g,'');const [a,d]=raw.split('.');amt.value=(a?(+a).toLocaleString('en-US'):'')+(d!==undefined?'.'+d.slice(0,2):'');
+  const v=+raw||0;$('#pvYou').textContent=fmt(v)+' USDC';$('#pvPub').textContent=hx(v+how);
+  const over=v>S.priv;$('#aerr').hidden=!over;$('#aerr').textContent=over?`That's more than your private balance (${fmt(S.priv)}).`:'';
+  $('#go').disabled=!v||over||(how==='wallet'&&!/^0x[0-9a-fA-F]{40}$/.test(to.value.trim()))};
+ amt.oninput=upd;to.oninput=upd;
+ $('#max').onclick=()=>{amt.value=String(S.priv);upd()};
+ $$('[data-how]').forEach(b=>b.onclick=()=>{how=b.dataset.how;$$('[data-how]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#tof').hidden=how==='link';$('#pvWho').textContent=how==='link'?'Whoever claims the link':'You and the recipient';$('#go').textContent=how==='link'?'Create link':'Send privately';upd()});
+ $('#go').onclick=()=>{const v=+amt.value.replace(/[^0-9.]/g,'');const st=$('#st'),bars=$$('.steps i'),go=$('#go');go.disabled=true;
+  const seq=[['Encrypting on this device…',0],['Sign once in your wallet…',1],[how==='link'?'Link ready. Amount sealed.':'Sent. Only you and the recipient can read it.',2]];
+  seq.forEach(([m,i],k)=>setTimeout(()=>{st.textContent=m;bars.forEach((b,j)=>b.classList.toggle('on',j<=i));if(k===2){S.priv-=v;S.acts.unshift({ic:how==='link'?'link':'send',t:how==='link'?'Claim link':'Sent to '+to.value.slice(0,6)+'…'+to.value.slice(-4),s:'Just now',a:-v,pub:'Confidential transfer'});go.textContent=how==='link'?'Make another':'Send another';go.disabled=false;go.onclick=()=>render();toast(how==='link'?'Link copied (sample)':'Sent privately (sample)')}},k*800));};
+ upd();
+};
+bind.payroll=()=>{
+ $('#tpl').onclick=e=>{e.preventDefault();toast('Template: name, wallet, amount')};
+ $('#usesample').onclick=()=>toast('Sample team loaded');
+ $('#run').onclick=()=>{const b=$('#run');b.disabled=true;$('#pst').textContent='Encrypting each amount on this device…';
+  $$('.stt').forEach((s,i)=>{setTimeout(()=>{s.textContent='Sealed';},300+i*350);setTimeout(()=>{s.textContent='Paid';s.classList.add('done')},1700+i*250)});
+  setTimeout(()=>{$('#pst').textContent='Everyone\'s paid. Each person can open only their own amount.';b.textContent='Done';const tot=TEAM.reduce((s,p)=>s+p[2],0);S.priv-=tot;S.acts.unshift({ic:'team',t:'Payroll',s:TEAM.length+' people · just now',a:-tot,pub:TEAM.length+' confidential transfers'});toast('Payroll sent (sample)')},1700+TEAM.length*250+200)};
+};
+bind.prove=()=>{
+ const th=$('#th');th.oninput=()=>{const raw=th.value.replace(/[^0-9.]/g,'');th.value=raw?(+raw).toLocaleString('en-US'):'';$('#res .lbl').textContent=`Holds at least ${fmt(+raw||0)} USDC?`};
+ $$('[data-exp]').forEach(b=>b.onclick=()=>$$('[data-exp]').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+ $('#mk').onclick=()=>{const v=+th.value.replace(/[^0-9.]/g,'')||0;const yes=S.priv>=v;$('#res').innerHTML=`<span class="lbl">Holds at least ${fmt(v)} USDC?</span><span class="serif" style="color:${yes?'var(--g)':'var(--err)'}">${yes?'Yes':'No'}</span><span class="hint">${$('#for').value||'They'} will see only this answer.</span>`;$('#mk').textContent='Copy proof link';$('#mk').onclick=()=>toast('Proof link copied (sample)')};
+};
+
+/* ---------- sheets ---------- */
+const SH={
+ add:()=>`<div class="hd"><h2>Add funds</h2><button class="x" data-close aria-label="Close">×</button></div><p class="hint">Move USDC from your wallet into your private balance. This step is public, like any deposit. From then on, amounts are sealed.</p><div class="f"><label class="lbl" for="sa">Amount</label><div class="big"><input id="sa" inputmode="decimal" value="500" autocomplete="off"><span class="tok"><i>$</i>USDC</span></div><p class="hint">In your wallet: ${fmt(S.wallet)}</p></div><button class="btn b-blk" id="sgo">Add privately</button>`,
+ out:()=>`<div class="hd"><h2>Cash out</h2><button class="x" data-close aria-label="Close">×</button></div><p class="hint">Move USDC from your private balance back to your wallet. The amount you cash out shows on the explorer.</p><div class="f"><label class="lbl" for="sa">Amount</label><div class="big"><input id="sa" inputmode="decimal" value="200" autocomplete="off"><span class="tok"><i>$</i>USDC</span></div></div><button class="btn b-blk" id="sgo">Cash out</button>`};
+function openSheet(k){const sh=$('#sheet');sh.innerHTML=SH[k]();document.body.classList.add('sheet-open');setTimeout(()=>$('#sa').focus(),300);
+ $('#sgo').onclick=()=>{const v=+$('#sa').value.replace(/[^0-9.]/g,'')||0;if(k==='add'){S.wallet-=v;S.priv+=v;S.acts.unshift({ic:'add',t:'Made private',s:'Just now',a:v,pub:fmt(v)+' USDC',public:true})}else{S.priv-=v;S.wallet+=v;S.acts.unshift({ic:'out',t:'Cashed out',s:'Just now',a:-v,pub:fmt(v)+' USDC',public:true})}closeSheet();render();toast(k==='add'?'Added to your private balance (sample)':'Cashed out (sample)')}}
+function closeSheet(){document.body.classList.remove('sheet-open')}
+document.addEventListener('click',e=>{const s=e.target.closest('[data-sheet]');if(s){e.preventDefault();openSheet(s.dataset.sheet)}if(e.target.closest('[data-close]'))closeSheet();if(e.target.closest('[data-connect]'))toast('This preview runs on a sample account')});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+render();
+</script>
+</body>
+</html>
