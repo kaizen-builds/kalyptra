@@ -15,15 +15,16 @@ Onchain Finance** track of the [BNB Privacy Hackathon](https://www.hackquest.io/
 
 > **Live:** <https://kalyptra-app.vercel.app> · **App:** <https://kalyptra-app.vercel.app/app>
 >
-> **Try it in 2 minutes, no wallet:** open the app and stay in **Sample
-> account** mode — a clearly labelled simulation of the full loop. Connect a
-> browser wallet on BSC testnet with tBNB for real encrypted transactions.
+> **Try it in 2 minutes, no wallet:** open the app and switch to **Sample**
+> — a clearly labelled simulation of the full loop. In **Live**, connect a
+> browser wallet on BSC testnet with a little free tBNB, then mint free test
+> USDC in the app for real encrypted transactions.
 
 <p align="center">
   <img src="docs/img/landing.webp" alt="Kalyptra landing page: Keep your money private on BNB Chain" width="100%">
 </p>
 <p align="center">
-  <img src="docs/img/app.webp" alt="Kalyptra app: private balance, actions and activity" width="74%">
+  <img src="docs/img/app.webp" alt="Kalyptra app: encrypted balance, mint, shield and unshield" width="74%">
   &nbsp;
   <img src="docs/img/app-mobile.webp" alt="Kalyptra app on a phone" width="22%">
 </p>
@@ -127,6 +128,16 @@ npx hardhat keystore set BSC_TESTNET_PRIVATE_KEY   # deployer key, keystore only
 npm run deploy:bsc-testnet
 ```
 
+`app/.env.production` (committed, public) already points production
+builds at the deployed vault, so the hosted app is live end to end.
+
+Build the whole website exactly as Vercel does (landing at `/`, app at
+`/app/`, output in `site-dist/`):
+
+```bash
+bash scripts/build-site.sh
+```
+
 No private keys or secrets belong in this repo — see `.env.example` and
 [SECURITY.md](SECURITY.md).
 
@@ -175,7 +186,6 @@ Q1 2027; Kalyptra targets testnet only. See [SECURITY.md](SECURITY.md).
 ## Roadmap (honest, post-hackathon)
 
 - Record video; publish thread. *(submission, not roadmap)*
-- Bring the hosted app's source into `app/` so the live bundle builds from this repo (see [web/README.md](web/README.md)).
 - Benchmark payroll batch size against the real HCU budget; raise the
   20-recipient cap only with measurements.
 - Compile-spike OpenZeppelin confidential-contracts against FHEVM 0.14+;
@@ -191,7 +201,8 @@ Deliberately not planned: API/agent surface, backend PII store, fiat rails.
 app/         React + Vite + TS + wagmi + Zama react-sdk (sample + live)
 contracts/   Hardhat 3 + FHEVM 0.14: KalyptraVault, interface, mock, tests
 landing/     Landing page served at / on kalyptra-app.vercel.app
-web/         Live-site wiring: app theme layer, entry page, Vercel routing
+scripts/     build-site.sh: landing at /, app at /app/, into site-dist/
+vercel.json  How Vercel builds and serves the site from this repo
 docs/        Architecture, confidentiality, video script, X thread, screenshots
 research/    Pre-build research (winners, Zama docs, references)
 .github/     CI: contract tests, app tests and build on every push

@@ -18,7 +18,9 @@ contracts/ignition/deployments/
 .env.*
 !.env.example
 !app/.env.example
+!app/.env.production
 
 # misc
 *.log
 .DS_Store
+site-dist/
