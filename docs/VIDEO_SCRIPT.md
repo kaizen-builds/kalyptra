@@ -1,6 +1,6 @@
 # 3-minute demo video script
 
-Target: Season 6 judges. One continuous story, real BSC testnet, explorer
+Target: Zama track judges, BNB Privacy Hackathon. One continuous story, real BSC testnet, explorer
 shown next to the app so ciphertext is visible, not just claimed. Record
 at 1080p, wallet pre-funded with tBNB, two browser profiles (employer /
 employee) ready. Keep cuts tight; FHE round trips take seconds — narrate

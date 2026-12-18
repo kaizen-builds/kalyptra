@@ -1,6 +1,6 @@
 # X thread draft
 
-Draft for the Season 6 submission thread. Fill in the bracketed links,
+Draft for the BNB Privacy Hackathon submission thread (Zama track). Fill in the bracketed links,
 attach the demo video to post 1, tag @zama and @BNBCHAIN, and use
 #ZamaDeveloperProgram. Keep every claim exactly as strong as the testnet
 reality — no mainnet or audit language.
@@ -10,12 +10,12 @@ reality — no mainnet or audit language.
 **1/** Your salary is nobody's business. 🧵
 
 Kalyptra (κάλυπτρα, "veil") is encrypted USDC on BNB Smart Chain testnet,
-built with Zama FHE for the BNB Chain Privacy Hackathon.
+built with Zama FHE for the BNB Privacy Hackathon.
 
 Balances and amounts encrypted. Addresses and timing public. Stated
 plainly, because that's the honest boundary.
 
-Demo: [video] · App: [demo URL] · Code: [repo URL]
+Demo: [video] · App: https://kalyptra-app.vercel.app · Code: https://github.com/kaizen-builds/kalyptra
 
 **2/** The loop, end to end on BSC testnet:
 
