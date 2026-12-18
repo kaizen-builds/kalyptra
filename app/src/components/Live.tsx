@@ -45,6 +45,7 @@ import {
   requireAmount,
   toBaseUnits,
 } from "../lib/csv";
+import { claimFromLink, payrollRunId } from "../lib/ids";
 import { confirmTx, describeError } from "../lib/tx";
 import { AmountField, Choice, Dots, I, More, Sheet, initials } from "./ui";
 
@@ -623,12 +624,16 @@ function useVaultFunding(account: Address) {
 const OPERATOR_NOTE =
   "Moving money in asks your wallet to let the vault move your cUSDC for 10 minutes. The token has no per-amount allowance, so for those 10 minutes the vault could move any amount. Kalyptra only pulls the exact encrypted amount you enter, and the permission ends on its own.";
 
-/** Step 1 of Payroll and Prove: vault balance + move money in. */
+/** Step 1 of Payroll and Prove: vault balance, move money in or take it out. */
 function FundVault({ account, defaultAmount, intro }: { account: Address; defaultAmount: string; intro: string }) {
   const a = useAction();
+  const outA = useAction();
   const revealA = useAction();
+  const [mode, setMode] = useState<"in" | "out">("in");
   const [fundAmount, setFundAmount] = useState(defaultAmount);
   const fundAmt = parseUsdcAmount(fundAmount);
+  const [outAmount, setOutAmount] = useState("100");
+  const outAmt = parseUsdcAmount(outAmount);
   const { vault, ensureOperator, encryptForVault, writeVault } = useVaultFunding(account);
   const permit = useHasPermit({ contractAddresses: [vault] });
   const grantPermit = useGrantPermit();
@@ -645,11 +650,23 @@ function FundVault({ account, defaultAmount, intro }: { account: Address; defaul
     { enabled: !!permit.data && !!handle },
   );
   const value = handle ? decrypted.data?.[handle as Hex] : undefined;
+  // A proof of funds locks the vault: money can come in, but not go out or
+  // pay anyone, until the proof expires (the vault enforces this).
+  const { data: lockedUntil, refetch: refetchLock } = useReadContract({
+    address: vault,
+    abi: VAULT_ABI,
+    functionName: "lockedUntil",
+    args: [account],
+  });
+  const lockedTill =
+    typeof lockedUntil === "bigint" && lockedUntil > BigInt(Math.floor(Date.now() / 1000))
+      ? new Date(Number(lockedUntil) * 1000)
+      : null;
 
   return (
     <section className="card fcard">
       <h3 className="ct">
-        <span className="n">1</span>Put money in the vault
+        <span className="n">1</span>Your vault
       </h3>
       <p className="hint">{intro}</p>
       <div className="vrow">
@@ -677,31 +694,83 @@ function FundVault({ account, defaultAmount, intro }: { account: Address; defaul
         )}
       </div>
       <ActionStatus a={revealA} />
-      <AmountField id="fund-amt" label="Move in from your private balance" value={fundAmount} onChange={setFundAmount} token="cUSDC">
-        <FieldError check={fundAmt} />
-      </AmountField>
-      <button
-        className="btn"
-        disabled={!!a.pending || !fundAmt.ok}
-        onClick={() =>
-          a.run("Confirm in your wallet (allow the vault, then move in)…", async () => {
-            const value = requireAmount(fundAmt);
-            await ensureOperator();
-            const enc = await encryptForVault(value);
-            const hash = await writeVault("deposit", [enc.handle, enc.inputProof]);
-            return (
-              <>
-                Done. Reveal the vault balance above to check the full amount arrived.{" "}
-                <TxLink hash={hash} />
-              </>
-            );
-          })
-        }
-      >
-        Move into vault
-      </button>
-      <ActionStatus a={a} />
-      <More>{OPERATOR_NOTE} If your private balance is below the amount, the token moves 0.</More>
+      {lockedTill && (
+        <p className="st">
+          Locked by your proof of funds until {lockedTill.toLocaleString()}. You can add money, but
+          not take it out or pay from it until then.
+        </p>
+      )}
+      <Choice
+        label="Vault action"
+        value={mode}
+        onChange={setMode}
+        options={[
+          { v: "in", label: "Move in" },
+          { v: "out", label: "Take out" },
+        ]}
+      />
+      {mode === "in" ? (
+        <>
+          <AmountField id="fund-amt" label="Move in from your private balance" value={fundAmount} onChange={setFundAmount} token="cUSDC">
+            <FieldError check={fundAmt} />
+          </AmountField>
+          <button
+            className="btn"
+            disabled={!!a.pending || !fundAmt.ok}
+            onClick={() =>
+              a.run("Confirm in your wallet (allow the vault, then move in)…", async () => {
+                const value = requireAmount(fundAmt);
+                await ensureOperator();
+                const enc = await encryptForVault(value);
+                const hash = await writeVault("deposit", [enc.handle, enc.inputProof]);
+                return (
+                  <>
+                    Done. Reveal the vault balance above to check the full amount arrived.{" "}
+                    <TxLink hash={hash} />
+                  </>
+                );
+              })
+            }
+          >
+            Move into vault
+          </button>
+          <ActionStatus a={a} />
+          <More>{OPERATOR_NOTE} If your private balance is below the amount, the token moves 0.</More>
+        </>
+      ) : (
+        <>
+          <AmountField id="out-amt" label="Take out to your private balance" value={outAmount} onChange={setOutAmount} token="cUSDC">
+            <FieldError check={outAmt} />
+          </AmountField>
+          <button
+            className="btn"
+            disabled={!!outA.pending || !outAmt.ok || !!lockedTill}
+            onClick={() =>
+              outA.run("Encrypting the amount. Confirm in your wallet…", async () => {
+                const value = requireAmount(outAmt);
+                const enc = await encryptForVault(value);
+                const hash = await writeVault("withdraw", [enc.handle, enc.inputProof]);
+                await refetch();
+                await refetchLock();
+                return (
+                  <>
+                    Done. Reveal the vault balance above to check it went down. If the vault held
+                    less than this, nothing moved. <TxLink hash={hash} />
+                  </>
+                );
+              })
+            }
+          >
+            Take out of vault
+          </button>
+          <ActionStatus a={outA} />
+          <More>
+            The amount is encrypted in your browser and goes back to your private balance, still
+            hidden. If the vault holds less than you ask for, nothing moves, never part. No wallet
+            permission is needed to take money out.
+          </More>
+        </>
+      )}
     </section>
   );
 }
@@ -715,10 +784,32 @@ const SAMPLE_CSV = `address,amount,label
 function PayrollPanel({ account }: { account: Address }) {
   const a = useAction();
   const [csv, setCsv] = useState(SAMPLE_CSV);
-  const { encryptForVault, writeVault } = useVaultFunding(account);
+  const [period, setPeriod] = useState(() =>
+    new Date().toLocaleString("en-US", { month: "long", year: "numeric" }),
+  );
+  const { vault, encryptForVault, writeVault } = useVaultFunding(account);
   const parsed = useMemo(() => parsePayrollCsv(csv), [csv]);
   const total = parsed.lines.reduce((sum, l) => sum + toBaseUnits(l.amount), 0n);
   const n = parsed.lines.length;
+  // Same list + same pay period = same run id, which the vault accepts once.
+  const runId = useMemo(
+    () =>
+      parsed.errors.length === 0 && n > 0 && period.trim() !== ""
+        ? payrollRunId(
+            account,
+            period,
+            parsed.lines.map((l) => ({ address: l.address, amount: toBaseUnits(l.amount) })),
+          )
+        : null,
+    [account, period, parsed, n],
+  );
+  const { data: alreadyPaid, refetch: refetchPaid } = useReadContract({
+    address: vault,
+    abi: VAULT_ABI,
+    functionName: "payrollRunUsed",
+    args: [account, runId ?? `0x${"0".repeat(64)}`],
+    query: { enabled: !!runId },
+  });
 
   return (
     <div className="two">
@@ -781,31 +872,37 @@ function PayrollPanel({ account }: { account: Address }) {
             <span>Only their own pay</span>
           </div>
         </div>
-        <p className="st">
-          Press once. Each press pays everyone again. If the vault can't cover someone, they get 0,
-          never part.
-        </p>
+        <div className="f">
+          <label className="lbl" htmlFor="period">
+            Pay period
+          </label>
+          <input id="period" value={period} onChange={(e) => setPeriod(e.target.value)} autoComplete="off" />
+          <p className="hint">This list is paid once per period. To pay it again, change the period.</p>
+        </div>
+        {alreadyPaid ? (
+          <p className="st">Already paid: this list for {period.trim()}. Nobody is paid twice.</p>
+        ) : (
+          <p className="st">If the vault can't cover someone, they get 0, never part.</p>
+        )}
         <button
           className="btn primary"
-          disabled={!!a.pending || parsed.errors.length > 0 || n === 0}
+          disabled={!!a.pending || parsed.errors.length > 0 || n === 0 || !runId || alreadyPaid !== false}
           onClick={() =>
             a.run("Encrypting each amount. Confirm in your wallet…", async () => {
               const encs = [];
               for (const line of parsed.lines) {
                 encs.push(await encryptForVault(toBaseUnits(line.amount)));
               }
-              // Single-use run id from contents + time. The contract rejects a
-              // reused id, but every click makes a new one: a second click on
-              // "Run payroll" is a second payroll.
-              const runId = keccak256(
-                toHex(`${csv}|${account}|${Date.now()}`),
-              );
+              if (!runId) throw new Error("the list or the pay period is missing");
+              const { data: used } = await refetchPaid();
+              if (used !== false) throw new Error("this list was already paid for this period");
               const hash = await writeVault("runPayroll", [
                 runId,
                 parsed.lines.map((l) => l.address as Address),
                 encs.map((e) => e.handle),
                 encs.map((e) => e.inputProof),
               ]);
+              await refetchPaid();
               return (
                 <>
                   Paid. Each person can open only their own amount. Anyone the vault couldn't
@@ -1044,7 +1141,86 @@ function ClaimsPanel({ account }: { account: Address }) {
           </More>
         </aside>
       </div>
+
+      <RefundClaim account={account} />
     </div>
+  );
+}
+
+/** Take back a link nobody claimed, once it has expired (vault: refundClaim). */
+function RefundClaim({ account }: { account: Address }) {
+  const a = useAction();
+  const [pasted, setPasted] = useState("");
+  const parsedLink = claimFromLink(pasted);
+  const { vault, writeVault } = useVaultFunding(account);
+  const { data: c, refetch } = useReadContract({
+    address: vault,
+    abi: VAULT_ABI,
+    functionName: "getClaim",
+    args: [parsedLink?.claimId ?? `0x${"0".repeat(64)}`],
+    query: { enabled: !!parsedLink },
+  });
+
+  let status: string | null = null;
+  let canRefund = false;
+  if (parsedLink && c) {
+    const [funder, , , expiry, , claimed, refunded] = c;
+    const expires = new Date(Number(expiry) * 1000);
+    if (funder === zeroAddress) status = "No link found. Check you pasted the whole link.";
+    else if (funder.toLowerCase() !== account.toLowerCase()) status = "Another wallet created this link. Only it can take it back.";
+    else if (claimed) status = "Claimed. There is nothing to take back.";
+    else if (refunded) status = "Already taken back to your private balance.";
+    else if (Date.now() <= expires.getTime()) status = `Not claimed yet. You can take it back after ${expires.toLocaleString()}.`;
+    else {
+      status = `Not claimed, and it expired on ${expires.toLocaleString()}. You can take it back.`;
+      canRefund = true;
+    }
+  }
+
+  return (
+    <section className="card fcard">
+      <h3 className="ct">Take back a link nobody claimed</h3>
+      <div className="f">
+        <label className="lbl" htmlFor="refund-link">
+          Paste the link you created
+        </label>
+        <input
+          id="refund-link"
+          placeholder="https://…#/claim?secret=…"
+          autoComplete="off"
+          spellCheck={false}
+          value={pasted}
+          onChange={(e) => setPasted(e.target.value)}
+        />
+        {pasted.trim() !== "" && !parsedLink && (
+          <p className="err">That isn't a Kalyptra claim link. Paste the whole link, including the part after #.</p>
+        )}
+        {status && <p className="hint">{status}</p>}
+      </div>
+      <button
+        className="btn"
+        disabled={!!a.pending || !canRefund}
+        onClick={() =>
+          a.run("Confirm in your wallet…", async () => {
+            if (!parsedLink) throw new Error("paste the link first");
+            const hash = await writeVault("refundClaim", [parsedLink.claimId]);
+            await refetch();
+            return (
+              <>
+                Taken back to your private balance. Reveal it on Home to check. <TxLink hash={hash} />
+              </>
+            );
+          })
+        }
+      >
+        Take it back
+      </button>
+      <ActionStatus a={a} />
+      <More>
+        Only the wallet that created a link can take it back, and only after it expires. The amount
+        goes back to your private balance, still hidden.
+      </More>
+    </section>
   );
 }
 

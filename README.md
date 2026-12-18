@@ -4,7 +4,7 @@
 [![CI](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml)
 [![On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml)
 [![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27)
-[![tests](https://img.shields.io/badge/tests-18%20contract%20%C2%B7%2037%20app-1d4f35)](#run-it-yourself)
+[![tests](https://img.shields.io/badge/tests-18%20contract%20%C2%B7%2043%20app-1d4f35)](#run-it-yourself)
 [![coverage](https://img.shields.io/badge/vault%20line%20coverage-93%25-1d4f35)](docs/SLITHER.md#coverage)
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
 [![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://kalyptra-app.vercel.app/app/)
@@ -148,7 +148,7 @@ On-chain checks by `node evidence/verify.mjs`: **55 passed, 0 failed** (2026-12-
 | **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (inference risks, key trust, the token owner's powers), and finding 2: the hidden amounts are not on chain |
 | **Functionality:** the full application on BNB Smart Chain testnet | [Live on BSC testnet](#live-on-bsc-testnet): 12 transactions re-checked by `node evidence/verify.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml) workflow. The [app](https://kalyptra-app.vercel.app/app/) runs every step in Live mode |
 | **User experience:** encrypted state made simple | One page per job: Home (two balances, four actions), Send, Payroll, Claim links, Prove. Plain words, with the technical detail behind "How this works". Sample mode needs no wallet |
-| **Mainnet readiness:** clean, tested, documented code and a path to production | Source verified on Sourcify, 18 contract and 37 app tests, 93% vault line coverage, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/PRODUCTION.md](docs/PRODUCTION.md): what is ready, what blocks mainnet, and six changes written up for independent review |
+| **Mainnet readiness:** clean, tested, documented code and a path to production | Source verified on Sourcify, 18 contract and 43 app tests, 93% vault line coverage, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/PRODUCTION.md](docs/PRODUCTION.md): what is ready, what blocks mainnet, and four changes written up for independent review |
 
 ### How it runs
 
@@ -234,12 +234,12 @@ three things a plain token can't do:
 
 - **Payroll.** You move money into your vault balance once. `runPayroll` then pays up to 20 people from it. Each
   salary is encrypted in your browser and paid with `FHE.select(FHE.le(salary, balance), salary, 0)`, so a short
-  balance pays 0, never a part. Each salary is readable by you and that person only. Run ids are single-use on
-  chain, but the app makes a new one per press, so pressing twice pays twice. Press once.
-  ([docs/PRODUCTION.md](docs/PRODUCTION.md), R1)
+  balance pays 0, never a part. Each salary is readable by you and that person only. The run id comes from the
+  list and its pay period, and the vault accepts each id once, so pressing twice pays once. You can take money
+  back out of the vault at any time, unless a proof of funds has it locked.
 - **Claim links.** The amount sits in escrow behind a secret that lives after the `#` in the link, which browsers
   never send to a server. A claim must be signed by the link's one-time key for the claimer's own wallet, or come
-  from the one wallet the link is locked to. After expiry the sender can take the money back.
+  from the one wallet the link is locked to. After expiry the sender pastes the link to take the money back.
 - **Proof of funds.** `createProof` computes `vault balance ≥ threshold` on encrypted data and makes only that one
   bit publicly decryptable. Your vault money is locked until the proof expires, so you can't prove and then move it.
   `revealProof` stores the answer only with valid KMS signatures.
@@ -255,7 +255,7 @@ node evidence/verify.mjs                 # every on-chain claim above, re-checke
 node evidence/verify.mjs --readme        # ...and rewrite the Measured table from the receipts
 
 cd app && npm install && npm run dev     # the app; Sample mode needs nothing else
-cd app && npm test                       # 37 unit tests: amounts, CSV, receipts, contract errors, script constants
+cd app && npm test                       # 43 unit tests: amounts, CSV, run and claim ids, receipts, errors, script constants
 
 cd contracts && npm install && npm test  # 18 vault tests on the cleartext FHEVM
 cd contracts && npm run test:coverage    # coverage (93% of the vault's lines)
@@ -294,7 +294,7 @@ The official token moves all or nothing. The vault is correct under both, and al
 
 Testnet only, unaudited, test tokens with no value. Privacy rests on Zama's threshold KMS and coprocessors, and on
 the relayer being up. ERC-7984 is a draft standard, and its operators can move any amount until they expire, so
-the app asks for 10 minutes and says so. What stands between Kalyptra and mainnet, and six changes that need an
+the app asks for 10 minutes and says so. What stands between Kalyptra and mainnet, and four changes that need an
 independent review first: [docs/PRODUCTION.md](docs/PRODUCTION.md).
 
 ## Submission

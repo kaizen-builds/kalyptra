@@ -32,9 +32,8 @@ testnet run, not re-checked since), or **unverified**.
 ## Known limits
 
 - Testnet only, unaudited, mock tokens.
-- Vault withdraw and claim refund exist in the contract but have no button
-  in the app.
-- Pressing "Pay N people" twice pays twice (a new run id per click).
+- Fixed 18 Dec: the app can take money out of the vault and take back an
+  expired claim link, and a payroll list is paid once per pay period.
 - The payroll cap of 20 people per run has not been measured against
   Zama's per-transaction compute limit; the recorded run paid 2.
 
