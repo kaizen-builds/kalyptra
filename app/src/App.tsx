@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { useConnection, useDisconnect } from "wagmi";
+import { useConnect, useConnection, useDisconnect } from "wagmi";
+import { injected } from "wagmi/connectors/injected";
 
 import { LiveApp, type Tab } from "./components/Live";
 import { SampleApp } from "./components/Sample";
@@ -117,28 +118,22 @@ function ModeSwitch({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
   );
 }
 
-/**
- * Network / wallet box. One wagmi connection drives the whole page, so
- * this always reflects it, in both Sample and Live modes.
- */
-function NetBox({ mode }: { mode: Mode }) {
+/** Wallet chip in the top bar. One wagmi connection drives the whole page. */
+function Account({ mode }: { mode: Mode }) {
   const { address, chainId, isConnected } = useConnection();
+  const { connect, isPending } = useConnect();
   const { disconnect } = useDisconnect();
-  const connected = isConnected && !!address;
-  const wrong = connected && chainId !== CHAIN.id;
+  if (mode === "sample") return <span className="acct">Sample account</span>;
+  if (!isConnected || !address)
+    return (
+      <button type="button" className="acct btnish" disabled={isPending} onClick={() => connect({ connector: injected() })}>
+        {isPending ? "Connecting…" : "Connect wallet"}
+      </button>
+    );
   return (
-    <div className={`net${wrong ? " wrong" : ""}`}>
-      <i />
-      <div>
-        {connected ? `${address.slice(0, 6)}…${address.slice(-4)}` : mode === "live" ? "No wallet connected" : "Sample account"}
-        <span>{wrong ? "Wrong network: switch to BNB Chain testnet" : mode === "live" || connected ? "BNB Chain testnet" : "Simulated, nothing on-chain"}</span>
-      </div>
-      {connected && (
-        <button type="button" className="lnk" onClick={() => disconnect()}>
-          Disconnect
-        </button>
-      )}
-    </div>
+    <button type="button" className={`acct btnish${chainId !== CHAIN.id ? " wrong" : ""}`} title="Disconnect" onClick={() => disconnect()}>
+      {chainId !== CHAIN.id ? "Wrong network" : `${address.slice(0, 6)}…${address.slice(-4)}`}
+    </button>
   );
 }
 
@@ -161,69 +156,51 @@ export default function App() {
   };
 
   return (
-    <div className="shell">
-      <aside className="side">
-        <Lockup />
-        <nav className="grp" aria-label="App">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className="nv"
-              aria-current={tab === t.id ? "page" : undefined}
-              onClick={() => go(t.id)}
-            >
-              <Icon tab={t.id} />
-              {t.label}
-            </button>
-          ))}
-        </nav>
-        <div className="foot">
-          <span className="lbl">Mode</span>
-          <ModeSwitch mode={mode} setMode={setMode} />
-          <NetBox mode={mode} />
-          <a className="txt" href="/">
-            ← Back to site
-          </a>
+    <div className="ashell">
+      <header className="abar">
+        <div className="abar-in">
+          <Lockup />
+          <div className="abar-r">
+            <ModeSwitch mode={mode} setMode={setMode} />
+            <Account mode={mode} />
+          </div>
         </div>
-      </aside>
-
-      <header className="mtop">
-        <Lockup />
-        <ModeSwitch mode={mode} setMode={setMode} />
       </header>
 
-      <main className="main">
-        <div className="ph">
-          <div>
-            <h1>{active.title}</h1>
-            <p>{active.blurb}</p>
+      <main className="amain">
+        {isVaultView(tab) ? (
+          <VaultsApp view={tab} live={mode === "live"} go={go} />
+        ) : (
+          <div className="wrap">
+            <div className="ph">
+              <div>
+                <h1>{active.title}</h1>
+                <p>{active.blurb}</p>
+              </div>
+              {mode === "sample" && <span className="chip smp">Sample · nothing on-chain</span>}
+            </div>
+            <div className="view">
+              {mode === "sample" ? (
+                <SampleApp tab={tab} goTab={go} goLive={() => setMode("live")} />
+              ) : (
+                <LiveApp tab={tab} goTab={go} goSample={() => setMode("sample")} />
+              )}
+            </div>
           </div>
-          {mode === "sample" && <span className="chip smp">Sample · nothing on-chain</span>}
-        </div>
+        )}
 
-        <div className="view">
-          {isVaultView(tab) ? (
-            <VaultsApp view={tab} live={mode === "live"} go={go} />
-          ) : mode === "sample" ? (
-            <SampleApp tab={tab} goTab={go} goLive={() => setMode("live")} />
-          ) : (
-            <LiveApp tab={tab} goTab={go} goSample={() => setMode("sample")} />
-          )}
-        </div>
-
-
-        <footer className="foot-note">
+        <footer className="wrap foot-note">
           <p>
-            Testnet only, unaudited. cUSDC wrapper{" "}
+            Testnet only, unaudited. Strategies are mocks. cUSDC wrapper{" "}
             <a href={`${EXPLORER}/address/${CUSDC_MOCK}`} target="_blank" rel="noreferrer">
               {CUSDC_MOCK.slice(0, 10)}…
             </a>{" "}
             · USDCMock{" "}
             <a href={`${EXPLORER}/address/${USDC_MOCK}`} target="_blank" rel="noreferrer">
               {USDC_MOCK.slice(0, 10)}…
-            </a>
- · KalyptraYieldGate not deployed yet
+            </a>{" "}
+            · KalyptraYieldGate not deployed yet ·{" "}
+            <a href="/">Back to site</a>
           </p>
           <p>Built with Zama FHE for the BNB Privacy Hackathon, Zama track.</p>
         </footer>

@@ -1,11 +1,11 @@
-// Kalyptra vaults: catalogue, one vault's detail with one action, your
-// portfolio, and the evidence. Simple mode shows what most people need; Pro
-// shows the checks, the maths, the commitment and the raw error names.
+// Kalyptra vaults. Three pages: Vaults (catalogue, then one vault with one
+// action), Portfolio and Evidence. Simple mode shows what most people need;
+// Pro adds the checks' details, the maths, the commitment and error names.
 //
 // Sample mode runs every check and all the maths of KalyptraYieldGate in the
 // browser (lib/vaults.ts, tested against the contract's numbers). Live mode
 // shows the real terms but can't deposit: the contract is tested, not
-// deployed on BSC testnet yet, and the page says so.
+// deployed on BSC testnet yet, and every page says so.
 import { useState, type ReactNode } from "react";
 
 import { fromBaseUnits, parseUsdcAmount } from "../lib/csv";
@@ -22,7 +22,7 @@ import {
   type Check,
   type VaultTerms,
 } from "../lib/vaults";
-import { AmountField, Choice, I, More } from "./ui";
+import { AmountField, I, More, Sheet } from "./ui";
 
 export type VaultView = "vaults" | "portfolio" | "evidence";
 type Level = "simple" | "pro";
@@ -31,35 +31,74 @@ type Position = { principal: bigint; lastDepositAt: number };
 type Event = { at: number; vault: string; what: string; result: string; ok: boolean; checks?: Check[] };
 
 const DAY = 86_400;
+/** Greek monograms, in place of token icons. */
+const MONO: Record<number, string> = { 0: "ΕΣ", 1: "ΠΛ", 2: "ΕΡ" };
 const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
 const amt = (v: bigint) => `${fromBaseUnits(v)} cUSDC`;
 const date = (s: number) => new Date(s * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const HIDDEN = "••••••";
+
+// ------------------------------------------------------------ small parts
+
+type Art = "temple" | "profile" | "nike";
+/** Light art sits on paper, dark art on its own dark ground. */
+const TONE: Record<Art, "light" | "dark"> = { temple: "light", nike: "light", profile: "dark" };
+
+function Hero({
+  title,
+  sub,
+  chips,
+  right,
+  art,
+  children,
+}: {
+  title: ReactNode;
+  sub: string;
+  chips?: string[];
+  right?: ReactNode;
+  art: Art;
+  children?: ReactNode;
+}) {
+  return (
+    <section className={`hero t-${TONE[art]} a-${art}`}>
+      <div className="hero-art" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}art/${art}.webp)` }} aria-hidden="true" />
+      <div className="wrap">
+        <div className="hero-top">
+          <h1>{title}</h1>
+          {right}
+        </div>
+        <p>{sub}</p>
+        {chips && (
+          <ul className="hchips">
+            {chips.map((c) => (
+              <li key={c}>
+                <I n="check" />
+                {c}
+              </li>
+            ))}
+          </ul>
+        )}
+        {children}
+      </div>
+    </section>
+  );
+}
+
+function Mono({ id }: { id: number }) {
+  return (
+    <span className="mono-g" aria-hidden="true">
+      {MONO[id]}
+    </span>
+  );
+}
 
 function RiskTag({ risk }: { risk: VaultTerms["risk"] }) {
   return <span className={`risk r-${risk.toLowerCase()}`}>{risk}</span>;
 }
 
-function Stat({ k, children }: { k: string; children: ReactNode }) {
+function LevelSwitch({ level, setLevel, dark }: { level: Level; setLevel: (l: Level) => void; dark?: boolean }) {
   return (
-    <div className="stat">
-      <span className="lbl">{k}</span>
-      <b>{children}</b>
-    </div>
-  );
-}
-
-function Row({ k, children }: { k: string; children: ReactNode }) {
-  return (
-    <div>
-      <span>{k}</span>
-      <span>{children}</span>
-    </div>
-  );
-}
-
-function LevelSwitch({ level, setLevel }: { level: Level; setLevel: (l: Level) => void }) {
-  return (
-    <div className="seg lvl" role="group" aria-label="Detail level">
+    <div className={`seg lvl${dark ? " dark" : ""}`} role="group" aria-label="Detail level">
       <button type="button" aria-pressed={level === "simple"} onClick={() => setLevel("simple")}>
         Simple
       </button>
@@ -70,128 +109,23 @@ function LevelSwitch({ level, setLevel }: { level: Level; setLevel: (l: Level) =
   );
 }
 
-// ------------------------------------------------------------- catalogue
-
-function Catalogue({
-  level,
-  open,
-  positions,
-  live,
-}: {
-  level: Level;
-  open: (id: number) => void;
-  positions: Record<number, Position>;
-  live: boolean;
-}) {
-  const [filter, setFilter] = useState<Filter>("all");
-  const tabs: { v: Filter; label: string }[] = [
-    { v: "all", label: "All" },
-    { v: "open", label: "Open to all" },
-    { v: "approved", label: "Approved only" },
-    { v: "low", label: "Low risk" },
-  ];
-  const shown = VAULTS.filter((v) =>
-    filter === "open" ? !v.gated : filter === "approved" ? v.gated : filter === "low" ? v.risk === "Low" : true,
-  );
+function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: { v: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <section aria-label="Vaults">
-      <div className="utabs" role="tablist" aria-label="Filter vaults">
-        {tabs.map((t) => (
-          <button key={t.v} type="button" role="tab" aria-selected={filter === t.v} onClick={() => setFilter(t.v)}>
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <div className="vtable" role="table" aria-label="Vault catalogue">
-        <div className="vtr vth" role="row">
-          <span role="columnheader">Vault</span>
-          <span role="columnheader">Simulated APY</span>
-          <span role="columnheader">Risk</span>
-          <span role="columnheader">Lock</span>
-          <span role="columnheader">Fees in / out</span>
-          <span role="columnheader">Min. deposit</span>
-          <span role="columnheader">Entry</span>
-          <span role="columnheader" className="sr">
-            Action
-          </span>
-        </div>
-        {shown.map((v) => (
-          <div key={v.id} className="vtr" role="row" onClick={() => open(v.id)}>
-            <span role="cell" className="vcell-name">
-              <span className="vn">
-                <b className="serif">{v.name}</b>
-                <span className="chip smp">Mock</span>
-                {positions[v.id] && <span className="chip">You're in</span>}
-              </span>
-              <small>{level === "pro" ? <code>{short(strategyCommitment(v.composition))}</code> : v.tagline}</small>
-            </span>
-            <span role="cell" className="vapy" data-k="Simulated APY">
-              {pct(v.apyBps)}
-            </span>
-            <span role="cell" data-k="Risk">
-              <RiskTag risk={v.risk} />
-            </span>
-            <span role="cell" data-k="Lock">
-              {lockLabel(v.lockSeconds)}
-            </span>
-            <span role="cell" data-k="Fees in / out">
-              {pct(v.entryFeeBps)} / {pct(v.exitFeeBps)}
-            </span>
-            <span role="cell" data-k="Min. deposit">
-              {fromBaseUnits(v.minTicket)}
-            </span>
-            <span role="cell" data-k="Entry">
-              {v.gated ? "Approved" : "Anyone"}
-            </span>
-            <span role="cell" className="vact">
-              <button
-                type="button"
-                className="btn primary sm"
-                aria-label={`Open ${v.name}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  open(v.id);
-                }}
-              >
-                {live ? "View" : "Deposit"}
-              </button>
-            </span>
-          </div>
-        ))}
-      </div>
-      <p className="hint vnote">
-        Every strategy is a mock. Nothing is invested. The APY is simulated and paid from a reserve the curator funds. Amounts
-        and positions are encrypted. That you deposited, and when, is public.
-      </p>
-    </section>
+    <div className="dtabs" role="tablist" aria-label={label}>
+      {tabs.map((t) => (
+        <button key={t.v} type="button" role="tab" aria-selected={value === t.v} onClick={() => onChange(t.v)}>
+          {t.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
-// ---------------------------------------------------------------- detail
-
-function CommitmentCheck({ v }: { v: VaultTerms }) {
-  const [doc, setDoc] = useState("");
-  const commitment = strategyCommitment(v.composition);
-  const got = doc.trim() ? strategyCommitment(doc.trim()) : null;
+function Row({ k, children }: { k: string; children: ReactNode }) {
   return (
-    <div className="f">
-      <span className="lbl">Strategy commitment, on chain</span>
-      <code className="hash">{commitment}</code>
-      <label className="lbl" htmlFor={`doc-${v.id}`}>
-        Check a strategy document against it
-      </label>
-      <textarea id={`doc-${v.id}`} rows={3} value={doc} onChange={(e) => setDoc(e.target.value)} />
-      <div className="btnrow">
-        <button type="button" className="btn sm" onClick={() => setDoc(v.composition)}>
-          Load the auditor's copy (demo)
-        </button>
-      </div>
-      {got && (
-        <p className={got === commitment ? "status ok" : "err"}>
-          {got === commitment ? "Matches the commitment." : `Does not match. This document hashes to ${short(got)}.`}
-        </p>
-      )}
-      <p className="hint">In this demo the auditor's copy ships with the app so you can try it. A real curator shares it privately.</p>
+    <div>
+      <span>{k}</span>
+      <span>{children}</span>
     </div>
   );
 }
@@ -230,6 +164,15 @@ function ChecksTable({ checks, pro, pending }: { checks: Check[]; pro: boolean; 
 
 function AclTable({ v }: { v?: VaultTerms }) {
   const reader = v ? (v.auditor ? `You and ${v.auditor.label}` : "You only") : "You, and the vault's auditor if it names one";
+  const rows: [string, string][] = [
+    ["Deposit amount, position, yield, payout", reader],
+    ["Result of the encrypted entry checks", "You only"],
+    ["Reserve and fees collected", "The curator"],
+    ["Strategy weights", "The curator and who they share it with. On chain: a hash"],
+    ["That you deposited or exited, and when", "Everyone"],
+    ["Depositor count, terms, approved list, auditor", "Everyone"],
+    ["Shield and unshield amounts (getting cUSDC in and out)", "Everyone"],
+  ];
   return (
     <div className="scroll">
       <table className="ptable">
@@ -240,140 +183,84 @@ function AclTable({ v }: { v?: VaultTerms }) {
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td>Deposit amount, position, yield, payout</td>
-            <td>{reader}</td>
-          </tr>
-          <tr>
-            <td>Result of the encrypted entry checks</td>
-            <td>You only</td>
-          </tr>
-          <tr>
-            <td>Reserve and fees collected</td>
-            <td>The curator</td>
-          </tr>
-          <tr>
-            <td>Strategy weights</td>
-            <td>The curator and who they share it with. On chain: a hash</td>
-          </tr>
-          <tr>
-            <td>That you deposited or exited, and when</td>
-            <td>Everyone</td>
-          </tr>
-          <tr>
-            <td>Depositor count, terms, approved list, auditor</td>
-            <td>Everyone</td>
-          </tr>
-          <tr>
-            <td>Shield and unshield amounts (getting cUSDC in and out)</td>
-            <td>Everyone</td>
-          </tr>
+          {rows.map(([d, w]) => (
+            <tr key={d}>
+              <td>{d}</td>
+              <td>{w}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
   );
 }
 
-function Detail({
-  v,
-  level,
-  setLevel,
-  back,
-  depositors,
-  action,
-  checks,
-}: {
-  v: VaultTerms;
-  level: Level;
-  setLevel: (l: Level) => void;
-  back: () => void;
-  depositors: number | null;
-  action: ReactNode;
-  checks: ReactNode;
-}) {
-  const pro = level === "pro";
+function CommitmentCheck({ v }: { v: VaultTerms }) {
+  const [doc, setDoc] = useState("");
+  const commitment = strategyCommitment(v.composition);
+  const got = doc.trim() ? strategyCommitment(doc.trim()) : null;
   return (
-    <div className="stack">
-      <div className="dtop">
-        <button type="button" className="txt" onClick={back}>
-          ← All vaults
+    <div className="f">
+      <span className="lbl">Strategy commitment, on chain</span>
+      <code className="hash">{commitment}</code>
+      <label className="lbl" htmlFor={`doc-${v.id}`}>
+        Check a strategy document against it
+      </label>
+      <textarea id={`doc-${v.id}`} rows={3} value={doc} onChange={(e) => setDoc(e.target.value)} />
+      <div className="btnrow">
+        <button type="button" className="btn sm" onClick={() => setDoc(v.composition)}>
+          Load the auditor's copy (demo)
         </button>
-        <LevelSwitch level={level} setLevel={setLevel} />
       </div>
-      <header className="dhead">
-        <h2 className="vname serif">{v.name}</h2>
-        <span className="chip smp">Mock strategy</span>
-        <span className="hint">{v.tagline}</span>
-      </header>
-      <div className="stats">
-        <Stat k="Simulated APY">
-          <span className="g">{pct(v.apyBps)}</span>
-        </Stat>
-        <Stat k="Risk">
-          <RiskTag risk={v.risk} />
-        </Stat>
-        <Stat k="Lock">{lockLabel(v.lockSeconds)}</Stat>
-        <Stat k="Fees in / out">
-          {pct(v.entryFeeBps)} / {pct(v.exitFeeBps)}
-        </Stat>
-        <Stat k="Min. deposit">{fromBaseUnits(v.minTicket)}</Stat>
-        {pro && <Stat k="Depositors">{depositors ?? "Not deployed"}</Stat>}
-      </div>
-      <div className="two">
-        <div className="stack">
-          <section className="card fcard">
-            <h3 className="ct">Entry checks</h3>
-            <p className="hint">
-              Two checks are public and stop the transaction. Three run on the encrypted amount. They can't stop it without
-              revealing the amount, so a failed one moves 0 or sends it straight back. Only you can decrypt their result.
-            </p>
-            {checks}
-          </section>
-          <section className="card fcard">
-            <h3 className="ct">Strategy</h3>
-            <ul className="bul">
-              {v.publicBuckets.map((b) => (
-                <li key={b}>{b}</li>
-              ))}
-            </ul>
-            <p className="hint">The buckets are public. The weights are hidden behind a commitment.</p>
-            {pro ? (
-              <CommitmentCheck v={v} />
-            ) : (
-              <More label="Check the hidden strategy">
-                <CommitmentCheck v={v} />
-              </More>
-            )}
-          </section>
-          <section className="card fcard">
-            <h3 className="ct">Who can read what</h3>
-            {pro ? (
-              <AclTable v={v} />
-            ) : (
-              <p className="hint">
-                {v.auditor
-                  ? `Your position: you and ${v.auditor.label}. Everyone else sees that you deposited, not how much.`
-                  : "Your position: only you. Everyone else sees that you deposited, not how much."}
-              </p>
-            )}
-          </section>
-          <section className="card fcard">
-            <h3 className="ct">Exit and risks</h3>
-            <p className="hint">
-              Exit takes your whole position and its simulated yield, minus the {pct(v.exitFeeBps)} exit fee, after the{" "}
-              {lockLabel(v.lockSeconds)} lock. The curator can pause deposits, never exits. A short reserve pays principal and 0
-              yield, never part.
-            </p>
-            <ul className="bul">
-              {v.risks.map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-          </section>
-        </div>
-        <aside className="card sum">{action}</aside>
-      </div>
+      {got && (
+        <p className={got === commitment ? "status ok" : "err"}>
+          {got === commitment ? "Matches the commitment." : `Does not match. This document hashes to ${short(got)}.`}
+        </p>
+      )}
+      <p className="hint">In this demo the auditor's copy ships with the app so you can try it. A real curator shares it privately.</p>
     </div>
+  );
+}
+
+/** A two-tier vault card: name and APY on top, the key terms in a strip below. */
+function VaultCard({ v, pro, inVault, onOpen }: { v: VaultTerms; pro: boolean; inVault: boolean; onOpen: () => void }) {
+  return (
+    <button type="button" className="vc" onClick={onOpen} aria-label={`Open ${v.name}`}>
+      <span className="vc-top">
+        <span className="vc-name">
+          <Mono id={v.id} />
+          <b>{v.name}</b>
+          <span className="chip smp">Mock</span>
+          {inVault && <span className="chip">You're in</span>}
+        </span>
+        <span className="vc-apy">
+          <small>Simulated APY</small>
+          <b>{pct(v.apyBps)}</b>
+        </span>
+      </span>
+      <span className="vc-strip">
+        <span>
+          Risk · <RiskTag risk={v.risk} />
+          <i />
+          Lock · <b>{lockLabel(v.lockSeconds)}</b>
+          {pro && (
+            <>
+              <i />
+              Fees · <b>{pct(v.entryFeeBps)} / {pct(v.exitFeeBps)}</b>
+            </>
+          )}
+        </span>
+        <span>
+          {pro && (
+            <>
+              Min · <b>{fromBaseUnits(v.minTicket)}</b>
+              <i />
+            </>
+          )}
+          <b>{v.gated ? "Approved only" : "Open to all"}</b>
+        </span>
+      </span>
+    </button>
   );
 }
 
@@ -381,7 +268,12 @@ function Detail({
 
 export function VaultsApp({ view, live, go }: { view: VaultView; live: boolean; go: (v: VaultView) => void }) {
   const [level, setLevel] = useState<Level>("simple");
+  const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<number | null>(null);
+  const [tab, setTab] = useState<"checks" | "strategy" | "privacy" | "terms">("checks");
+  const [sheet, setSheet] = useState<"deposit" | "exit" | null>(null);
+  const [ptab, setPtab] = useState<"active" | "past">("active");
+  const [etab, setEtab] = useState<"status" | "acl" | "refusals" | "limits">("status");
   // Sample state. Starts with a private balance, as if already shielded.
   const [priv, setPriv] = useState(4_280_000_000n);
   const [positions, setPositions] = useState<Record<number, Position>>({});
@@ -393,18 +285,18 @@ export function VaultsApp({ view, live, go }: { view: VaultView; live: boolean; 
   const [shown, setShown] = useState(false);
   const [log, setLog] = useState<Event[]>([]);
   const [amount, setAmount] = useState("500");
-  const [act, setAct] = useState<"deposit" | "exit">("deposit");
   const [last, setLast] = useState<Event | null>(null);
   const parsed = parseUsdcAmount(amount);
   const pro = level === "pro";
+
   const add = (e: Event) => {
-    setLog((l) => [e, ...l].slice(0, 20));
+    setLog((l) => [e, ...l].slice(0, 30));
     setLast(e);
   };
   const open = (id: number) => {
     setOpenId(id);
     setLast(null);
-    setAct("deposit");
+    setTab("checks");
     go("vaults");
     window.scrollTo({ top: 0 });
   };
@@ -420,14 +312,7 @@ export function VaultsApp({ view, live, go }: { view: VaultView; live: boolean; 
     const pos = positions[v.id];
     const r = runDeposit(v, state(v), parsed.value);
     if (r.reverted) {
-      return add({
-        at: clock,
-        vault: v.name,
-        what: "Deposit",
-        result: `Refused: ${r.reverted.error}. ${r.reverted.plain}`,
-        ok: false,
-        checks: r.checks,
-      });
+      return add({ at: clock, vault: v.name, what: "Deposit", result: `Refused: ${r.reverted.error}. ${r.reverted.plain}`, ok: false, checks: r.checks });
     }
     // The transaction went through: the depositor count moves and the lock restarts, pass or fail.
     if (!pos) setDepositors({ ...depositors, [v.id]: (depositors[v.id] ?? 0) + 1 });
@@ -466,115 +351,16 @@ export function VaultsApp({ view, live, go }: { view: VaultView; live: boolean; 
     });
   }
 
-  // The one action panel. A render function, not a component, so the
-  // amount field keeps focus while typing.
-  function actionPanel(v: VaultTerms) {
-    if (live) {
-      return (
-        <>
-          <h3>Deposit</h3>
-          <p className="st warn">Not on BSC testnet yet. The contract is tested, not deployed. Switch to Sample to try the whole flow.</p>
-          <button className="btn primary" disabled>
-            Deposit into {v.name}
-          </button>
-        </>
-      );
-    }
-    const p = positions[v.id];
-    const q = parsed.ok ? quote(v, parsed.value, 0) : null;
-    const lock = p ? exitCheck(p.lastDepositAt, v.lockSeconds, clock) : null;
-    const xq = p ? exitQuote(v, p.principal, clock - p.lastDepositAt, !reserveShort) : null;
-    const mode = p ? act : "deposit";
-    return (
-      <>
-        {p && (
-          <Choice
-            label="Action"
-            value={act}
-            onChange={setAct}
-            options={[
-              { v: "deposit", label: "Deposit" },
-              { v: "exit", label: "Exit" },
-            ]}
-          />
-        )}
-        {mode === "deposit" ? (
-          <>
-            <AmountField id="yv-amt" label="Amount" value={amount} onChange={setAmount} token="cUSDC">
-              <p className="hint">Private balance: {shown ? amt(priv) : "hidden"}. The amount is encrypted in your browser.</p>
-              {!parsed.ok && <p className="err">{parsed.error}</p>}
-            </AmountField>
-            {v.gated && !eligible[v.id] && (
-              <div className="egate">
-                <p>Approved wallets only. Yours is not on the list.</p>
-                <button
-                  type="button"
-                  className="btn sm"
-                  onClick={() => {
-                    setEligible({ ...eligible, [v.id]: true });
-                    add({ at: clock, vault: v.name, what: "Access", result: "The curator added your wallet (sample of setEligible).", ok: true });
-                  }}
-                >
-                  Request access
-                </button>
-                <p className="hint">Sample: the curator approves at once.</p>
-              </div>
-            )}
-            {v.auditor && <p className="hint">{v.auditor.label} will be able to read your position. This can't be undone.</p>}
-            {q && (
-              <div className="pv">
-                <Row k="Entry fee">{amt(q.entryFee)}</Row>
-                <Row k="Your position">{amt(q.position)}</Row>
-                <Row k="Unlocks">{date(clock + v.lockSeconds)}</Row>
-                {pro && parsed.ok && <Row k="Worth after 30 days">{amt(quote(v, parsed.value, 30 * DAY).payout)}</Row>}
-                {pro && parsed.ok && <Row k="Worth after 1 year">{amt(quote(v, parsed.value, 365 * DAY).payout)}</Row>}
-              </div>
-            )}
-            <button className="btn primary" disabled={!parsed.ok} onClick={() => deposit(v)}>
-              Deposit into {v.name}
-            </button>
-          </>
-        ) : (
-          <>
-            <div className="pv">
-              <Row k="Position">{shown ? amt(p!.principal) : "••••••"}</Row>
-              <Row k="You get now">{shown && xq ? amt(xq.payout) : "••••••"}</Row>
-              <Row k="Unlocks">{lock ? date(p!.lastDepositAt + v.lockSeconds) : "Unlocked"}</Row>
-            </div>
-            {!shown && (
-              <button type="button" className="txt" onClick={() => setShown(true)}>
-                <I n="eye" />
-                Reveal
-              </button>
-            )}
-            <button className="btn primary" onClick={() => exit(v)}>
-              Exit {v.name}
-            </button>
-          </>
-        )}
-        {last && last.vault === v.name && (
-          <p className={last.ok ? "status ok" : "err"} role="status">
-            {pro ? last.result : last.result.replace(/^Refused: \w+(\([^)]*\))?\. /, "Refused. ")}
-          </p>
-        )}
-        {pro && (
-          <More label="Curator controls (sample)">
-            <label className="chk">
-              <input type="checkbox" checked={!!paused[v.id]} onChange={(e) => setPaused({ ...paused, [v.id]: e.target.checked })} />{" "}
-              Pause new deposits
-            </label>
-            <label className="chk">
-              <input type="checkbox" checked={reserveShort} onChange={(e) => setReserveShort(e.target.checked)} /> Reserve runs short
-            </label>
-          </More>
-        )}
-      </>
-    );
-  }
+  const resultLine = (v: VaultTerms) =>
+    last && last.vault === v.name ? (
+      <p className={last.ok ? "status ok" : "err"} role="status">
+        {pro ? last.result : last.result.replace(/^Refused: \w+(\([^)]*\))?\. /, "Refused. ")}
+      </p>
+    ) : null;
 
-  const clockBar = !live && (
+  const clockBar = (
     <div className="clockbar">
-      <span>Sample clock: {date(clock)}</span>
+      <span>Sample clock · {date(clock)}</span>
       <button type="button" className="btn sm" onClick={() => setClock(clock + DAY)}>
         +1 day
       </button>
@@ -584,115 +370,165 @@ export function VaultsApp({ view, live, go }: { view: VaultView; live: boolean; 
     </div>
   );
 
-  // ---- portfolio
+  // ================================================================ portfolio
   if (view === "portfolio") {
-    const rows = live ? [] : Object.entries(positions);
+    const rows = live ? [] : Object.entries(positions).map(([id, p]) => ({ v: VAULTS[Number(id)], p }));
+    const total = rows.reduce((s, r) => s + r.p.principal, 0n);
+    const worth = rows.reduce((s, r) => s + exitQuote(r.v, r.p.principal, clock - r.p.lastDepositAt, !reserveShort).payout, 0n);
+    const show = (x: bigint) => (live ? "-" : shown ? amt(x) : HIDDEN);
+    const past = log.filter((e) => e.what === "Exit" && e.ok);
     return (
-      <div className="stack">
-        {live && <p className="st warn">Not on BSC testnet yet, so Live has no positions to show. Switch to Sample.</p>}
-        <div className="stats">
-          <Stat k="Private balance">{live ? "-" : shown ? amt(priv) : "••••••"}</Stat>
-          <Stat k="Vaults joined">{rows.length}</Stat>
-          <Stat k="Who can see your amounts">
-            You{rows.some(([id]) => VAULTS[Number(id)].auditor) ? " + named auditor" : ""}
-          </Stat>
-        </div>
-        {!live && (
-          <div className="btnrow pbar">
-            <button type="button" className="txt" onClick={() => setShown(!shown)}>
-              <I n="eye" />
-              {shown ? "Hide amounts" : "Reveal my amounts"}
-            </button>
-            {clockBar}
-          </div>
-        )}
-        <section className="card fcard" aria-label="Your vaults">
-          <h3 className="ct">Positions</h3>
-          {rows.length === 0 ? (
-            <p className="hint">
-              No positions yet.{" "}
-              <button type="button" className="lnk" onClick={() => go("vaults")}>
-                Browse vaults
+      <>
+        <Hero
+          art="profile"
+          title={
+            <>
+              Your positions.
+              <br />
+              Only you hold the key.
+            </>
+          }
+          sub={live ? "Not on BSC testnet yet, so Live has nothing to show. Switch to Sample." : "Amounts are encrypted. Only you, and a vault's named auditor, can read them."}
+          right={
+            !live && (
+              <button type="button" className="hbtn" onClick={() => setShown(!shown)}>
+                <I n="eye" />
+                {shown ? "Hide" : "Reveal"}
               </button>
-            </p>
-          ) : (
-            <div className="scroll">
-              <table className="ptable">
-                <thead>
-                  <tr>
-                    <th>Vault</th>
-                    <th>Position</th>
-                    <th>Worth now</th>
-                    <th>Unlocks</th>
-                    <th>Can read it</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map(([id, p]) => {
-                    const vt = VAULTS[Number(id)];
-                    const q = exitQuote(vt, p.principal, clock - p.lastDepositAt, !reserveShort);
-                    const lock = exitCheck(p.lastDepositAt, vt.lockSeconds, clock);
-                    return (
-                      <tr key={id}>
-                        <td>
-                          <button type="button" className="lnk" onClick={() => open(vt.id)}>
-                            {vt.name}
+            )
+          }
+        >
+          <div className="psum">
+            <div className="psum-h">Portfolio summary</div>
+            <div>
+              <span>Positions</span>
+              <b>{rows.length}</b>
+            </div>
+            <div>
+              <span>Position value</span>
+              <b>{show(total)}</b>
+            </div>
+            <div>
+              <span>Private balance</span>
+              <b>{show(priv)}</b>
+            </div>
+            <div>
+              <span>Worth if you exit now</span>
+              <b className="g">{show(worth)}</b>
+            </div>
+          </div>
+        </Hero>
+        <div className="wrap stack">
+          <div className="prow">
+            <div className="seg small" role="group" aria-label="Positions">
+              <button type="button" aria-pressed={ptab === "active"} onClick={() => setPtab("active")}>
+                Active
+              </button>
+              <button type="button" aria-pressed={ptab === "past"} onClick={() => setPtab("past")}>
+                Past
+              </button>
+            </div>
+            {!live && clockBar}
+          </div>
+          {ptab === "active" ? (
+            rows.length === 0 ? (
+              <section className="card empty" aria-label="Your vaults">
+                <h3>No active positions</h3>
+                <p>Pick a vault to see your position here.</p>
+                <button type="button" className="btn primary sm" onClick={() => go("vaults")}>
+                  Browse vaults
+                </button>
+              </section>
+            ) : (
+              <section className="vlist" aria-label="Your vaults">
+                {rows.map(({ v, p }) => {
+                  const q = exitQuote(v, p.principal, clock - p.lastDepositAt, !reserveShort);
+                  const lock = exitCheck(p.lastDepositAt, v.lockSeconds, clock);
+                  return (
+                    <div key={v.id} className="vc static">
+                      <span className="vc-top">
+                        <span className="vc-name">
+                          <Mono id={v.id} />
+                          <button type="button" className="lnk" onClick={() => open(v.id)}>
+                            <b>{v.name}</b>
                           </button>
-                        </td>
-                        <td>{shown ? amt(p.principal) : "••••••"}</td>
-                        <td>{shown ? amt(q.payout) : "••••••"}</td>
-                        <td>{lock ? date(p.lastDepositAt + vt.lockSeconds) : "Now"}</td>
-                        <td>{vt.auditor ? `You, ${vt.auditor.label}` : "You"}</td>
-                        <td>
-                          <button type="button" className="btn sm" onClick={() => exit(vt)}>
+                        </span>
+                        <span className="vc-apy">
+                          <small>Worth now</small>
+                          <b data-testid="worth">{shown ? amt(q.payout) : HIDDEN}</b>
+                        </span>
+                      </span>
+                      <span className="vc-strip">
+                        <span>
+                          Position · <b data-testid="position">{shown ? amt(p.principal) : HIDDEN}</b>
+                          <i />
+                          Unlocks · <b>{lock ? date(p.lastDepositAt + v.lockSeconds) : "Now"}</b>
+                          <i />
+                          Can read · <b>{v.auditor ? `You, ${v.auditor.label}` : "You"}</b>
+                        </span>
+                        <span>
+                          <button type="button" className="btn sm" onClick={() => exit(v)}>
                             Exit
                           </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </span>
+                      </span>
+                    </div>
+                  );
+                })}
+              </section>
+            )
+          ) : past.length === 0 ? (
+            <section className="card empty">
+              <h3>No past positions</h3>
+              <p>Vaults you exit show here.</p>
+            </section>
+          ) : (
+            <section className="vlist">
+              {past.map((e, i) => (
+                <div key={i} className="card pastrow">
+                  <b>{e.vault}</b> <span>{date(e.at)}</span>
+                  <p className="yes">{e.result}</p>
+                </div>
+              ))}
+            </section>
           )}
-        </section>
-        {!live && (
-          <section className="card fcard" aria-label="Activity">
-            <h3 className="ct">Activity and refusals</h3>
-            {log.length === 0 ? (
-              <p className="hint">Nothing yet. Every deposit, exit and refusal shows here.</p>
-            ) : (
-              <div className="scroll">
-                <table className="ptable">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Vault</th>
-                      <th>Tried</th>
-                      <th>Result</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {log.map((e, i) => (
-                      <tr key={log.length - i}>
-                        <td>{date(e.at)}</td>
-                        <td>{e.vault}</td>
-                        <td>{e.what}</td>
-                        <td className={e.ok ? "yes" : "no"}>{e.result}</td>
+          {!live && (
+            <section className="card fcard" aria-label="Activity">
+              <h3 className="ct">Activity and refusals</h3>
+              {log.length === 0 ? (
+                <p className="hint">Nothing yet. Every deposit, exit and refusal shows here.</p>
+              ) : (
+                <div className="scroll">
+                  <table className="ptable">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Vault</th>
+                        <th>Tried</th>
+                        <th>Result</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-        )}
-      </div>
+                    </thead>
+                    <tbody>
+                      {log.map((e, i) => (
+                        <tr key={log.length - i}>
+                          <td>{date(e.at)}</td>
+                          <td>{e.vault}</td>
+                          <td>{e.what}</td>
+                          <td className={e.ok ? "yes" : "no"}>{e.result}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
+        </div>
+      </>
     );
   }
 
-  // ---- evidence
+  // ================================================================= evidence
   if (view === "evidence") {
     const refusals: [string, string, boolean, string][] = [
       ["Deposit into a paused vault", "Reverts: VaultPaused", false, "Everyone"],
@@ -707,131 +543,380 @@ export function VaultsApp({ view, live, go }: { view: VaultView; live: boolean; 
       ["Curator pauses, then you exit", "Exit works", true, "Tested"],
     ];
     return (
-      <div className="stack">
-        <section className="card fcard">
-          <h3 className="ct">What is real</h3>
-          <div className="scroll">
-            <table className="ptable">
-              <thead>
-                <tr>
-                  <th>Part</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Contract KalyptraYieldGate</td>
-                  <td>TEST: 11 tests pass on the fhevm mock</td>
-                </tr>
-                <tr>
-                  <td>On BSC testnet</td>
-                  <td>PLANNED: not deployed yet</td>
-                </tr>
-                <tr>
-                  <td>This app in Sample mode</td>
-                  <td>MOCK: the contract's checks and maths, run in your browser</td>
-                </tr>
-                <tr>
-                  <td>Hestia, Ploutos, Hermes</td>
-                  <td>MOCK strategies: nothing is invested, the APY is simulated</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-        <section className="card fcard">
-          <h3 className="ct">Who can read what</h3>
-          <AclTable />
-        </section>
-        <section className="card fcard">
-          <h3 className="ct">Refusals, and who learns about them</h3>
-          <div className="scroll">
-            <table className="ptable">
-              <thead>
-                <tr>
-                  <th>Try</th>
-                  <th>Result</th>
-                  <th>Who learns it</th>
-                </tr>
-              </thead>
-              <tbody>
-                {refusals.map(([t, r, ok, w]) => (
-                  <tr key={t}>
-                    <td>{t}</td>
-                    <td className={ok ? "yes" : "no"}>{r}</td>
-                    <td>{w}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="hint">
-            The checks on the amount can't revert: a revert would tell everyone the amount was too small or too big.
-          </p>
-        </section>
-        <section className="card fcard">
-          <h3 className="ct">Limits</h3>
-          <ul className="bul">
-            <li>Deposit and exit times and your address are public. Someone watching can link your shield to your deposit.</li>
-            <li>
-              Zama's Confidential Vault batches deposits and decrypts only the batch total. This one keeps each position encrypted
-              but does not batch.
-            </li>
-            <li>An auditor's access is permanent once granted. You see who it is before you deposit.</li>
-            <li>Position cap: {fromBaseUnits(MAX_POSITION)} cUSDC. Testnet only, unaudited.</li>
-          </ul>
-          <p className="hint">
-            Source and tests: contracts/contracts/KalyptraYieldGate.sol, contracts/test/KalyptraYieldGate.ts, docs/YIELD_GATE.md.
-          </p>
-        </section>
-      </div>
+      <>
+        <Hero
+          art="nike"
+          title={
+            <>
+              What is real,
+              <br />
+              and what is not.
+            </>
+          }
+          sub="Tested, mocked or planned. Who can read what. Every refusal, and who learns about it."
+          chips={["11 contract tests", "57 app tests", "Not on testnet yet"]}
+        />
+        <div className="wrap stack">
+          <Tabs
+            label="Evidence"
+            value={etab}
+            onChange={setEtab}
+            tabs={[
+              { v: "status", label: "Status" },
+              { v: "acl", label: "Who reads what" },
+              { v: "refusals", label: "Refusals" },
+              { v: "limits", label: "Limits" },
+            ]}
+          />
+          <section className="card fcard">
+            {etab === "status" && (
+              <div className="scroll">
+                <table className="ptable">
+                  <thead>
+                    <tr>
+                      <th>Part</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Contract KalyptraYieldGate</td>
+                      <td>TEST: 11 tests pass on the fhevm mock</td>
+                    </tr>
+                    <tr>
+                      <td>On BSC testnet</td>
+                      <td>PLANNED: not deployed yet</td>
+                    </tr>
+                    <tr>
+                      <td>This app in Sample mode</td>
+                      <td>MOCK: the contract's checks and maths, run in your browser</td>
+                    </tr>
+                    <tr>
+                      <td>Hestia, Ploutos, Hermes</td>
+                      <td>MOCK strategies: nothing is invested, the APY is simulated</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {etab === "acl" && <AclTable />}
+            {etab === "refusals" && (
+              <>
+                <div className="scroll">
+                  <table className="ptable">
+                    <thead>
+                      <tr>
+                        <th>Try</th>
+                        <th>Result</th>
+                        <th>Who learns it</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {refusals.map(([t, r, ok, w]) => (
+                        <tr key={t}>
+                          <td>{t}</td>
+                          <td className={ok ? "yes" : "no"}>{r}</td>
+                          <td>{w}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="hint" style={{ marginTop: 12 }}>
+                  The checks on the amount can't revert: a revert would tell everyone the amount was too small or too big.
+                </p>
+              </>
+            )}
+            {etab === "limits" && (
+              <>
+                <ul className="bul">
+                  <li>Deposit and exit times and your address are public. Someone watching can link your shield to your deposit.</li>
+                  <li>
+                    Zama's Confidential Vault batches deposits and decrypts only the batch total. This one keeps each position
+                    encrypted but does not batch.
+                  </li>
+                  <li>An auditor's access is permanent once granted. You see who it is before you deposit.</li>
+                  <li>Position cap: {fromBaseUnits(MAX_POSITION)} cUSDC. Testnet only, unaudited.</li>
+                </ul>
+                <p className="hint">
+                  Source and tests: contracts/contracts/KalyptraYieldGate.sol, contracts/test/KalyptraYieldGate.ts,
+                  docs/YIELD_GATE.md.
+                </p>
+              </>
+            )}
+          </section>
+        </div>
+      </>
     );
   }
 
-  // ---- vaults: detail
+  // ==================================================================== detail
   const v = openId === null ? null : VAULTS[openId];
   if (v) {
+    const p = live ? undefined : positions[v.id];
     const lastChecks = last && last.vault === v.name ? last.checks : undefined;
     const preview = parsed.ok ? runDeposit(v, state(v), parsed.value).checks : [];
     const allChecks = runDeposit(v, { paused: false, eligible: true, balance: MAX_POSITION, position: 0n }, v.minTicket).checks;
+    const q = parsed.ok ? quote(v, parsed.value, 0) : null;
+    const lock = p ? exitCheck(p.lastDepositAt, v.lockSeconds, clock) : null;
+    const xq = p ? exitQuote(v, p.principal, clock - p.lastDepositAt, !reserveShort) : null;
+    const stats: [string, ReactNode][] = [
+      ["Simulated APY", <span className="g">{pct(v.apyBps)}</span>],
+      ["Risk", <RiskTag risk={v.risk} />],
+      ["Lock", lockLabel(v.lockSeconds)],
+      ["Fees in / out", `${pct(v.entryFeeBps)} / ${pct(v.exitFeeBps)}`],
+      ["Min. deposit", fromBaseUnits(v.minTicket)],
+      ["Entry", v.gated ? "Approved only" : "Open to all"],
+      ["Depositors", live ? "-" : String(depositors[v.id] ?? 0)],
+      ["Your position", live ? "-" : p ? (shown ? amt(p.principal) : HIDDEN) : "None"],
+    ];
     return (
-      <Detail
-        v={v}
-        level={level}
-        setLevel={setLevel}
-        back={() => setOpenId(null)}
-        depositors={live ? null : (depositors[v.id] ?? 0)}
-        action={actionPanel(v)}
-        checks={
-          live ? (
-            <ChecksTable checks={allChecks} pro={false} pending />
-          ) : (
-            <>
-              <ChecksTable checks={lastChecks ?? preview} pro={pro} />
-              <p className="hint">{lastChecks ? "Result of your last try." : "Preview for the amount you typed."}</p>
-            </>
-          )
-        }
-      />
+      <>
+        <section className="dbar">
+          <div className="wrap">
+            <div className="dbar-top">
+              <button type="button" className="back" aria-label="All vaults" onClick={() => setOpenId(null)}>
+                ←
+              </button>
+              <span className="vpill">
+                <Mono id={v.id} />
+                <b>{v.name}</b>
+              </span>
+              <span className="chip smp">Mock strategy</span>
+              <LevelSwitch level={level} setLevel={setLevel} />
+            </div>
+            <div className="dstats">
+              {stats.map(([k, val]) => (
+                <div key={k}>
+                  <span>{k}</span>
+                  <b>{val}</b>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+        <div className="wrap stack dpage">
+          <p className="hint">{v.tagline} {live && "Not on BSC testnet yet: deposits are off in Live. Sample runs the whole flow."}</p>
+          <Tabs
+            label="Vault details"
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              { v: "checks", label: "Entry checks" },
+              { v: "strategy", label: "Strategy" },
+              { v: "privacy", label: "Who can read" },
+              { v: "terms", label: "Exit & risks" },
+            ]}
+          />
+          <section className="card fcard">
+            {tab === "checks" && (
+              <>
+                <p className="hint">
+                  Two checks are public and stop the transaction. Three run on the encrypted amount. They can't stop it without
+                  revealing the amount, so a failed one moves 0 or sends it straight back. Only you can decrypt their result.
+                </p>
+                {live ? (
+                  <ChecksTable checks={allChecks} pro={false} pending />
+                ) : (
+                  <>
+                    <ChecksTable checks={lastChecks ?? preview} pro={pro} />
+                    <p className="hint" style={{ marginTop: 10 }}>
+                      {lastChecks ? "Result of your last try." : `Preview for ${parsed.ok ? amt(parsed.value) : "the amount you type"}.`}
+                    </p>
+                  </>
+                )}
+              </>
+            )}
+            {tab === "strategy" && (
+              <>
+                <ul className="bul">
+                  {v.publicBuckets.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </ul>
+                <p className="hint">The buckets are public. The weights are hidden behind a commitment.</p>
+                {pro ? (
+                  <CommitmentCheck v={v} />
+                ) : (
+                  <More label="Check the hidden strategy">
+                    <CommitmentCheck v={v} />
+                  </More>
+                )}
+              </>
+            )}
+            {tab === "privacy" &&
+              (pro ? (
+                <AclTable v={v} />
+              ) : (
+                <p className="hint">
+                  {v.auditor
+                    ? `Your position: you and ${v.auditor.label}. Everyone else sees that you deposited, not how much.`
+                    : "Your position: only you. Everyone else sees that you deposited, not how much."}
+                </p>
+              ))}
+            {tab === "terms" && (
+              <>
+                <p className="hint">
+                  Exit takes your whole position and its simulated yield, minus the {pct(v.exitFeeBps)} exit fee, after the{" "}
+                  {lockLabel(v.lockSeconds)} lock. The curator can pause deposits, never exits. A short reserve pays principal and 0
+                  yield, never part.
+                </p>
+                <ul className="bul">
+                  {v.risks.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+          {pro && !live && (
+            <More label="Curator controls (sample)">
+              <label className="chk">
+                <input type="checkbox" checked={!!paused[v.id]} onChange={(e) => setPaused({ ...paused, [v.id]: e.target.checked })} />{" "}
+                Pause new deposits
+              </label>
+              <label className="chk">
+                <input type="checkbox" checked={reserveShort} onChange={(e) => setReserveShort(e.target.checked)} /> Reserve runs short
+              </label>
+              {clockBar}
+            </More>
+          )}
+        </div>
+
+        <div className="actbar">
+          <button type="button" className="act-in" onClick={() => setSheet("deposit")}>
+            Deposit
+          </button>
+          <button type="button" className="act-out" onClick={() => setSheet("exit")}>
+            Exit
+          </button>
+        </div>
+
+        {sheet && (
+          <Sheet title={`${sheet === "deposit" ? "Deposit into" : "Exit"} ${v.name}`} onClose={() => setSheet(null)}>
+            {live ? (
+              <>
+                <p className="st warn">Not on BSC testnet yet. The contract is tested, not deployed. Switch to Sample to try the whole flow.</p>
+                <button className="btn primary" disabled>
+                  {sheet === "deposit" ? `Deposit into ${v.name}` : `Exit ${v.name}`}
+                </button>
+              </>
+            ) : sheet === "deposit" ? (
+              <>
+                <AmountField id="yv-amt" label="Amount" value={amount} onChange={setAmount} token="cUSDC">
+                  <p className="hint">Private balance: {shown ? amt(priv) : "hidden"}. The amount is encrypted in your browser.</p>
+                  {!parsed.ok && <p className="err">{parsed.error}</p>}
+                </AmountField>
+                {v.gated && !eligible[v.id] && (
+                  <div className="egate">
+                    <p>Approved wallets only. Yours is not on the list.</p>
+                    <button
+                      type="button"
+                      className="btn sm"
+                      onClick={() => {
+                        setEligible({ ...eligible, [v.id]: true });
+                        add({ at: clock, vault: v.name, what: "Access", result: "The curator added your wallet (sample of setEligible).", ok: true });
+                      }}
+                    >
+                      Request access
+                    </button>
+                    <p className="hint">Sample: the curator approves at once.</p>
+                  </div>
+                )}
+                {v.auditor && <p className="hint">{v.auditor.label} will be able to read your position. This can't be undone.</p>}
+                {q && (
+                  <div className="pv">
+                    <Row k="Entry fee">{amt(q.entryFee)}</Row>
+                    <Row k="Your position">{amt(q.position)}</Row>
+                    <Row k="Unlocks">{date(clock + v.lockSeconds)}</Row>
+                    {pro && parsed.ok && <Row k="Worth after 30 days">{amt(quote(v, parsed.value, 30 * DAY).payout)}</Row>}
+                    {pro && parsed.ok && <Row k="Worth after 1 year">{amt(quote(v, parsed.value, 365 * DAY).payout)}</Row>}
+                  </div>
+                )}
+                <button className="btn primary" disabled={!parsed.ok} onClick={() => deposit(v)}>
+                  Deposit into {v.name}
+                </button>
+                {resultLine(v)}
+                {lastChecks && (
+                  <ul className="mini-checks" aria-label="Entry checks">
+                    {lastChecks.map((c) => (
+                      <li key={c.name} className={c.pass ? "yes" : "no"}>
+                        {c.pass ? "Pass" : "Fail"} · {c.name}
+                        <small>{c.kind === "public" ? "public" : "only you"}</small>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="pv">
+                  <Row k="Position">{p ? (shown ? amt(p.principal) : HIDDEN) : "None"}</Row>
+                  <Row k="You get now">{p && xq ? (shown ? amt(xq.payout) : HIDDEN) : "-"}</Row>
+                  <Row k="Unlocks">{p ? (lock ? date(p.lastDepositAt + v.lockSeconds) : "Unlocked") : "-"}</Row>
+                </div>
+                {p && !shown && (
+                  <button type="button" className="txt" onClick={() => setShown(true)}>
+                    <I n="eye" />
+                    Reveal
+                  </button>
+                )}
+                <button className="btn primary" onClick={() => exit(v)}>
+                  Exit {v.name}
+                </button>
+                {resultLine(v)}
+              </>
+            )}
+          </Sheet>
+        )}
+      </>
     );
   }
 
-  // ---- vaults: catalogue
+  // ================================================================= catalogue
+  const shownVaults = VAULTS.filter((x) =>
+    filter === "open" ? !x.gated : filter === "approved" ? x.gated : filter === "low" ? x.risk === "Low" : true,
+  ).sort((a, b) => b.apyBps - a.apyBps);
+  const filters: { v: Filter; label: string }[] = [
+    { v: "all", label: "All" },
+    { v: "open", label: "Open to all" },
+    { v: "approved", label: "Approved only" },
+    { v: "low", label: "Low risk" },
+  ];
   return (
-    <div className="stack">
-      <div className="vtop">
-        <div className="stats">
-          <Stat k="Vaults">{VAULTS.length}</Stat>
-          <Stat k="Strategies">Mock</Stat>
-          <Stat k="Amounts">Encrypted</Stat>
-          <Stat k="Your vaults">{live ? "-" : Object.keys(positions).length}</Stat>
+    <>
+      <Hero
+        art="temple"
+        title={
+          <>
+            Earn on money
+            <br />
+            nobody else can see.
+          </>
+        }
+        sub="Vaults for encrypted cUSDC on BNB Chain testnet. The strategies are mocks and the APY is simulated."
+        chips={["Amounts encrypted", "Exits never paused", live ? "Not on testnet yet" : "Sample · nothing on-chain"]}
+        right={<LevelSwitch level={level} setLevel={setLevel} />}
+      />
+      <div className="wrap">
+        <div className="sec-l">Vaults · highest simulated APY first</div>
+        <div className="pills" role="tablist" aria-label="Filter vaults">
+          {filters.map((f) => (
+            <button key={f.v} type="button" role="tab" aria-selected={filter === f.v} onClick={() => setFilter(f.v)}>
+              {f.label}
+            </button>
+          ))}
         </div>
-        <LevelSwitch level={level} setLevel={setLevel} />
+        <section className="vlist" aria-label="Vaults">
+          {shownVaults.map((x) => (
+            <VaultCard key={x.id} v={x} pro={pro} inVault={!live && !!positions[x.id]} onOpen={() => open(x.id)} />
+          ))}
+        </section>
+        <p className="hint vnote">
+          Every strategy is a mock. Nothing is invested. The APY is paid from a reserve the curator funds. Amounts and positions
+          are encrypted. That you deposited, and when, is public.
+        </p>
       </div>
-      {live && (
-        <p className="st warn">Live mode: these are the real terms, but the vault is not on BSC testnet yet. Sample runs the whole flow.</p>
-      )}
-      <Catalogue level={level} open={open} positions={live ? {} : positions} live={live} />
-    </div>
+    </>
   );
 }
