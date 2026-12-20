@@ -17,6 +17,8 @@ export type VaultTerms = {
   exitFeeBps: number;
   gated: boolean; // allowlist only
   auditor: { label: string; address: `0x${string}` } | null;
+  /** Smallest deposit in base units. Checked on the encrypted amount: under it, the amount comes back. */
+  minTicket: bigint;
   /** What the public is told about the strategy: buckets only, no weights. */
   publicBuckets: string[];
   /** The hidden composition. In production only the curator and the auditor hold it. */
@@ -35,12 +37,13 @@ export const VAULTS: VaultTerms[] = [
   {
     id: 0,
     name: "Hestia",
-    tagline: "Steady treasury yield. Mock strategy.",
+    tagline: "Steady treasury yield.",
     apyBps: 480,
     risk: "Low",
     lockSeconds: DAY,
     entryFeeBps: 0,
     exitFeeBps: 10,
+    minTicket: 10n * 1_000_000n,
     gated: false,
     auditor: { label: "Demo auditor", address: DEMO_AUDITOR },
     publicBuckets: ["Short-dated government bills (mock)", "Cash buffer (mock)"],
@@ -55,12 +58,13 @@ export const VAULTS: VaultTerms[] = [
   {
     id: 1,
     name: "Ploutos",
-    tagline: "Private credit for approved wallets. Mock strategy.",
+    tagline: "Private credit for approved wallets.",
     apyBps: 950,
     risk: "Medium",
     lockSeconds: 30 * DAY,
     entryFeeBps: 25,
     exitFeeBps: 50,
+    minTicket: 1_000n * 1_000_000n,
     gated: true,
     auditor: { label: "Demo auditor", address: DEMO_AUDITOR },
     publicBuckets: ["Trade receivables (mock)", "Senior secured loans (mock)", "Cash buffer (mock)"],
@@ -76,12 +80,13 @@ export const VAULTS: VaultTerms[] = [
   {
     id: 2,
     name: "Hermes",
-    tagline: "Market-neutral carry, no auditor. Mock strategy.",
+    tagline: "Market-neutral carry, no auditor.",
     apyBps: 1400,
     risk: "High",
     lockSeconds: 7 * DAY,
     entryFeeBps: 10,
     exitFeeBps: 30,
+    minTicket: 250n * 1_000_000n,
     gated: true,
     auditor: null,
     publicBuckets: ["Funding-rate carry (mock)", "Hedged spot (mock)"],
@@ -160,4 +165,62 @@ export function exitCheck(lastDepositAt: number, lockSeconds: number, now: numbe
   const until = lastDepositAt + lockSeconds;
   if (now < until) return { error: `Locked(${until})`, plain: `Locked until ${new Date(until * 1000).toLocaleString()}.` };
   return null;
+}
+
+export type Check = {
+  name: string;
+  /** "public": a revert anyone sees. "encrypted": an FHE check only you can decrypt. */
+  kind: "public" | "encrypted";
+  pass: boolean;
+  detail: string;
+};
+
+export type DepositResult = {
+  /** Set when a public check reverted the transaction. */
+  reverted: GateRefusal | null;
+  checks: Check[];
+  /** What left your balance and stayed in the vault (after any refund). */
+  kept: bigint;
+  entryFee: bigint;
+  /** Added to your position. */
+  added: bigint;
+};
+
+/**
+ * Every check deposit() runs, in the contract's order. Public checks revert;
+ * encrypted ones can't without leaking the amount, so they move 0 or refund.
+ * The token is OpenZeppelin ERC-7984: a transfer above the balance moves 0.
+ */
+export function runDeposit(
+  v: VaultTerms,
+  s: { paused: boolean; eligible: boolean; balance: bigint; position: bigint },
+  amount: bigint,
+): DepositResult {
+  const checks: Check[] = [];
+  const pub = (name: string, pass: boolean, detail: string) => checks.push({ name, kind: "public", pass, detail });
+  const enc = (name: string, pass: boolean, detail: string) => checks.push({ name, kind: "encrypted", pass, detail });
+  const none = { kept: 0n, entryFee: 0n, added: 0n };
+
+  pub("Vault open for deposits", !s.paused, s.paused ? "Paused by the curator. Exits stay open." : "Not paused.");
+  if (s.paused) return { reverted: gateCheck(v, { exists: true, paused: true, eligible: s.eligible }), checks, ...none };
+  if (v.gated) {
+    pub("Wallet on the approved list", s.eligible, s.eligible ? "Approved by the curator." : "Not on the list. Ask the curator for access.");
+    if (!s.eligible) return { reverted: gateCheck(v, { exists: true, paused: false, eligible: false }), checks, ...none };
+  } else pub("Wallet on the approved list", true, "Not needed: open to anyone.");
+
+  const underCap = amount <= MAX_POSITION && s.position + amount <= MAX_POSITION;
+  enc("Position stays under the cap", underCap, underCap ? "Within 1,000,000 cUSDC." : "Over the cap, so 0 is requested.");
+  const requested = underCap ? amount : 0n;
+  const covered = requested <= s.balance;
+  enc("You hold the amount", covered, covered ? "Your private balance covers it." : "Your private balance is short, so the token moves 0.");
+  const moved = covered ? requested : 0n;
+  const ticket = moved >= v.minTicket;
+  enc(
+    "At least the minimum ticket",
+    ticket,
+    ticket ? "Meets the minimum." : "Under the minimum, so the whole amount comes straight back.",
+  );
+  const kept = ticket ? moved : 0n;
+  const entryFee = (kept * BigInt(v.entryFeeBps)) / 10_000n;
+  return { reverted: null, checks, kept, entryFee, added: kept - entryFee };
 }

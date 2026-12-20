@@ -6,7 +6,6 @@ import { useMemo, useState, type ReactNode } from "react";
 import { fromBaseUnits, parsePayrollCsv, parseUsdcAmount, toBaseUnits } from "../lib/csv";
 import type { Tab } from "./Live";
 import { AmountField, Choice, Dots, I, More, Sheet, initials } from "./ui";
-import { SampleVaults } from "./Vaults";
 
 const SAMPLE_CSV =
   "address,amount,label\n0x1111111111111111111111111111111111111111,1250.50,Ada Okafor\n0x2222222222222222222222222222222222222222,900,Ben Mensah\n0x3333333333333333333333333333333333333333,640,Cleo Park";
@@ -37,7 +36,6 @@ export function SampleApp({ tab, goTab, goLive }: { tab: Tab; goTab: (t: Tab) =>
       {tab === "payroll" && <SamplePayroll {...common} />}
       {tab === "claims" && <SampleClaims {...common} />}
       {tab === "prove" && <SampleProve {...common} />}
-      {tab === "vaults" && <SampleVaults priv={priv} setPriv={setPriv} />}
       <p className="foot-note">
         This is a sample.{" "}
         <button type="button" className="lnk" onClick={goLive}>

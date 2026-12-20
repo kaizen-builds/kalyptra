@@ -3,85 +3,64 @@ import { useConnection, useDisconnect } from "wagmi";
 
 import { LiveApp, type Tab } from "./components/Live";
 import { SampleApp } from "./components/Sample";
-import { WhoSees } from "./components/ui";
-import { CHAIN, CUSDC_MOCK, EXPLORER, USDC_MOCK, VAULT_ADDRESS } from "./lib/config";
+import { VaultsApp, type VaultView } from "./components/Vaults";
+import { CHAIN, CUSDC_MOCK, EXPLORER, USDC_MOCK } from "./lib/config";
 
-const TABS: { id: Tab; label: string; short: string; title: string; blurb: string }[] = [
-  {
-    id: "balance",
-    label: "Home",
-    short: "Home",
-    title: "Home",
-    blurb: "Your private balance and what you can do with it.",
-  },
-  {
-    id: "send",
-    label: "Send",
-    short: "Send",
-    title: "Send",
-    blurb: "Pay any wallet on BNB Chain. The amount stays hidden.",
-  },
-  {
-    id: "payroll",
-    label: "Payroll",
-    short: "Payroll",
-    title: "Payroll",
-    blurb: "Pay your whole team at once. Nobody can look up who got what.",
-  },
-  {
-    id: "claims",
-    label: "Claim links",
-    short: "Links",
-    title: "Claim links",
-    blurb: "Send money as a link that expires. The amount stays hidden. Treat the link like cash.",
-  },
-  {
-    id: "prove",
-    label: "Prove funds",
-    short: "Prove",
-    title: "Prove funds",
-    blurb: "Show you hold at least an amount. They see yes or no, never your balance.",
-  },
+type Meta = { id: Tab; label: string; short: string; title: string; blurb: string };
+
+// Kalyptra is vaults only. The older payment pages stay in the code so claim
+// links already sent still open, but they are not in the nav.
+const TABS: Meta[] = [
   {
     id: "vaults",
     label: "Vaults",
     short: "Vaults",
     title: "Vaults",
-    blurb: "Earn simulated yield on hidden balances. Mock strategies, testnet only.",
+    blurb: "Earn simulated yield on encrypted cUSDC. Pick a vault, check its terms, deposit in one step.",
+  },
+  {
+    id: "portfolio",
+    label: "Portfolio",
+    short: "Portfolio",
+    title: "Portfolio",
+    blurb: "Your positions. Only you, and a vault's named auditor, can read the amounts.",
+  },
+  {
+    id: "evidence",
+    label: "Evidence",
+    short: "Evidence",
+    title: "Evidence",
+    blurb: "What is real, who can read what, and every refusal.",
   },
 ];
+const HIDDEN: Meta[] = [
+  {
+    id: "claims",
+    label: "Claim links",
+    short: "Links",
+    title: "Claim links",
+    blurb: "Open a claim link someone sent you. The amount stays hidden.",
+  },
+];
+const isVaultView = (t: Tab): t is VaultView => t === "vaults" || t === "portfolio" || t === "evidence";
 
-const ICONS: Record<Tab, ReactNode> = {
-  balance: <path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z" />,
-  send: (
-    <>
-      <path d="M4 12 20 4l-6 16-3-7z" />
-      <path d="M11 13l9-9" />
-    </>
-  ),
-  payroll: (
-    <>
-      <circle cx="9" cy="8.5" r="3.2" />
-      <circle cx="17" cy="9.5" r="2.5" />
-      <path d="M3 19c.6-3.5 2.8-5.5 6-5.5s5.4 2 6 5.5M15.5 14c2.8 0 4.8 1.6 5.5 5" />
-    </>
-  ),
-  claims: (
-    <>
-      <path d="M10 14a4 4 0 0 1 0-5.6l2.4-2.4a4 4 0 0 1 5.6 5.6L16.5 13" />
-      <path d="M14 10a4 4 0 0 1 0 5.6L11.6 18A4 4 0 0 1 6 12.4L7.5 11" />
-    </>
-  ),
-  prove: (
-    <>
-      <path d="M12 3l7 2.7V11c0 4.8-3 7.9-7 9.5C8 18.9 5 15.8 5 11V5.7z" />
-      <path d="M9 11.5l2.2 2.2L15.5 9.5" />
-    </>
-  ),
+const ICONS: Partial<Record<Tab, ReactNode>> = {
   vaults: (
     <>
       <path d="M3 9.5 12 4l9 5.5H3z" />
       <path d="M5 9.5V18M9.7 9.5V18M14.3 9.5V18M19 9.5V18M3 20h18" />
+    </>
+  ),
+  portfolio: (
+    <>
+      <rect x="3.5" y="7" width="17" height="12.5" />
+      <path d="M9 7V4.5h6V7M3.5 12.5h17" />
+    </>
+  ),
+  evidence: (
+    <>
+      <path d="M12 3l7 2.7V11c0 4.8-3 7.9-7 9.5C8 18.9 5 15.8 5 11V5.7z" />
+      <path d="M9 11.5l2.2 2.2L15.5 9.5" />
     </>
   ),
 };
@@ -173,8 +152,8 @@ export default function App() {
     sampleClaim ||
     (!claimLink && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("sample"));
   const [mode, setMode] = useState<Mode>(wantsSample ? "sample" : "live");
-  const [tab, setTab] = useState<Tab>(claimLink ? "claims" : "balance");
-  const active = TABS.find((t) => t.id === tab)!;
+  const [tab, setTab] = useState<Tab>(claimLink ? "claims" : "vaults");
+  const active = [...TABS, ...HIDDEN].find((t) => t.id === tab) ?? TABS[0];
 
   const go = (t: Tab) => {
     setTab(t);
@@ -224,14 +203,15 @@ export default function App() {
         </div>
 
         <div className="view">
-          {mode === "sample" ? (
+          {isVaultView(tab) ? (
+            <VaultsApp view={tab} live={mode === "live"} go={go} />
+          ) : mode === "sample" ? (
             <SampleApp tab={tab} goTab={go} goLive={() => setMode("live")} />
           ) : (
             <LiveApp tab={tab} goTab={go} goSample={() => setMode("sample")} />
           )}
         </div>
 
-        {tab === "balance" && <WhoSees />}
 
         <footer className="foot-note">
           <p>
@@ -243,16 +223,7 @@ export default function App() {
             <a href={`${EXPLORER}/address/${USDC_MOCK}`} target="_blank" rel="noreferrer">
               {USDC_MOCK.slice(0, 10)}…
             </a>
-            {VAULT_ADDRESS ? (
-              <>
-                {" "}· KalyptraVault{" "}
-                <a href={`${EXPLORER}/address/${VAULT_ADDRESS}`} target="_blank" rel="noreferrer">
-                  {VAULT_ADDRESS.slice(0, 10)}…
-                </a>
-              </>
-            ) : (
-              <> · KalyptraVault deployment pending (see repo)</>
-            )}
+ · KalyptraYieldGate not deployed yet
           </p>
           <p>Built with Zama FHE for the BNB Privacy Hackathon, Zama track.</p>
         </footer>

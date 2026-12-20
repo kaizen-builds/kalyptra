@@ -3,19 +3,20 @@ import { describe, it } from "node:test";
 
 import { keccak256, stringToHex } from "viem";
 
-import { VAULTS, YEAR, exitCheck, exitQuote, gateCheck, lockLabel, pct, quote, strategyCommitment } from "../src/lib/vaults.ts";
+import { MAX_POSITION, VAULTS, YEAR, exitCheck, exitQuote, gateCheck, lockLabel, pct, quote, runDeposit, strategyCommitment } from "../src/lib/vaults.ts";
 
 const U = 1_000_000n;
 
 void describe("yield gate catalogue", () => {
   void it("every vault is labelled as a mock and its terms are inside the contract's bounds", () => {
     for (const v of VAULTS) {
-      assert.match(v.tagline, /Mock strategy/);
+      assert.match(v.risks[0], /^Mock strategy/);
       assert.match(v.composition, /MOCK/);
       assert.ok(v.publicBuckets.every((b) => b.includes("(mock)")));
       assert.ok(v.apyBps <= 5_000 && v.entryFeeBps <= 1_000 && v.exitFeeBps <= 1_000);
       assert.ok(v.lockSeconds <= YEAR);
       assert.ok(v.name.length > 0 && v.name.length <= 40);
+      assert.ok(v.minTicket >= 0n && v.minTicket <= 1_000_000n * 1_000_000n);
     }
   });
 
@@ -78,5 +79,39 @@ void describe("gate and exit checks: same order as the contract", () => {
   void it("exit is locked until the last deposit plus the lock", () => {
     assert.match(exitCheck(1_000, 86_400, 1_000 + 86_399)!.error, /Locked\(87400\)/);
     assert.equal(exitCheck(1_000, 86_400, 1_000 + 86_400), null);
+  });
+});
+
+void describe("runDeposit: every check, public ones revert, encrypted ones move 0 or refund", () => {
+  const U = 1_000_000n;
+  const [hestia, ploutos] = VAULTS;
+  const base = { paused: false, eligible: true, balance: 5_000n * U, position: 0n };
+  void it("paused and not eligible revert with the contract's errors", () => {
+    assert.match(runDeposit(ploutos, { ...base, paused: true }, 2_000n * U).reverted!.error, /VaultPaused/);
+    assert.match(runDeposit(ploutos, { ...base, eligible: false }, 2_000n * U).reverted!.error, /NotEligible/);
+    assert.equal(runDeposit(hestia, { ...base, eligible: false }, 20n * U).reverted, null);
+  });
+  void it("under the minimum ticket: no revert, nothing kept", () => {
+    const r = runDeposit(ploutos, base, 999n * U);
+    assert.equal(r.reverted, null);
+    assert.equal(r.kept, 0n);
+    assert.equal(r.checks.find((c) => c.name.startsWith("At least"))!.pass, false);
+  });
+  void it("more than you hold moves 0, which then fails the ticket too", () => {
+    const r = runDeposit(ploutos, { ...base, balance: 1_500n * U }, 2_000n * U);
+    assert.equal(r.kept, 0n);
+    assert.equal(r.checks.filter((c) => !c.pass).length, 2);
+  });
+  void it("over the cap requests 0", () => {
+    const r = runDeposit(hestia, { ...base, balance: MAX_POSITION * 2n, position: MAX_POSITION }, 20n * U);
+    assert.equal(r.added, 0n);
+  });
+  void it("a passing deposit keeps the amount and takes the entry fee", () => {
+    const r = runDeposit(ploutos, base, 2_000n * U);
+    assert.equal(r.kept, 2_000n * U);
+    assert.equal(r.entryFee, 5n * U);
+    assert.equal(r.added, 1_995n * U);
+    assert.ok(r.checks.every((c) => c.pass));
+    assert.deepEqual(r.checks.map((c) => c.kind), ["public", "public", "encrypted", "encrypted", "encrypted"]);
   });
 });
