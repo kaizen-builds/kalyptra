@@ -48,8 +48,9 @@ import {
 import { claimFromLink, payrollRunId } from "../lib/ids";
 import { confirmTx, describeError } from "../lib/tx";
 import { AmountField, Choice, Dots, I, More, Sheet, initials } from "./ui";
+import { LiveVaults } from "./Vaults";
 
-export type Tab = "balance" | "send" | "payroll" | "claims" | "prove";
+export type Tab = "balance" | "send" | "payroll" | "claims" | "prove" | "vaults";
 
 function short(addr: string): string {
   return `${addr.slice(0, 6)}…${addr.slice(-4)}`;
@@ -196,6 +197,7 @@ export function LiveApp({ tab, goTab, goSample }: { tab: Tab; goTab: (t: Tab) =>
       </div>
       {tab === "balance" && <BalancePanel account={address} goTab={goTab} />}
       {tab === "send" && <SendPanel account={address} />}
+      {tab === "vaults" && <LiveVaults />}
       {tab === "payroll" && (
         <VaultGate>
           <PayrollPanel account={address} />

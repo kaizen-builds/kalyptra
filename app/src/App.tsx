@@ -42,6 +42,13 @@ const TABS: { id: Tab; label: string; short: string; title: string; blurb: strin
     title: "Prove funds",
     blurb: "Show you hold at least an amount. They see yes or no, never your balance.",
   },
+  {
+    id: "vaults",
+    label: "Vaults",
+    short: "Vaults",
+    title: "Vaults",
+    blurb: "Earn simulated yield on hidden balances. Mock strategies, testnet only.",
+  },
 ];
 
 const ICONS: Record<Tab, ReactNode> = {
@@ -69,6 +76,12 @@ const ICONS: Record<Tab, ReactNode> = {
     <>
       <path d="M12 3l7 2.7V11c0 4.8-3 7.9-7 9.5C8 18.9 5 15.8 5 11V5.7z" />
       <path d="M9 11.5l2.2 2.2L15.5 9.5" />
+    </>
+  ),
+  vaults: (
+    <>
+      <path d="M3 9.5 12 4l9 5.5H3z" />
+      <path d="M5 9.5V18M9.7 9.5V18M14.3 9.5V18M19 9.5V18M3 20h18" />
     </>
   ),
 };

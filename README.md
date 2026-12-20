@@ -35,6 +35,8 @@ for good, so the job can't be done at all unless the amounts are encrypted.
 | **Status** | LIVE on testnet: send, payroll, claim links, proof of funds. MOCK: Sample mode. PLANNED: mainnet, audit, 20-person payroll measured. [The full table](docs/EVIDENCE.md#what-is-live-mocked-or-planned) |
 | **Limits** | Testnet only, unaudited, test tokens. Addresses and timing are public; amounts are not. [Limits](#limits) |
 
+**New, not on testnet yet:** yield vaults with mock strategies, an eligibility gate and a named auditor. Contract tested (10 tests), Sample mode only. [docs/YIELD_GATE.md](docs/YIELD_GATE.md)
+
 [Site](https://kalyptra-app.vercel.app) · [Evidence](docs/EVIDENCE.md) · [Check every number](docs/verify.md) · [Path to production](docs/PRODUCTION.md)
 
 <p align="center">
