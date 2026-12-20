@@ -24,8 +24,18 @@ send, a two-person payroll, a claim link and a proof of funds. Then one script s
 transactions for the amounts. **The hidden amounts are not on chain.** The amounts that are public by design are,
 exactly where they should be. [What the evidence shows](#what-the-evidence-shows).
 
-**[App](https://kalyptra-app.vercel.app/app/)** · **[Try it with no wallet](https://kalyptra-app.vercel.app/app/?sample=1)** ·
-[Site](https://kalyptra-app.vercel.app) · [Check every number](docs/verify.md) · [Path to production](docs/PRODUCTION.md)
+**Why it has to be confidential:** a stablecoin payroll on a public chain publishes every salary to every reader,
+for good, so the job can't be done at all unless the amounts are encrypted.
+
+| | |
+|---|---|
+| **Demo** | [App](https://kalyptra-app.vercel.app/app/) (Live, BSC testnet) · [No wallet](https://kalyptra-app.vercel.app/app/?sample=1) (Sample, labelled, nothing on chain) · video: to record |
+| **Repo** | You are here. `node evidence/verify.mjs` re-checks the chain with no keys and no installs |
+| **Proof** | 12 testnet transactions, 55 on-chain checks. A stranger wallet is allowed to decrypt **0 of 9** amounts, and **10 of 10** replayed or unauthorised calls are refused. [docs/EVIDENCE.md](docs/EVIDENCE.md) |
+| **Status** | LIVE on testnet: send, payroll, claim links, proof of funds. MOCK: Sample mode. PLANNED: mainnet, audit, 20-person payroll measured. [The full table](docs/EVIDENCE.md#what-is-live-mocked-or-planned) |
+| **Limits** | Testnet only, unaudited, test tokens. Addresses and timing are public; amounts are not. [Limits](#limits) |
+
+[Site](https://kalyptra-app.vercel.app) · [Evidence](docs/EVIDENCE.md) · [Check every number](docs/verify.md) · [Path to production](docs/PRODUCTION.md)
 
 <p align="center">
   <img src="docs/img/app.webp" alt="Kalyptra app: private balance, wallet balance and four actions" width="74%">
@@ -145,10 +155,10 @@ On-chain checks by `node evidence/verify.mjs`: **55 passed, 0 failed** (2026-12-
 | Judged on | Where to see it |
 |---|---|
 | **Use case:** what becomes possible when financial data stays confidential | Payroll without publishing salaries, payments without publishing amounts, claim links for people with no wallet yet, and proof of funds without showing a balance. Each one fails if amounts are public. [How it works](#how-it-works) |
-| **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (inference risks, key trust, the token owner's powers), and finding 2: the hidden amounts are not on chain |
+| **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), the [ACL matrix read from chain](docs/EVIDENCE.md#who-can-decrypt-each-amount-live) (a stranger: 0 of 9), the [refusal log](docs/EVIDENCE.md#refusal-log), the [side-channel check](docs/EVIDENCE.md#no-plaintext-side-channels), [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (inference risks, key trust, the token owner's powers), and finding 2: the hidden amounts are not on chain |
 | **Functionality:** the full application on BNB Smart Chain testnet | [Live on BSC testnet](#live-on-bsc-testnet): 12 transactions re-checked by `node evidence/verify.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml) workflow. The [app](https://kalyptra-app.vercel.app/app/) runs every step in Live mode |
 | **User experience:** encrypted state made simple | One page per job: Home (two balances, four actions), Send, Payroll, Claim links, Prove. Plain words, with the technical detail behind "How this works". Sample mode needs no wallet |
-| **Mainnet readiness:** clean, tested, documented code and a path to production | Source verified on Sourcify, 18 contract and 43 app tests, 93% vault line coverage, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/PRODUCTION.md](docs/PRODUCTION.md): what is ready, what blocks mainnet, and four changes written up for independent review |
+| **Mainnet readiness:** clean, tested, documented code and a path to production | Source verified on Sourcify, 18 contract and 43 app tests, 93% vault line coverage, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md): what is ready, what blocks mainnet, and four changes written up for independent review, and [mainnet readiness](docs/EVIDENCE.md#mainnet-readiness): deploy, verification, gas, HCU, pause and escape, KMS and relayer trust |
 
 ### How it runs
 
@@ -219,8 +229,9 @@ the vault and paid), employee B [`0xe742…e20E`](https://testnet.bscscan.com/ad
 | Addresses, times, the payroll list, that a link exists | No | Everyone: amounts are hidden, not who |
 | Adding funds and cashing out | No | Everyone: privacy lives between the two |
 
-The full model, with key trust, the token owner's powers and every inference risk:
-[docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md).
+Measured on chain, per amount and per wallet, with a stranger included:
+[the ACL matrix](docs/EVIDENCE.md#who-can-decrypt-each-amount-live). The full model, with key trust, the token
+owner's powers and every inference risk: [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md).
 
 ## How it works
 
@@ -253,6 +264,7 @@ Node ≥ 22.23.4, npm ≥ 10.
 ```bash
 node evidence/verify.mjs                 # every on-chain claim above, re-checked (no keys, no install)
 node evidence/verify.mjs --readme        # ...and rewrite the Measured table from the receipts
+cd app && npm install && node scripts/probe.mjs   # ACL matrix and 10 refusals, live (no keys, no gas)
 
 cd app && npm install && npm run dev     # the app; Sample mode needs nothing else
 cd app && npm test                       # 43 unit tests: amounts, CSV, run and claim ids, receipts, errors, script constants
@@ -314,10 +326,10 @@ BNB Privacy Hackathon, Zama track. Deadline **15 Jan 2027, 23:59 UTC** on HackQu
 |---|---|
 | `contracts/` | `KalyptraVault.sol`, its tests (`test/`), the deploy module and the deployment record (`deployments/bsc-testnet.json`) |
 | `app/` | The app: React, Vite, wagmi and Zama's React SDK; Sample and Live modes. `scripts/live-run.mjs` does the whole run on chain |
-| `evidence/` | `verify.mjs`, which re-checks every on-chain claim in this README |
+| `evidence/` | `verify.mjs`, which re-checks every on-chain claim in this README; `probe.json`, the last ACL and refusal run; `sidechannels.mjs`, the browser leak check |
 | `landing/` | The site served at `/` |
 | `scripts/` | `build-site.sh`: the site at `/`, the app at `/app/` |
-| `docs/` | Architecture, confidentiality, path to production, Slither triage, the checks, video script, X thread |
+| `docs/` | Evidence (status, ACL matrix, refusals, side channels, mainnet readiness), architecture, confidentiality, path to production, Slither triage, the checks, video script, X thread |
 | `research/` | Notes from before the build |
 | `.github/` | CI: tests, build and Slither on every push; the on-chain proof on `main` and daily |
 
