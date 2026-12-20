@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kalyptra · Keep your money private on BNB Chain</title>
-<meta name="description" content="Kalyptra keeps your USDC private on BNB Chain. Hold, send and pay your team in USDC while every amount stays encrypted with Zama FHE.">
+<title>Kalyptra · Private yield vaults on BNB Chain</title>
+<meta name="description" content="Kalyptra is a set of yield vaults for encrypted USDC on BNB Chain testnet. Your deposit and position stay encrypted with Zama FHE. Strategies are mocks and the APY is simulated.">
 <link rel="canonical" href="https://kalyptra-app.vercel.app/">
 <meta property="og:url" content="https://kalyptra-app.vercel.app/">
-<meta property="og:title" content="Kalyptra · Keep your money private on BNB Chain">
-<meta property="og:description" content="Hold, send and pay your team in USDC while every amount stays encrypted.">
+<meta property="og:title" content="Kalyptra · Private yield vaults on BNB Chain">
+<meta property="og:description" content="Yield vaults where your deposit and position stay encrypted. Testnet, mock strategies.">
 <meta property="og:image" content="https://cdn.jsdelivr.net/gh/kaizen-builds/kalyptra@7d7d7268e22aa53e4d0d98eed79238cf215c0cb5/site/img/og.jpg">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<meta name="claude:search" content="A landing page for Kalyptra, a private USDC wallet on BNB Chain powered by Zama FHE, on a warm off-white background with a heavy serif headline Keep your money private on BNB Chain, sharp black buttons with spaced letters and a Greek discus thrower statue drawn in green dots half off the right edge. A white bar of real on-chain numbers, a Stay veiled section in big serif over real Solidity contract code, a centred ledger of real BSC testnet transactions, a dark green features grid with yellow square line icons, a Ready to use Kalyptra section with four bordered boxes over a dark green statue photo, and a black footer. Similar in layout to a classic privacy coin homepage.">
+<meta name="claude:search" content="A landing page for Kalyptra, private yield vaults for encrypted USDC on BNB Chain testnet powered by Zama FHE. Warm off-white background, heavy serif headline Earn on money nobody else can see, sharp black buttons and a Greek discus thrower in green dots. A white bar of honest numbers, a Stay veiled section over the vault contract code, a sample deposit shown as the public sees it and as you see it, a dark green features grid, a Ready section and a black footer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -158,13 +158,13 @@ footer .zby{margin-top:22px;color:#bdb7b9;border:0;padding:0}
 <header>
  <div class="wrap bar">
   <div class="lock"><a class="logo" href="#main" aria-label="Kalyptra home"><svg viewBox="-6 -6 76 76" aria-hidden="true"><g fill="currentColor"><path d="M 35.33 12.38 A 7.88 7.88 0 0 1 41.80 0.00 L 58.26 0.00 A 6.24 6.24 0 0 1 63.17 10.10 L 48.38 28.91 A 0.98 0.98 0 0 1 46.81 28.86 Z"/><path d="M 12.38 28.81 A 7.88 7.88 0 0 1 0.00 22.34 L 0.00 5.88 A 6.24 6.24 0 0 1 10.10 0.97 L 28.91 15.76 A 0.98 0.98 0 0 1 28.86 17.33 Z"/><path d="M 28.81 51.76 A 7.88 7.88 0 0 1 22.34 64.14 L 5.88 64.14 A 6.24 6.24 0 0 1 0.97 54.04 L 15.76 35.23 A 0.98 0.98 0 0 1 17.33 35.28 Z"/><path d="M 51.76 35.33 A 7.88 7.88 0 0 1 64.14 41.80 L 64.14 58.26 A 6.24 6.24 0 0 1 54.04 63.17 L 35.23 48.38 A 0.98 0.98 0 0 1 35.28 46.81 Z"/><path d="M 29.13 18.13 A 1.75 1.75 0 0 1 31.59 17.83 L 46.00 29.14 A 1.75 1.75 0 0 1 46.30 31.60 L 35.01 46.00 A 1.75 1.75 0 0 1 32.55 46.30 L 18.14 35.01 A 1.75 1.75 0 0 1 17.84 32.55 Z"/></g></svg>Kalyptra</a><a class="zby" href="#features">Powered by <b>ZAMA</b></a></div>
-  <nav class="nav" aria-label="Main"><a href="#chain">On chain</a><a href="#features">Features</a><a href="#ready">Get started</a></nav>
+  <nav class="nav" aria-label="Main"><a href="#chain">How it works</a><a href="#features">Features</a><a href="#ready">Get started</a></nav>
   <div class="hright"><a class="go" href="/app">Open app <span aria-hidden="true">↗</span></a><button class="kebab" aria-label="Open menu" aria-expanded="false" aria-controls="mm"><i></i></button></div>
  </div>
 </header>
 <div class="mm" id="mm" role="dialog" aria-label="Menu">
  <div class="top"><a class="logo" href="#main"><svg viewBox="-6 -6 76 76" aria-hidden="true"><g fill="currentColor"><path d="M 35.33 12.38 A 7.88 7.88 0 0 1 41.80 0.00 L 58.26 0.00 A 6.24 6.24 0 0 1 63.17 10.10 L 48.38 28.91 A 0.98 0.98 0 0 1 46.81 28.86 Z"/><path d="M 12.38 28.81 A 7.88 7.88 0 0 1 0.00 22.34 L 0.00 5.88 A 6.24 6.24 0 0 1 10.10 0.97 L 28.91 15.76 A 0.98 0.98 0 0 1 28.86 17.33 Z"/><path d="M 28.81 51.76 A 7.88 7.88 0 0 1 22.34 64.14 L 5.88 64.14 A 6.24 6.24 0 0 1 0.97 54.04 L 15.76 35.23 A 0.98 0.98 0 0 1 17.33 35.28 Z"/><path d="M 51.76 35.33 A 7.88 7.88 0 0 1 64.14 41.80 L 64.14 58.26 A 6.24 6.24 0 0 1 54.04 63.17 L 35.23 48.38 A 0.98 0.98 0 0 1 35.28 46.81 Z"/><path d="M 29.13 18.13 A 1.75 1.75 0 0 1 31.59 17.83 L 46.00 29.14 A 1.75 1.75 0 0 1 46.30 31.60 L 35.01 46.00 A 1.75 1.75 0 0 1 32.55 46.30 L 18.14 35.01 A 1.75 1.75 0 0 1 17.84 32.55 Z"/></g></svg>Kalyptra</a><button class="x" aria-label="Close menu">×</button></div>
- <nav><a href="#chain">On chain</a><a href="#features">Features</a><a href="#ready">Get started</a><a href="https://github.com/kaizen-builds/kalyptra" target="_blank" rel="noopener">GitHub</a></nav>
+ <nav><a href="#chain">How it works</a><a href="#features">Features</a><a href="#ready">Get started</a><a href="https://github.com/kaizen-builds/kalyptra" target="_blank" rel="noopener">GitHub</a></nav>
  <span class="zby">Powered by <b>ZAMA</b> FHE</span>
  <a class="btn" href="/app">Open app</a>
 </div>
@@ -173,91 +173,69 @@ footer .zby{margin-top:22px;color:#bdb7b9;border:0;padding:0}
 <section class="hero">
  <div class="statue" role="img" aria-label="The Discobolus statue drawn in green dots"></div>
  <div class="wrap">
-  <h1>Keep your money<br class="dk"> private on <span>BNB Chain.</span></h1>
-  <p>Hold, send and pay your team in USDC. Every amount is encrypted with Zama's FHE, so only the people you choose can read it.</p>
+  <h1>Earn on money<br class="dk"> nobody else <span>can see.</span></h1>
+  <p>Yield vaults for encrypted USDC on BNB Chain. Your deposit and your position stay encrypted with Zama's FHE. For now the strategies are mocks, the APY is simulated, and it runs as a sample.</p>
   <div class="acts"><a class="btn b-blk" href="/app">Open app</a><a class="btn b-ol" href="/app?sample=1">Sample account</a></div>
  </div>
- <a class="peek" href="#chain"><div><b>Kalyptra and Zama:</b>How does it stay private?</div><span aria-hidden="true">›</span></a>
+ <a class="peek" href="#chain"><div><b>Kalyptra and Zama:</b>What does the public see?</div><span aria-hidden="true">›</span></a>
 </section>
 
 <div class="wrap stats">
- <div class="stat"><b>12</b><span>Real transactions</span></div>
- <div class="stat"><b>0</b><span>Private amounts public</span></div>
- <div class="stat"><b>Chain 97</b><span>BSC testnet</span></div>
+ <div class="stat"><b>3</b><span>Mock vaults</span></div>
+ <div class="stat"><b>5</b><span>Entry checks per deposit</span></div>
+ <div class="stat"><b>29</b><span>Contract tests passing</span></div>
 </div>
 
 <section class="code" aria-label="Stay veiled">
- <pre aria-hidden="true"><span class="k">function</span> deposit(<span class="f">externalEuint64</span> encryptedAmount, bytes <span class="k">calldata</span> inputProof) <span class="k">external</span> {
+ <pre aria-hidden="true"><span class="k">function</span> deposit(uint256 vaultId, <span class="f">externalEuint64</span> encryptedAmount, bytes <span class="k">calldata</span> inputProof) <span class="k">external</span> {
+    VaultInfo storage v = _vault(vaultId);
+    <span class="k">if</span> (v.paused) <span class="k">revert</span> VaultPaused(vaultId);
+    <span class="k">if</span> (v.terms.gated &amp;&amp; !isEligible[vaultId][msg.sender]) <span class="k">revert</span> NotEligible(vaultId, msg.sender);
+
     <span class="f">euint64</span> amount = <span class="f">FHE.fromExternal</span>(encryptedAmount, inputProof);
-    <span class="f">FHE.allowTransient</span>(amount, address(token));
-    <span class="f">euint64</span> moved = token.confidentialTransferFrom(msg.sender, address(this), amount);
-    _creditVault(msg.sender, moved);
-    emit Deposited(msg.sender);
+    <span class="f">euint64</span> pos = _positionOrZero(vaultId, msg.sender);
+    <span class="f">euint64</span> cap = FHE.asEuint64(MAX_POSITION);
+    // Clamp first so the add below can't overflow.
+    <span class="f">euint64</span> a = <span class="f">FHE.select</span>(<span class="f">FHE.le</span>(amount, cap), amount, _zero());
+    a = <span class="f">FHE.select</span>(<span class="f">FHE.le</span>(<span class="f">FHE.add</span>(pos, a), cap), a, _zero());
+
+    <span class="f">FHE.allowTransient</span>(a, address(token));
+    <span class="f">euint64</span> moved = token.confidentialTransferFrom(msg.sender, address(this), a);
+
+    moved = _ticketCheck(vaultId, v.terms.minTicket, moved);
+    <span class="f">euint64</span> fee = <span class="f">FHE.div</span>(<span class="f">FHE.mul</span>(moved, uint64(v.terms.entryFeeBps)), 10_000);
+    _addFees(vaultId, fee);
+    <span class="k">if</span> (!<span class="f">FHE.isInitialized</span>(_position[vaultId][msg.sender])) v.depositors += 1;
+    _setPosition(vaultId, msg.sender, <span class="f">FHE.add</span>(pos, <span class="f">FHE.sub</span>(moved, fee)));
+    lastDepositAt[vaultId][msg.sender] = uint64(block.timestamp);
+    <span class="k">emit</span> Deposited(vaultId, msg.sender);
 }
 
-/// @notice Move confidential USDC from the caller&#x27;s vault balance back
-///         to their wallet balance.
-/// @dev All-or-nothing: <span class="k">if</span> the vault balance is below the requested
-///      amount, exactly zero moves (no silent partial). Blocked while a
-///      proof-of-funds lock is active. The caller should decrypt their
-///      vault balance first so they know what to request.
-<span class="k">function</span> withdraw(<span class="f">externalEuint64</span> encryptedAmount, bytes <span class="k">calldata</span> inputProof) <span class="k">external</span> {
-    _requireUnlocked(msg.sender);
-    <span class="f">euint64</span> amount = <span class="f">FHE.fromExternal</span>(encryptedAmount, inputProof);
-    <span class="f">euint64</span> balance = _vaultBalance[msg.sender];
-    <span class="f">euint64</span> pay = <span class="f">FHE.select</span>(<span class="f">FHE.le</span>(amount, balance), amount, <span class="f">FHE.asEuint64</span>(0));
-    _setVaultBalance(msg.sender, <span class="f">FHE.sub</span>(balance, pay));
-    <span class="f">FHE.allowTransient</span>(pay, address(token));
-    <span class="f">euint64</span> moved = token.confidentialTransfer(msg.sender, pay);
-    // Self-heal bookkeeping <span class="k">if</span> the token moved less than `pay` (only
-    // possible <span class="k">if</span> the vault&#x27;s token balance fell below its liabilities,
-    // which the deposit/claim flows prevent). The shortfall goes back
-    // onto the caller&#x27;s vault balance rather than vanishing.
-    _creditVault(msg.sender, <span class="f">FHE.sub</span>(pay, moved));
-
-<span class="k">function</span> runPayroll(
-    bytes32 runId,
-    address[] <span class="k">calldata</span> recipients,
-    <span class="f">externalEuint64</span>[] <span class="k">calldata</span> encryptedAmounts,
-    bytes[] <span class="k">calldata</span> inputProofs
-) <span class="k">external</span> {
-    _requireUnlocked(msg.sender);
-    uint256 count = recipients.length;
-    <span class="k">if</span> (count == 0) <span class="k">revert</span> EmptyBatch();
-    <span class="k">if</span> (count &gt; MAX_PAYROLL_BATCH) <span class="k">revert</span> BatchTooLarge(count);
-    <span class="k">if</span> (encryptedAmounts.length != count || inputProofs.length != count) {
-        <span class="k">revert</span> LengthMismatch();
-    }
-    <span class="k">if</span> (payrollRunUsed[msg.sender][runId]) <span class="k">revert</span> PayrollRunAlreadyUsed(runId);
-    payrollRunUsed[msg.sender][runId] = true;
-
-    <span class="f">euint64</span> balance = _vaultBalance[msg.sender];
-    <span class="k">for</span> (uint256 i = 0; i &lt; count; i++) {
-        address recipient = recipients[i];
-        <span class="k">if</span> (recipient == address(0)) <span class="k">revert</span> ZeroAddress();
-        <span class="f">euint64</span> amount = <span class="f">FHE.fromExternal</span>(encryptedAmounts[i], inputProofs[i]);
-        <span class="f">euint64</span> pay = <span class="f">FHE.select</span>(<span class="f">FHE.le</span>(amount, balance), amount, <span class="f">FHE.asEuint64</span>(0));
-        balance = <span class="f">FHE.sub</span>(balance, pay);
-        <span class="f">FHE.allow</span>(pay, msg.sender);
-        <span class="f">FHE.allow</span>(pay, recipient);
-        <span class="f">FHE.allowTransient</span>(pay, address(token));
-        <span class="f">euint64</span> moved = token.confidentialTransfer(recipient, pay);
-        balance = <span class="f">FHE.add</span>(balance, <span class="f">FHE.sub</span>(pay, moved));
-    }
-    _setVaultBalance(msg.sender, balance);</pre>
+/// @dev Under the minimum, the vault sends the whole amount straight back.
+///      The yes/no is an <span class="f">ebool</span> only the depositor can decrypt.
+<span class="k">function</span> _ticketCheck(uint256 vaultId, uint64 minTicket, <span class="f">euint64</span> moved) <span class="k">private</span> <span class="k">returns</span> (<span class="f">euint64</span> kept) {
+    <span class="f">ebool</span> ok = <span class="f">FHE.ge</span>(moved, minTicket);
+    <span class="f">euint64</span> refund = <span class="f">FHE.select</span>(ok, _zero(), moved);
+    <span class="f">FHE.allowTransient</span>(refund, address(token));
+    token.confidentialTransfer(msg.sender, refund);
+    kept = <span class="f">FHE.select</span>(ok, moved, _zero());
+    <span class="f">FHE.allowThis</span>(ok);
+    <span class="f">FHE.allow</span>(ok, msg.sender);
+    lastTicketOk[vaultId][msg.sender] = ok;
+}</pre>
  <h2>Stay <i>veiled.</i></h2>
 </section>
 
 <section class="ctr" id="chain">
  <div class="wrap">
-  <h3 class="rv">Kalyptra is live on BNB Chain testnet</h3>
-  <p class="rv">On 18 Dec 2026 the Kalyptra vault ran a full private flow on BSC testnet: shield, send, payroll, a claim link and a proof. Every transaction is real. Switch views to compare what the public sees with what the people paid see.</p>
+  <h3 class="rv">What the public sees, and what you see</h3>
+  <p class="rv">One sample deposit of 2,000 into Ploutos, step by step. Switch views to compare. This runs in Sample mode: the vault contract passes its tests but is not on BSC testnet yet.</p>
   <div class="lg rv">
-   <div class="lg-top"><span>Kalyptra vault</span><div class="sw" role="group" aria-label="View as"><button aria-pressed="true" data-v="pub">The public</button><button aria-pressed="false" data-v="me">The people paid</button></div></div>
+   <div class="lg-top"><span>Ploutos · sample</span><div class="sw" role="group" aria-label="View as"><button aria-pressed="true" data-v="pub">The public</button><button aria-pressed="false" data-v="me">You</button></div></div>
    <div id="rows"></div>
   </div>
-  <p class="note">Moving USDC in and out is public, like any wallet. Everything after that is sealed.</p>
-  <a class="btn b-ol rv" href="https://testnet.bscscan.com/address/0x2f1456db5efacefbd4977c031dd919df8b0e0e27" target="_blank" rel="noopener">Explore</a>
+  <p class="note">Moving USDC in and out of cUSDC is public, like any wallet. So are your address and the time you deposit. The amounts after that are sealed.</p>
+  <a class="btn b-ol rv" href="/app?sample=1">Try it</a>
  </div>
 </section>
 
@@ -265,12 +243,12 @@ footer .zby{margin-top:22px;color:#bdb7b9;border:0;padding:0}
  <div class="wrap">
   <h3 class="t rv">Features</h3>
   <div class="fg">
-   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><rect x="19" y="30" width="28" height="22"/><path d="M24 30v-7a9 9 0 0 1 18 0v7M33 39v5"/></svg><h4>Hold privately</h4><p>Move USDC into a private balance. Only your wallet can open the number.</p></div>
-   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><path d="M14 33l38-17-12 38-8-14z"/><path d="M32 40l20-24"/></svg><h4>Send privately</h4><p>Pay any wallet on BNB Chain. The amount is sealed in your browser before you sign.</p></div>
-   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><circle cx="25" cy="26" r="7"/><circle cx="43" cy="28" r="5.5"/><path d="M12 50c1.5-8 6.5-12 13-12s11.5 4 13 12M40 39c6 0 10.5 3.5 12 11"/></svg><h4>Private payroll</h4><p>Pay your whole team in one run. Nobody can look up who earns what.</p></div>
-   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><path d="M33 13l16 6v12c0 11-7 18-16 22-9-4-16-11-16-22V19z"/><path d="M26 33l5 5 9-9"/></svg><h4>Proofs, not balances</h4><p>Show a landlord or lender you hold at least an amount. They get yes or no.</p></div>
-   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><path d="M27 39a8 8 0 0 1 0-11l6-6a8 8 0 0 1 11 11l-3 3"/><path d="M39 27a8 8 0 0 1 0 11l-6 6a8 8 0 0 1-11-11l3-3"/></svg><h4>Claim links</h4><p>Send USDC as a link that expires. Whoever opens it claims it to their wallet, unless you lock it to one address.</p></div>
-   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><circle cx="33" cy="27" r="8"/><path d="M18 52c2-9 8-13 15-13s13 4 15 13"/><path d="M47 12h8v8"/><path d="M55 12l-9 9"/></svg><h4>You're in control</h4><p>You hold your keys and sign everything. The code is <a class="u" href="https://github.com/kaizen-builds/kalyptra" target="_blank" rel="noopener">open source</a>.</p></div>
+   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><rect x="19" y="30" width="28" height="22"/><path d="M24 30v-7a9 9 0 0 1 18 0v7M33 39v5"/></svg><h4>Hidden positions</h4><p>Your deposit, position and payout are encrypted. Only you, and a vault's named auditor, can read them.</p></div>
+   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><path d="M33 13l16 6v12c0 11-7 18-16 22-9-4-16-11-16-22V19z"/><path d="M26 33l5 5 9-9"/></svg><h4>Entry checks that don't leak</h4><p>Pause and the approved list stop a deposit in public. Checks on the amount can't, so a failed one sends it straight back.</p></div>
+   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><circle cx="33" cy="27" r="8"/><path d="M18 52c2-9 8-13 15-13s13 4 15 13"/><path d="M47 12h8v8"/><path d="M55 12l-9 9"/></svg><h4>A named auditor</h4><p>Some vaults name an auditor who can read positions. You see who before you deposit. That access can't be taken back.</p></div>
+   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><path d="M27 39a8 8 0 0 1 0-11l6-6a8 8 0 0 1 11 11l-3 3"/><path d="M39 27a8 8 0 0 1 0 11l-6 6a8 8 0 0 1-11-11l3-3"/></svg><h4>Hidden, but checkable</h4><p>Strategy weights stay private. The vault publishes a hash of them, so an auditor can check the strategy was not swapped.</p></div>
+   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><path d="M14 33l38-17-12 38-8-14z"/><path d="M32 40l20-24"/></svg><h4>Exits never paused</h4><p>A curator can pause new deposits, never exits. If the reserve runs short, you get your money back with 0 yield, never part.</p></div>
+   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><circle cx="25" cy="26" r="7"/><circle cx="43" cy="28" r="5.5"/><path d="M12 50c1.5-8 6.5-12 13-12s11.5 4 13 12M40 39c6 0 10.5 3.5 12 11"/></svg><h4>Mock, and it says so</h4><p>Every strategy is a mock and the APY is simulated. Testnet only and unaudited. The code is <a class="u" href="https://github.com/kaizen-builds/kalyptra" target="_blank" rel="noopener">open source</a>.</p></div>
   </div>
  </div>
 </section>
@@ -279,8 +257,8 @@ footer .zby{margin-top:22px;color:#bdb7b9;border:0;padding:0}
  <div class="wrap">
   <h3 class="t rv">Ready to use Kalyptra?</h3>
   <div class="boxes rv">
-   <a href="/app?sample=1"><b>Try</b><span>Open the sample account. No wallet, no tokens.</span></a>
-   <a href="/app"><b>Use Kalyptra</b><span>Connect a wallet on BSC testnet and go private.</span></a>
+   <a href="/app?sample=1"><b>Try</b><span>Open the sample. No wallet, no tokens.</span></a>
+   <a href="/app"><b>See the vaults</b><span>The real terms. Deposits open once the vault is on testnet.</span></a>
    <a href="https://github.com/kaizen-builds/kalyptra" target="_blank" rel="noopener"><b>Read the code</b><span>The contracts and the app are open on GitHub.</span></a>
    <a href="https://docs.zama.ai" target="_blank" rel="noopener"><b>Learn FHE</b><span>See how Zama computes on encrypted numbers.</span></a>
   </div>
@@ -291,12 +269,12 @@ footer .zby{margin-top:22px;color:#bdb7b9;border:0;padding:0}
 <footer>
  <div class="wrap">
   <div class="fgr">
-   <div><a class="logo" href="#main"><svg viewBox="-6 -6 76 76" aria-hidden="true"><g fill="currentColor"><path d="M 35.33 12.38 A 7.88 7.88 0 0 1 41.80 0.00 L 58.26 0.00 A 6.24 6.24 0 0 1 63.17 10.10 L 48.38 28.91 A 0.98 0.98 0 0 1 46.81 28.86 Z"/><path d="M 12.38 28.81 A 7.88 7.88 0 0 1 0.00 22.34 L 0.00 5.88 A 6.24 6.24 0 0 1 10.10 0.97 L 28.91 15.76 A 0.98 0.98 0 0 1 28.86 17.33 Z"/><path d="M 28.81 51.76 A 7.88 7.88 0 0 1 22.34 64.14 L 5.88 64.14 A 6.24 6.24 0 0 1 0.97 54.04 L 15.76 35.23 A 0.98 0.98 0 0 1 17.33 35.28 Z"/><path d="M 51.76 35.33 A 7.88 7.88 0 0 1 64.14 41.80 L 64.14 58.26 A 6.24 6.24 0 0 1 54.04 63.17 L 35.23 48.38 A 0.98 0.98 0 0 1 35.28 46.81 Z"/><path d="M 29.13 18.13 A 1.75 1.75 0 0 1 31.59 17.83 L 46.00 29.14 A 1.75 1.75 0 0 1 46.30 31.60 L 35.01 46.00 A 1.75 1.75 0 0 1 32.55 46.30 L 18.14 35.01 A 1.75 1.75 0 0 1 17.84 32.55 Z"/></g></svg>Kalyptra</a><p class="tagl">Keep your money private on BNB Chain.</p><span class="zby">Powered by <b>ZAMA</b> FHE</span></div>
-   <ul class="fl"><li><a href="/app">App</a></li><li><a href="#chain">On chain</a></li><li><a href="#features">Features</a></li><li><a href="https://github.com/kaizen-builds/kalyptra" target="_blank" rel="noopener">GitHub</a></li></ul>
-   <ul class="fs"><li><a href="https://testnet.bscscan.com/address/0x2f1456db5efacefbd4977c031dd919df8b0e0e27" target="_blank" rel="noopener">Vault contract</a></li><li><a href="https://testnet.bscscan.com" target="_blank" rel="noopener">BscScan testnet</a></li><li><a href="https://docs.zama.ai" target="_blank" rel="noopener">Zama docs</a></li></ul>
+   <div><a class="logo" href="#main"><svg viewBox="-6 -6 76 76" aria-hidden="true"><g fill="currentColor"><path d="M 35.33 12.38 A 7.88 7.88 0 0 1 41.80 0.00 L 58.26 0.00 A 6.24 6.24 0 0 1 63.17 10.10 L 48.38 28.91 A 0.98 0.98 0 0 1 46.81 28.86 Z"/><path d="M 12.38 28.81 A 7.88 7.88 0 0 1 0.00 22.34 L 0.00 5.88 A 6.24 6.24 0 0 1 10.10 0.97 L 28.91 15.76 A 0.98 0.98 0 0 1 28.86 17.33 Z"/><path d="M 28.81 51.76 A 7.88 7.88 0 0 1 22.34 64.14 L 5.88 64.14 A 6.24 6.24 0 0 1 0.97 54.04 L 15.76 35.23 A 0.98 0.98 0 0 1 17.33 35.28 Z"/><path d="M 51.76 35.33 A 7.88 7.88 0 0 1 64.14 41.80 L 64.14 58.26 A 6.24 6.24 0 0 1 54.04 63.17 L 35.23 48.38 A 0.98 0.98 0 0 1 35.28 46.81 Z"/><path d="M 29.13 18.13 A 1.75 1.75 0 0 1 31.59 17.83 L 46.00 29.14 A 1.75 1.75 0 0 1 46.30 31.60 L 35.01 46.00 A 1.75 1.75 0 0 1 32.55 46.30 L 18.14 35.01 A 1.75 1.75 0 0 1 17.84 32.55 Z"/></g></svg>Kalyptra</a><p class="tagl">Private yield vaults on BNB Chain.</p><span class="zby">Powered by <b>ZAMA</b> FHE</span></div>
+   <ul class="fl"><li><a href="/app">App</a></li><li><a href="#chain">How it works</a></li><li><a href="#features">Features</a></li><li><a href="https://github.com/kaizen-builds/kalyptra" target="_blank" rel="noopener">GitHub</a></li></ul>
+   <ul class="fs"><li><a href="https://github.com/kaizen-builds/kalyptra/blob/main/contracts/contracts/KalyptraYieldGate.sol" target="_blank" rel="noopener">Vault contract</a></li><li><a href="https://testnet.bscscan.com" target="_blank" rel="noopener">BscScan testnet</a></li><li><a href="https://docs.zama.ai" target="_blank" rel="noopener">Zama docs</a></li></ul>
    <div class="soc"><a href="https://github.com/kaizen-builds/kalyptra" aria-label="GitHub" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z"/></svg></a></div>
   </div>
-  <p class="fine">© 2026 Kalyptra. Runs on BSC testnet with test tokens only. Not investment advice. Statue: the Discobolus, public domain.</p>
+  <p class="fine">© 2026 Kalyptra. Testnet only, test tokens only, unaudited. Strategies are mocks and the APY is simulated. Not investment advice. Statue: the Discobolus, public domain.</p>
  </div>
 </footer>
 
@@ -313,16 +291,15 @@ $$('.fg .rv').forEach((el,i)=>el.style.transitionDelay=(i%3)*90+'ms');$$('.rv').
 
 const HEX='0123456789abcdef';
 function scramble(el,final){let n=0;clearInterval(el._t);el._t=setInterval(()=>{n++;el.textContent=n>7?final:[...final].map(c=>/[0-9a-f]/.test(c)?HEX[Math.random()*16|0]:c).join('');if(n>7)clearInterval(el._t)},38)}
-const TX='https://testnet.bscscan.com/tx/';
 const L=[
- ['Shield','1,000 USDC moved in','0x11acb50365c7f7b3b89126f1c8b3f10a77afca33e6f9eb23eafd7366b24717e0','1,000 USDC','1,000 USDC',true],
- ['Private send','To 0xe742…e20E','0x466d745696aa649f89d497874762178f0173901100a5d388ca4923472299cabd','encrypted amount','25.00 USDC'],
- ['Vault deposit','Into the vault','0x18e71f373e67d91a398b691d887aebc4bd73b9e66314154cc94c33393ffd2cc5','encrypted amount','600.00 USDC'],
- ['Payroll','2 people, one run','0x9d2dc8efa3b501d9e374ec8149f6a372cf3bd8b7ce22eb412b24d05d62ea9e17','encrypted amount','100 + 150 USDC'],
- ['Claim link','Bound to 0xe742…e20E','0x057cf07662eeeaa9cbb5a3f6265679f3e7f3de4cbfabe4629ea528c254a6429d','encrypted amount','50.00 USDC'],
- ['Proof','Holds at least 300?','0x47aaf2172d7ae86dc1955850cfcb2f7d4d690effc63cac55879c62a2680a1a80','yes / no, sealed','Yes']];
+ ['Shield','USDC into cUSDC','2,000 USDC','2,000 USDC',true],
+ ['Approved list','Ploutos is approved only','your address','your address',true],
+ ['Deposit','Into Ploutos','encrypted amount','2,000.00 cUSDC'],
+ ['Entry checks','Cap, balance, minimum','sealed','3 of 3 pass'],
+ ['Position','After the 0.25% entry fee','encrypted','1,995.00 cUSDC'],
+ ['Exit','After the 30-day lock','that you left','2,000.52 cUSDC']];
 let view='pub';
-function rows(){$('#rows').innerHTML=L.map(r=>{const v=view==='pub'?r[3]:r[4];const cls=r[5]||view!=='pub'?'v p':'v';return `<div class="row"><span class="s">${r[0]}</span><span class="w">${r[1]}</span><span class="${cls}">${v}</span><a href="${TX+r[2]}" target="_blank" rel="noopener">${r[2].slice(0,8)}…${r[2].slice(-4)} ↗</a></div>`}).join('')}
+function rows(){$('#rows').innerHTML=L.map(r=>{const v=view==='pub'?r[2]:r[3];const cls=r[4]||view!=='pub'?'v p':'v';return `<div class="row"><span class="s">${r[0]}</span><span class="w">${r[1]}</span><span class="${cls}">${v}</span><a href="/app?sample=1">sample</a></div>`}).join('')}
 rows();
 $('.sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===view)return;view=b.dataset.v;$$('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));rows();if(view==='me')$$('#rows .v').forEach(el=>scramble(el,el.textContent))});
 </script>
