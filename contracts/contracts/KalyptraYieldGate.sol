@@ -51,6 +51,7 @@ contract KalyptraYieldGate is ZamaBscConfig {
         bool gated; // true: allowlist only
         address auditor; // may be zero: then nobody but the depositor reads positions
         bytes32 strategyCommitment; // keccak256 of the hidden composition document
+        uint64 minTicket; // smallest deposit, in base units; checked on the encrypted amount (0: no minimum)
     }
 
     struct VaultInfo {
@@ -64,6 +65,8 @@ contract KalyptraYieldGate is ZamaBscConfig {
     mapping(uint256 => mapping(address => bool)) public isEligible;
     mapping(uint256 => mapping(address => euint64)) private _position;
     mapping(uint256 => mapping(address => uint64)) public lastDepositAt;
+    /// @notice Encrypted yes/no of your last deposit's minimum-ticket check. Only you can decrypt it.
+    mapping(uint256 => mapping(address => ebool)) public lastTicketOk;
     mapping(uint256 => euint64) private _reserve;
     mapping(uint256 => euint64) private _fees;
 
@@ -99,7 +102,8 @@ contract KalyptraYieldGate is ZamaBscConfig {
             t.lockSeconds > MAX_LOCK ||
             bytes(t.name).length == 0 ||
             bytes(t.name).length > 40 ||
-            t.strategyCommitment == bytes32(0)
+            t.strategyCommitment == bytes32(0) ||
+            t.minTicket > MAX_POSITION
         ) revert BadTerms();
         vaultId = _vaults.length;
         _vaults.push();
@@ -171,12 +175,30 @@ contract KalyptraYieldGate is ZamaBscConfig {
         FHE.allowTransient(a, address(token));
         euint64 moved = token.confidentialTransferFrom(msg.sender, address(this), a);
 
+        moved = _ticketCheck(vaultId, v.terms.minTicket, moved);
         euint64 fee = FHE.div(FHE.mul(moved, uint64(v.terms.entryFeeBps)), 10_000);
         _addFees(vaultId, fee);
         if (!FHE.isInitialized(_position[vaultId][msg.sender])) v.depositors += 1;
         _setPosition(vaultId, msg.sender, FHE.add(pos, FHE.sub(moved, fee)));
         lastDepositAt[vaultId][msg.sender] = uint64(block.timestamp);
         emit Deposited(vaultId, msg.sender);
+    }
+
+    /// @dev The minimum-ticket gate. The amount is encrypted, so the check
+    ///      can't revert without leaking it. Under the minimum, the vault
+    ///      sends the whole amount straight back and keeps 0. The yes/no is
+    ///      stored as an ebool only the depositor can decrypt: their proof of
+    ///      why the deposit did or didn't count. Nobody else learns it, and
+    ///      the depositor count moves either way.
+    function _ticketCheck(uint256 vaultId, uint64 minTicket, euint64 moved) private returns (euint64 kept) {
+        ebool ok = FHE.ge(moved, minTicket);
+        euint64 refund = FHE.select(ok, _zero(), moved);
+        FHE.allowTransient(refund, address(token));
+        token.confidentialTransfer(msg.sender, refund);
+        kept = FHE.select(ok, moved, _zero());
+        FHE.allowThis(ok);
+        FHE.allow(ok, msg.sender);
+        lastTicketOk[vaultId][msg.sender] = ok;
     }
 
     /// @notice Leave a vault with your whole position, its simulated yield

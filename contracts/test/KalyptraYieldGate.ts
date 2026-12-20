@@ -27,6 +27,7 @@ void describe("KalyptraYieldGate", async function () {
     gated: true,
     auditor: auditor.account.address as Address,
     strategyCommitment: keccak256(toHex("hestia: 70% T-bill mock, 30% cash mock, salt 1")),
+    minTicket: 0n,
     ...over,
   });
 
@@ -78,6 +79,7 @@ void describe("KalyptraYieldGate", async function () {
     await assert.rejects(d.gate.write.createVault([terms({ apyBps: 5_001 })]), /BadTerms/);
     await assert.rejects(d.gate.write.createVault([terms({ exitFeeBps: 1_001 })]), /BadTerms/);
     await assert.rejects(d.gate.write.createVault([terms({ lockSeconds: 366 * 86_400 })]), /BadTerms/);
+    await assert.rejects(d.gate.write.createVault([terms({ minTicket: 1_000_001n * USDC })]), /BadTerms/);
     await assert.rejects(d.gate.write.createVault([terms({ strategyCommitment: `0x${"00".repeat(32)}` })]), /BadTerms/);
     const id = await create(d);
     const v = await d.gate.read.getVault([id]);
@@ -199,5 +201,27 @@ void describe("KalyptraYieldGate", async function () {
     await assert.rejects((await as("KalyptraYieldGate", d.gate, stranger)).write.collectFees([id]), /NotCurator/);
     await d.gate.write.collectFees([id]);
     assert.equal(await balance(d, curator.account.address), 10n * USDC);
+  });
+
+  void it("ticket gate: under the minimum, the whole amount comes straight back; only the depositor reads why", async function () {
+    const d = await deploy();
+    const id = await create(d, { gated: false, minTicket: 100n * USDC, entryFeeBps: 0 });
+    await fund(d, alice, 1_000n * USDC);
+    await deposit(d, alice, id, 99n * USDC);
+    assert.equal(await position(d, id, alice.account.address), 0n);
+    assert.equal(await balance(d, alice.account.address), 1_000n * USDC, "refunded in full");
+    const okHandle = await d.gate.read.lastTicketOk([id, alice.account.address]);
+    assert.equal(await fhevm.helpers.decryptBool({ ebool: okHandle, contractAddress: d.gate.address, userAddress: alice.account.address }), false);
+    await assert.rejects(
+      fhevm.helpers.decryptBool({ ebool: okHandle, contractAddress: d.gate.address, userAddress: stranger.account.address }),
+    );
+    // The count moves either way, so it does not reveal the result.
+    assert.equal((await d.gate.read.getVault([id])).depositors, 1);
+
+    await deposit(d, alice, id, 100n * USDC);
+    assert.equal(await position(d, id, alice.account.address), 100n * USDC);
+    assert.equal(await balance(d, alice.account.address), 900n * USDC);
+    const ok2 = await d.gate.read.lastTicketOk([id, alice.account.address]);
+    assert.equal(await fhevm.helpers.decryptBool({ ebool: ok2, contractAddress: d.gate.address, userAddress: alice.account.address }), true);
   });
 });
