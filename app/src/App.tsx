@@ -5,6 +5,7 @@ import { injected } from "wagmi/connectors/injected";
 import { LiveApp, type Tab } from "./components/Live";
 import { SampleApp } from "./components/Sample";
 import { VaultsApp, type VaultView } from "./components/Vaults";
+import { Intro, shouldShowIntro } from "./components/Intro";
 import { CHAIN, CUSDC_MOCK, EXPLORER, USDC_MOCK } from "./lib/config";
 
 type Meta = { id: Tab; label: string; short: string; title: string; blurb: string };
@@ -148,6 +149,7 @@ export default function App() {
     (!claimLink && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("sample"));
   const [mode, setMode] = useState<Mode>(wantsSample ? "sample" : "live");
   const [tab, setTab] = useState<Tab>(claimLink ? "claims" : "vaults");
+  const [intro, setIntro] = useState(shouldShowIntro);
   const active = [...TABS, ...HIDDEN].find((t) => t.id === tab) ?? TABS[0];
 
   const go = (t: Tab) => {
@@ -157,6 +159,15 @@ export default function App() {
 
   return (
     <div className="ashell">
+      {intro && (
+        <Intro
+          onDone={(useSample) => {
+            setIntro(false);
+            if (useSample) setMode("sample");
+            setTab("vaults");
+          }}
+        />
+      )}
       <header className="abar">
         <div className="abar-in">
           <Lockup />
@@ -200,7 +211,10 @@ export default function App() {
               {USDC_MOCK.slice(0, 10)}…
             </a>{" "}
             · KalyptraYieldGate not deployed yet ·{" "}
-            <a href="/">Back to site</a>
+            <button type="button" className="linkish" onClick={() => setIntro(true)}>
+              Replay intro
+            </button>{" "}
+            · <a href="/">Back to site</a>
           </p>
           <p>Built with Zama FHE for the BNB Privacy Hackathon, Zama track.</p>
         </footer>
