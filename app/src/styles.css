@@ -543,7 +543,8 @@ svg.i {
   .abar .logo svg { width: 22px; height: 22px; }
   .abar .zby { font-size: 8.5px; padding-left: 9px; gap: 4px; height: 16px; }
   .abar .zby b { height: 14px; font-size: 7px; }
-  .acct { display: none; }
+  .acct, .net { height: 30px; padding: 0 9px; font-size: 11px; }
+  .abar-r { gap: 6px; }
   .abar .seg button { height: 30px; padding: 0 9px; font-size: 10px; }
   .hero { padding: 28px 0 24px; }
   .hero-art { width: 100%; opacity: 0.38; -webkit-mask-image: linear-gradient(to right, transparent 10%, #000 70%); mask-image: linear-gradient(to right, transparent 10%, #000 70%); }
@@ -601,3 +602,20 @@ svg.i {
 .intro-go { height: 50px; border-radius: 999px; border: 0; background: #f6efea; color: #14110f; font: 500 15px/1 var(--sans); cursor: pointer; }
 .intro-alt { height: 50px; border-radius: 999px; border: 0; background: none; box-shadow: inset 0 0 0 1px #ffffff40; color: #f6efea; font: 400 15px/1 var(--sans); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .intro-bars span.now i { animation: none; transform: none; } }
+
+/* Hero trust pass: quiet dot chips, cream fade behind text, testnet label, simulated first */
+.hchips li .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); flex: none; }
+.hero.t-light .hchips li .dot { background: var(--green); }
+.hero.t-light .hchips li { padding: 6px 12px 6px 10px; border-radius: 999px; background: #fffaf0cc; box-shadow: inset 0 0 0 1px #10231a1f; font-weight: 500; }
+.hero.a-temple .hero-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #f4e6cc 0%, #f4e6ccf2 30%, #f4e6cca6 55%, #f4e6cc00 80%); }
+.hero.a-temple p { color: #2c2a25; font-weight: 500; max-width: 460px; }
+@media (max-width: 700px) {
+  .hero.a-temple .hero-art::after { background: linear-gradient(90deg, #f4e6cceb 0%, #f4e6ccd9 60%, #f4e6cc99 100%); }
+}
+.net { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; font: 500 12px/1 var(--mono); color: var(--ink); white-space: nowrap; box-shadow: inset 0 0 0 1px var(--line2); }
+.net i { width: 7px; height: 7px; border-radius: 50%; background: var(--zama); }
+button.acct { border: 0; cursor: pointer; gap: 8px; font-family: inherit; }
+.vc-apy.sim em { font: 600 11px/1 var(--sans); font-style: normal; letter-spacing: 1.4px; text-transform: uppercase; color: #7a5a00; background: #fbefc4; padding: 5px 8px; border-radius: 4px; }
+.vc-apy.sim b { font: 400 19px/1 var(--sans); color: #4c6b5a; letter-spacing: -0.01em; }
+.vc-apy.sim b small { font: 500 11px/1 var(--sans); letter-spacing: 1px; color: var(--mute); }
+@media (max-width: 420px) { .abar .zby { display: none; } }

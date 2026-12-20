@@ -106,25 +106,17 @@ function Lockup() {
 
 type Mode = "sample" | "live";
 
-function ModeSwitch({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
-  return (
-    <div className="seg" role="group" aria-label="Mode">
-      <button type="button" aria-pressed={mode === "sample"} onClick={() => setMode("sample")}>
-        Sample
-      </button>
-      <button type="button" aria-pressed={mode === "live"} onClick={() => setMode("live")}>
-        Live
-      </button>
-    </div>
-  );
-}
-
 /** Wallet chip in the top bar. One wagmi connection drives the whole page. */
-function Account({ mode }: { mode: Mode }) {
+function Account({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
   const { address, chainId, isConnected } = useConnection();
   const { connect, isPending } = useConnect();
   const { disconnect } = useDisconnect();
-  if (mode === "sample") return <span className="acct">Sample account</span>;
+  if (mode === "sample")
+    return (
+      <button type="button" className="acct" title="Leave the sample account" onClick={() => setMode("live")}>
+        Sample account <span aria-hidden="true">×</span>
+      </button>
+    );
   if (!isConnected || !address)
     return (
       <button type="button" className="acct btnish" disabled={isPending} onClick={() => connect({ connector: injected() })}>
@@ -172,15 +164,18 @@ export default function App() {
         <div className="abar-in">
           <Lockup />
           <div className="abar-r">
-            <ModeSwitch mode={mode} setMode={setMode} />
-            <Account mode={mode} />
+            <span className="net">
+              <i aria-hidden="true" />
+              BNB testnet
+            </span>
+            <Account mode={mode} setMode={setMode} />
           </div>
         </div>
       </header>
 
       <main className="amain">
         {isVaultView(tab) ? (
-          <VaultsApp view={tab} live={mode === "live"} go={go} />
+          <VaultsApp view={tab} live={mode === "live"} go={go} goSample={() => setMode("sample")} />
         ) : (
           <div className="wrap">
             <div className="ph">

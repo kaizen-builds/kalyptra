@@ -72,7 +72,7 @@ function Hero({
           <ul className="hchips">
             {chips.map((c) => (
               <li key={c}>
-                <I n="check" />
+                <i className="dot" aria-hidden="true" />
                 {c}
               </li>
             ))}
@@ -233,9 +233,11 @@ function VaultCard({ v, pro, inVault, onOpen }: { v: VaultTerms; pro: boolean; i
           <span className="chip smp">Mock</span>
           {inVault && <span className="chip">You're in</span>}
         </span>
-        <span className="vc-apy">
-          <small>Simulated APY</small>
-          <b>{pct(v.apyBps)}</b>
+        <span className="vc-apy sim">
+          <em>Simulated</em>
+          <b>
+            {pct(v.apyBps)} <small>APY</small>
+          </b>
         </span>
       </span>
       <span className="vc-strip">
@@ -266,7 +268,17 @@ function VaultCard({ v, pro, inVault, onOpen }: { v: VaultTerms; pro: boolean; i
 
 // ------------------------------------------------------------------ app
 
-export function VaultsApp({ view, live, go }: { view: VaultView; live: boolean; go: (v: VaultView) => void }) {
+export function VaultsApp({
+  view,
+  live,
+  go,
+  goSample,
+}: {
+  view: VaultView;
+  live: boolean;
+  go: (v: VaultView) => void;
+  goSample?: () => void;
+}) {
   const [level, setLevel] = useState<Level>("simple");
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<number | null>(null);
@@ -796,7 +808,12 @@ export function VaultsApp({ view, live, go }: { view: VaultView; live: boolean; 
           <Sheet title={`${sheet === "deposit" ? "Deposit into" : "Exit"} ${v.name}`} onClose={() => setSheet(null)}>
             {live ? (
               <>
-                <p className="st warn">Not on BSC testnet yet. The contract is tested, not deployed. Switch to Sample to try the whole flow.</p>
+                <p className="st warn">Not on BSC testnet yet. The contract is tested, not deployed. The sample account runs the whole flow.</p>
+                {goSample && (
+                  <button type="button" className="btn" onClick={goSample}>
+                    Use the sample account
+                  </button>
+                )}
                 <button className="btn primary" disabled>
                   {sheet === "deposit" ? `Deposit into ${v.name}` : `Exit ${v.name}`}
                 </button>
@@ -894,9 +911,8 @@ export function VaultsApp({ view, live, go }: { view: VaultView; live: boolean; 
             nobody else can see.
           </>
         }
-        sub="Vaults for encrypted cUSDC on BNB Chain testnet. The strategies are mocks and the APY is simulated."
-        chips={["Amounts encrypted", "Exits never paused", live ? "Not on testnet yet" : "Sample · nothing on-chain"]}
-        right={<LevelSwitch level={level} setLevel={setLevel} />}
+        sub="Private cUSDC vaults on BNB testnet. Powered by Zama. Strategies are mock. APY is simulated."
+        chips={["Amount encrypted", "Strategy hidden", "Exit after lock"]}
       />
       <div className="wrap">
         <div className="sec-l">Vaults · highest simulated APY first</div>
@@ -914,7 +930,8 @@ export function VaultsApp({ view, live, go }: { view: VaultView; live: boolean; 
         </section>
         <p className="hint vnote">
           Every strategy is a mock. Nothing is invested. The APY is paid from a reserve the curator funds. Amounts and positions
-          are encrypted. That you deposited, and when, is public.
+          are encrypted. That you deposited, and when, is public. Exit before the lock ends is refused. Exit after the lock is
+          never blocked.
         </p>
       </div>
     </>
