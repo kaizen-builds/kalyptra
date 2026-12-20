@@ -114,13 +114,17 @@ function Account({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) 
   if (mode === "sample")
     return (
       <button type="button" className="acct" title="Leave the sample account" onClick={() => setMode("live")}>
-        Sample account <span aria-hidden="true">×</span>
+        Sample<span className="lg"> account</span> <span aria-hidden="true">×</span>
       </button>
     );
   if (!isConnected || !address)
     return (
       <button type="button" className="acct btnish" disabled={isPending} onClick={() => connect({ connector: injected() })}>
-        {isPending ? "Connecting…" : "Connect wallet"}
+        {isPending ? "Connecting…" : (
+          <>
+            Connect<span className="lg"> wallet</span>
+          </>
+        )}
       </button>
     );
   return (

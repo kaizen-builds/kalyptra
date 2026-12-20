@@ -87,6 +87,8 @@ header .hright .go{white-space:nowrap;height:40px;padding:0 6px 0 18px;border-ra
 header .hright .go span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fbf6f2;color:#1c1716}
 @media(max-width:980px){.bar{height:84px}header .hright .go{display:flex}}
 @media(max-width:420px){header .bar .zby{display:none}}
+@media(max-width:980px){.bar{gap:12px}}
+@media(max-width:400px){header .hright .go{padding:0 5px;font-size:0;gap:0}header .hright .go span{font-size:14px}}
 @media(max-width:1100px){br.dk{display:none}}
 @media(max-width:600px){.lock{gap:10px}.logo{font-size:19px}.logo svg{width:24px;height:24px}.bar .zby{padding-left:10px;font-size:9px;gap:5px;letter-spacing:.07em;height:18px}.bar .zby b{height:15px;font-size:7.5px;padding:0 4px}.code{padding:200px 0 150px}}
 @media(max-width:330px){.bar .zby{display:none}}
@@ -271,7 +273,7 @@ footer .zby{margin-top:22px;color:#bdb7b9;border:0;padding:0}
    <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><path d="M33 13l16 6v12c0 11-7 18-16 22-9-4-16-11-16-22V19z"/><path d="M26 33l5 5 9-9"/></svg><h4>Entry checks that don't leak</h4><p>Pause and the approved list stop a deposit in public. Checks on the amount can't, so a failed one sends it straight back.</p></div>
    <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><circle cx="33" cy="27" r="8"/><path d="M18 52c2-9 8-13 15-13s13 4 15 13"/><path d="M47 12h8v8"/><path d="M55 12l-9 9"/></svg><h4>A named auditor</h4><p>Some vaults name an auditor who can read positions. You see who before you deposit. That access can't be taken back.</p></div>
    <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><path d="M27 39a8 8 0 0 1 0-11l6-6a8 8 0 0 1 11 11l-3 3"/><path d="M39 27a8 8 0 0 1 0 11l-6 6a8 8 0 0 1-11-11l3-3"/></svg><h4>Hidden, but checkable</h4><p>Strategy weights stay private. The vault publishes a hash of them, so an auditor can check the strategy was not swapped.</p></div>
-   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><path d="M14 33l38-17-12 38-8-14z"/><path d="M32 40l20-24"/></svg><h4>Exits never paused</h4><p>A curator can pause new deposits, never exits. If the reserve runs short, you get your money back with 0 yield, never part.</p></div>
+   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><path d="M14 33l38-17-12 38-8-14z"/><path d="M32 40l20-24"/></svg><h4>Exit after the lock</h4><p>Exit before the lock ends is refused. Exit after the lock is never blocked. If the reserve runs short, you get your money back with 0 yield, never part.</p></div>
    <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><circle cx="25" cy="26" r="7"/><circle cx="43" cy="28" r="5.5"/><path d="M12 50c1.5-8 6.5-12 13-12s11.5 4 13 12M40 39c6 0 10.5 3.5 12 11"/></svg><h4>Mock, and it says so</h4><p>Every strategy is a mock and the APY is simulated. Testnet only and unaudited. The code is <a class="u" href="https://github.com/kaizen-builds/kalyptra" target="_blank" rel="noopener">open source</a>.</p></div>
   </div>
  </div>

@@ -101,17 +101,28 @@ export function Intro({ onDone }: { onDone: (useSample: boolean) => void }) {
         </div>
       </div>
 
-      <button type="button" className="intro-tap prev" aria-label="Previous" onClick={() => setI((n) => Math.max(n - 1, 0))} />
+      <button type="button" className="intro-tap prev" aria-hidden="true" tabIndex={-1} onClick={() => setI((n) => Math.max(n - 1, 0))} />
       <button
         type="button"
         className="intro-tap next"
-        aria-label="Next"
+        aria-hidden="true"
+        tabIndex={-1}
         onClick={() => setI((n) => Math.min(n + 1, SLIDES.length - 1))}
       />
 
       <div className="intro-body" aria-live="polite">
         <h2>{s.title}</h2>
         <p>{s.body}</p>
+        {!last && (
+          <div className="intro-nav">
+            <button type="button" className="intro-alt" disabled={i === 0} onClick={() => setI((n) => Math.max(n - 1, 0))}>
+              Back
+            </button>
+            <button type="button" className="intro-go" onClick={() => setI((n) => Math.min(n + 1, SLIDES.length - 1))}>
+              Next
+            </button>
+          </div>
+        )}
         {last && (
           <div className="intro-acts">
             <button type="button" className="intro-go" onClick={() => finish(true)}>
@@ -119,6 +130,9 @@ export function Intro({ onDone }: { onDone: (useSample: boolean) => void }) {
             </button>
             <button type="button" className="intro-alt" onClick={() => finish(false)}>
               Just browse the vaults
+            </button>
+            <button type="button" className="intro-back" onClick={() => setI((n) => n - 1)}>
+              Back
             </button>
           </div>
         )}

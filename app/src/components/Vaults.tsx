@@ -400,7 +400,7 @@ export function VaultsApp({
               Only you hold the key.
             </>
           }
-          sub={live ? "Not on BSC testnet yet, so Live has nothing to show. Switch to Sample." : "Amounts are encrypted. Only you, and a vault's named auditor, can read them."}
+          sub={live ? "Not on BSC testnet yet, so there is nothing on-chain to show. The sample account runs the whole flow." : "Amounts are encrypted. Only you, and a vault's named auditor, can read them."}
           right={
             !live && (
               <button type="button" className="hbtn" onClick={() => setShown(!shown)}>
@@ -708,7 +708,7 @@ export function VaultsApp({
           </div>
         </section>
         <div className="wrap stack dpage">
-          <p className="hint">{v.tagline} {live && "Not on BSC testnet yet: deposits are off in Live. Sample runs the whole flow."}</p>
+          <p className="hint">{v.tagline} {live && "Not on BSC testnet yet: deposits are off until it is deployed. The sample account runs the whole flow."}</p>
           <Tabs
             label="Vault details"
             value={tab}
@@ -770,9 +770,20 @@ export function VaultsApp({
               <>
                 <p className="hint">
                   Exit takes your whole position and its simulated yield, minus the {pct(v.exitFeeBps)} exit fee, after the{" "}
-                  {lockLabel(v.lockSeconds)} lock. The curator can pause deposits, never exits. A short reserve pays principal and 0
-                  yield, never part.
+                  {lockLabel(v.lockSeconds)} lock. Exit before the lock ends is refused. Exit after the lock is never blocked. A short
+                  reserve pays principal and 0 yield, never part.
                 </p>
+                <h3 className="sub-h">How the simulated APY works</h3>
+                <ul className="bul">
+                  <li>Yield = your position × {pct(v.apyBps)} × days since your last deposit ÷ 365, capped at one year.</li>
+                  <li>Nothing is invested. Yield is paid from a reserve the curator funds up front.</li>
+                  <li>If the reserve can't cover your yield, you get your position back with 0 yield, minus the exit fee.</li>
+                  <li>The reserve is encrypted. Only the curator can read it.</li>
+                  <li>
+                    Total deposits (TVL) are not published. Each position is encrypted, so the vault shows only how many wallets
+                    deposited.
+                  </li>
+                </ul>
                 <ul className="bul">
                   {v.risks.map((r) => (
                     <li key={r}>{r}</li>
