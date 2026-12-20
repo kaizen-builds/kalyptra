@@ -151,10 +151,14 @@ function NetBox({ mode }: { mode: Mode }) {
 }
 
 export default function App() {
-  const claimLink = typeof window !== "undefined" && window.location.hash.startsWith("#/claim");
+  const hash = typeof window !== "undefined" ? window.location.hash : "";
+  // A sample claim link (#/claim?sample=1) opens Sample mode; a real one opens Live.
+  const sampleClaim = hash.startsWith("#/claim") && hash.includes("sample=1");
+  const claimLink = hash.startsWith("#/claim");
   // The site's "Sample account" button opens /app/?sample=1; "Open app" opens Live.
   const wantsSample =
-    !claimLink && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("sample");
+    sampleClaim ||
+    (!claimLink && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("sample"));
   const [mode, setMode] = useState<Mode>(wantsSample ? "sample" : "live");
   const [tab, setTab] = useState<Tab>(claimLink ? "claims" : "balance");
   const active = TABS.find((t) => t.id === tab)!;

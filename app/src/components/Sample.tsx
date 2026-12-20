@@ -247,7 +247,17 @@ function SampleSend({ priv, setPriv, shown }: S) {
   );
 }
 
-function SampleVault({ priv, setPriv, vault, setVault, shown, intro, def }: S & { intro: string; def: string }) {
+function SampleVault({
+  priv,
+  setPriv,
+  vault,
+  setVault,
+  shown,
+  setShown,
+  intro,
+  def,
+  lockedTill = 0,
+}: S & { intro: string; def: string; lockedTill?: number }) {
   const [mode, setMode] = useState<"in" | "out">("in");
   const [amount, setAmount] = useState(def);
   const [outAmount, setOutAmount] = useState("100");
@@ -263,7 +273,19 @@ function SampleVault({ priv, setPriv, vault, setVault, shown, intro, def }: S & 
       <div className="vrow">
         <span className="lbl">In the vault</span>
         <span className="vnum">{shown ? `${fromBaseUnits(vault)} cUSDC` : "••••••"}</span>
+        {!shown && (
+          <button type="button" className="txt" onClick={() => setShown(true)}>
+            <I n="eye" />
+            Reveal
+          </button>
+        )}
       </div>
+      {lockedTill > 0 && (
+        <p className="st">
+          Locked by your proof of funds until {new Date(lockedTill).toLocaleString()}. You can add money, but not take it
+          out or pay from it until then.
+        </p>
+      )}
       <Choice
         label="Vault action"
         value={mode}
@@ -302,9 +324,9 @@ function SampleVault({ priv, setPriv, vault, setVault, shown, intro, def }: S & 
           </AmountField>
           <button
             className="btn"
-            disabled={!outAmt.ok}
+            disabled={!outAmt.ok || lockedTill > 0}
             onClick={() => {
-              if (!outAmt.ok) return;
+              if (!outAmt.ok || lockedTill > 0) return;
               if (outAmt.value > vault) return setNote("Sample: that's more than the vault holds. On-chain, nothing would move.");
               setVault(vault - outAmt.value);
               setPriv(priv + outAmt.value);
@@ -421,21 +443,57 @@ function SamplePayroll(s: S) {
   );
 }
 
+const OTHER_WALLET = "0x9a40c1e7d2b35f6a8c0e1d2b3a4f5e6d7c8b9a01";
+
+type ClaimTry = { who: string; at: string; result: string; ok: boolean };
+
 function SampleClaims({ priv, setPriv }: S) {
   const [amount, setAmount] = useState("75");
   const [who, setWho] = useState<"anyone" | "one">("anyone");
   const [days, setDays] = useState("7");
-  const [link, setLink] = useState<string | null>(null);
-  const [held, setHeld] = useState<bigint | null>(null);
-  const [pasted, setPasted] = useState("");
-  const [refundNote, setRefundNote] = useState<string | null>(null);
+  // One sample link at a time. "open" = waiting, "claimed" / "refunded" = settled.
+  const [link, setLink] = useState<{ amount: bigint; boundTo: string | null; days: string; state: "open" | "claimed" | "refunded" } | null>(null);
+  const [expired, setExpired] = useState(false);
+  const [claimer, setClaimer] = useState<"recipient" | "other">("recipient");
+  const [received, setReceived] = useState(0n);
+  const [log, setLog] = useState<ClaimTry[]>([]);
   const [note, setNote] = useState<string | null>(null);
   const amt = parseUsdcAmount(amount);
-  const matches = link !== null && pasted.trim() === link;
+  const url = `${window.location.origin}${window.location.pathname}#/claim?sample=1`;
+  const claimerAddr = claimer === "recipient" ? RECIPIENT : OTHER_WALLET;
+  const add = (t: ClaimTry) => setLog((l) => [t, ...l]);
+
+  // Same order of checks as KalyptraVault.claim and refundClaim.
+  function tryClaim() {
+    if (!link) return;
+    let result = "";
+    if (link.state !== "open") result = "Refused: ClaimAlreadySettled. A link pays out once.";
+    else if (expired) result = "Refused: ClaimExpired. Only the sender can take it back now.";
+    else if (link.boundTo && link.boundTo !== claimerAddr) result = "Refused: ClaimBoundToOther. This link is for one wallet only.";
+    if (result) return add({ who: short(claimerAddr), at: "Claim", result, ok: false });
+    setLink({ ...link, state: "claimed" });
+    setReceived(received + link.amount);
+    add({ who: short(claimerAddr), at: "Claim", result: `Paid ${fromBaseUnits(link.amount)} cUSDC into their private balance. The explorer shows no amount.`, ok: true });
+  }
+
+  function tryRefund() {
+    if (!link) return;
+    let result = "";
+    if (link.state !== "open") result = "Refused: ClaimAlreadySettled. Nothing left to take back.";
+    else if (!expired) result = "Refused: ClaimNotExpired. The sender has to wait until the link expires.";
+    if (result) return add({ who: "You (sender)", at: "Take back", result, ok: false });
+    setLink({ ...link, state: "refunded" });
+    setPriv(priv + link.amount);
+    add({ who: "You (sender)", at: "Take back", result: `${fromBaseUnits(link.amount)} cUSDC back in your private balance.`, ok: true });
+  }
+
   return (
     <div className="stack">
       <div className="two">
         <section className="card fcard">
+          <h3 className="ct">
+            <span className="n">1</span>You send
+          </h3>
           <AmountField id="s-claim" label="Amount" value={amount} onChange={setAmount} token="cUSDC">
             <p className="hint">Comes from your private balance.</p>
             <Err check={amt} />
@@ -448,7 +506,7 @@ function SampleClaims({ priv, setPriv }: S) {
               onChange={setWho}
               options={[
                 { v: "anyone", label: "Anyone with the link" },
-                { v: "one", label: "One wallet only" },
+                { v: "one", label: `Only ${short(RECIPIENT)}` },
               ]}
             />
           </div>
@@ -465,107 +523,137 @@ function SampleClaims({ priv, setPriv }: S) {
               ]}
             />
           </div>
-        </section>
-        <aside className="card sum">
-          <h3>Before you create</h3>
-          <div className="pv">
-            <div>
-              <span>Amount</span>
-              <b>{amt.ok ? `${fromBaseUnits(amt.value)} cUSDC` : "—"}</b>
-            </div>
-            <div>
-              <span>Who can claim</span>
-              <span>{who === "anyone" ? "Anyone with the link" : "One wallet"}</span>
-            </div>
-            <div>
-              <span>Expires in</span>
-              <span>{days} {days === "1" ? "day" : "days"}</span>
-            </div>
-            <div>
-              <span>The explorer shows</span>
-              <span>A link exists, not the amount</span>
-            </div>
-          </div>
           <button
             className="btn primary"
-            disabled={!amt.ok}
+            disabled={!amt.ok || link?.state === "open"}
             onClick={() => {
               if (!amt.ok) return;
               if (amt.value > priv) return setNote("Sample: that's more than your private balance. On-chain, the link would hold 0.");
               setPriv(priv - amt.value);
-              setHeld(amt.value);
-              setLink(`${window.location.origin}${window.location.pathname}#/claim?secret=sample&key=sample`);
+              setLink({ amount: amt.value, boundTo: who === "one" ? RECIPIENT : null, days, state: "open" });
+              setExpired(false);
+              setLog([]);
               setNote(`Sample: ${fromBaseUnits(amt.value)} is waiting behind a link for ${days} ${days === "1" ? "day" : "days"}.`);
             }}
           >
             Create link
           </button>
+          {link?.state === "open" && <p className="hint">One sample link at a time. Settle this one to make another.</p>}
           <Note>{note}</Note>
           {link && (
             <div className="linkbox">
               <span className="lbl">Sample link (not real)</span>
-              <input readOnly value={link} aria-label="Sample claim link" onFocus={(e) => e.target.select()} />
-              <p className="hint">In Live mode, anyone with the link can claim it. Treat it like cash.</p>
+              <input readOnly value={url} aria-label="Sample claim link" onFocus={(e) => e.target.select()} />
+              <p className="hint">In Live mode the link carries a secret and a one-time key. Anyone with it can claim. Treat it like cash.</p>
             </div>
           )}
-        </aside>
-      </div>
-      <section className="card fcard">
-        <h3 className="ct">Take back a link nobody claimed</h3>
-        <div className="f">
-          <label className="lbl" htmlFor="s-refund">
-            Paste the link you created
-          </label>
-          <input
-            id="s-refund"
-            placeholder="https://…#/claim?secret=…"
-            autoComplete="off"
-            spellCheck={false}
-            value={pasted}
-            onChange={(e) => setPasted(e.target.value)}
-          />
-          {pasted.trim() !== "" && (
-            <p className="hint">
-              {matches && held !== null
-                ? "Sample: not claimed. In Live mode you can take it back once it expires; here the wait is skipped."
-                : matches
-                  ? "Sample: already taken back."
-                  : "Sample: paste the sample link you created above."}
-            </p>
+        </section>
+        <section className="card fcard" aria-label="Recipient">
+          <h3 className="ct">
+            <span className="n">2</span>They claim
+          </h3>
+          {!link ? (
+            <p className="hint">Create a link first. Then try it here as the person you sent it to.</p>
+          ) : (
+            <>
+              <div className="pv">
+                <div>
+                  <span>Link</span>
+                  <span>{link.state === "open" ? (expired ? "Expired, not claimed" : "Waiting") : link.state === "claimed" ? "Claimed" : "Taken back"}</span>
+                </div>
+                <div>
+                  <span>Can claim</span>
+                  <span>{link.boundTo ? short(link.boundTo) : "Anyone with the link"}</span>
+                </div>
+                <div>
+                  <span>The explorer shows</span>
+                  <span>A link exists, not the amount</span>
+                </div>
+              </div>
+              <div className="vrow">
+                <span className="lbl">Recipient received · only they see it</span>
+                <span className="vnum">{fromBaseUnits(received)} cUSDC</span>
+              </div>
+              <div className="f">
+                <span className="lbl">Claim with</span>
+                <Choice
+                  label="Claim with"
+                  value={claimer}
+                  onChange={setClaimer}
+                  options={[
+                    { v: "recipient", label: `${short(RECIPIENT)} (recipient)` },
+                    { v: "other", label: `${short(OTHER_WALLET)} (someone else)` },
+                  ]}
+                />
+              </div>
+              <label className="chk">
+                <input type="checkbox" checked={expired} onChange={(e) => setExpired(e.target.checked)} /> Skip ahead past the expiry
+              </label>
+              <div className="btnrow">
+                <button className="btn primary" onClick={tryClaim}>
+                  Claim
+                </button>
+                <button className="btn" onClick={tryRefund}>
+                  Take it back (sender)
+                </button>
+              </div>
+            </>
           )}
-        </div>
-        <button
-          className="btn"
-          disabled={!matches || held === null}
-          onClick={() => {
-            if (held === null) return;
-            setPriv(priv + held);
-            setRefundNote(`Sample: ${fromBaseUnits(held)} is back in your private balance.`);
-            setHeld(null);
-          }}
-        >
-          Take it back
-        </button>
-        <Note>{refundNote}</Note>
-      </section>
+        </section>
+      </div>
+      {log.length > 0 && (
+        <section className="card fcard" aria-label="What the vault did">
+          <h3 className="ct">What the vault did</h3>
+          <table className="ptable">
+            <thead>
+              <tr>
+                <th>Who</th>
+                <th>Tried</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {log.map((t, i) => (
+                <tr key={log.length - i}>
+                  <td>{t.who}</td>
+                  <td>{t.at}</td>
+                  <td className={t.ok ? "yes" : "no"}>{t.result}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="hint" style={{ marginTop: 12 }}>The error names are the ones the real contract uses. Try claiming twice, from the other wallet, or after expiry.</p>
+        </section>
+      )}
     </div>
   );
 }
 
+type SampleProof = { id: number; threshold: bigint; until: number; answer: boolean | null; vaultAt: bigint };
+
 function SampleProve(s: S) {
   const [threshold, setThreshold] = useState("1000");
   const [lock, setLock] = useState("24");
-  const [answer, setAnswer] = useState<boolean | null>(null);
+  const [proofs, setProofs] = useState<SampleProof[]>([]);
+  const [note, setNote] = useState<string | null>(null);
   const amt = parseUsdcAmount(threshold);
+  const current = proofs[0];
+  const lockedTill = proofs.reduce((m, p) => Math.max(m, p.until), 0);
+  const locked = lockedTill > Date.now();
   return (
     <div className="two">
       <div className="stack">
-        <SampleVault {...s} def="1500" intro="The proof checks your vault balance. Put in at least the amount you want to prove." />
+        <SampleVault
+          {...s}
+          def="1500"
+          lockedTill={locked ? lockedTill : 0}
+          intro="The proof checks your vault balance. Put in at least the amount you want to prove."
+        />
         <section className="card fcard">
           <h3 className="ct">
             <span className="n">2</span>Make the proof
           </h3>
-          <AmountField id="s-th" label="At least this much" value={threshold} onChange={(v) => { setThreshold(v); setAnswer(null); }} token="cUSDC">
+          <AmountField id="s-th" label="At least this much" value={threshold} onChange={setThreshold} token="cUSDC">
             <p className="hint">This number is public. Your balance is not.</p>
             <Err check={amt} />
           </AmountField>
@@ -584,19 +672,89 @@ function SampleProve(s: S) {
             <p className="hint">Your vault money can't move until then, so the answer stays true.</p>
           </div>
         </section>
+        {proofs.length > 0 && (
+          <section className="card fcard" aria-label="Sample proofs">
+            <h3 className="ct">Your sample proofs</h3>
+            <table className="ptable">
+              <thead>
+                <tr>
+                  <th>Proof</th>
+                  <th>At least</th>
+                  <th>Locked until</th>
+                  <th>Public answer</th>
+                </tr>
+              </thead>
+              <tbody>
+                {proofs.map((p) => (
+                  <tr key={p.id}>
+                    <td>#{p.id}</td>
+                    <td>{fromBaseUnits(p.threshold)} cUSDC</td>
+                    <td>{new Date(p.until).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</td>
+                    <td>{p.answer === null ? "Encrypted, not revealed" : p.answer ? "Yes" : "No"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
       </div>
       <aside className="card sum">
         <h3>What they'll see</h3>
         <div className="res">
-          <span className="lbl">Holds at least {amt.ok ? fromBaseUnits(amt.value) : "—"} cUSDC?</span>
-          <span className={`serif${answer === null ? "" : answer ? " yes" : " no"}`}>
-            {answer === null ? "—" : answer ? "Yes" : "No"}
+          <span className="lbl">
+            Holds at least {current ? fromBaseUnits(current.threshold) : amt.ok ? fromBaseUnits(amt.value) : "—"} cUSDC?
           </span>
-          <span className="hint">{answer === null ? "Create the proof to see the answer." : "Sample: they would see only this answer."}</span>
+          <span className={`serif${current && current.answer !== null ? (current.answer ? " yes" : " no") : ""}`}>
+            {current ? (current.answer === null ? "Not revealed" : current.answer ? "Yes" : "No") : "—"}
+          </span>
+          <span className="hint">
+            {current
+              ? `Sample proof #${current.id} · locked until ${new Date(current.until).toLocaleString()}`
+              : "Create the proof, then reveal the answer."}
+          </span>
         </div>
-        <button className="btn primary" disabled={!amt.ok} onClick={() => amt.ok && setAnswer(s.vault >= amt.value)}>
-          Create proof
-        </button>
+        <div className="vrow">
+          <span className="lbl">Your vault · only you see it</span>
+          <span className="vnum">{s.shown ? `${fromBaseUnits(s.vault)} cUSDC` : "••••••"}</span>
+          {!s.shown && (
+            <button type="button" className="txt" onClick={() => s.setShown(true)}>
+              <I n="eye" />
+              Reveal
+            </button>
+          )}
+        </div>
+        <p className="hint">Anyone else sees the amount above and one yes/no.</p>
+        {current && current.answer === null ? (
+          <button
+            className="btn primary"
+            onClick={() => {
+              const answer = current.vaultAt >= current.threshold;
+              setProofs(proofs.map((p) => (p.id === current.id ? { ...p, answer } : p)));
+              setNote(
+                answer
+                  ? `Sample: the answer is yes. Your balance stayed hidden. Share proof #${current.id}.`
+                  : `Sample: the answer is no. The vault held ${fromBaseUnits(current.vaultAt)}, which is less than ${fromBaseUnits(current.threshold)}. Move in at least ${fromBaseUnits(current.threshold - current.vaultAt)} more, then make a new proof.`,
+              );
+            }}
+          >
+            Reveal the answer
+          </button>
+        ) : (
+          <button
+            className="btn primary"
+            disabled={!amt.ok}
+            onClick={() => {
+              if (!amt.ok) return;
+              const id = (proofs[0]?.id ?? 0) + 1;
+              const until = Date.now() + Number(lock) * 3600_000;
+              setProofs([{ id, threshold: amt.value, until, answer: null, vaultAt: s.vault }, ...proofs]);
+              setNote(`Sample: proof #${id} created and your vault money is locked. The answer is still encrypted. Now reveal it.`);
+            }}
+          >
+            Create proof
+          </button>
+        )}
+        <Note>{note}</Note>
         <More>In Live mode the check runs on encrypted data and only one yes/no is ever made public.</More>
       </aside>
     </div>

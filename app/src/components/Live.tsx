@@ -642,6 +642,7 @@ function FundVault({ account, defaultAmount, intro }: { account: Address; defaul
     abi: VAULT_ABI,
     functionName: "vaultBalanceOf",
     args: [account],
+    query: { refetchInterval: 10_000 },
   });
   const decrypted = useDecryptValues(
     handle && handle !== `0x${"0".repeat(64)}`
@@ -657,6 +658,7 @@ function FundVault({ account, defaultAmount, intro }: { account: Address; defaul
     abi: VAULT_ABI,
     functionName: "lockedUntil",
     args: [account],
+    query: { refetchInterval: 10_000 },
   });
   const lockedTill =
     typeof lockedUntil === "bigint" && lockedUntil > BigInt(Math.floor(Date.now() / 1000))
@@ -672,7 +674,13 @@ function FundVault({ account, defaultAmount, intro }: { account: Address; defaul
       <div className="vrow">
         <span className="lbl">In the vault</span>
         <span className="vnum">
-          {permit.data ? (typeof value === "bigint" ? `${fromBaseUnits(value)} cUSDC` : "0.00 cUSDC") : "••••••"}
+          {permit.data
+            ? typeof value === "bigint"
+              ? `${fromBaseUnits(value)} cUSDC`
+              : !handle || handle === `0x${"0".repeat(64)}`
+                ? "0.00 cUSDC"
+                : "Decrypting…"
+            : "••••••"}
         </span>
         {!permit.data && (
           <button
@@ -723,6 +731,7 @@ function FundVault({ account, defaultAmount, intro }: { account: Address; defaul
                 await ensureOperator();
                 const enc = await encryptForVault(value);
                 const hash = await writeVault("deposit", [enc.handle, enc.inputProof]);
+                await refetch();
                 return (
                   <>
                     Done. Reveal the vault balance above to check the full amount arrived.{" "}
@@ -1292,6 +1301,11 @@ function ProvePanel({ account }: { account: Address }) {
               : "Create the proof, then reveal the answer."}
           </span>
         </div>
+        <p className="hint">
+          {found && proof[5] && !proof[6]
+            ? "No means the vault held less than this amount when the proof was made. Reveal your vault in step 1 to see by how much, move more in, and make a new proof."
+            : "Your own vault balance is in step 1. Only you can reveal it. Anyone else sees the amount above and one yes/no."}
+        </p>
         {canReveal && found ? (
           <button
             className="btn primary"
