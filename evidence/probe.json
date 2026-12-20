@@ -1,0 +1,224 @@
+{
+ "ranAt": "2026-12-20T10:46:57.094Z",
+ "rpc": "https://bsc-testnet.bnbchain.org",
+ "vault": "0x2f1456db5efacefbd4977c031dd919df8b0e0e27",
+ "acl": "0x9Adac873Ae2f737AF011f0778305Cff0B220ac36",
+ "stranger": "0x050971A32d8786278B9FC3e1EeF1B419F71e4444",
+ "parties": [
+  {
+   "name": "Employer",
+   "address": "0x830B33460dFBa6105A1753a5B7B8bD5DF39216a6"
+  },
+  {
+   "name": "Employee B",
+   "address": "0xe742EAbadcC8F343644a1a8253BDE0dad916e20E"
+  },
+  {
+   "name": "Employee C",
+   "address": "0x5c97F8bAB14276D7a4291212664a0AbaE5842c3e"
+  },
+  {
+   "name": "Stranger (new random wallet)",
+   "address": "0x050971A32d8786278B9FC3e1EeF1B419F71e4444"
+  },
+  {
+   "name": "KalyptraVault",
+   "address": "0x2f1456db5efacefbd4977c031dd919df8b0e0e27"
+  },
+  {
+   "name": "cUSDC token",
+   "address": "0xbD875FBC6048461f703691793049Da082CeF9e78"
+  }
+ ],
+ "matrix": [
+  {
+   "what": "Private send, 25 (employer to B)",
+   "handle": "0x5a223cfa64b9701d01c2760b93c4ea8ddb9b83d463ff00000000000000610500",
+   "allowed": {
+    "Employer": true,
+    "Employee B": true,
+    "Employee C": false,
+    "Stranger (new random wallet)": false,
+    "KalyptraVault": false,
+    "cUSDC token": true
+   },
+   "publicDecrypt": false
+  },
+  {
+   "what": "Payroll line to B (as moved)",
+   "handle": "0x93a1787aa861cd05b2056c277c23fcaeb1bb7232b6ff00000000000000610500",
+   "allowed": {
+    "Employer": false,
+    "Employee B": true,
+    "Employee C": false,
+    "Stranger (new random wallet)": false,
+    "KalyptraVault": true,
+    "cUSDC token": true
+   },
+   "publicDecrypt": false
+  },
+  {
+   "what": "Payroll line to C (as moved)",
+   "handle": "0x7f01a3fd84a32588b18c76ce9174d017c34a07d8d8ff00000000000000610500",
+   "allowed": {
+    "Employer": false,
+    "Employee B": false,
+    "Employee C": true,
+    "Stranger (new random wallet)": false,
+    "KalyptraVault": true,
+    "cUSDC token": true
+   },
+   "publicDecrypt": false
+  },
+  {
+   "what": "Claim link, 50, paid to B",
+   "handle": "0xed03aa2b9d1e798aa3061b5a6b056bb3180b11f2d8ff00000000000000610500",
+   "allowed": {
+    "Employer": false,
+    "Employee B": true,
+    "Employee C": false,
+    "Stranger (new random wallet)": false,
+    "KalyptraVault": true,
+    "cUSDC token": true
+   },
+   "publicDecrypt": false
+  },
+  {
+   "what": "Proof #0 answer (yes/no)",
+   "handle": "0xa31bdb21dc7d9f789b7480f728fb06f6f20e4a3754ff00000000000000610000",
+   "allowed": {
+    "Employer": true,
+    "Employee B": false,
+    "Employee C": false,
+    "Stranger (new random wallet)": false,
+    "KalyptraVault": true,
+    "cUSDC token": false
+   },
+   "publicDecrypt": true
+  },
+  {
+   "what": "Employer's vault balance now",
+   "handle": "0xee204ff7a4e44ea49cc4202a2e4369869c2ca640bdff00000000000000610500",
+   "allowed": {
+    "Employer": true,
+    "Employee B": false,
+    "Employee C": false,
+    "Stranger (new random wallet)": false,
+    "KalyptraVault": true,
+    "cUSDC token": false
+   },
+   "publicDecrypt": false
+  },
+  {
+   "what": "Private balance of employer now",
+   "handle": "0x358eb6d783095cd5a0f88563438741f6749f48950aff00000000000000610500",
+   "allowed": {
+    "Employer": true,
+    "Employee B": false,
+    "Employee C": false,
+    "Stranger (new random wallet)": false,
+    "KalyptraVault": false,
+    "cUSDC token": true
+   },
+   "publicDecrypt": false
+  },
+  {
+   "what": "Private balance of B now",
+   "handle": "0x4a64f113df77e227f2e421c6af4d52c436a3cd334aff00000000000000610500",
+   "allowed": {
+    "Employer": false,
+    "Employee B": true,
+    "Employee C": false,
+    "Stranger (new random wallet)": false,
+    "KalyptraVault": false,
+    "cUSDC token": true
+   },
+   "publicDecrypt": false
+  },
+  {
+   "what": "Private balance of C now",
+   "handle": "0x4880e8f5b843717c83c94f87314c6c2ae9e7a845d1ff00000000000000610500",
+   "allowed": {
+    "Employer": false,
+    "Employee B": false,
+    "Employee C": true,
+    "Stranger (new random wallet)": false,
+    "KalyptraVault": false,
+    "cUSDC token": true
+   },
+   "publicDecrypt": false
+  }
+ ],
+ "refusals": [
+  {
+   "kind": "Replay",
+   "what": "Employer re-sends the same payroll run",
+   "expect": "PayrollRunAlreadyUsed",
+   "got": "PayrollRunAlreadyUsed",
+   "ok": true
+  },
+  {
+   "kind": "Replay",
+   "what": "B re-sends the same claim",
+   "expect": "ClaimAlreadySettled",
+   "got": "ClaimAlreadySettled",
+   "ok": true
+  },
+  {
+   "kind": "Replay",
+   "what": "Employer re-sends the proof reveal",
+   "expect": "ProofAlreadyRevealed",
+   "got": "ProofAlreadyRevealed",
+   "ok": true
+  },
+  {
+   "kind": "Unauthorised",
+   "what": "Stranger re-sends the employer's payroll run",
+   "expect": "InvalidSigner",
+   "got": "InvalidSigner",
+   "ok": true
+  },
+  {
+   "kind": "Unauthorised",
+   "what": "Stranger re-sends the employer's encrypted deposit",
+   "expect": "InvalidSigner",
+   "got": "InvalidSigner",
+   "ok": true
+  },
+  {
+   "kind": "Unauthorised",
+   "what": "Stranger re-sends B's claim",
+   "expect": "*refused*",
+   "got": "ClaimAlreadySettled",
+   "ok": true
+  },
+  {
+   "kind": "Unauthorised",
+   "what": "Stranger tries to take back the employer's claim link",
+   "expect": "NotClaimFunder",
+   "got": "NotClaimFunder",
+   "ok": true
+  },
+  {
+   "kind": "Unauthorised",
+   "what": "Stranger claims with a made-up secret",
+   "expect": "ClaimNotFound",
+   "got": "ClaimNotFound",
+   "ok": true
+  },
+  {
+   "kind": "Out of bounds",
+   "what": "A proof that locks for 1 second (minimum is 60)",
+   "expect": "BadProofLock",
+   "got": "BadProofLock",
+   "ok": true
+  },
+  {
+   "kind": "Stranger decrypt",
+   "what": "Stranger asks Zama's KMS to decrypt B's payroll line",
+   "expect": "*refused*",
+   "got": "Account 0x050971A32d8786278B9FC3e1EeF1B419F71e4444 is not entitled to decrypt encrypted value 0x93a1787aa861cd05b2056c277c23fcaeb1bb7232b6ff00000000000000610500",
+   "ok": true
+  }
+ ]
+}

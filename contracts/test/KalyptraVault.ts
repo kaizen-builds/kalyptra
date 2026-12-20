@@ -306,7 +306,7 @@ void describe("KalyptraVault", async function () {
     await assert.rejects(vaultAsBob.write.claim([secret, "0x"]));
   });
 
-  void it("claim: ephemeral signature stops a front-runner copying the secret", async function () {
+  void it("claim: ephemeral signature stops a front-runner and a wrong-chain signature", async function () {
     const { token, vault } = await deploy();
     await fund(token, vault, alice, 100n * USDC);
     const ephemeral = privateKeyToAccount(generatePrivateKey());
@@ -321,13 +321,13 @@ void describe("KalyptraVault", async function () {
       25n * USDC,
     );
 
-    const signFor = async (claimant: Address) => {
+    const signFor = async (claimant: Address, chainId = 31337n, at: Address = vault.address) => {
       const hash = keccak256(
         encodeAbiParameters(parseAbiParameters("bytes32, address, uint256, address"), [
           claimId,
           claimant,
-          31337n,
-          vault.address,
+          chainId,
+          at,
         ]),
       );
       return ephemeral.signMessage({ message: { raw: hash } });
@@ -340,6 +340,15 @@ void describe("KalyptraVault", async function () {
     // No signature at all also fails.
     const vaultAsBob = await as("KalyptraVault", vault, bob);
     await assert.rejects(vaultAsBob.write.claim([secret, "0x"]));
+
+    // Wrong chain: a signature made for BSC mainnet (56) or BSC testnet (97)
+    // does not work here, and one made for another vault does not either.
+    await assert.rejects(vaultAsBob.write.claim([secret, await signFor(bob.account.address, 56n)]), /BadClaimSignature/);
+    await assert.rejects(vaultAsBob.write.claim([secret, await signFor(bob.account.address, 97n)]), /BadClaimSignature/);
+    await assert.rejects(
+      vaultAsBob.write.claim([secret, await signFor(bob.account.address, 31337n, carol.account.address)]),
+      /BadClaimSignature/,
+    );
 
     await vaultAsBob.write.claim([secret, sigForBob]);
     assert.equal(await tokenBalance(token, bob.account.address), 25n * USDC);
