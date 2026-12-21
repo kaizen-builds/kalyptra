@@ -1,5 +1,7 @@
 # Demo video script, 3 minutes
 
+A silent, captioned Sample-mode walkthrough (61 s) is already in [video/lattice-walkthrough.mp4](video/lattice-walkthrough.mp4). This script is for the narrated version with a real wallet.
+
 For the BNB Privacy Hackathon, Zama track. One story: a depositor earns in a vault on top of an existing market,
 and nobody except readers they can see learns how much. Real BSC testnet, with BscScan open beside the app so the
 missing amount is visible, not just claimed.
@@ -10,8 +12,8 @@ auditor is permanent, the shield amount is public.
 
 | Time | Screen | Say |
 |---|---|---|
-| 0:00 to 0:15 | Landing hero, "Earn in the open. Hold in private." | "Lending and yield on a public chain has a problem: every deposit is a public number tied to your address. Lattice adds confidential vaults on top of the markets that already exist. The liquidity stays where it is. Your position is encrypted." |
-| 0:15 to 0:35 | Landing, the two real deposits side by side, then both BscScan pages | "Two real deposits on BSC testnet. On the left, 100 USDT into Venus: the amount is in the transfer and in the Mint event. On the right, 500 cUSDC into a Lattice vault: a vault id, an address and encrypted handles. No 500 anywhere." |
+| 0:00 to 0:15 | Landing hero: the two real deposits box, then "Confidential Yield Vaults." | "Lending and yield on a public chain has a problem: every deposit is a public number tied to your address. Lattice adds confidential vaults on top of the markets that already exist. The liquidity stays where it is. Your position is encrypted." |
+| 0:15 to 0:35 | The two `tx` links in that box, opened on BscScan | "Two real deposits on BSC testnet. On the left, 100 USDT into Venus: the amount is in the transfer and in the Mint event. On the right, 500 cUSDC into a Lattice vault: a vault id, an address and encrypted handles. No 500 anywhere." |
 | 0:35 to 0:55 | App, Vaults page. Point at Simulated APY, Mock strategy, Vault auditor | "Three vaults, with their terms on chain. Honest labels: on testnet the strategies are mocks, nothing is invested, and the APY is simulated from a reserve the curator funds. Each vault names its auditor up front. That auditor can always read positions in that vault, and you see who before you deposit." |
 | 0:55 to 1:10 | Shield step in the app, then BscScan for the shield | "First I shield test USDC into cUSDC, Zama's confidential USDC. This step is public, like any token transfer, so the app tells you to shield a round number, not your exact deposit." |
 | 1:10 to 1:40 | Hestia: Deposit, review sheet, wallet confirm, done. BscScan for the deposit | "Now the deposit. The amount is encrypted in my browser. The review shows the fee, the unlock time and exactly who can read it. On BscScan: my address, the vault, the time. The amount is a ciphertext." |
