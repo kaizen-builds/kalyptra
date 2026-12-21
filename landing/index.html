@@ -18,468 +18,142 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#0d1b3a;--text:#1c2a47;--mute:#56647e;--faint:#8a95a9;
-  --bg:#eef1f6;--glass:#ffffffa8;--edge:#ffffffd9;--line:#d5dce7;
-  --blue:#4a6fa5;--deep:#16264a;--red:#c8323c;--green:#2f7d57;
-  --font:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
-  --r:28px;--shadow:0 1px 0 #fff inset,0 20px 50px -30px #0d1b3a40,0 2px 6px -2px #0d1b3a14
+  --ink:#16181d;--text:#2b303b;--mute:#5a6170;--faint:#9aa1ae;--bg:#f8faf9;--grey:#f0f3f2;--line:#e3e8e6;
+  --g:#059669;--g2:#10b981;--gd:#047857;--tint:#d9f3e8;--mint:#c8f0e0;--yel:#ffd208;
+  --font:'Manrope',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-section{scroll-margin-top:24px}
-body{font:400 16px/1.6 var(--font);color:var(--text);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";font-variant-numeric:tabular-nums;overflow-x:hidden;
-  background:radial-gradient(1100px 700px at 85% -5%,#ffffffcc,#fff0 60%),radial-gradient(900px 700px at -10% 30%,#e3e9f3,#e3e9f300 60%),linear-gradient(180deg,#f2f4f8 0%,var(--bg) 40%,#e9edf4 100%);background-attachment:fixed}
+body{font:400 16px/1.6 var(--font);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:12px}
-.wrap{width:min(1240px,100% - 48px);margin:0 auto}
+:focus-visible{outline:2px solid var(--g);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1200px,100% - 48px);margin:0 auto}
 @media(max-width:560px){.wrap{width:calc(100% - 32px)}}
-.mark{width:30px;height:30px;color:var(--ink);flex:none}
+.mark{width:28px;height:28px;color:var(--g);flex:none}
 
-/* glass */
-.glass{background:var(--glass);border:1px solid var(--edge);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+header{position:sticky;top:0;z-index:30;background:#ffffffee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line),0 4px 14px -10px #16181d26}
+.bar{display:flex;align-items:center;gap:28px;height:70px}
+.logo{display:flex;align-items:center;gap:10px;font:800 22px/1 var(--font);letter-spacing:-.02em;color:var(--ink)}
+nav{display:flex;gap:4px;margin-right:auto}
+nav a{height:40px;display:flex;align-items:center;padding:0 12px;border-radius:8px;font:500 15.5px/1 var(--font);color:#3d4453}
+nav a:hover{background:var(--grey);color:var(--ink)}
+.yel{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:6px;background:var(--yel);color:#16181d;font:700 14.5px/1 var(--font);box-shadow:0 4px 12px -6px #c9a20099}
+.yel:hover{background:#ffdb3a}
+@media(max-width:820px){nav{display:none}.bar{justify-content:space-between}}
 
-/* buttons */
-.cta{display:inline-flex;align-items:center;gap:14px;height:62px;padding:0 8px 0 30px;border-radius:999px;background:var(--deep);color:#fff;font:500 16px/1 var(--font);box-shadow:0 14px 30px -14px #0d1b3a99;transition:transform .2s}
-.cta:hover{transform:translateY(-1px)}
-.cta .ar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#ffffff26}
-.cta.sm{height:52px;padding-left:24px;font-size:15px}.cta.sm .ar{width:38px;height:38px}
-.ghost{display:inline-flex;align-items:center;gap:12px;height:62px;padding:0 26px;border-radius:999px;font:500 16px/1 var(--font);color:var(--ink)}
-.ghost:hover{background:#ffffff80}
-.circ{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 6px 18px -8px #0d1b3a40;color:var(--ink);flex:none}
-svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:58px;padding:0 32px;border-radius:8px;font:700 17px/1 var(--font)}
+.btn.pri{background:linear-gradient(90deg,var(--gd),var(--g2));color:#fff;box-shadow:0 10px 24px -12px #059669aa}
+.btn.pri:hover{filter:brightness(1.05)}
+.btn.sec{background:#e9ecec;color:var(--ink)}.btn.sec:hover{background:#e0e4e4}
 
-/* header */
-header{padding:36px 0 0}
-.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
-.logo{display:flex;align-items:center;gap:10px;font:500 22px/1 var(--font);letter-spacing:-.02em;color:var(--ink)}
-.pnav{display:flex;align-items:center;height:62px;padding:0 10px;border-radius:999px}
-.pnav a{display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;font:500 14.5px/1 var(--font);color:var(--ink)}
-.pnav a:hover{background:#ffffffb3}
-.pnav i{width:1px;height:26px;background:var(--line)}
-.bar .cta{justify-self:end}
-@media(max-width:900px){.pnav{display:none}.bar{grid-template-columns:1fr auto}}
-@media(max-width:560px){.bar .cta{height:48px;padding-left:20px;font-size:14px}.bar .cta .ar{width:36px;height:36px}}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;min-height:calc(100vh - 70px);padding:72px 0;position:relative}
+.hero::before{content:"";position:absolute;right:-12%;top:8%;width:680px;height:680px;border-radius:50%;background:radial-gradient(circle,#dcf5ea 0%,#dcf5ea00 65%);z-index:-1}
+h1{font:800 clamp(52px,7vw,92px)/1.06 var(--font);letter-spacing:-.035em;color:var(--ink)}
+h1 em{font-style:normal;color:var(--g)}
+.sub{margin-top:28px;max-width:540px;font-size:19px;line-height:1.6;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:14px;margin-top:40px}
+.note{margin-top:22px;font:500 13.5px/1.4 var(--font);color:var(--faint)}
+@media(max-width:900px){.hero{grid-template-columns:1fr;min-height:0;padding:56px 0 64px;gap:40px}.hero::before{display:none}}
+@media(max-width:560px){.acts .btn{flex:1 1 100%}}
 
-/* hero */
-.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;align-items:center;padding:110px 0 40px}
-.eyebrow{font:400 15px/1 var(--font);color:var(--mute)}
-h1{margin-top:22px;font:400 clamp(48px,7vw,96px)/1 var(--font);letter-spacing:-.04em;color:var(--ink)}
-.lede{display:flex;align-items:center;gap:16px;margin-top:30px;font:400 clamp(18px,1.6vw,22px)/1.4 var(--font);color:var(--ink);letter-spacing:-.01em}
-.hero p.sub{margin-top:22px;max-width:560px;color:var(--mute);font-size:17px}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
-.status{padding:26px}
-.status .t{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
-.status h3{font:400 23px/1.2 var(--font);letter-spacing:-.02em;color:var(--ink);display:flex;align-items:center;gap:10px}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 5px #4a6fa522;flex:none}
-.dot.red{background:var(--red);box-shadow:0 0 0 5px #c8323c1f}
-.status .sm{margin-top:12px;color:var(--mute);font-size:15.5px;line-height:1.45}
-.status .badge{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 8px 20px -10px #0d1b3a40}
-.status .badge .mark{width:30px;height:30px}
-.kvs{margin-top:22px;display:grid;gap:8px;font-size:14.5px}
-.kvs div{display:flex;justify-content:space-between;gap:12px}.kvs dt{color:var(--mute)}.kvs dd{color:var(--ink);font-weight:500}
-.meter{margin-top:14px;height:6px;border-radius:6px;background:#dfe5ee;overflow:hidden}.meter i{display:block;height:100%;width:34%;background:var(--blue);border-radius:6px}
-.stats{display:flex;flex-wrap:wrap;align-items:center;gap:28px 40px;padding:40px 0 20px}
-.stat{display:flex;align-items:center;gap:22px}
-.stat b{font:300 clamp(56px,7vw,92px)/1 var(--font);letter-spacing:-.04em;color:var(--ink)}
-.stat span{font-size:17px;line-height:1.3;color:var(--mute);max-width:190px}
-.slash{width:1px;height:70px;background:var(--faint);transform:rotate(18deg);opacity:.6}
-@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:64px;gap:36px}.slash{display:none}}
-
-/* sections */
-.s{padding:120px 0 0}
-.lab{display:flex;align-items:center;gap:14px;font-size:15px;color:var(--mute)}
-.lab .n{height:32px;min-width:44px;padding:0 12px;display:grid;place-items:center;border-radius:999px;background:#ffffffc7;border:1px solid var(--edge);font:500 12.5px/1 var(--font);color:var(--ink)}
-.lab::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),#d5dce700)}
-.intro{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:end;margin:56px 0 44px}
-h2{font:400 clamp(34px,4.4vw,58px)/1.06 var(--font);letter-spacing:-.035em;color:var(--ink)}
-.intro p{color:var(--mute);font-size:17px}
-@media(max-width:900px){.intro{grid-template-columns:1fr;gap:18px;margin:36px 0 28px}.s{padding-top:88px}}
-.tag{display:inline-flex;align-items:center;gap:9px;font:500 11.5px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue)}
-.tag.red::before{background:var(--red)}.tag.green::before{background:var(--green)}
-
-.grid{display:grid;gap:20px}
-.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
-@media(max-width:980px){.g3,.g4{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr}}
-.card{padding:30px}
-.card h3{font:400 22px/1.25 var(--font);letter-spacing:-.02em;color:var(--ink);margin-top:18px}
-.card p{margin-top:10px;color:var(--mute);font-size:15.5px}
-
-/* public vs private */
-.amt{font:300 clamp(48px,5vw,68px)/1 var(--font);letter-spacing:-.04em;color:var(--ink);margin:30px 0 26px;min-height:68px;display:flex;align-items:center}
-.seal{display:flex;gap:9px}.seal i{width:12px;height:12px;border-radius:50%;background:var(--ink);opacity:.85}
-.rows div{display:grid;grid-template-columns:130px 1fr;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:15px}
-.rows dt{color:var(--mute)}.rows dd{color:var(--ink)}
-.u{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#0d1b3a40}.u:hover{text-decoration-color:var(--ink)}
-.note{margin-top:18px;color:var(--mute);font-size:14.5px}
-
-/* steps */
-.step .no{font:300 44px/1 var(--font);letter-spacing:-.03em;color:var(--faint)}
-.step .pub{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-size:14.5px}
-code{font:500 13px/1.5 var(--font);color:var(--ink);background:#ffffffb3;border:1px solid var(--edge);border-radius:10px;padding:8px 12px;display:block;margin-top:18px}
-
-/* readers */
-.rd{padding:8px 30px}
-.rd li{list-style:none;display:grid;grid-template-columns:1fr auto;gap:4px 20px;padding:22px 0;border-bottom:1px solid var(--line)}
-.rd li:last-child{border-bottom:0}
-.rd b{font:400 19px/1.3 var(--font);color:var(--ink);letter-spacing:-.01em}
-.rd span{grid-column:1;color:var(--mute);font-size:15px}
-.rd em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal}
-.pill{display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:999px;background:#ffffffd0;border:1px solid var(--edge);font:500 12.5px/1 var(--font);color:var(--ink);white-space:nowrap}
-.pill.on{background:var(--deep);color:#fff;border-color:var(--deep)}
-
-/* vaults */
-.v{display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
-.v:hover{transform:translateY(-2px)}
-.v .top{display:flex;justify-content:space-between;align-items:center}
-.v h3{font-size:26px;margin-top:22px}
-.v .who{color:var(--mute);font-size:14.5px;margin-top:4px}
-.v .apy{font:300 64px/1 var(--font);letter-spacing:-.04em;color:var(--ink);margin-top:34px}
-.v .apy small{display:block;font:500 11px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:12px}
-.v dl{margin-top:26px}
-.v dl div{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
-.v dt{color:var(--mute)}.v dd{color:var(--ink);font-weight:500}
-.v .go{margin-top:22px;display:flex;align-items:center;justify-content:space-between;font:500 15px/1 var(--font);color:var(--ink)}
-.v .go .circ{width:40px;height:40px;background:var(--deep);color:#fff}
-
-/* table */
-.tbl{width:100%;border-collapse:collapse;font-size:15px}
-.tbl th{text-align:left;font-weight:400;color:var(--ink);padding:18px 0;width:32%}
-.tbl td{padding:18px 16px;color:var(--mute)}
-.tbl td:last-child{text-align:right;padding-right:0}
-.tbl tr+tr{border-top:1px solid var(--line)}
-.st{font:500 11px/1 var(--font);letter-spacing:.14em;color:var(--ink);display:inline-flex;align-items:center;gap:8px}
-.st::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
-.st.mock::before{background:#c99a2e}.st.plan::before{background:var(--faint)}
-@media(max-width:640px){.tbl th{width:auto;display:block;padding-bottom:0}.tbl td{display:block;padding:6px 0 0;text-align:left}.tbl td:last-child{text-align:left;padding-bottom:18px}}
-
-/* close */
-.close{margin-top:120px;padding:80px 40px;text-align:center}
-.close h2{max-width:720px;margin:18px auto 0}
-.close p{color:var(--mute);margin:18px auto 0;max-width:520px;font-size:17px}
-.close .acts{justify-content:center}
-@media(max-width:560px){.close{padding:56px 22px;margin-top:88px}.acts .cta,.acts .ghost{width:100%;justify-content:space-between}.acts .ghost{justify-content:center}}
-
-footer{padding:72px 0 44px;font-size:14.5px;color:var(--mute)}
-.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
-.ft .logo{margin-bottom:16px}
-.ft p.h{color:var(--ink);font-weight:500;margin-bottom:14px}
-.ft ul{list-style:none;display:grid;gap:10px}
-.ft a:hover{color:var(--ink)}
-.fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:13px}
-@media(max-width:800px){.ft{grid-template-columns:1fr 1fr}.ft>div:first-child{grid-column:1/-1}}
-
-/* ===== Lattice look, v4: Manrope, white and soft grey bands, solid blue actions ===== */
-:root{--ink:#16181d;--text:#2a2e37;--mute:#5d6472;--faint:#9aa1ae;--bg:#f8f9fd;--line:#e6e9f0;--blue:#0a57f5;--blue2:#2e6bff;--tintb:#e2e8fc;--mint:#c4f1e1;--deep:#0a57f5;--font:'Manrope',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--r:14px;--shadow:0 1px 2px #16181d0d,0 10px 28px -16px #16181d26}
-body{background:var(--bg);font-feature-settings:normal}
-.glass{background:#fff;border:0;border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:none;-webkit-backdrop-filter:none}
-header.top{position:sticky;top:0;z-index:30;background:#ffffffeb;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line),0 4px 14px -10px #16181d26;padding:0}
-.bar{display:flex;align-items:center;gap:32px;height:72px}
-.logo{font:800 22px/1 var(--font);color:var(--ink);letter-spacing:-.02em}
-.mark{color:var(--blue)}
-.pnav{display:flex;gap:4px;height:auto;padding:0;margin-right:auto}
-.pnav a{height:40px;padding:0 12px;border-radius:8px;font:500 15.5px/1 var(--font);color:#3d4453}
-.pnav a:hover{background:#f1f3f8;color:var(--ink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:6px;font:700 14.5px/1 var(--font);white-space:nowrap}
-.btn.yel{background:#ffd208;color:#16181d;box-shadow:0 4px 12px -6px #c9a20099}
-.btn.yel:hover{background:#ffdb3a}
-.cta{height:58px;padding:0 30px;border-radius:8px;background:linear-gradient(90deg,#0050f0,#2e6bff);box-shadow:0 10px 24px -12px #0a57f5aa;font:700 17px/1 var(--font)}
-.cta .ar{display:none}
-.cta.sm{height:48px}
-.ghost{height:58px;padding:0 30px;border-radius:8px;background:#eceef2;font:700 17px/1 var(--font);color:var(--ink)}
-.ghost:hover{background:#e3e6ec}
-.circ{background:var(--tintb);color:var(--blue);box-shadow:none}
-@media(max-width:900px){.pnav{display:none}.bar{justify-content:space-between}}
-.hero{padding:96px 0 40px;grid-template-columns:1.1fr .9fr}
-.eyebrow{font:700 12.5px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
-h1{font:800 clamp(46px,6.6vw,84px)/1.04 var(--font);letter-spacing:-.035em;color:var(--ink)}
-h1 em{font-style:normal;color:var(--blue)}
-.lede{font:600 clamp(17px,1.5vw,20px)/1.4 var(--font);color:var(--ink)}
-.hero p.sub{font-size:18px;color:var(--mute)}
-.status{padding:28px}
-.status h3{font:700 13px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:#3d4453}
-.dot{width:8px;height:8px;background:#2fbf8a;box-shadow:0 0 0 4px #2fbf8a22}
-.status .sm{font-size:15px}
-.status .badge{background:var(--tintb);box-shadow:none}
-.status .badge .mark{color:var(--blue)}
-.kvs div{padding:12px 14px;border-radius:10px;background:#f6f7fb}
-.stats{gap:28px 56px}
-.stat b{font:800 clamp(48px,6vw,76px)/1 var(--font);letter-spacing:-.04em;color:var(--blue)}
-.stat span{font-weight:500}
-.slash{display:none}
-.band{position:relative;margin-top:120px;padding:96px 0;background:#f0f2f7;box-shadow:0 0 0 100vmax #f0f2f7;clip-path:inset(0 -100vmax)}
-.band+.s{padding-top:120px}
-.lab{font:700 12.5px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
-.lab .n{background:var(--tintb);border:0;color:var(--blue);font:800 12px/1 var(--font);height:28px;min-width:38px}
-.lab::after{display:none}
-h2{font:800 clamp(32px,4.2vw,52px)/1.08 var(--font);letter-spacing:-.03em}
-.intro p{font-size:17.5px}
-.tag{font:700 11.5px/1 var(--font);letter-spacing:.14em;color:#3d4453}
-.tag::before{background:var(--blue)}
-.tag.green::before{background:#2fbf8a}
-.card{padding:32px}
-.card h3{font:700 22px/1.3 var(--font);letter-spacing:-.015em}
-.card p{font-size:15.5px;line-height:1.65}
-.amt{font:800 clamp(44px,4.6vw,60px)/1 var(--font);letter-spacing:-.035em}
-.seal i{background:var(--blue);opacity:1}
-.step .no{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--tintb);color:var(--blue);font:800 17px/1 var(--font);letter-spacing:0}
-.step:nth-child(2) .no{background:var(--mint);color:#127a55}
-code{background:#f6f7fb;border:0;border-radius:8px;font:600 13px/1.5 var(--font)}
-.rd b{font:700 18px/1.3 var(--font)}
-.pill{border-radius:6px;background:#f1f3f8;border:0;font:700 12.5px/1 var(--font)}
-.pill.on{background:var(--blue);color:#fff}
-.v:hover{transform:translateY(-3px);box-shadow:0 1px 2px #16181d0d,0 18px 40px -18px #16181d40}
-.v h3{font-size:26px}
-.v .apy{font:800 56px/1 var(--font);letter-spacing:-.04em;color:var(--ink)}
-.v .apy small{font-weight:700}
-.v dd{font-weight:700}
-.v .go{font:700 15px/1 var(--font);color:var(--blue)}
-.v .go .circ{width:38px;height:38px;background:var(--blue);color:#fff}
-.tbl th{font-weight:700}
-.st{font:800 11px/1 var(--font);padding:6px 10px;border-radius:6px;background:var(--mint);color:#127a55}
-.st::before{background:#127a55}
-.st.mock{background:#fff1c2;color:#8a6400}.st.mock::before{background:#8a6400}
-.st.plan{background:#eceef2;color:#3d4453}.st.plan::before{background:#3d4453}
-.close{background:linear-gradient(110deg,#0050f0,#2e6bff);color:#fff;border-radius:24px;box-shadow:0 24px 60px -30px #0a57f5}
-.close h2,.close .tag{color:#fff}.close .tag::before{background:#ffd208}
-.close p{color:#dbe5ff}
-.close .cta{background:#fff;color:var(--blue);box-shadow:none}
-.close .ghost{background:#ffffff26;color:#fff}
-.ft .logo{font-size:22px}
-.ft p.h{font-weight:700}
-
-.hero{min-height:calc(100vh - 72px);padding:64px 0 48px;align-items:center;position:relative}
-.hero::before{content:"";position:absolute;right:-10%;top:10%;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,#dfe6ff 0%,#dfe6ff00 65%);z-index:-1}
-.hero h1{margin-top:0;font-size:clamp(52px,7vw,92px);line-height:1.06}
-.hero p.sub{margin-top:28px;max-width:540px;font-size:19px;line-height:1.6}
-.note-h{margin-top:22px;font-size:13.5px;color:var(--faint);font-weight:500}
-.live{padding:28px}
+.live{background:#fff;border-radius:14px;padding:28px;box-shadow:0 1px 2px #16181d0f,0 24px 50px -24px #16181d40}
 .lv-h{display:flex;justify-content:space-between;align-items:center;font:700 12.5px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:#3d4453;margin-bottom:20px}
-.lv-h .act{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;background:var(--mint);color:#127a55;letter-spacing:.04em;text-transform:none;font-size:12px}
-.lv-h .act::before{content:"";width:6px;height:6px;border-radius:50%;background:#127a55}
-.lv{display:block;padding:16px;border-radius:12px;background:#f6f7fb;border:1px solid var(--line);margin-top:12px;transition:border-color .2s}
-.lv:hover{border-color:#c5d3fb}
+.act{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;background:var(--mint);color:var(--gd);font:700 12px/1 var(--font);letter-spacing:.02em;text-transform:none}
+.act::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gd)}
+.lv{display:block;padding:16px;border-radius:12px;background:#f7f9f8;border:1px solid var(--line);margin-top:12px;transition:border-color .2s}
+.lv:hover{border-color:#a7e3c9}
 .lv-t{display:flex;align-items:center;gap:12px}
 .lv-t b{font:700 17px/1 var(--font);color:var(--ink)}
 .lv-t small{margin-left:auto;font:600 12.5px/1 var(--font);color:var(--mute)}
-.ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--tintb);color:var(--blue);font:700 13px/1 var(--font)}
-.lv:nth-of-type(2) .ico{background:var(--mint);color:#127a55}.lv:nth-of-type(3) .ico{background:#fff1c2;color:#8a6400}
+.ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--gd);font:700 13px/1 var(--font)}
 .lv-o{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .lv-o span{height:40px;display:grid;place-items:center;border-radius:6px;background:#fff;border:1px solid var(--line);font:700 14px/1 var(--font);color:#3d4453}
-.lv-o .on{background:#e8eefe;border-color:#d4defc;color:var(--blue)}
+.lv-o .on{background:#e6f7ef;border-color:#c7ecdb;color:var(--gd)}
 .lv-f{margin-top:18px;text-align:center;font:700 11px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
-@media(max-width:900px){.hero{min-height:0;padding-top:48px}.hero::before{display:none}}
 
-/* ===== solid pass ===== */
-:root{--text:#2b303b;--mute:#4f5767;--line:#dfe3ec}
-.glass{border:1px solid #e3e7ef;box-shadow:0 1px 2px #16181d0f,0 14px 34px -20px #16181d38}
-.band{background:#eef1f7;box-shadow:0 0 0 100vmax #eef1f7;border-top:1px solid #e3e7ef;border-bottom:1px solid #e3e7ef}
-.proof{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:24px;background:#0d1220;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px -30px #0d122099}
-.proof div{padding:34px 32px;border-left:1px solid #ffffff14}
-.proof div:first-child{border-left:0}
-.proof b{display:block;font:800 clamp(44px,5vw,64px)/1 var(--font);letter-spacing:-.04em;color:#fff}
-.proof div:nth-child(4) b{color:#ffd208}
-.proof span{display:block;margin-top:12px;font:600 14.5px/1.4 var(--font);color:#aab3c5;max-width:200px}
-@media(max-width:900px){.proof{grid-template-columns:1fr 1fr}.proof div:nth-child(3){border-left:0}.proof div:nth-child(n+3){border-top:1px solid #ffffff14}}
-.tx{position:relative;overflow:hidden;padding-top:38px}
-.tx::before{content:"";position:absolute;left:0;right:0;top:0;height:6px}
-.pubc::before{background:#e5484d}.encc::before{background:var(--blue)}
-.pubc .amt{color:#c62f35}
-.frame{border-radius:18px;overflow:hidden;background:#fff;border:1px solid #dfe3ec;box-shadow:0 40px 80px -40px #16181d55}
-.fbar{display:flex;align-items:center;gap:8px;height:44px;padding:0 18px;background:#0d1220}
-.fbar i{width:11px;height:11px;border-radius:50%;background:#ffffff33}
-.fbar span{margin-left:14px;font:600 12.5px/1 var(--font);color:#aab3c5;background:#ffffff12;padding:7px 14px;border-radius:6px}
-.fbody{display:grid;grid-template-columns:1fr 1.15fr;gap:0}
-.fl{padding:28px;border-right:1px solid #e6e9f0;background:#f8f9fd}
-.fd{padding:28px}
-.fh{font:800 20px/1.2 var(--font);color:var(--ink);margin-bottom:16px}
-.fr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 16px;border-radius:10px;background:#fff;border:1px solid #e6e9f0;margin-bottom:10px}
-.fr b{font:700 16px/1.2 var(--font);color:var(--ink)}.fr span{grid-column:1;font:500 13px/1.2 var(--font);color:var(--mute)}
-.fr em{grid-row:1/3;grid-column:2;align-self:center;font:800 22px/1 var(--font);font-style:normal;color:var(--ink)}
-.fr.on{border-color:var(--blue);box-shadow:0 0 0 3px #0a57f51f}
-.fn{margin-top:6px;font:600 12.5px/1.4 var(--font);color:var(--faint)}
-.famt{padding:18px;border-radius:12px;border:1px solid #dfe3ec;display:grid;gap:6px}
-.famt span{font:700 11.5px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-.famt b{font:800 40px/1 var(--font);letter-spacing:-.03em;color:var(--ink)}
-.famt small{font:600 13px/1 var(--font);color:var(--blue)}
-.fchk{list-style:none;margin:16px 0}
-.fchk li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef0f5;font:600 14.5px/1.3 var(--font);color:var(--ink)}
-.fchk li i{width:18px;height:18px;border-radius:50%;background:#127a55;flex:none;position:relative}
-.fchk li i::after{content:"";position:absolute;left:6px;top:3px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.fchk em{margin-left:auto;font:700 11.5px/1 var(--font);font-style:normal;padding:5px 8px;border-radius:5px;background:#eceef2;color:#3d4453}
-.fchk em.enc{background:#e2e8fc;color:var(--blue)}
-.fpub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:14px 16px;border-radius:10px;background:#f6f7fb;margin-bottom:18px}
-.fpub span:first-child{width:100%;font:700 11.5px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-.fpub b{font:700 14.5px/1.3 var(--font);color:var(--ink)}
-.fpub .seal{margin-left:auto;gap:6px}.fpub .seal i{width:9px;height:9px}
-.fd .cta{width:100%;justify-content:center}
-@media(max-width:860px){.fbody{grid-template-columns:1fr}.fl{border-right:0;border-bottom:1px solid #e6e9f0}}
-.dark{position:relative;margin-top:120px;padding:96px 0;background:#0d1220;box-shadow:0 0 0 100vmax #0d1220;clip-path:inset(0 -100vmax);color:#c9d0de}
-.dark+.s{padding-top:120px}
-.dark h2{color:#fff}.dark .intro p{color:#aab3c5}
-.dark .lab{color:#8fb0ff}.dark .lab .n{background:#ffffff14;color:#fff}
-.dark .glass{background:#151c2e;border-color:#ffffff14;box-shadow:none}
-.dark .card h3{color:#fff}.dark .card p{color:#aab3c5}
-.dark .tag{color:#c9d0de}.dark .tag::before{background:#5b8cff}.dark .tag.red::before{background:#ffd208}
-.close{box-shadow:0 30px 70px -30px #0a57f5cc}
+.band{background:var(--grey);padding:96px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.card{background:#fff;border-radius:12px;padding:40px 40px 44px;box-shadow:0 1px 2px #16181d0a}
+.ci{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--gd)}
+.card:nth-child(2) .ci{background:#e7ebfb;color:#3b5bdb}.card:nth-child(3) .ci{background:#fff3c4;color:#8a6400}
+.ci svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.card h3{margin-top:30px;font:700 25px/1.25 var(--font);letter-spacing:-.02em;color:var(--ink)}
+.card p{margin-top:16px;font-size:16.5px;line-height:1.65;color:var(--mute)}
+@media(max-width:900px){.cards{grid-template-columns:1fr}.band{padding:64px 0}}
+
+.cta{margin:96px auto;padding:72px 40px;border-radius:24px;text-align:center;color:#fff;background:linear-gradient(110deg,#047857,#10b981);box-shadow:0 30px 70px -34px #047857cc}
+.cta h2{font:800 clamp(34px,4.6vw,56px)/1.1 var(--font);letter-spacing:-.03em}
+.cta p{margin:20px auto 0;max-width:560px;font-size:18px;color:#d8f5e8}
+.cta .btn{margin-top:36px;background:#fff;color:var(--gd);box-shadow:0 10px 24px -12px #00000055}
+@media(max-width:560px){.cta{margin:64px auto;padding:52px 22px}}
+
+footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
+.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+.ft .logo{color:#5a6170;margin-bottom:14px}.ft .logo .mark{color:#8fa39b}
+.ft p.h{color:var(--ink);font-weight:700;margin-bottom:14px}
+.ft ul{list-style:none;display:grid;gap:10px}
+.ft a:hover{color:var(--ink)}
+.fine{margin-top:44px;font-size:13px;color:var(--faint)}
+@media(max-width:800px){.ft{grid-template-columns:1fr 1fr}.ft>div:first-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="m" viewBox="-6 -6 76 76"><g fill="currentColor"><path d="M 35.33 12.38 A 7.88 7.88 0 0 1 41.80 0.00 L 58.26 0.00 A 6.24 6.24 0 0 1 63.17 10.10 L 48.38 28.91 A 0.98 0.98 0 0 1 46.81 28.86 Z"/><path d="M 12.38 28.81 A 7.88 7.88 0 0 1 0.00 22.34 L 0.00 5.88 A 6.24 6.24 0 0 1 10.10 0.97 L 28.91 15.76 A 0.98 0.98 0 0 1 28.86 17.33 Z"/><path d="M 28.81 51.76 A 7.88 7.88 0 0 1 22.34 64.14 L 5.88 64.14 A 6.24 6.24 0 0 1 0.97 54.04 L 15.76 35.23 A 0.98 0.98 0 0 1 17.33 35.28 Z"/><path d="M 51.76 35.33 A 7.88 7.88 0 0 1 64.14 41.80 L 64.14 58.26 A 6.24 6.24 0 0 1 54.04 63.17 L 35.23 48.38 A 0.98 0.98 0 0 1 35.28 46.81 Z"/><path d="M 29.13 18.13 A 1.75 1.75 0 0 1 31.59 17.83 L 46.00 29.14 A 1.75 1.75 0 0 1 46.30 31.60 L 35.01 46.00 A 1.75 1.75 0 0 1 32.55 46.30 L 18.14 35.01 A 1.75 1.75 0 0 1 17.84 32.55 Z"/></g></symbol><symbol id="ar" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></symbol><symbol id="dn" viewBox="0 0 16 16"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></symbol><symbol id="vl" viewBox="0 0 16 16"><path d="M2.5 3.5h11v9h-11zM2.5 7h11"/></symbol><symbol id="sh" viewBox="0 0 16 16"><path d="M8 1.8 13 4v4c0 3-2.2 5.3-5 6.2C5.2 13.3 3 11 3 8V4z"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="m" viewBox="-6 -6 76 76"><g fill="currentColor"><path d="M 35.33 12.38 A 7.88 7.88 0 0 1 41.80 0.00 L 58.26 0.00 A 6.24 6.24 0 0 1 63.17 10.10 L 48.38 28.91 A 0.98 0.98 0 0 1 46.81 28.86 Z"/><path d="M 12.38 28.81 A 7.88 7.88 0 0 1 0.00 22.34 L 0.00 5.88 A 6.24 6.24 0 0 1 10.10 0.97 L 28.91 15.76 A 0.98 0.98 0 0 1 28.86 17.33 Z"/><path d="M 28.81 51.76 A 7.88 7.88 0 0 1 22.34 64.14 L 5.88 64.14 A 6.24 6.24 0 0 1 0.97 54.04 L 15.76 35.23 A 0.98 0.98 0 0 1 17.33 35.28 Z"/><path d="M 51.76 35.33 A 7.88 7.88 0 0 1 64.14 41.80 L 64.14 58.26 A 6.24 6.24 0 0 1 54.04 63.17 L 35.23 48.38 A 0.98 0.98 0 0 1 35.28 46.81 Z"/><path d="M 29.13 18.13 A 1.75 1.75 0 0 1 31.59 17.83 L 46.00 29.14 A 1.75 1.75 0 0 1 46.30 31.60 L 35.01 46.00 A 1.75 1.75 0 0 1 32.55 46.30 L 18.14 35.01 A 1.75 1.75 0 0 1 17.84 32.55 Z"/></g></symbol></svg>
 
-<header class="top">
+<header>
  <div class="wrap bar">
   <a class="logo" href="#top" aria-label="Lattice home"><svg class="mark"><use href="#m"/></svg>Lattice</a>
-  <nav class="pnav" aria-label="Main"><a href="#how">How it works</a><a href="#vaults">Vaults</a><a href="#protocols">For protocols</a><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub</a></nav>
-  <a class="btn yel" href="/app/">Open app</a>
+  <nav aria-label="Main"><a href="/app/">Vaults</a><a href="/app/#/portfolio">Portfolio</a><a href="/app/#/evidence">Evidence</a><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub</a></nav>
+  <a class="yel" href="/app/">Open app</a>
  </div>
 </header>
-<div class="wrap">
 
 <main id="top">
- <section class="hero" aria-label="Lattice">
-  <div>
-   <h1>Confidential<br><em>Yield</em><br>Vaults.</h1>
-   <p class="sub">Earn on top of the BNB Chain markets you already use. The liquidity stays where it is, and your position stays encrypted with Zama FHE. The chain sees that you deposited, never how much.</p>
-   <div class="acts"><a class="cta" href="/app/">Explore vaults</a><a class="ghost" href="/app/?sample=1">Try without a wallet</a></div>
-   <p class="note-h">BNB Chain testnet. Mock strategies, simulated APY, unaudited.</p>
-  </div>
-  <aside class="glass live" aria-label="Live vaults">
-   <div class="lv-h"><span>Live vaults</span><span class="act">Testnet</span></div>
-   <a class="lv" href="/app/#/vault/hestia"><div class="lv-t"><span class="ico">Εσ</span><b>Hestia</b><small>Open to all</small></div><div class="lv-o"><span class="on">4.80% APY</span><span>1-day lock</span></div></a>
-   <a class="lv" href="/app/#/vault/ploutos"><div class="lv-t"><span class="ico">Πλ</span><b>Ploutos</b><small>Approved only</small></div><div class="lv-o"><span class="on">9.50% APY</span><span>30-day lock</span></div></a>
-   <a class="lv" href="/app/#/vault/hermes"><div class="lv-t"><span class="ico">Ερ</span><b>Hermes</b><small>Approved only</small></div><div class="lv-o"><span class="on">14% APY</span><span>7-day lock</span></div></a>
-   <p class="lv-f">Positions encrypted with Zama FHE · APY simulated</p>
-  </aside>
- </section>
- <section class="proof" aria-label="Proof">
-  <div><b>116</b><span>Tests passing in CI</span></div>
-  <div><b>60</b><span>On-chain checks re-run by one script</span></div>
-  <div><b>3</b><span>Vaults live on BNB Chain testnet</span></div>
-  <div><b>0</b><span>Deposit amounts found in the testnet run</span></div>
- </section>
-
- <section class="s" id="public">
-  <div class="lab"><span class="n">01</span>The problem</div>
-  <div class="intro"><h2>On a public market, everyone sees your size.</h2><p>Two real deposits on BNB Chain testnet, one into Venus and one into Lattice. This is what anyone can read from the chain.</p></div>
-  <div class="grid g2">
-   <article class="glass card tx pubc">
-    <span class="tag red">Supply to Venus</span>
-    <div class="amt">100 USDT</div>
-    <dl class="rows"><div><dt>Anyone reads</dt><dd>The amount and your address</dd></div><div><dt>Transaction</dt><dd><a class="u" href="https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4#eventlog" target="_blank" rel="noopener">0xf2e4…2bb4 ↗</a></dd></div></dl>
-   </article>
-   <article class="glass card tx encc">
-    <span class="tag">Deposit into Lattice</span>
-    <div class="amt" role="img" aria-label="Amount hidden"><span class="seal"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-    <dl class="rows"><div><dt>Anyone reads</dt><dd>Your address and the vault. No amount</dd></div><div><dt>Transaction</dt><dd><a class="u" href="https://testnet.bscscan.com/tx/0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450#eventlog" target="_blank" rel="noopener">0xee85…8450 ↗</a></dd></div></dl>
-   </article>
-  </div>
-  <p class="note">That Lattice deposit was 500 cUSDC into Hestia. You learn that from this page, not from the chain.</p>
- </section>
-
- <section class="s band" id="how">
-  <div class="lab"><span class="n">02</span>How it works</div>
-  <div class="intro"><h2>Three steps. Only the first is public.</h2><p>Every amount after the first step is encrypted in your browser and computed on while encrypted.</p></div>
-  <div class="grid g3">
-   <article class="glass card step"><span class="no">01.</span><h3>Shield</h3><p>Turn test USDC into cUSDC, Zama's confidential USDC. From here your balance is encrypted.</p><p class="pub">The shield amount is public, like any token transfer. Shield a round number, not your exact deposit.</p></article>
-   <article class="glass card step"><span class="no">02.</span><h3>Deposit</h3><p>Pick a vault. The amount is encrypted in your browser. Under the vault's minimum, the whole amount comes back, and only you can see why.</p><code>amount &lt; minimum → refund all, keep 0</code></article>
-   <article class="glass card step"><span class="no">03.</span><h3>Exit after the lock</h3><p>Take your position and its simulated yield when the lock ends. A paused vault cannot block it. If the reserve runs short, you get your deposit back with no yield.</p><code>exit = position + yield − fee</code></article>
-  </div>
- </section>
-
- <section class="s" id="app">
-  <div class="lab"><span class="n">03</span>The app</div>
-  <div class="intro"><h2>Pick a vault. Deposit encrypted. Reveal only to you.</h2><p>Three pages: Vaults, Portfolio and Evidence. Every check runs before your wallet is asked, and the sample account works with no wallet at all.</p></div>
-  <div class="frame">
-   <div class="fbar"><i></i><i></i><i></i><span>lattice / app / vaults / hestia</span></div>
-   <div class="fbody">
-    <div class="fl">
-     <p class="fh">Vaults</p>
-     <div class="fr on"><b>Hestia</b><span>Open to all</span><em>4.80%</em></div>
-     <div class="fr"><b>Ploutos</b><span>Approved only</span><em>9.50%</em></div>
-     <div class="fr"><b>Hermes</b><span>Approved only</span><em>14%</em></div>
-     <p class="fn">APY simulated. Strategies are mocks.</p>
-    </div>
-    <div class="fd">
-     <p class="fh">Deposit into Hestia</p>
-     <div class="famt"><span>Amount</span><b>500.00</b><small>cUSDC · encrypted in your browser</small></div>
-     <ul class="fchk">
-      <li><i></i>Vault open for deposits<em>Public</em></li>
-      <li><i></i>Open to all wallets<em>Public</em></li>
-      <li><i></i>At least the 10 cUSDC minimum<em class="enc">Encrypted</em></li>
-      <li><i></i>Position stays under the cap<em class="enc">Encrypted</em></li>
-     </ul>
-     <div class="fpub"><span>What the chain will show</span><b>Your address, Hestia, the time</b><span class="seal"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-     <a class="cta" href="/app/?sample=1#/vault/hestia">Try this in the sample</a>
-    </div>
+ <div class="wrap">
+  <section class="hero" aria-label="Lattice">
+   <div>
+    <h1>Confidential<br><em>Yield</em><br>Vaults.</h1>
+    <p class="sub">Earn on top of the BNB Chain markets you already use. Your liquidity stays where it is, and your position stays encrypted with Zama FHE. Nobody sees how much you hold.</p>
+    <div class="acts"><a class="btn pri" href="/app/">Explore vaults</a><a class="btn sec" href="/app/?sample=1">Try without a wallet</a></div>
+    <p class="note">BNB Chain testnet. Mock strategies, simulated APY, unaudited.</p>
    </div>
+   <aside class="live" aria-label="Live vaults">
+    <div class="lv-h"><span>Live vaults</span><span class="act">Testnet</span></div>
+    <a class="lv" href="/app/#/vault/hestia"><div class="lv-t"><span class="ico">Εσ</span><b>Hestia</b><small>Open to all</small></div><div class="lv-o"><span class="on">4.80% APY</span><span>1-day lock</span></div></a>
+    <a class="lv" href="/app/#/vault/ploutos"><div class="lv-t"><span class="ico">Πλ</span><b>Ploutos</b><small>Approved only</small></div><div class="lv-o"><span class="on">9.50% APY</span><span>30-day lock</span></div></a>
+    <a class="lv" href="/app/#/vault/hermes"><div class="lv-t"><span class="ico">Ερ</span><b>Hermes</b><small>Approved only</small></div><div class="lv-o"><span class="on">14% APY</span><span>7-day lock</span></div></a>
+    <p class="lv-f">Positions encrypted with Zama FHE · APY simulated</p>
+   </aside>
+  </section>
+ </div>
+
+ <section class="band" aria-label="What Lattice does">
+  <div class="wrap cards">
+   <article class="card"><span class="ci"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M12 10v4"/><circle cx="12" cy="9" r=".6"/></svg></span><h3>Encrypted Positions</h3><p>Your deposit and position are encrypted with Fully Homomorphic Encryption. The chain sees that you deposited, never how much.</p></article>
+   <article class="card"><span class="ci"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18M12 3l9 5H3z"/></svg></span><h3>On Top of Your Markets</h3><p>Liquidity stays in the markets it already uses. Lattice adds the confidential layer, and Venus and Lista are the mainnet route.</p></article>
+   <article class="card"><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/></svg></span><h3>Readers You Choose</h3><p>Each vault names its auditor before you deposit. Share read access with anyone else, for as long as you pick, and revoke it.</p></article>
   </div>
  </section>
 
- <section class="s" id="readers">
-  <div class="lab"><span class="n">04</span>Who can read it</div>
-  <div class="intro"><h2>You see every reader before you deposit.</h2><p>Each vault names its auditor on chain. You can share read access with anyone else, for as long as you choose.</p></div>
-  <ul class="glass rd">
-   <li><b>You</b><span>Reveal your position any time, in your browser.</span><em class="pill on">Always</em></li>
-   <li><b>The vault's named auditor</b><span>Shown with its address before you deposit. It can read, never move funds.</span><em class="pill">Permanent</em></li>
-   <li><b>Anyone you share with</b><span>Read access that ends on a date you pick. You can revoke it sooner.</span><em class="pill">Until it ends</em></li>
-   <li><b>Everyone else</b><span>The curator, other depositors and the public see that you deposited, not how much.</span><em class="pill">Never</em></li>
-  </ul>
- </section>
-
- <section class="s band" id="vaults">
-  <div class="lab"><span class="n">05</span>The vaults</div>
-  <div class="intro"><h2>Three vaults, live on testnet.</h2><p>Every strategy is a mock and nothing is invested. The APY is a fixed, simulated rate paid from a reserve the curator funds.</p></div>
-  <div class="grid g3">
-   <a class="glass card v" href="/app/#/vault/hestia"><div class="top"><span class="tag green">Low risk</span><span class="pill">Open to all</span></div><h3>Hestia</h3><span class="who">Steady, short lock</span><div class="apy">4.80%<small>Simulated APY</small></div><dl><div><dt>Lock</dt><dd>1 day</dd></div><div><dt>Minimum</dt><dd>10 cUSDC</dd></div><div><dt>Vault auditor</dt><dd>Demo auditor</dd></div></dl><span class="go">Open vault<span class="circ"><svg class="i"><use href="#ar"/></svg></span></span></a>
-   <a class="glass card v" href="/app/#/vault/ploutos"><div class="top"><span class="tag">Medium risk</span><span class="pill">Approved only</span></div><h3>Ploutos</h3><span class="who">Approved wallets, 30-day lock</span><div class="apy">9.50%<small>Simulated APY</small></div><dl><div><dt>Lock</dt><dd>30 days</dd></div><div><dt>Minimum</dt><dd>1,000 cUSDC</dd></div><div><dt>Vault auditor</dt><dd>Demo auditor</dd></div></dl><span class="go">Open vault<span class="circ"><svg class="i"><use href="#ar"/></svg></span></span></a>
-   <a class="glass card v" href="/app/#/vault/hermes"><div class="top"><span class="tag red">High risk</span><span class="pill">Approved only</span></div><h3>Hermes</h3><span class="who">Approved wallets, no auditor</span><div class="apy">14%<small>Simulated APY</small></div><dl><div><dt>Lock</dt><dd>7 days</dd></div><div><dt>Minimum</dt><dd>250 cUSDC</dd></div><div><dt>Vault auditor</dt><dd>None</dd></div></dl><span class="go">Open vault<span class="circ"><svg class="i"><use href="#ar"/></svg></span></span></a>
-  </div>
- </section>
-
- <section class="s dark" id="protocols">
-  <div class="lab"><span class="n">06</span>For protocols</div>
-  <div class="intro"><h2>For lending and yield protocols.</h2><p>Let depositors earn through confidential vaults on top of your existing markets. Your liquidity stays where it is, and users' positions stay confidential. Lattice is not a new lending market and not a credit product.</p></div>
-  <div class="grid g4">
-   <article class="glass card"><span class="tag">Encrypted</span><h3>Positions, end to end</h3><p>Deposit, position, yield and payout are encrypted on chain.</p></article>
-   <article class="glass card"><span class="tag">No leaks</span><h3>Entry rules</h3><p>Checks on the amount run encrypted and refund instead of failing in public.</p></article>
-   <article class="glass card"><span class="tag">Built in</span><h3>Auditor access</h3><p>One named auditor per vault, plus read access that expires.</p></article>
-   <article class="glass card"><span class="tag red">Planned</span><h3>Venus and Lista</h3><p>After Zama's BNB Chain mainnet. Today every strategy is a mock.</p></article>
-  </div>
- </section>
-
- <section class="s" id="honest">
-  <div class="lab"><span class="n">07</span>Status</div>
-  <div class="intro"><h2>What is real, and what is not.</h2><p>Everything below is on BNB Chain testnet. One script re-checks every on-chain claim, with no keys.</p></div>
-  <div class="glass card" style="padding:8px 30px">
-   <table class="tbl"><tbody>
-    <tr><th>Vault contract</th><td>Live on BNB Chain testnet, source an <a class="u" href="https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e" target="_blank" rel="noopener">exact Sourcify match</a></td><td><span class="st">LIVE</span></td></tr>
-    <tr><th>Encryption</th><td>Zama Protocol on BNB Chain testnet, real FHE</td><td><span class="st">LIVE</span></td></tr>
-    <tr><th>Strategies and APY</th><td>Nothing is invested; the APY is simulated and labelled wherever a rate appears</td><td><span class="st mock">MOCK</span></td></tr>
-    <tr><th>Security</th><td>Tests and Slither in CI, <a class="u" href="https://github.com/kaizen-builds/lattice/blob/main/evidence/verify-gate.mjs" target="_blank" rel="noopener">one script</a> re-checks the testnet run. No audit yet</td><td><span class="st plan">UNAUDITED</span></td></tr>
-    <tr><th>What stays public</th><td>Your address, the vault, the time, the shield amount and each vault's named auditor</td><td><span class="st plan">PUBLIC</span></td></tr>
-   </tbody></table>
-  </div>
- </section>
-
- <section class="glass close" aria-label="Get started">
-  <span class="tag">Sample account</span>
-  <h2>Try it in two minutes.</h2>
-  <p>The sample account runs the same checks and maths in your browser, with no wallet and no tokens.</p>
-  <div class="acts"><a class="cta" href="/app/?sample=1">Try the sample<span class="ar"><svg class="i"><use href="#ar"/></svg></span></a><a class="ghost" href="/app/">Open app</a></div>
- </section>
+ <div class="wrap">
+  <section class="cta" aria-label="Get started">
+   <h2>Ready to earn in private?</h2>
+   <p>Try the sample account in your browser with no wallet, or connect one and deposit on BNB Chain testnet.</p>
+   <a class="btn" href="/app/?sample=1">Start with the sample</a>
+  </section>
+ </div>
 </main>
 
 <footer>
- <div class="ft">
-  <div><a class="logo" href="#top"><svg class="mark"><use href="#m"/></svg>Lattice</a><p>Confidential vaults on top of BNB Chain markets. Built with Zama FHE for the BNB Privacy Hackathon.</p></div>
-  <div><p class="h">Product</p><ul><li><a href="/app/">App</a></li><li><a href="/app/?sample=1">Sample account</a></li><li><a href="/app/#/evidence">Evidence</a></li></ul></div>
-  <div><p class="h">Learn</p><ul><li><a href="#how">How it works</a></li><li><a href="#vaults">Vaults</a></li><li><a href="#honest">Status</a></li></ul></div>
-  <div><p class="h">Project</p><ul><li><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e" target="_blank" rel="noopener">Contract on BscScan ↗</a></li><li><a href="https://docs.zama.ai" target="_blank" rel="noopener">Zama docs ↗</a></li></ul></div>
+ <div class="wrap">
+  <div class="ft">
+   <div><a class="logo" href="#top"><svg class="mark"><use href="#m"/></svg>Lattice</a><p>Confidential vaults on top of BNB Chain markets. Built with Zama FHE for the BNB Privacy Hackathon.</p></div>
+   <div><p class="h">Product</p><ul><li><a href="/app/">Vaults</a></li><li><a href="/app/#/portfolio">Portfolio</a></li><li><a href="/app/#/evidence">Evidence</a></li></ul></div>
+   <div><p class="h">Technology</p><ul><li><a href="https://docs.zama.ai/protocol" target="_blank" rel="noopener">Zama Protocol</a></li><li><a href="https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e" target="_blank" rel="noopener">Contract on BscScan</a></li><li><a href="https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e" target="_blank" rel="noopener">Verified source</a></li></ul></div>
+   <div><p class="h">Project</p><ul><li><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://github.com/kaizen-builds/lattice/blob/main/evidence/verify-gate.mjs" target="_blank" rel="noopener">Check every number</a></li></ul></div>
+  </div>
+  <p class="fine">© 2026 Lattice. Build __BUILD_ID__. BNB Chain testnet only, test tokens only, unaudited. Strategies are mocks and the APY is simulated. Not investment advice.</p>
  </div>
- <p class="fine">© 2026 Lattice. Build __BUILD_ID__. BNB Chain testnet only, test tokens only, unaudited. Strategies are mocks and the APY is simulated. Not investment advice.</p>
 </footer>
-</div>
 </body>
 </html>

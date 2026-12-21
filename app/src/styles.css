@@ -1143,3 +1143,8 @@ body { background: var(--bg); font-feature-settings: normal; }
 .tabbar button[aria-current="page"], .tabbar button[aria-current="page"] svg { color: var(--blue); }
 .intro-go { background: var(--blue); border-radius: 10px; }
 .intro-skip, .intro-alt { border-radius: 10px; }
+/* v4, emerald: green replaces blue as the action colour */
+:root { --blue: #059669; --deep: #047857; --tint: #d9f3e8; --bg: #f8faf9; --line: #e3e8e6; }
+.act-in:hover, .btn.primary:hover { background: #046c50; }
+.act-in, .btn.primary, .pills button[aria-selected="true"], .intro-go { background: #059669; }
+.logo svg { color: #059669; }
