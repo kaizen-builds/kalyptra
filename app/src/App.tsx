@@ -171,7 +171,7 @@ function Account({ mode, setMode, helpNonce }: { mode: Mode; setMode: (m: Mode) 
             );
           }}
         >
-          {isPending ? "Connecting…" : error && showHelp ? "No wallet found" : (
+          {isPending ? "Connecting…" : error && showHelp ? "Not connected" : (
             <>
               Connect<span className="lg"> wallet</span>
             </>

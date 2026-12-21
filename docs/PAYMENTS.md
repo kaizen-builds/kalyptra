@@ -76,24 +76,24 @@ Each finding links to its transaction or to the check that re-reads it.
 
 ## Measured, payments
 
-Each step of the 21 Dec live run, on BscScan.
+Gas for each step of the 21 Dec live run, read from the receipts by the On-chain proof workflow.
 
 <!-- measured:start (written by evidence/verify.mjs --readme; do not edit by hand) -->
-| Action | Transaction |
-|---|---|
-| Get test USDC (mint) | [0xef61b4dd…](https://testnet.bscscan.com/tx/0xef61b4dd182d18c894a08e46d0c11d9b4b0cbe91021302c6739d0e53e7340b42) |
-| Add: wrap into cUSDC | [0xacc19b9b…](https://testnet.bscscan.com/tx/0xacc19b9bfccdd6835aa672c4e24190fddf85b8674defef36d945e303332f32d5) |
-| Private send | [0xd6b2b4fb…](https://testnet.bscscan.com/tx/0xd6b2b4fbd54e6a488d53f775132479da94905194156650fefa3cd3536ae6f9f1) |
-| Allow the vault for 10 minutes | [0x1419de7c…](https://testnet.bscscan.com/tx/0x1419de7c02cb96295b9647406d00ae65197096f6d300005866a03d076a01ae93) |
-| Move into the vault | [0x1f80caa6…](https://testnet.bscscan.com/tx/0x1f80caa6b718bf68ef002978021fcc4672fc524082f090db29b119be5daae606) |
-| Payroll, 2 people | [0xc5bc188c…](https://testnet.bscscan.com/tx/0xc5bc188c2570c6cba5cd5b0bb43dd26c7e3e6f16a6ca83d93bb205a827ede3d7) |
-| Create a claim link | [0x89031d30…](https://testnet.bscscan.com/tx/0x89031d30ea22528cb1d109f8ef84dc03d5d1e77b5ed3cf7c6a08ec860bfaab90) |
-| Claim a link | [0xb4354f1f…](https://testnet.bscscan.com/tx/0xb4354f1f2892e5596d340f5c42b81ae4a0d570f9713bb3952d044eb67f80c063) |
-| Create a proof | [0xb860fc77…](https://testnet.bscscan.com/tx/0xb860fc77ede1b4d9bff225b947d71ff05a2dafa3992fb8fb453dac5d442cefc2) |
-| Reveal the proof's answer | [0xed9f1467…](https://testnet.bscscan.com/tx/0xed9f146756721ed1046c2315823ac4564486e006cefc41043d6789ac95f56629) |
-| Cash out (final step) | [0x5ce12284…](https://testnet.bscscan.com/tx/0x5ce122843e9217a06bc85453132d32694779c0594c79257aef3d3f43f4fcb2c6) |
+| Action | Gas used | Transaction |
+|---|---:|---|
+| Get test USDC (mint) | 35,475 | [0xef61b4dd…](https://testnet.bscscan.com/tx/0xef61b4dd182d18c894a08e46d0c11d9b4b0cbe91021302c6739d0e53e7340b42) |
+| Add: wrap into cUSDC | 354,360 | [0xacc19b9b…](https://testnet.bscscan.com/tx/0xacc19b9bfccdd6835aa672c4e24190fddf85b8674defef36d945e303332f32d5) |
+| Private send | 556,516 | [0xd6b2b4fb…](https://testnet.bscscan.com/tx/0xd6b2b4fbd54e6a488d53f775132479da94905194156650fefa3cd3536ae6f9f1) |
+| Allow the vault for 10 minutes | 51,210 | [0x1419de7c…](https://testnet.bscscan.com/tx/0x1419de7c02cb96295b9647406d00ae65197096f6d300005866a03d076a01ae93) |
+| Move into the vault | 690,471 | [0x1f80caa6…](https://testnet.bscscan.com/tx/0x1f80caa6b718bf68ef002978021fcc4672fc524082f090db29b119be5daae606) |
+| Payroll, 2 people | 1,481,230 | [0xc5bc188c…](https://testnet.bscscan.com/tx/0xc5bc188c2570c6cba5cd5b0bb43dd26c7e3e6f16a6ca83d93bb205a827ede3d7) |
+| Create a claim link | 1,091,032 | [0x89031d30…](https://testnet.bscscan.com/tx/0x89031d30ea22528cb1d109f8ef84dc03d5d1e77b5ed3cf7c6a08ec860bfaab90) |
+| Claim a link | 459,165 | [0xb4354f1f…](https://testnet.bscscan.com/tx/0xb4354f1f2892e5596d340f5c42b81ae4a0d570f9713bb3952d044eb67f80c063) |
+| Create a proof | 297,913 | [0xb860fc77…](https://testnet.bscscan.com/tx/0xb860fc77ede1b4d9bff225b947d71ff05a2dafa3992fb8fb453dac5d442cefc2) |
+| Reveal the proof's answer | 391,381 | [0xed9f1467…](https://testnet.bscscan.com/tx/0xed9f146756721ed1046c2315823ac4564486e006cefc41043d6789ac95f56629) |
+| Cash out (final step) | 398,494 | [0x5ce12284…](https://testnet.bscscan.com/tx/0x5ce122843e9217a06bc85453132d32694779c0594c79257aef3d3f43f4fcb2c6) |
 
-Gas per step is added to this table from the receipts by `node evidence/verify.mjs --readme`.
+On-chain checks by `node evidence/verify.mjs`: **55 passed, 0 failed** (2026-12-21).
 <!-- measured:end -->
 
 ## The full loop, 21 Dec 2026
@@ -197,7 +197,7 @@ review before anyone makes them. Every "today" line is checked by `node evidence
 4. **Wallets.** The app connects to browser wallets only. Phones need WalletConnect or a similar connector.
 5. **Hosting hardening.** Add a Content Security Policy and other security headers in `vercel.json`. Pin the
    relayer URL per network.
-6. **Gas at full size.** A 2-person payroll used 1,483,194 gas on the earlier payments contract (18 Dec). A 20-person run has not been measured.
+6. **Gas at full size.** A 2-person payroll used 1,481,230 gas (21 Dec run). A 20-person run has not been measured.
    By extrapolation it is roughly 14M gas, well under BSC testnet's 100M block gas limit. Measure it before raising
    or keeping the cap.
 

@@ -144,22 +144,22 @@ a recorded browser run.
 
 ### Measured
 
-Each step of the 21 Dec run, on BscScan.
+Gas for each step of the 21 Dec run, read from the receipts by the On-chain proof workflow.
 
 <!-- gate-measured:start (written by evidence/verify-gate.mjs --readme; do not edit by hand) -->
-| Action | Result | Transaction |
-|---|---|---|
-| Deploy the gate | succeeded | [0x2b75d063…](https://testnet.bscscan.com/tx/0x2b75d0634b9bad89708d64a499563bce2f9ab1eac3d57554020500a3b72c2467) |
-| Create a vault (Ploutos) | succeeded | [0xf202c8ef…](https://testnet.bscscan.com/tx/0xf202c8efa52430e639df3f2cfe809cc7ea11894e9787c4b45875a08c2a984f56) |
-| Fund a reserve (Ploutos) | succeeded | [0x1863e9f2…](https://testnet.bscscan.com/tx/0x1863e9f2f8faa204270bd46a9589a1a93dfd2c3c14d7c7b4ad6de1bbfc1761f2) |
-| Deposit, encrypted (Hestia, 500) | succeeded | [0x4b697e1d…](https://testnet.bscscan.com/tx/0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e) |
-| Deposit with entry fee (Ploutos, 1,000) | succeeded | [0x77e49cb0…](https://testnet.bscscan.com/tx/0x77e49cb0a987da497367c13302ae3a13f91f54f11a569be99d4596d0a5bf11ee) |
-| Deposit under the minimum: sent back | succeeded | [0x309371d0…](https://testnet.bscscan.com/tx/0x309371d0745b50307a569b67a1b0c753d3e5b157b2abd41b816c3e3173945e33) |
-| Refused: not on the approved list | reverted | [0x595b8823…](https://testnet.bscscan.com/tx/0x595b882330a364d2c5764cbc275cdadb1f5974c5ffb253246e553215144dfeb6) |
-| Refused: exit before the lock | reverted | [0x0c0bce85…](https://testnet.bscscan.com/tx/0x0c0bce858d80930f6640cdbcca4b8119bfd75e45a1176dd3197ff0c454d04825) |
-| Exit after the lock (Dokime) | succeeded | [0x469d37ae…](https://testnet.bscscan.com/tx/0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77) |
+| Action | Result | Gas used | Transaction |
+|---|---|---:|---|
+| Deploy the gate | succeeded | 4,020,981 | [0x2b75d063…](https://testnet.bscscan.com/tx/0x2b75d0634b9bad89708d64a499563bce2f9ab1eac3d57554020500a3b72c2467) |
+| Create a vault (Ploutos) | succeeded | 328,239 | [0xf202c8ef…](https://testnet.bscscan.com/tx/0xf202c8efa52430e639df3f2cfe809cc7ea11894e9787c4b45875a08c2a984f56) |
+| Fund a reserve (Ploutos) | succeeded | 668,161 | [0x1863e9f2…](https://testnet.bscscan.com/tx/0x1863e9f2f8faa204270bd46a9589a1a93dfd2c3c14d7c7b4ad6de1bbfc1761f2) |
+| Deposit, encrypted (Hestia, 500) | succeeded | 1,400,466 | [0x4b697e1d…](https://testnet.bscscan.com/tx/0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e) |
+| Deposit with entry fee (Ploutos, 1,000) | succeeded | 1,465,987 | [0x77e49cb0…](https://testnet.bscscan.com/tx/0x77e49cb0a987da497367c13302ae3a13f91f54f11a569be99d4596d0a5bf11ee) |
+| Deposit under the minimum: sent back | succeeded | 1,463,669 | [0x309371d0…](https://testnet.bscscan.com/tx/0x309371d0745b50307a569b67a1b0c753d3e5b157b2abd41b816c3e3173945e33) |
+| Refused: not on the approved list | reverted | 35,835 | [0x595b8823…](https://testnet.bscscan.com/tx/0x595b882330a364d2c5764cbc275cdadb1f5974c5ffb253246e553215144dfeb6) |
+| Refused: exit before the lock | reverted | 31,349 | [0x0c0bce85…](https://testnet.bscscan.com/tx/0x0c0bce858d80930f6640cdbcca4b8119bfd75e45a1176dd3197ff0c454d04825) |
+| Exit after the lock (Dokime) | succeeded | 913,597 | [0x469d37ae…](https://testnet.bscscan.com/tx/0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77) |
 
-Gas per step is added to this table from the receipts by `node evidence/verify-gate.mjs --readme`.
+On-chain checks by `node evidence/verify-gate.mjs`: **56 passed, 0 failed** (2026-12-21).
 <!-- gate-measured:end -->
 
 ### Check it yourself in 90 seconds
