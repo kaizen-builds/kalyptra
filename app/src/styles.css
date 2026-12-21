@@ -1093,3 +1093,53 @@ code { color: var(--ink); }
   .vc-tags { padding-left: 16px; }
   .vc-apy.sim b { font-size: 36px; }
 }
+
+/* ===================================================================
+   Lattice look, v4. Manrope, near-black ink on white and soft grey,
+   white cards, solid blue main action. Comes last and wins.
+   =================================================================== */
+:root {
+  --bg: #f8f9fd; --card: #fff; --ink: #16181d; --text: #2a2e37; --mute: #5d6472;
+  --line: #e6e9f0; --line2: #d9dde6; --hair: #e6e9f0; --field: #f6f7fb;
+  --green: #127a55; --deep: #0a57f5; --tint: #e2e8fc; --mint: #c4f1e1; --blue: #0a57f5;
+  --serif: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 14px; --r-sm: 10px;
+  --glass-shadow: 0 1px 2px #16181d0d, 0 10px 28px -16px #16181d26;
+}
+body { background: var(--bg); font-feature-settings: normal; }
+.phead h1, .hero h1, .gate h2, .sheet h2, .incoming h3, .intro-body h2, .vpill b, .vc-title b, .vc-name b, .result > b {
+  font-weight: 800; letter-spacing: -0.03em;
+}
+.vc-title b, .vc-name b { font-weight: 700; }
+.vc-apy.sim b, .vnum, .dstats > div:first-child b, .phead .psum b, .vc.static .vc-apy b { font-weight: 800; letter-spacing: -0.035em; }
+.vc-apy.sim em, .rv-h, .sec-l { font-weight: 700; }
+.logo { font-weight: 800; }
+.logo svg { color: var(--blue); }
+.abar { background: #ffffffeb; box-shadow: 0 1px 0 var(--line); }
+.net, .acct { border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px var(--line) inset; }
+.acct.btnish { background: #ffd208; color: #16181d; }
+.act-in, .btn.primary { background: var(--blue); color: #fff; }
+.act-in:hover, .btn.primary:hover { background: #0049d6; }
+.act-out, .btn { background: #eceef2; box-shadow: none; color: var(--ink); }
+.btn { border-radius: 8px; font-weight: 700; }
+.actbar button { border-radius: 10px; font-weight: 700; }
+@media (min-width: 900px) { .actbar { border-radius: 14px; background: #ffffffeb; box-shadow: 0 1px 2px #16181d0d, 0 18px 40px -18px #16181d40; } }
+.pills button { border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px var(--line) inset; font-weight: 600; }
+.pills button[aria-selected="true"] { background: var(--blue); color: #fff; box-shadow: none; }
+.card, .fcard, .vc, .vc.static, .dstats, .pv, .more, .status, .phead .psum {
+  background: #fff; border: 0; box-shadow: var(--glass-shadow); backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.vc:hover { box-shadow: 0 1px 2px #16181d0d, 0 18px 40px -18px #16181d40; }
+.vc-strip { background: #f6f7fb; }
+.chip, .chip.smp { border-radius: 6px; background: #f1f3f8; box-shadow: none; font-weight: 700; }
+.dtabs, .seg { background: #eceef2; border-radius: 10px; }
+.dtabs button, .seg button { border-radius: 8px; }
+.phead .hchips li { border-radius: 8px; background: #fff; }
+.phead .hchips li .dot { background: #2fbf8a; }
+.result, .status.ok { background: var(--mint); }
+.sheet { background: var(--bg); }
+.tabbar button[aria-current="page"], .tabbar button[aria-current="page"] svg { color: var(--blue); }
+.intro-go { background: var(--blue); border-radius: 10px; }
+.intro-skip, .intro-alt { border-radius: 10px; }
