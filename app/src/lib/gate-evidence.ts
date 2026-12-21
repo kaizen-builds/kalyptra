@@ -33,3 +33,10 @@ export const VENUS_TESTNET = {
   supplyTx: "0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4",
   redeemTx: "0xe90045ebb7f78fca64b2c831d41622541e97a8330e89e33933201135a30abea5",
 } as const;
+
+// Shared access through Zama's ACL, script run 21 Dec 2026: grant, auditor
+// reads 170 cUSDC, revoke, next read refused. contracts/deployments/delegation-testnet.json
+export const DELEGATION = {
+  grantTx: "0x47a04c5f1a451107616b000b0734002223762fa10472266680c65d1c725a51b0",
+  revokeTx: "0xf214e93b73356d842b2ca7e5d41c9ef28be909491efa60440d421e781e443c7d",
+} as const;

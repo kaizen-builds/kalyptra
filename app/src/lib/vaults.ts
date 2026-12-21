@@ -4,6 +4,8 @@
 // exactly, so the app can show a quote that matches what the vault pays.
 import { keccak256, stringToHex, type Hex } from "viem";
 
+import { unlockLabel } from "./time.ts";
+
 export type Risk = "Low" | "Medium" | "High";
 
 export type VaultTerms = {
@@ -184,7 +186,7 @@ export function gateCheck(
 /** Exit is refused until the lock from the last deposit has passed. */
 export function exitCheck(lastDepositAt: number, lockSeconds: number, now: number): GateRefusal | null {
   const until = lastDepositAt + lockSeconds;
-  if (now < until) return { error: `Locked(${until})`, plain: `Locked until ${new Date(until * 1000).toLocaleString()}.` };
+  if (now < until) return { error: `Locked(${until})`, plain: `Locked until ${unlockLabel(until, now)}.` };
   return null;
 }
 
@@ -258,4 +260,51 @@ export function belowMinApy(v: { apyBps: number }, minApyBps: number): boolean {
 export function readMinApy(store: Pick<Storage, "getItem"> | undefined): number {
   const n = Number(store?.getItem("kal.minApy") ?? 0);
   return (MIN_APY_CHOICES as readonly number[]).includes(n) ? n : 0;
+}
+
+/** A cUSDC amount for terms and warnings: "10", "1,000", "997.5". */
+export const fmt = (v: bigint) => (Number(v) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 });
+
+/**
+ * What the app says before a deposit is sent. `block` stops the deposit: the
+ * contract would take it, move 0, and still restart your lock and cost gas.
+ * `warn` lets it through with a plain warning. `balance` is null when the
+ * private balance has not been decrypted yet, so it can't be checked.
+ */
+export function depositGuard(
+  v: Pick<VaultTerms, "minTicket">,
+  amount: bigint,
+  s: { balance: bigint | null; position: bigint },
+): { block: string | null; warn: string | null } {
+  if (amount > MAX_POSITION || s.position + amount > MAX_POSITION)
+    return {
+      block: `Over the ${fmt(MAX_POSITION)} cUSDC position cap. The vault would move 0. Enter less.`,
+      warn: null,
+    };
+  if (s.balance !== null && amount > s.balance)
+    return {
+      block: `More than your private balance of ${fmt(s.balance)} cUSDC. The token would move 0. Shield more first, or enter less.`,
+      warn: null,
+    };
+  if (amount < v.minTicket)
+    return {
+      block: null,
+      warn: `Under the ${fmt(v.minTicket)} cUSDC minimum. The whole amount comes straight back, and your lock still restarts.`,
+    };
+  return { block: null, warn: null };
+}
+
+/**
+ * The reserve is encrypted, so the app can't read it. It can compare the
+ * yield this deposit would earn in a year with what the curator funded.
+ */
+export function reserveWarning(
+  v: Pick<VaultTerms, "apyBps" | "entryFeeBps" | "exitFeeBps" | "lockSeconds">,
+  amount: bigint,
+  reserveFunded: bigint,
+): string | null {
+  const position = amount - (amount * BigInt(v.entryFeeBps)) / 10_000n;
+  const yearYield = exitQuote(v, position, YEAR, true).yieldDue;
+  if (yearYield <= reserveFunded) return null;
+  return `A year of simulated yield on this amount is ${fmt(yearYield)} cUSDC. The curator funded ${fmt(reserveFunded)} cUSDC of reserve, shared by every depositor. If the reserve can't cover your yield when you exit, you get your position back with 0 yield, minus the exit fee.`;
 }

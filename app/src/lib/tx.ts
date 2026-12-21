@@ -12,6 +12,8 @@ import {
   type Hash,
 } from "viem";
 
+import { unlockLabel } from "./time.ts";
+
 /** Custom errors of both contracts. app/test/tx.test.ts checks this list equals abi.ts. */
 export const ERROR_ABI = parseAbi([
   "error ZeroAddress()",
@@ -142,6 +144,8 @@ export function describeError(e: unknown): string {
     const revert = e.walk((x) => x instanceof ContractFunctionRevertedError);
     if (revert instanceof ContractFunctionRevertedError) {
       const name = revert.data?.errorName ?? errorNameIn(revert.reason);
+      const until = name === "Locked" ? Number(revert.data?.args?.[0] ?? 0) : 0;
+      if (name && until > 0) return `${rejected(name)} Unlocks ${unlockLabel(until)}.`;
       if (name) return rejected(name);
       if (revert.reason) return `The contract rejected this: ${revert.reason}`;
     }

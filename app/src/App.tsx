@@ -25,7 +25,7 @@ const TABS: Meta[] = [
     label: "Portfolio",
     short: "Portfolio",
     title: "Portfolio",
-    blurb: "Your positions. Only you, and a vault's named auditor, can read the amounts.",
+    blurb: "Your positions. Readable by you, a vault auditor where the vault names one, and anyone you share access with.",
   },
   {
     id: "evidence",
@@ -144,7 +144,11 @@ export default function App() {
     sampleClaim ||
     (!claimLink && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("sample"));
   const [mode, setMode] = useState<Mode>(wantsSample ? "sample" : "live");
-  const [tab, setTab] = useState<Tab>(claimLink ? "claims" : "vaults");
+  // Deep links: #/portfolio, #/evidence, #/vault/hestia (the vault itself opens in VaultsApp).
+  const [tab, setTab] = useState<Tab>(
+    claimLink ? "claims" : hash.startsWith("#/portfolio") ? "portfolio" : hash.startsWith("#/evidence") ? "evidence" : "vaults",
+  );
+  const { connect } = useConnect();
   const [intro, setIntro] = useState(shouldShowIntro);
   const active = [...TABS, ...HIDDEN].find((t) => t.id === tab) ?? TABS[0];
 
@@ -157,10 +161,13 @@ export default function App() {
     <div className="ashell">
       {intro && (
         <Intro
-          onDone={(useSample) => {
+          onDone={(choice) => {
             setIntro(false);
-            if (useSample) setMode("sample");
-            setTab("vaults");
+            if (choice === "sample") setMode("sample");
+            if (choice === "wallet") {
+              setMode("live");
+              connect({ connector: injected() });
+            }
           }}
         />
       )}

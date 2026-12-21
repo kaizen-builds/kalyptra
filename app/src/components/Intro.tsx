@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 
-// First-visit onboarding: short story-style slides with progress bars and Skip.
-// Shown once per browser; reopen with ?intro=1.
+// First-visit onboarding: short slides with progress bars, Next, Back and
+// Skip. It never moves on by itself. Shown once per browser; reopen with ?intro=1.
 const KEY = "kal.intro.v1";
 
 type Slide = { title: string; body: string; art: "profile" | "temple" | "nike" };
 const SLIDES: Slide[] = [
-  { title: "Welcome to Kalyptra", body: "Yield vaults for USDC that nobody else can read.", art: "profile" },
+  { title: "Welcome to Kalyptra", body: "Yield vaults for USDC where the amount is encrypted. The chain sees that you deposited, not how much.", art: "profile" },
   {
     title: "Your amounts stay sealed",
     body: "Deposits and positions are encrypted with Zama FHE. The chain does the maths without seeing the numbers.",
@@ -19,16 +19,20 @@ const SLIDES: Slide[] = [
   },
   {
     title: "You choose who reads",
-    body: "Some vaults name one auditor who can read positions. You see who before you deposit. Nobody else can.",
+    body: "A vault can name an auditor who can always read positions in it. You see who, with the address, before you deposit. You can also give an auditor you pick access that expires, and revoke it. Nobody else can read your position, the curator included.",
     art: "profile",
   },
   {
+    title: "How you get in",
+    body: "With a wallet: add BNB testnet, get free test BNB for gas, mint test USDC, shield it into cUSDC (Zama's confidential USDC), then deposit. The app walks you through each step.",
+    art: "nike",
+  },
+  {
     title: "Live on testnet, honestly labelled",
-    body: "The vaults are live on BNB Chain testnet. Strategies are mocks and the APY is simulated. Try the sample first, no wallet needed.",
+    body: "The vaults are live on BNB Chain testnet. Strategies are mocks and the APY is simulated. No wallet? The sample account runs the same checks in your browser.",
     art: "temple",
   },
 ];
-const DWELL = 5000;
 
 export function shouldShowIntro(): boolean {
   if (typeof window === "undefined") return false;
@@ -41,31 +45,27 @@ export function shouldShowIntro(): boolean {
   }
 }
 
-export function Intro({ onDone }: { onDone: (useSample: boolean) => void }) {
+export type IntroChoice = "sample" | "browse" | "wallet";
+
+export function Intro({ onDone }: { onDone: (choice: IntroChoice) => void }) {
   const [i, setI] = useState(0);
   const last = i === SLIDES.length - 1;
   const s = SLIDES[i];
 
-  const finish = (useSample: boolean) => {
+  const finish = (choice: IntroChoice) => {
     try {
       window.localStorage.setItem(KEY, "1");
     } catch {
       /* private mode: show again next time */
     }
-    onDone(useSample);
+    onDone(choice);
   };
-
-  useEffect(() => {
-    if (last) return;
-    const t = window.setTimeout(() => setI((n) => Math.min(n + 1, SLIDES.length - 1)), DWELL);
-    return () => window.clearTimeout(t);
-  }, [i, last]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") setI((n) => Math.min(n + 1, SLIDES.length - 1));
       if (e.key === "ArrowLeft") setI((n) => Math.max(n - 1, 0));
-      if (e.key === "Escape") finish(false);
+      if (e.key === "Escape") finish("browse");
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
@@ -82,7 +82,7 @@ export function Intro({ onDone }: { onDone: (useSample: boolean) => void }) {
         <div className="intro-bars" aria-hidden="true">
           {SLIDES.map((_, n) => (
             <span key={n} className={n < i ? "done" : n === i ? "now" : ""}>
-              <i key={n === i ? `on-${i}` : "off"} style={n === i && !last ? { animationDuration: `${DWELL}ms` } : undefined} />
+              <i />
             </span>
           ))}
         </div>
@@ -94,7 +94,7 @@ export function Intro({ onDone }: { onDone: (useSample: boolean) => void }) {
             </small>
           </span>
           {!last && (
-            <button type="button" className="intro-skip" onClick={() => finish(false)}>
+            <button type="button" className="intro-skip" onClick={() => finish("browse")}>
               Skip
             </button>
           )}
@@ -125,10 +125,13 @@ export function Intro({ onDone }: { onDone: (useSample: boolean) => void }) {
         )}
         {last && (
           <div className="intro-acts">
-            <button type="button" className="intro-go" onClick={() => finish(true)}>
+            <button type="button" className="intro-go" onClick={() => finish("sample")}>
               Try the sample account
             </button>
-            <button type="button" className="intro-alt" onClick={() => finish(false)}>
+            <button type="button" className="intro-alt" onClick={() => finish("wallet")}>
+              Connect a wallet
+            </button>
+            <button type="button" className="intro-alt" onClick={() => finish("browse")}>
               Just browse the vaults
             </button>
             <button type="button" className="intro-back" onClick={() => setI((n) => n - 1)}>

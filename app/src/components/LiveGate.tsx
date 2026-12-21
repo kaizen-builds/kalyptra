@@ -32,13 +32,16 @@ import { GATE_ABI, USDC_MOCK_ABI } from "../lib/abi";
 import { fromBaseUnits, parseUsdcAmount, requireAmount } from "../lib/csv";
 import { confirmTx, describeError } from "../lib/tx";
 import { addReceipt, mergeActivity, readReceipts, type Receipt } from "../lib/receipts";
-import { DEMO_AUDITOR, VAULTS, exitQuote, lockLabel, pct, type VaultTerms } from "../lib/vaults";
+import { DEMO_AUDITOR, VAULTS, depositGuard, fmt, exitQuote, pct, quote, reserveWarning, type VaultTerms } from "../lib/vaults";
+import { unlockLabel, whenTz } from "../lib/time";
+import { MaterialTerms, TermsLine, readersText } from "./Terms";
 import { AmountField, I, More } from "./ui";
 
 const ZERO_HANDLE = `0x${"0".repeat(64)}`;
+const HIDDEN = "••••••";
 const amt = (v: bigint) => `${fromBaseUnits(v)} cUSDC`;
 const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
-const when = (s: number) => new Date(s * 1000).toLocaleString();
+const when = (s: number) => whenTz(s);
 
 export function TxLink({ hash, label = "View on BscScan" }: { hash: string; label?: string }) {
   return (
@@ -213,7 +216,7 @@ function useGateWrite(account: Address) {
     remember({ tx: hash, vaultId, what: "Exit", at: Math.floor(Date.now() / 1000) });
     return hash;
   }
-  return { deposit, exit };
+  return { deposit, exit, check: publicChecks };
 }
 
 /** Decrypt one gate handle for the connected wallet, after a permit grant. */
@@ -238,14 +241,40 @@ function useGateDecrypt(handle: Hex | undefined, enabled: boolean) {
 
 // ------------------------------------------------------------------ sheets
 
-export function LiveDepositSheet({ v, goSample }: { v: VaultTerms; goSample?: () => void }) {
-  const { address, chainId, isConnected } = useConnection();
+function WrongNetwork() {
   const { switchChain } = useSwitchChain();
+  return (
+    <>
+      <p className="st warn">Your wallet is on another network. Kalyptra runs on BNB Chain testnet.</p>
+      <button type="button" className="btn primary" onClick={() => switchChain({ chainId: CHAIN.id })}>
+        Switch to BNB Chain testnet
+      </button>
+    </>
+  );
+}
+
+export function LiveDepositSheet({
+  v,
+  goSample,
+  paused,
+  reserveFunded,
+  onDone,
+}: {
+  v: VaultTerms;
+  goSample?: () => void;
+  paused?: boolean;
+  reserveFunded?: bigint;
+  onDone?: () => void;
+}) {
+  const { address, chainId, isConnected } = useConnection();
   const [amount, setAmount] = useState(v.id === 1 ? "1000" : "500");
+  const [step, setStep] = useState<"form" | "review" | "sent">("form");
+  const [sentTx, setSentTx] = useState<string | null>(null);
   const parsed = parseUsdcAmount(amount);
   const mintA = useAction();
   const shieldA = useAction();
   const depA = useAction();
+  const askA = useAction();
   const { writeContractAsync } = useWriteContract();
   const publicClient = usePublicClient();
   const shield = useShield({ address: CUSDC_MOCK });
@@ -277,124 +306,265 @@ export function LiveDepositSheet({ v, goSample }: { v: VaultTerms; goSample?: ()
     args: address ? [BigInt(v.id), address] : undefined,
     query: { enabled: !!address },
   });
+  const ticket = useReadContract({
+    address: GATE_ADDRESS,
+    abi: GATE_ABI,
+    functionName: "lastTicketOk",
+    args: address ? [BigInt(v.id), address] : undefined,
+    query: { enabled: !!address && step === "sent" },
+  });
+  const unlockRead = useReadContract({
+    address: GATE_ADDRESS,
+    abi: GATE_ABI,
+    functionName: "unlockAt",
+    args: address ? [BigInt(v.id), address] : undefined,
+    query: { enabled: !!address && step === "sent" },
+  });
   const posDec = useGateDecrypt(position.data as Hex | undefined, !!address);
+  const ticketDec = useGateDecrypt(ticket.data as Hex | undefined, !!address && step === "sent");
 
   if (!isConnected || !address) return <ConnectBox goSample={goSample} />;
-  if (chainId !== CHAIN.id)
+  if (chainId !== CHAIN.id) return <WrongNetwork />;
+
+  const notEligible = v.gated && eligible.data === false;
+  const privBal = permit.data && typeof balance.data === "bigint" ? balance.data : null;
+  const hasPos = !!position.data && position.data !== ZERO_HANDLE;
+  const posNow = typeof posDec.value === "bigint" ? posDec.value : hasPos ? null : 0n;
+  const guard = parsed.ok ? depositGuard(v, parsed.value, { balance: privBal, position: posNow ?? 0n }) : null;
+  const resWarn = parsed.ok && reserveFunded !== undefined ? reserveWarning(v, parsed.value, reserveFunded) : null;
+  const q = parsed.ok ? quote(v, parsed.value, 0) : null;
+  const unlockAt = Math.floor(Date.now() / 1000) + v.lockSeconds;
+
+  // Public refusals are known before anything is signed: say so and offer nothing to send.
+  if (paused || notEligible)
     return (
       <>
-        <p className="st warn">Your wallet is on another network. Kalyptra runs on BNB Chain testnet.</p>
-        <button type="button" className="btn primary" onClick={() => switchChain({ chainId: CHAIN.id })}>
-          Switch to BNB Chain testnet
-        </button>
+        <div className="egate" data-testid="preblock">
+          {paused ? (
+            <p>
+              <b>Deposits are paused.</b> The curator has paused new deposits into {v.name}. Exits stay open.
+            </p>
+          ) : (
+            <p>
+              <b>Approved wallets only.</b> Yours ({shortAddr(address)}) is not on {v.name}'s list, so the contract would refuse
+              a deposit with NotEligible. Nothing is offered to send.
+            </p>
+          )}
+          <p className="hint">You can ask the contract itself. It is a read, so your wallet signs nothing and no gas is spent.</p>
+          <button
+            type="button"
+            className="btn sm"
+            disabled={!!askA.pending}
+            onClick={() =>
+              askA.run("Asking the contract…", async () => {
+                await gate.check(v.id);
+                return "The contract would accept a deposit now. Close and reopen this drawer.";
+              })
+            }
+          >
+            Ask the contract (no gas)
+          </button>
+          <ActionStatus a={askA} />
+        </div>
+        <TermsLine v={v} />
       </>
     );
 
-  const notEligible = v.gated && eligible.data === false;
+  if (step === "sent")
+    return (
+      <div className="result" role="status" data-testid="result">
+        <b>Deposit sent</b>
+        <p>
+          The transaction is confirmed. <TxLink hash={sentTx!} />
+        </p>
+        {!ticketDec.permit ? (
+          <>
+            <p className="hint">Whether it counted is encrypted. Only your wallet can read it, with a permit you sign.</p>
+            <button type="button" className="btn sm" disabled={ticketDec.granting} onClick={() => void ticketDec.grant()}>
+              Reveal the result
+            </button>
+          </>
+        ) : ticketDec.value === undefined ? (
+          <p className="hint">Decrypting the result…</p>
+        ) : ticketDec.value === true || ticketDec.value === 1n ? (
+          <p className="yes" data-testid="ticket-ok">
+            It counted. {typeof posDec.value === "bigint" && <>Your position is now {amt(posDec.value)}. </>}
+            {typeof unlockRead.data === "bigint" && <>Unlocks {unlockLabel(Number(unlockRead.data))}.</>}
+          </p>
+        ) : (
+          <p className="no" data-testid="ticket-refund">
+            It did not count. The whole amount came back to your private balance. The reason is one of: under the{" "}
+            {fmt(v.minTicket)} cUSDC minimum, more than your private balance, or over the position cap. Your lock
+            restarted.
+          </p>
+        )}
+        <div className="btnrow">
+          <button type="button" className="btn sm" onClick={() => setStep("form")}>
+            Deposit again
+          </button>
+          {onDone && (
+            <button type="button" className="btn sm" onClick={onDone}>
+              Done
+            </button>
+          )}
+        </div>
+      </div>
+    );
+
   return (
     <>
       <p className="hint">
         Gate contract <AddrLink address={GATE_ADDRESS} /> on BNB testnet. Strategy is a mock. APY is simulated.
       </p>
-      {notEligible && (
-        <div className="egate">
-          <p>Approved wallets only. Yours ({shortAddr(address)}) is not on the list, so the contract will refuse this deposit.</p>
-          <p className="hint">You can still try: the contract's own check refuses it with NotEligible, before your wallet is asked for anything. Nothing moves.</p>
-        </div>
+      {step === "form" ? (
+        <>
+          <ol className="steps-next path" aria-label="Getting cUSDC">
+            <li>
+              <b>Get test USDC.</b> Public test money. You have{" "}
+              {publicBalance.data !== undefined ? `${fromBaseUnits(publicBalance.data as bigint)} USDC` : "…"}.
+            </li>
+            <li>
+              <b>Shield it into cUSDC.</b> cUSDC is Zama's confidential USDC on BNB testnet. The shield amount is public; what
+              you do with it after is not. Private balance:{" "}
+              {permit.data ? (privBal !== null ? amt(privBal) : "decrypting…") : "hidden until you reveal it"}.
+            </li>
+            <li>
+              <b>Deposit.</b> Already have cUSDC? Start here.
+            </li>
+          </ol>
+          <AmountField id="live-amt" label="Amount" value={amount} onChange={setAmount} token="cUSDC">
+            {!parsed.ok && <p className="err">{parsed.error}</p>}
+            {guard?.block && (
+              <p className="err" data-testid="amount-block">
+                {guard.block}
+              </p>
+            )}
+            {guard?.warn && <p className="st warn">{guard.warn}</p>}
+            {parsed.ok && privBal === null && !guard?.block && (
+              <p className="hint">Your private balance is hidden, so the app can't check it covers this amount. Over it, 0 is moved.</p>
+            )}
+          </AmountField>
+          {resWarn && (
+            <p className="st warn" data-testid="reserve-warn">
+              {resWarn}
+            </p>
+          )}
+          <div className="btnrow">
+            <button
+              type="button"
+              className="btn sm"
+              disabled={!!mintA.pending}
+              onClick={() =>
+                mintA.run("Minting test USDC…", async () => {
+                  const hash = await writeContractAsync({
+                    address: USDC_MOCK,
+                    abi: USDC_MOCK_ABI,
+                    functionName: "mint",
+                    args: [address, 2_000_000_000n],
+                  });
+                  await confirmTx(publicClient, hash);
+                  await publicBalance.refetch();
+                  return <>2,000 test USDC minted. <TxLink hash={hash} /></>;
+                })
+              }
+            >
+              1. Get test USDC
+            </button>
+            <button
+              type="button"
+              className="btn sm"
+              disabled={!!shieldA.pending || !parsed.ok}
+              onClick={() =>
+                shieldA.run("Shielding into private cUSDC (approve, then shield)…", async () => {
+                  const res = await shield.mutateAsync({ amount: requireAmount(parsed), approvalStrategy: "exact" });
+                  await publicBalance.refetch();
+                  await balance.refetch();
+                  return <>Shielded. This amount is public; what you do with it next is not. <TxLink hash={res.txHash} /></>;
+                })
+              }
+            >
+              2. Shield amount
+            </button>
+          </div>
+          <ActionStatus a={mintA} />
+          <ActionStatus a={shieldA} />
+          <TermsLine v={v} />
+          <button type="button" className="btn primary" disabled={!parsed.ok || !!guard?.block} onClick={() => setStep("review")}>
+            3. Review deposit
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="rv-h">Check before you send</p>
+          <div className="pv" data-testid="review">
+            <div>
+              <span>Amount</span>
+              <span>{parsed.ok ? amt(parsed.value) : "-"}</span>
+            </div>
+            <div>
+              <span>Entry fee</span>
+              <span>{q ? amt(q.entryFee) : "-"}</span>
+            </div>
+            <div>
+              <span>Added to your position</span>
+              <span>{q ? amt(q.position) : "-"}</span>
+            </div>
+            <div>
+              <span>Unlocks, if sent now</span>
+              <span>{unlockLabel(unlockAt)}</span>
+            </div>
+            {hasPos && (
+              <div>
+                <span>Your lock</span>
+                <span>Restarts from this deposit</span>
+              </div>
+            )}
+            <div>
+              <span>Can read it</span>
+              <span>{readersText(v)}</span>
+            </div>
+          </div>
+          {guard?.warn && <p className="st warn">{guard.warn}</p>}
+          {resWarn && <p className="st warn">{resWarn}</p>}
+          <MaterialTerms v={v} />
+          <div className="btnrow">
+            <button
+              type="button"
+              className="btn primary"
+              disabled={!!depA.pending || !parsed.ok}
+              onClick={() =>
+                depA.run("Encrypting the amount. Confirm in your wallet…", async () => {
+                  const hash = await gate.deposit(v.id, requireAmount(parsed));
+                  await position.refetch();
+                  await balance.refetch();
+                  setSentTx(hash);
+                  setStep("sent");
+                  return null;
+                })
+              }
+            >
+              Confirm deposit into {v.name}
+            </button>
+            <button type="button" className="btn" disabled={!!depA.pending} onClick={() => setStep("form")}>
+              Back
+            </button>
+          </div>
+          <ActionStatus a={depA} />
+          <More label="What your wallet is being asked to allow">
+            Moving money in asks your wallet to let the gate contract move your cUSDC for 10 minutes. The token has no
+            per-amount allowance, so for those 10 minutes the gate could move any amount. Kalyptra only pulls the exact
+            encrypted amount you enter, and the permission ends on its own. The curator can never move or decrypt your
+            position, and can never block your exit after the lock.
+          </More>
+        </>
       )}
-      {v.auditor && (
-        <p className="hint">
-          {v.auditor.label} (<AddrLink address={v.auditor.address} />) will be able to read your position. This can't be
-          undone.
-        </p>
-      )}
-      <AmountField id="live-amt" label="Amount" value={amount} onChange={setAmount} token="cUSDC">
-        <p className="hint">
-          Min {fromBaseUnits(v.minTicket)} cUSDC. Under the minimum, the whole amount comes straight back and only you can
-          decrypt why. Lock {lockLabel(v.lockSeconds)} from this deposit.
-        </p>
-        {!parsed.ok && <p className="err">{parsed.error}</p>}
-        <p className="hint">
-          Public test USDC: {publicBalance.data !== undefined ? fromBaseUnits(publicBalance.data as bigint) : "…"}. Private
-          balance: {permit.data ? (balance.data !== undefined ? amt(balance.data) : "decrypting…") : "hidden"}.
-        </p>
-      </AmountField>
-
-      <div className="btnrow">
-        <button
-          type="button"
-          className="btn sm"
-          disabled={!!mintA.pending}
-          onClick={() =>
-            mintA.run("Minting test USDC…", async () => {
-              const hash = await writeContractAsync({
-                address: USDC_MOCK,
-                abi: USDC_MOCK_ABI,
-                functionName: "mint",
-                args: [address, 2_000_000_000n],
-              });
-              await confirmTx(publicClient, hash);
-              await publicBalance.refetch();
-              return <>2,000 test USDC minted. <TxLink hash={hash} /></>;
-            })
-          }
-        >
-          1. Get test USDC
-        </button>
-        <button
-          type="button"
-          className="btn sm"
-          disabled={!!shieldA.pending || !parsed.ok}
-          onClick={() =>
-            shieldA.run("Shielding into private cUSDC (approve, then shield)…", async () => {
-              const res = await shield.mutateAsync({ amount: requireAmount(parsed), approvalStrategy: "exact" });
-              await publicBalance.refetch();
-              await balance.refetch();
-              return <>Shielded. This amount is public; what you do with it next is not. <TxLink hash={res.txHash} /></>;
-            })
-          }
-        >
-          2. Shield amount
-        </button>
-      </div>
-      <ActionStatus a={mintA} />
-      <ActionStatus a={shieldA} />
-
-      <button
-        type="button"
-        className="btn primary"
-        disabled={!!depA.pending || !parsed.ok}
-        onClick={() =>
-          depA.run("Encrypting the amount. Confirm in your wallet…", async () => {
-            const hash = await gate.deposit(v.id, requireAmount(parsed));
-            await position.refetch();
-            await balance.refetch();
-            return (
-              <>
-                Deposit sent. Reveal your position in Portfolio to check what was kept: under the minimum or over your
-                balance, 0 is kept and the amount comes back. <TxLink hash={hash} />
-              </>
-            );
-          })
-        }
-      >
-        {notEligible ? `Try deposit into ${v.name} anyway` : `3. Deposit into ${v.name}`}
-      </button>
-      <ActionStatus a={depA} />
-      {typeof posDec.value === "bigint" && <p className="hint">Your position now: {amt(posDec.value)}</p>}
-      <More label="What your wallet is being asked to allow">
-        Moving money in asks your wallet to let the gate contract move your cUSDC for 10 minutes. The token has no
-        per-amount allowance, so for those 10 minutes the gate could move any amount. Kalyptra only pulls the exact
-        encrypted amount you enter, and the permission ends on its own. The curator can never move or decrypt your
-        position, and can never block your exit after the lock.
-      </More>
     </>
   );
 }
 
 export function LiveExitSheet({ v, goSample }: { v: VaultTerms; goSample?: () => void }) {
   const { address, chainId, isConnected } = useConnection();
-  const { switchChain } = useSwitchChain();
+  const [step, setStep] = useState<"form" | "review">("form");
   const exitA = useAction();
   const gate = useGateWrite((address ?? DEMO_AUDITOR) as Address);
   const position = useReadContract({
@@ -411,35 +581,53 @@ export function LiveExitSheet({ v, goSample }: { v: VaultTerms; goSample?: () =>
     args: address ? [BigInt(v.id), address] : undefined,
     query: { enabled: !!address },
   });
+  const lastDep = useReadContract({
+    address: GATE_ADDRESS,
+    abi: GATE_ABI,
+    functionName: "lastDepositAt",
+    args: address ? [BigInt(v.id), address] : undefined,
+    query: { enabled: !!address },
+  });
   const posDec = useGateDecrypt(position.data as Hex | undefined, !!address);
   const unlockAt = typeof unlock.data === "bigint" ? Number(unlock.data) : 0;
+  const since = typeof lastDep.data === "bigint" ? Number(lastDep.data) : 0;
   const hasPosition = !!position.data && position.data !== ZERO_HANDLE;
-  const locked = hasPosition && unlockAt > Math.floor(Date.now() / 1000);
+  const now = Math.floor(Date.now() / 1000);
+  const locked = hasPosition && unlockAt > now;
+  const pos = typeof posDec.value === "bigint" ? posDec.value : null;
+  const xq = pos !== null && since ? exitQuote(v, pos, now - since, true) : null;
 
   if (!isConnected || !address) return <ConnectBox goSample={goSample} />;
-  if (chainId !== CHAIN.id)
+  if (chainId !== CHAIN.id) return <WrongNetwork />;
+  if (exitA.note)
     return (
-      <>
-        <p className="st warn">Your wallet is on another network. Kalyptra runs on BNB Chain testnet.</p>
-        <button type="button" className="btn primary" onClick={() => switchChain({ chainId: CHAIN.id })}>
-          Switch to BNB Chain testnet
-        </button>
-      </>
+      <div className="result" role="status" data-testid="result">
+        <b>Exited</b>
+        <p>{exitA.note}</p>
+      </div>
     );
   return (
     <>
-      <div className="pv">
+      <div className="pv" data-testid={step === "review" ? "review" : undefined}>
         <div>
           <span>Position</span>
-          <span>{!hasPosition ? "None" : typeof posDec.value === "bigint" ? amt(posDec.value) : "encrypted"}</span>
+          <span>{!hasPosition ? "None" : pos !== null ? amt(pos) : "encrypted"}</span>
         </div>
         <div>
           <span>Unlocks</span>
-          <span>{hasPosition ? (locked ? when(unlockAt) : "Unlocked") : "-"}</span>
+          <span>{hasPosition ? (locked ? unlockLabel(unlockAt) : `Unlocked since ${whenTz(unlockAt)}`) : "-"}</span>
+        </div>
+        <div>
+          <span>Simulated yield, if the reserve covers it</span>
+          <span>{xq ? amt(xq.yieldDue) : "encrypted"}</span>
         </div>
         <div>
           <span>Exit fee</span>
-          <span>{pct(v.exitFeeBps)}</span>
+          <span>{xq ? amt(xq.exitFee) : pct(v.exitFeeBps)}</span>
+        </div>
+        <div>
+          <span>You get, about</span>
+          <span>{xq ? amt(xq.payout) : "encrypted"}</span>
         </div>
       </div>
       {hasPosition && !posDec.permit && (
@@ -447,24 +635,54 @@ export function LiveExitSheet({ v, goSample }: { v: VaultTerms; goSample?: () =>
           <I n="eye" /> Reveal position
         </button>
       )}
-      <p className="hint">
-        Exit takes your whole position plus simulated yield, minus the exit fee, back to your private balance. Exit before
-        the lock ends is refused. Exit after the lock is never blocked, even if deposits are paused.
-      </p>
-      <button
-        type="button"
-        className="btn primary"
-        disabled={!!exitA.pending}
-        onClick={() =>
-          exitA.run("Confirm in your wallet…", async () => {
-            const hash = await gate.exit(v.id);
-            await position.refetch();
-            return <>Out. Check your private balance in Portfolio. <TxLink hash={hash} /></>;
-          })
-        }
-      >
-        Exit {v.name}
-      </button>
+      {!hasPosition ? (
+        <div className="egate" data-testid="preblock">
+          <p>
+            <b>No position.</b> This wallet is not in {v.name}, so there is nothing to exit.
+          </p>
+        </div>
+      ) : locked ? (
+        <div className="egate" data-testid="preblock">
+          <p>
+            <b>Still locked.</b> Exit opens {unlockLabel(unlockAt)}. The contract would refuse it before then with Locked, so
+            nothing is offered to send.
+          </p>
+        </div>
+      ) : step === "form" ? (
+        <>
+          <p className="hint">
+            Exit takes your whole position plus simulated yield, minus the exit fee, back to your private balance. If the
+            reserve can't cover the yield, you get your position back with 0 yield. Exit after the lock is never blocked, even
+            if deposits are paused.
+          </p>
+          <button type="button" className="btn primary" onClick={() => setStep("review")}>
+            Review exit
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="hint">Your whole position leaves {v.name} and goes back to your private balance.</p>
+          <div className="btnrow">
+            <button
+              type="button"
+              className="btn primary"
+              disabled={!!exitA.pending}
+              onClick={() =>
+                exitA.run("Confirm in your wallet…", async () => {
+                  const hash = await gate.exit(v.id);
+                  await position.refetch();
+                  return <>Your position left {v.name} for your private balance. Check it in Portfolio. <TxLink hash={hash} /></>;
+                })
+              }
+            >
+              Confirm exit
+            </button>
+            <button type="button" className="btn" disabled={!!exitA.pending} onClick={() => setStep("form")}>
+              Back
+            </button>
+          </div>
+        </>
+      )}
       <ActionStatus a={exitA} />
     </>
   );
@@ -474,9 +692,21 @@ export function LiveExitSheet({ v, goSample }: { v: VaultTerms; goSample?: () =>
 
 type Activity = { vaultId: number; what: "Deposit" | "Exit"; tx: string; block: bigint };
 
-function LivePositionRow({ v, account, open }: { v: VaultTerms; account: Address; open: (id: number) => void }) {
-  const exitA = useAction();
-  const gate = useGateWrite(account);
+function LivePositionRow({
+  v,
+  account,
+  open,
+  openExit,
+  shown,
+  reveal,
+}: {
+  v: VaultTerms;
+  account: Address;
+  open: (id: number) => void;
+  openExit: (id: number) => void;
+  shown: boolean;
+  reveal: () => void;
+}) {
   const position = useReadContract({
     address: GATE_ADDRESS,
     abi: GATE_ABI,
@@ -505,6 +735,7 @@ function LivePositionRow({ v, account, open }: { v: VaultTerms; account: Address
   const pos = typeof posDec.value === "bigint" ? posDec.value : null;
   const xq = pos !== null && since ? exitQuote(v, pos, Math.floor(Date.now() / 1000) - since, true) : null;
   const worth = xq ? xq.payout : null;
+  const show = (x: bigint | null) => (x === null ? "encrypted" : shown ? amt(x) : HIDDEN);
   return (
     <div className="vc static">
       <span className="vc-top">
@@ -516,44 +747,40 @@ function LivePositionRow({ v, account, open }: { v: VaultTerms; account: Address
         </span>
         <span className="vc-apy">
           <small>Worth if you exit now</small>
-          <b>{worth !== null ? amt(worth) : "encrypted"}</b>
+          <b>{show(worth)}</b>
         </span>
       </span>
       <span className="vc-strip">
         <span>
-          <span className="kvp">Position · <b>{pos !== null ? amt(pos) : "encrypted"}</b></span>
+          <span className="kvp">Position · <b>{show(pos)}</b></span>
           <i />
-          <span className="kvp">Simulated yield so far · <b>{xq ? amt(xq.yieldDue) : "encrypted"}</b></span>
+          <span className="kvp">Simulated yield so far · <b>{show(xq ? xq.yieldDue : null)}</b></span>
           <i />
-          <span className="kvp">Exit fee · <b>{xq ? amt(xq.exitFee) : pct(v.exitFeeBps)}</b></span>
+          <span className="kvp">Exit fee · <b>{xq ? show(xq.exitFee) : pct(v.exitFeeBps)}</b></span>
           <i />
-          <span className="kvp">Unlocks · <b>{locked ? when(unlockAt) : "Now"}</b></span>
+          <span className="kvp">Unlocks · <b>{locked ? unlockLabel(unlockAt) : "Now"}</b></span>
           <i />
-          <span className="kvp">Can read · <b>{v.auditor ? `You, ${v.auditor.label}` : "You"}</b></span>
+          <span className="kvp">Vault auditor · <b>{v.auditor ? `${v.auditor.label}, permanent` : "None"}</b></span>
         </span>
         <span>
-          {!posDec.permit && (
-            <button type="button" className="btn sm" disabled={posDec.granting} onClick={() => void posDec.grant()}>
+          {(!posDec.permit || !shown) && (
+            <button
+              type="button"
+              className="btn sm"
+              disabled={posDec.granting}
+              onClick={() => {
+                reveal();
+                if (!posDec.permit) void posDec.grant();
+              }}
+            >
               Reveal
             </button>
           )}{" "}
-          <button
-            type="button"
-            className="btn sm"
-            disabled={!!exitA.pending}
-            onClick={() =>
-              exitA.run("Confirm in your wallet…", async () => {
-                const hash = await gate.exit(v.id);
-                await position.refetch();
-                return <>Out. <TxLink hash={hash} /></>;
-              })
-            }
-          >
+          <button type="button" className="btn sm" onClick={() => openExit(v.id)}>
             Exit
           </button>
         </span>
       </span>
-      <ActionStatus a={exitA} />
     </div>
   );
 }
@@ -575,8 +802,8 @@ function AuditorRead({ account }: { account: Address }) {
     <section className="card fcard" aria-label="Auditor read">
       <h3 className="ct">Auditor read</h3>
       <p className="hint">
-        This wallet is the named auditor for Hestia and Ploutos. It can decrypt those positions. It cannot move them, and
-        Hermes named no auditor, so nobody can read Hermes positions but their owners.
+        This wallet is the vault auditor for Hestia and Ploutos. It can decrypt those positions. It cannot move them. Hermes
+        names no vault auditor: a Hermes position is readable only by its owner, and by anyone the owner shares access with.
       </p>
       <div className="f">
         <label className="lbl" htmlFor="aud-who">
@@ -751,7 +978,18 @@ function vaultLabel(id: number): string {
   return VAULTS[id]?.name ?? (id === 3 ? "Dokime (proof vault)" : `Vault ${id}`);
 }
 
-export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => void; open: (id: number) => void; goSample?: () => void }) {
+export function LivePortfolio({
+  go,
+  open,
+  openExit,
+  goSample,
+}: {
+  go: (v: "vaults") => void;
+  open: (id: number) => void;
+  openExit: (id: number) => void;
+  goSample?: () => void;
+}) {
+  const [shown, setShown] = useState(false);
   const { address, chainId, isConnected } = useConnection();
   const { switchChain } = useSwitchChain();
   const publicClient = usePublicClient();
@@ -844,14 +1082,17 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
           </button>
         </div>
         <span className="hint">
-          Gate <AddrLink address={GATE_ADDRESS} /> · {shortAddr(address)}
+          Gate <AddrLink address={GATE_ADDRESS} /> · {shortAddr(address)} ·{" "}
+          <button type="button" className="linkish" onClick={() => setShown(!shown)}>
+            {shown ? "Hide amounts" : "Show amounts"}
+          </button>
         </span>
       </div>
       {ptab === "active" ? (
         <>
           <section className="vlist" aria-label="Your vaults">
             {VAULTS.map((v) => (
-              <LivePositionRow key={v.id} v={v} account={address} open={open} />
+              <LivePositionRow key={v.id} v={v} account={address} open={open} openExit={openExit} shown={shown} reveal={() => setShown(true)} />
             ))}
           </section>
           <section className="card empty">
