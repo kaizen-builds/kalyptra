@@ -8,8 +8,9 @@ Every claim on this page has a label and a way to check it.
 - **MOCK**: Sample mode in the app. Local numbers, nothing on chain. Labelled in the app.
 - **PLANNED**: not built or not measured yet. Said plainly.
 
-Why the confidentiality is necessary: a stablecoin payroll on a public chain publishes every salary to every
-reader, for good, so the job can't be done at all unless the amounts are encrypted.
+Why the confidentiality is necessary: a deposit into a lending market or vault on a public chain publishes the
+amount to every reader, for good, tied to the depositor's address. Earning without that exposure can't be done
+unless the amounts are encrypted. Every hash below is also listed in one place in [PROOF.md](PROOF.md).
 
 ## What is live, mocked or planned
 
@@ -36,7 +37,8 @@ reader, for good, so the job can't be done at all unless the amounts are encrypt
 | A fresh wallet doing the whole loop in the browser, timed | **PLANNED** | See [Fresh wallet](#fresh-wallet-flow-under-3-minutes) |
 | 20-person payroll: gas and HCU | **PLANNED** | Only a 2-person run is measured |
 | BNB Chain mainnet | **PLANNED** | Zama mainnet on chain 56 is not live yet |
-| Demo video, X thread | **PLANNED** | Drafts: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md), [X_THREAD.md](X_THREAD.md) |
+| Demo walkthrough, Sample mode, silent with captions, 61 s | **RECORDED** 21 Dec 2026 | [video/lattice-walkthrough.mp4](video/lattice-walkthrough.mp4) |
+| Narrated demo video with a real wallet, X thread | **PLANNED** | Drafts: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md), [X_THREAD.md](X_THREAD.md) |
 
 ## Payroll, on chain (RECORDED 18 Dec 2026, re-checked LIVE)
 
