@@ -11,233 +11,289 @@
 <meta property="og:description" content="Earn on the markets you already use. Your position stays encrypted. Testnet, mock strategies, simulated APY.">
 <meta property="og:image" content="https://kalyptra-app.vercel.app/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#eef1f6">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#0b0c0e;--paper:#fff;--g1:#f3f4f5;--g2:#e4e6e9;--g3:#5f636a;
-  --green:#2e7d53;--tint:#e6f2ea;
-  --font:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
-  --r:28px
+  --ink:#0d1b3a;--text:#1c2a47;--mute:#56647e;--faint:#8a95a9;
+  --bg:#eef1f6;--glass:#ffffffa8;--edge:#ffffffd9;--line:#d5dce7;
+  --blue:#4a6fa5;--deep:#16264a;--red:#c8323c;--green:#2f7d57;
+  --font:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:28px;--shadow:0 1px 0 #fff inset,0 20px 50px -30px #0d1b3a40,0 2px 6px -2px #0d1b3a14
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-section{scroll-margin-top:80px}
-body{font:400 16px/1.55 var(--font);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow-x:hidden}
+section{scroll-margin-top:24px}
+body{font:400 16px/1.6 var(--font);color:var(--text);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";font-variant-numeric:tabular-nums;overflow-x:hidden;
+  background:radial-gradient(1100px 700px at 85% -5%,#ffffffcc,#fff0 60%),radial-gradient(900px 700px at -10% 30%,#e3e9f3,#e3e9f300 60%),linear-gradient(180deg,#f2f4f8 0%,var(--bg) 40%,#e9edf4 100%);background-attachment:fixed}
 a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:8px}
-.wrap{width:min(1200px,100% - 32px);margin:0 auto}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:12px}
+.wrap{width:min(1240px,100% - 48px);margin:0 auto}
+@media(max-width:560px){.wrap{width:calc(100% - 32px)}}
+.mark{width:30px;height:30px;color:var(--ink);flex:none}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:999px;font:500 15px/1 var(--font);white-space:nowrap;transition:background .2s}
-.btn.pri{background:var(--ink);color:#fff}.btn.pri:hover{background:#2a2c30}
-.btn.gh{background:transparent;color:var(--ink)}.btn.gh:hover{background:#0b0c0e0d}
-.btn.sm{height:40px;padding:0 18px;font-size:14px}
-.go{color:var(--ink);font-weight:500;display:inline-flex;gap:6px;align-items:center}
+/* glass */
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
 
-header{position:sticky;top:0;z-index:20;background:#ffffffe6;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.bar{display:flex;align-items:center;height:72px;gap:28px}
-.logo{display:flex;align-items:center;gap:10px;font:500 21px/1 var(--font);letter-spacing:-.02em}
-.mark{width:28px;height:28px;flex:none}
-nav{display:flex;gap:28px;margin-left:auto;font-size:15px;color:var(--g3)}
-nav a:hover{color:var(--ink)}
-@media(max-width:760px){nav{display:none}.bar .btn{margin-left:auto}}
+/* buttons */
+.cta{display:inline-flex;align-items:center;gap:14px;height:62px;padding:0 8px 0 30px;border-radius:999px;background:var(--deep);color:#fff;font:500 16px/1 var(--font);box-shadow:0 14px 30px -14px #0d1b3a99;transition:transform .2s}
+.cta:hover{transform:translateY(-1px)}
+.cta .ar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#ffffff26}
+.cta.sm{height:52px;padding-left:24px;font-size:15px}.cta.sm .ar{width:38px;height:38px}
+.ghost{display:inline-flex;align-items:center;gap:12px;height:62px;padding:0 26px;border-radius:999px;font:500 16px/1 var(--font);color:var(--ink)}
+.ghost:hover{background:#ffffff80}
+.circ{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 6px 18px -8px #0d1b3a40;color:var(--ink);flex:none}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-.field{position:relative;overflow:hidden;border-radius:var(--r);background:
-  radial-gradient(60% 70% at 20% 15%,#ffffff 0%,#ffffff00 70%),
-  radial-gradient(50% 60% at 85% 10%,#eef0f2 0%,#eef0f200 70%),
-  radial-gradient(45% 55% at 95% 100%,#d6eadc 0%,#d6eadc00 70%),
-  radial-gradient(70% 70% at 50% 60%,#e9ebee 0%,#e9ebee00 75%),
-  #f1f2f4}
+/* header */
+header{padding:36px 0 0}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font:500 22px/1 var(--font);letter-spacing:-.02em;color:var(--ink)}
+.pnav{display:flex;align-items:center;height:62px;padding:0 10px;border-radius:999px}
+.pnav a{display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;font:500 14.5px/1 var(--font);color:var(--ink)}
+.pnav a:hover{background:#ffffffb3}
+.pnav i{width:1px;height:26px;background:var(--line)}
+.bar .cta{justify-self:end}
+@media(max-width:900px){.pnav{display:none}.bar{grid-template-columns:1fr auto}}
+@media(max-width:560px){.bar .cta{height:48px;padding-left:20px;font-size:14px}.bar .cta .ar{width:36px;height:36px}}
 
-.hero{min-height:min(78vh,760px);display:flex;align-items:flex-end;padding:40px}
-.hero-in{max-width:780px}
-h1{font:300 clamp(44px,7.4vw,88px)/1.02 var(--font);letter-spacing:-.028em}
-.sub{font-size:clamp(17px,1.6vw,20px);line-height:1.5;color:#33363b;margin-top:24px;max-width:600px}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
-.note{margin-top:20px;font-size:13.5px;color:var(--g3)}
-@media(max-width:560px){.hero{min-height:560px;padding:24px}.acts .btn{flex:1 1 100%}}
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;align-items:center;padding:110px 0 40px}
+.eyebrow{font:400 15px/1 var(--font);color:var(--mute)}
+h1{margin-top:22px;font:400 clamp(48px,7vw,96px)/1 var(--font);letter-spacing:-.04em;color:var(--ink)}
+.lede{display:flex;align-items:center;gap:16px;margin-top:30px;font:400 clamp(18px,1.6vw,22px)/1.4 var(--font);color:var(--ink);letter-spacing:-.01em}
+.hero p.sub{margin-top:22px;max-width:560px;color:var(--mute);font-size:17px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.status{padding:26px}
+.status .t{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.status h3{font:400 23px/1.2 var(--font);letter-spacing:-.02em;color:var(--ink);display:flex;align-items:center;gap:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 5px #4a6fa522;flex:none}
+.dot.red{background:var(--red);box-shadow:0 0 0 5px #c8323c1f}
+.status .sm{margin-top:12px;color:var(--mute);font-size:15.5px;line-height:1.45}
+.status .badge{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 8px 20px -10px #0d1b3a40}
+.status .badge .mark{width:30px;height:30px}
+.kvs{margin-top:22px;display:grid;gap:8px;font-size:14.5px}
+.kvs div{display:flex;justify-content:space-between;gap:12px}.kvs dt{color:var(--mute)}.kvs dd{color:var(--ink);font-weight:500}
+.meter{margin-top:14px;height:6px;border-radius:6px;background:#dfe5ee;overflow:hidden}.meter i{display:block;height:100%;width:34%;background:var(--blue);border-radius:6px}
+.stats{display:flex;flex-wrap:wrap;align-items:center;gap:28px 40px;padding:40px 0 20px}
+.stat{display:flex;align-items:center;gap:22px}
+.stat b{font:300 clamp(56px,7vw,92px)/1 var(--font);letter-spacing:-.04em;color:var(--ink)}
+.stat span{font-size:17px;line-height:1.3;color:var(--mute);max-width:130px}
+.slash{width:1px;height:70px;background:var(--faint);transform:rotate(18deg);opacity:.6}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:64px;gap:36px}.slash{display:none}}
 
+/* sections */
 .s{padding:120px 0 0}
-.s-h{max-width:720px;margin-bottom:48px}
-h2{font:300 clamp(32px,4.6vw,56px)/1.06 var(--font);letter-spacing:-.022em}
-.s-h p{margin-top:18px;font-size:18px;color:var(--g3);max-width:620px}
-@media(max-width:560px){.s{padding-top:80px}.s-h{margin-bottom:32px}}
+.lab{display:flex;align-items:center;gap:14px;font-size:15px;color:var(--mute)}
+.lab .n{height:32px;min-width:44px;padding:0 12px;display:grid;place-items:center;border-radius:999px;background:#ffffffc7;border:1px solid var(--edge);font:500 12.5px/1 var(--font);color:var(--ink)}
+.lab::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),#d5dce700)}
+.intro{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:end;margin:56px 0 44px}
+h2{font:400 clamp(34px,4.4vw,58px)/1.06 var(--font);letter-spacing:-.035em;color:var(--ink)}
+.intro p{color:var(--mute);font-size:17px}
+@media(max-width:900px){.intro{grid-template-columns:1fr;gap:18px;margin:36px 0 28px}.s{padding-top:88px}}
+.tag{display:inline-flex;align-items:center;gap:9px;font:500 11.5px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.tag.red::before{background:var(--red)}.tag.green::before{background:var(--green)}
 
-.grid{display:grid;gap:16px}
+.grid{display:grid;gap:20px}
 .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
-@media(max-width:900px){.g3,.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:980px){.g3,.g4{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{padding:30px}
+.card h3{font:400 22px/1.25 var(--font);letter-spacing:-.02em;color:var(--ink);margin-top:18px}
+.card p{margin-top:10px;color:var(--mute);font-size:15.5px}
 
-.ground{background:var(--g1);border-radius:var(--r);padding:16px}
-.card{background:#fff;border-radius:20px;padding:28px;box-shadow:0 0 0 1px #0b0c0e0f,0 1px 2px #0b0c0e08}
-.ground .card{box-shadow:0 1px 2px #0b0c0e0d}
-.card h3{font:400 20px/1.3 var(--font);letter-spacing:-.01em}
-.card p{color:var(--g3);margin-top:10px;font-size:15px}
-.label{font:500 11px/1 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--g3)}
+/* public vs private */
+.amt{font:300 clamp(48px,5vw,68px)/1 var(--font);letter-spacing:-.04em;color:var(--ink);margin:30px 0 26px;min-height:68px;display:flex;align-items:center}
+.seal{display:flex;gap:9px}.seal i{width:12px;height:12px;border-radius:50%;background:var(--ink);opacity:.85}
+.rows div{display:grid;grid-template-columns:130px 1fr;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:15px}
+.rows dt{color:var(--mute)}.rows dd{color:var(--ink)}
+.u{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#0d1b3a40}.u:hover{text-decoration-color:var(--ink)}
+.note{margin-top:18px;color:var(--mute);font-size:14.5px}
 
-.b{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:500 12px/1 var(--font);background:var(--g1);color:#33363b;white-space:nowrap;font-style:normal}
-.b.sealed{background:var(--tint);color:#1f5a3b}
-.b.sealed::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+/* steps */
+.step .no{font:300 44px/1 var(--font);letter-spacing:-.03em;color:var(--faint)}
+.step .pub{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-size:14.5px}
+code{font:500 13px/1.5 var(--font);color:var(--ink);background:#ffffffb3;border:1px solid var(--edge);border-radius:10px;padding:8px 12px;display:block;margin-top:18px}
 
-.tx .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.amt{font:300 48px/1 var(--font);letter-spacing:-.02em;margin:36px 0 28px;height:48px;display:flex;align-items:center}
-.dots{display:flex;gap:8px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--ink);opacity:.85}
-.rows{border-top:1px solid var(--g2)}
-.rows div{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--g2);font-size:14.5px}
-.rows dt{color:var(--g3)}
-.u{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#0b0c0e40}.u:hover{text-decoration-color:var(--ink)}
-.foot{font-size:14px;color:var(--g3);margin-top:16px;padding:0 12px}
+/* readers */
+.rd{padding:8px 30px}
+.rd li{list-style:none;display:grid;grid-template-columns:1fr auto;gap:4px 20px;padding:22px 0;border-bottom:1px solid var(--line)}
+.rd li:last-child{border-bottom:0}
+.rd b{font:400 19px/1.3 var(--font);color:var(--ink);letter-spacing:-.01em}
+.rd span{grid-column:1;color:var(--mute);font-size:15px}
+.rd em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal}
+.pill{display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:999px;background:#ffffffd0;border:1px solid var(--edge);font:500 12.5px/1 var(--font);color:var(--ink);white-space:nowrap}
+.pill.on{background:var(--deep);color:#fff;border-color:var(--deep)}
 
-.n{font:300 15px/1 var(--font);color:var(--g3)}
-.step h3{margin-top:28px}
-.step .pub{margin-top:14px;padding-top:14px;border-top:1px solid var(--g2);font-size:14px}
+/* vaults */
+.v{display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.v:hover{transform:translateY(-2px)}
+.v .top{display:flex;justify-content:space-between;align-items:center}
+.v h3{font-size:26px;margin-top:22px}
+.v .who{color:var(--mute);font-size:14.5px;margin-top:4px}
+.v .apy{font:300 64px/1 var(--font);letter-spacing:-.04em;color:var(--ink);margin-top:34px}
+.v .apy small{display:block;font:500 11px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:12px}
+.v dl{margin-top:26px}
+.v dl div{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.v dt{color:var(--mute)}.v dd{color:var(--ink);font-weight:500}
+.v .go{margin-top:22px;display:flex;align-items:center;justify-content:space-between;font:500 15px/1 var(--font);color:var(--ink)}
+.v .go .circ{width:40px;height:40px;background:var(--deep);color:#fff}
 
-.readers{list-style:none}
-.readers li{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:22px 0;border-bottom:1px solid var(--g2)}
-.readers li:first-child{padding-top:0}
-.readers b{font-weight:400;font-size:19px}
-.readers span{grid-column:1;color:var(--g3);font-size:15px}
-.readers .b{grid-row:1/3;grid-column:2;align-self:center}
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-weight:400;color:var(--ink);padding:18px 0;width:32%}
+.tbl td{padding:18px 16px;color:var(--mute)}
+.tbl td:last-child{text-align:right;padding-right:0}
+.tbl tr+tr{border-top:1px solid var(--line)}
+.st{font:500 11px/1 var(--font);letter-spacing:.14em;color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+.st.mock::before{background:#c99a2e}.st.plan::before{background:var(--faint)}
+@media(max-width:640px){.tbl th{width:auto;display:block;padding-bottom:0}.tbl td{display:block;padding:6px 0 0;text-align:left}.tbl td:last-child{text-align:left;padding-bottom:18px}}
 
-.v{display:flex;flex-direction:column;transition:box-shadow .2s}
-.v:hover{box-shadow:0 0 0 1px #0b0c0e1f,0 8px 24px #0b0c0e0f}
-.v .who{color:var(--g3);font-size:14px;margin-top:4px}
-.v .apy{font:300 56px/1 var(--font);letter-spacing:-.025em;margin:40px 0 6px}
-.v .apy-l{font-size:13px;color:var(--g3)}
-.v dl{margin-top:28px;border-top:1px solid var(--g2)}
-.v dl div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--g2);font-size:14.5px}
-.v dt{color:var(--g3)}
-.v .go{margin-top:24px}
-
-.proto{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
-.proto ul{list-style:none}
-.proto li{padding:18px 0;border-bottom:1px solid var(--g2)}
-.proto li:first-child{padding-top:0}
-.proto li b{font-weight:400;font-size:17px;display:block}
-.proto li span{color:var(--g3);font-size:15px}
-@media(max-width:860px){.proto{grid-template-columns:1fr;gap:32px}}
-
-.close{padding:72px 40px;margin-top:120px;text-align:center}
-.close p{color:#33363b;margin:18px auto 0;max-width:520px;font-size:17px}
+/* close */
+.close{margin-top:120px;padding:80px 40px;text-align:center}
+.close h2{max-width:720px;margin:18px auto 0}
+.close p{color:var(--mute);margin:18px auto 0;max-width:520px;font-size:17px}
 .close .acts{justify-content:center}
-@media(max-width:560px){.close{padding:48px 24px;margin-top:80px}}
+@media(max-width:560px){.close{padding:56px 22px;margin-top:88px}.acts .cta,.acts .ghost{width:100%;justify-content:space-between}.acts .ghost{justify-content:center}}
 
-footer{margin-top:96px;border-top:1px solid var(--g2);padding:48px 0 40px;font-size:14px;color:var(--g3)}
-.ft{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px}
-.ft .logo{color:var(--ink);margin-bottom:12px}
+footer{padding:72px 0 44px;font-size:14.5px;color:var(--mute)}
+.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+.ft .logo{margin-bottom:16px}
+.ft p.h{color:var(--ink);font-weight:500;margin-bottom:14px}
 .ft ul{list-style:none;display:grid;gap:10px}
 .ft a:hover{color:var(--ink)}
-.fine{margin-top:40px;font-size:12.5px;line-height:1.6}
-@media(max-width:700px){.ft{grid-template-columns:1fr 1fr}.ft>div:first-child{grid-column:1/-1}}
+.fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:13px}
+@media(max-width:800px){.ft{grid-template-columns:1fr 1fr}.ft>div:first-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="m" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0b0c0e"/><g fill="#fff"><rect x="7" y="7" width="7.5" height="7.5" rx="2"/><rect x="17.5" y="7" width="7.5" height="7.5" rx="2"/><rect x="7" y="17.5" width="7.5" height="7.5" rx="2"/></g><rect x="17.5" y="17.5" width="7.5" height="7.5" rx="2" fill="#8fd3ad"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="m" viewBox="-6 -6 76 76"><g fill="currentColor"><path d="M 35.33 12.38 A 7.88 7.88 0 0 1 41.80 0.00 L 58.26 0.00 A 6.24 6.24 0 0 1 63.17 10.10 L 48.38 28.91 A 0.98 0.98 0 0 1 46.81 28.86 Z"/><path d="M 12.38 28.81 A 7.88 7.88 0 0 1 0.00 22.34 L 0.00 5.88 A 6.24 6.24 0 0 1 10.10 0.97 L 28.91 15.76 A 0.98 0.98 0 0 1 28.86 17.33 Z"/><path d="M 28.81 51.76 A 7.88 7.88 0 0 1 22.34 64.14 L 5.88 64.14 A 6.24 6.24 0 0 1 0.97 54.04 L 15.76 35.23 A 0.98 0.98 0 0 1 17.33 35.28 Z"/><path d="M 51.76 35.33 A 7.88 7.88 0 0 1 64.14 41.80 L 64.14 58.26 A 6.24 6.24 0 0 1 54.04 63.17 L 35.23 48.38 A 0.98 0.98 0 0 1 35.28 46.81 Z"/><path d="M 29.13 18.13 A 1.75 1.75 0 0 1 31.59 17.83 L 46.00 29.14 A 1.75 1.75 0 0 1 46.30 31.60 L 35.01 46.00 A 1.75 1.75 0 0 1 32.55 46.30 L 18.14 35.01 A 1.75 1.75 0 0 1 17.84 32.55 Z"/></g></symbol><symbol id="ar" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></symbol><symbol id="dn" viewBox="0 0 16 16"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></symbol><symbol id="vl" viewBox="0 0 16 16"><path d="M2.5 3.5h11v9h-11zM2.5 7h11"/></symbol><symbol id="sh" viewBox="0 0 16 16"><path d="M8 1.8 13 4v4c0 3-2.2 5.3-5 6.2C5.2 13.3 3 11 3 8V4z"/></symbol></svg>
 
+<div class="wrap">
 <header>
- <div class="wrap bar">
+ <div class="bar">
   <a class="logo" href="#top" aria-label="Lattice home"><svg class="mark"><use href="#m"/></svg>Lattice</a>
-  <nav aria-label="Main"><a href="#how">How it works</a><a href="#vaults">Vaults</a><a href="#protocols">For protocols</a><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub</a></nav>
-  <a class="btn pri sm" href="/app/">Open app</a>
+  <nav class="pnav glass" aria-label="Main"><a href="#how"><svg class="i"><use href="#sh"/></svg>How it works</a><i></i><a href="#vaults"><svg class="i"><use href="#vl"/></svg>Vaults</a></nav>
+  <a class="cta" href="/app/">Open app<span class="ar"><svg class="i"><use href="#ar"/></svg></span></a>
  </div>
 </header>
 
-<main id="top" class="wrap">
- <section class="field hero" aria-label="Lattice">
-  <div class="hero-in">
-   <h1>Earn on public markets. Keep your position private.</h1>
-   <p class="sub">Confidential vaults on top of the BNB Chain markets you already use. The liquidity stays where it is. Your deposit is encrypted with Zama FHE, so the chain sees that you deposited, never how much.</p>
-   <div class="acts"><a class="btn pri" href="/app/">Open app</a><a class="btn gh" href="/app/?sample=1">Try it without a wallet</a></div>
-   <p class="note">BNB Chain testnet. Mock strategies, simulated APY, unaudited.</p>
+<main id="top">
+ <section class="hero" aria-label="Lattice">
+  <div>
+   <p class="eyebrow">Confidential vaults on BNB Chain</p>
+   <h1>Earn in public.<br>Hold in private.</h1>
+   <a class="lede" href="#public"><span class="circ"><svg class="i"><use href="#dn"/></svg></span>Markets show every amount. Lattice shows none.</a>
+   <p class="sub">Vaults on top of the BNB Chain markets you already use. The liquidity stays where it is. Your position is encrypted with Zama FHE, so the chain sees that you deposited, never how much.</p>
+   <div class="acts"><a class="cta" href="/app/?sample=1">Try it without a wallet<span class="ar"><svg class="i"><use href="#ar"/></svg></span></a><a class="ghost" href="/app/">Open app</a></div>
   </div>
+  <aside class="glass status" aria-label="Testnet status">
+   <div class="t"><div><h3>Live on testnet <span class="dot"></span></h3><p class="sm">3 vaults on BNB Chain testnet<br>Zama Protocol, real FHE<br>Strategies are mocks</p></div><span class="badge"><svg class="mark"><use href="#m"/></svg></span></div>
+   <dl class="kvs"><div><dt>On-chain checks passing</dt><dd>60 / 60</dd></div><div><dt>Deposit amounts on chain</dt><dd>0</dd></div></dl>
+  </aside>
  </section>
+ <div class="stats" aria-label="Numbers">
+  <div class="stat"><b>116</b><span>Tests passing in CI</span></div>
+  <span class="slash" aria-hidden="true"></span>
+  <div class="stat"><b>60</b><span>On-chain checks, re-run by one script</span></div>
+ </div>
 
  <section class="s" id="public">
-  <div class="s-h"><h2>On a public market, everyone sees your size.</h2><p>Two real deposits on BNB Chain testnet, one into Venus and one into Lattice. This is what anyone can read.</p></div>
-  <div class="ground"><div class="grid g2">
-   <article class="card tx">
-    <div class="top"><span class="label">Supply to Venus</span><span class="b">Public</span></div>
+  <div class="lab"><span class="n">01</span>The problem</div>
+  <div class="intro"><h2>On a public market, everyone sees your size.</h2><p>Two real deposits on BNB Chain testnet, one into Venus and one into Lattice. This is what anyone can read from the chain.</p></div>
+  <div class="grid g2">
+   <article class="glass card">
+    <span class="tag red">Supply to Venus</span>
     <div class="amt">100 USDT</div>
-    <dl class="rows"><div><dt>Anyone reads</dt><dd>The amount and your address</dd></div><div><dt>Transaction</dt><dd><a class="u" href="https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4#eventlog" target="_blank" rel="noopener">0xf2e4…2bb4</a></dd></div></dl>
+    <dl class="rows"><div><dt>Anyone reads</dt><dd>The amount and your address</dd></div><div><dt>Transaction</dt><dd><a class="u" href="https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4#eventlog" target="_blank" rel="noopener">0xf2e4…2bb4 ↗</a></dd></div></dl>
    </article>
-   <article class="card tx">
-    <div class="top"><span class="label">Deposit into Lattice</span><span class="b sealed">Encrypted</span></div>
-    <div class="amt" role="img" aria-label="Amount hidden"><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-    <dl class="rows"><div><dt>Anyone reads</dt><dd>Your address and the vault. No amount</dd></div><div><dt>Transaction</dt><dd><a class="u" href="https://testnet.bscscan.com/tx/0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450#eventlog" target="_blank" rel="noopener">0xee85…8450</a></dd></div></dl>
+   <article class="glass card">
+    <span class="tag">Deposit into Lattice</span>
+    <div class="amt" role="img" aria-label="Amount hidden"><span class="seal"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <dl class="rows"><div><dt>Anyone reads</dt><dd>Your address and the vault. No amount</dd></div><div><dt>Transaction</dt><dd><a class="u" href="https://testnet.bscscan.com/tx/0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450#eventlog" target="_blank" rel="noopener">0xee85…8450 ↗</a></dd></div></dl>
    </article>
-  </div></div>
-  <p class="foot">That Lattice deposit was 500 cUSDC into Hestia. You learn that from this page, not from the chain.</p>
+  </div>
+  <p class="note">That Lattice deposit was 500 cUSDC into Hestia. You learn that from this page, not from the chain.</p>
  </section>
 
  <section class="s" id="how">
-  <div class="s-h"><h2>Three steps. Only the first is public.</h2></div>
+  <div class="lab"><span class="n">02</span>How it works</div>
+  <div class="intro"><h2>Three steps. Only the first is public.</h2><p>Every amount after the first step is encrypted in your browser and computed on while encrypted.</p></div>
   <div class="grid g3">
-   <div class="card step"><span class="n">01</span><h3>Shield</h3><p>Turn test USDC into cUSDC, Zama's confidential USDC. From here your balance is encrypted.</p><p class="pub">The shield amount is public, like any token transfer. Shield a round number, not your exact deposit.</p></div>
-   <div class="card step"><span class="n">02</span><h3>Deposit</h3><p>Pick a vault. The amount is encrypted in your browser. If it is under the vault's minimum, the whole amount comes back, and only you can see why.</p></div>
-   <div class="card step"><span class="n">03</span><h3>Exit after the lock</h3><p>Take your position and its simulated yield when the lock ends. A paused vault cannot block it. If the reserve runs short, you get your deposit back with no yield, never part of it.</p></div>
+   <article class="glass card step"><span class="no">01.</span><h3>Shield</h3><p>Turn test USDC into cUSDC, Zama's confidential USDC. From here your balance is encrypted.</p><p class="pub">The shield amount is public, like any token transfer. Shield a round number, not your exact deposit.</p></article>
+   <article class="glass card step"><span class="no">02.</span><h3>Deposit</h3><p>Pick a vault. The amount is encrypted in your browser. Under the vault's minimum, the whole amount comes back, and only you can see why.</p><code>amount &lt; minimum → refund all, keep 0</code></article>
+   <article class="glass card step"><span class="no">03.</span><h3>Exit after the lock</h3><p>Take your position and its simulated yield when the lock ends. A paused vault cannot block it. If the reserve runs short, you get your deposit back with no yield.</p><code>exit = position + yield − fee</code></article>
   </div>
  </section>
 
  <section class="s" id="readers">
-  <div class="s-h"><h2>You see every reader before you deposit.</h2></div>
-  <ul class="readers">
-   <li><b>You</b><span>Reveal your position any time, in your browser.</span><em class="b sealed">Always</em></li>
-   <li><b>The vault's named auditor</b><span>Shown with its address before you deposit. It can read, never move funds.</span><em class="b">Permanent</em></li>
-   <li><b>Anyone you share with</b><span>Read access that ends on a date you pick. You can revoke it sooner.</span><em class="b">Until it ends</em></li>
-   <li><b>Everyone else</b><span>The curator, other depositors and the public see that you deposited, not how much.</span><em class="b">Never</em></li>
+  <div class="lab"><span class="n">03</span>Who can read it</div>
+  <div class="intro"><h2>You see every reader before you deposit.</h2><p>Each vault names its auditor on chain. You can share read access with anyone else, for as long as you choose.</p></div>
+  <ul class="glass rd">
+   <li><b>You</b><span>Reveal your position any time, in your browser.</span><em class="pill on">Always</em></li>
+   <li><b>The vault's named auditor</b><span>Shown with its address before you deposit. It can read, never move funds.</span><em class="pill">Permanent</em></li>
+   <li><b>Anyone you share with</b><span>Read access that ends on a date you pick. You can revoke it sooner.</span><em class="pill">Until it ends</em></li>
+   <li><b>Everyone else</b><span>The curator, other depositors and the public see that you deposited, not how much.</span><em class="pill">Never</em></li>
   </ul>
  </section>
 
  <section class="s" id="vaults">
-  <div class="s-h"><h2>Three vaults, live on testnet.</h2><p>Every strategy is a mock and nothing is invested. The APY is a fixed, simulated rate paid from a reserve the curator funds.</p></div>
+  <div class="lab"><span class="n">04</span>The vaults</div>
+  <div class="intro"><h2>Three vaults, live on testnet.</h2><p>Every strategy is a mock and nothing is invested. The APY is a fixed, simulated rate paid from a reserve the curator funds.</p></div>
   <div class="grid g3">
-   <a class="card v" href="/app/#/vault/hestia"><h3>Hestia</h3><span class="who">Open to all wallets</span><div class="apy">4.80%</div><span class="apy-l">Simulated APY</span><dl><div><dt>Lock</dt><dd>1 day</dd></div><div><dt>Minimum</dt><dd>10 cUSDC</dd></div><div><dt>Risk label</dt><dd>Low</dd></div><div><dt>Vault auditor</dt><dd>Demo auditor</dd></div></dl><span class="go">Open vault →</span></a>
-   <a class="card v" href="/app/#/vault/ploutos"><h3>Ploutos</h3><span class="who">Approved wallets only</span><div class="apy">9.50%</div><span class="apy-l">Simulated APY</span><dl><div><dt>Lock</dt><dd>30 days</dd></div><div><dt>Minimum</dt><dd>1,000 cUSDC</dd></div><div><dt>Risk label</dt><dd>Medium</dd></div><div><dt>Vault auditor</dt><dd>Demo auditor</dd></div></dl><span class="go">Open vault →</span></a>
-   <a class="card v" href="/app/#/vault/hermes"><h3>Hermes</h3><span class="who">Approved wallets only</span><div class="apy">14%</div><span class="apy-l">Simulated APY</span><dl><div><dt>Lock</dt><dd>7 days</dd></div><div><dt>Minimum</dt><dd>250 cUSDC</dd></div><div><dt>Risk label</dt><dd>High</dd></div><div><dt>Vault auditor</dt><dd>None</dd></div></dl><span class="go">Open vault →</span></a>
+   <a class="glass card v" href="/app/#/vault/hestia"><div class="top"><span class="tag green">Low risk</span><span class="pill">Open to all</span></div><h3>Hestia</h3><span class="who">Steady, short lock</span><div class="apy">4.80%<small>Simulated APY</small></div><dl><div><dt>Lock</dt><dd>1 day</dd></div><div><dt>Minimum</dt><dd>10 cUSDC</dd></div><div><dt>Vault auditor</dt><dd>Demo auditor</dd></div></dl><span class="go">Open vault<span class="circ"><svg class="i"><use href="#ar"/></svg></span></span></a>
+   <a class="glass card v" href="/app/#/vault/ploutos"><div class="top"><span class="tag">Medium risk</span><span class="pill">Approved only</span></div><h3>Ploutos</h3><span class="who">Approved wallets, 30-day lock</span><div class="apy">9.50%<small>Simulated APY</small></div><dl><div><dt>Lock</dt><dd>30 days</dd></div><div><dt>Minimum</dt><dd>1,000 cUSDC</dd></div><div><dt>Vault auditor</dt><dd>Demo auditor</dd></div></dl><span class="go">Open vault<span class="circ"><svg class="i"><use href="#ar"/></svg></span></span></a>
+   <a class="glass card v" href="/app/#/vault/hermes"><div class="top"><span class="tag red">High risk</span><span class="pill">Approved only</span></div><h3>Hermes</h3><span class="who">Approved wallets, no auditor</span><div class="apy">14%<small>Simulated APY</small></div><dl><div><dt>Lock</dt><dd>7 days</dd></div><div><dt>Minimum</dt><dd>250 cUSDC</dd></div><div><dt>Vault auditor</dt><dd>None</dd></div></dl><span class="go">Open vault<span class="circ"><svg class="i"><use href="#ar"/></svg></span></span></a>
   </div>
  </section>
 
  <section class="s" id="protocols">
-  <div class="proto">
-   <div class="s-h" style="margin:0"><h2>For lending and yield protocols.</h2><p>Let depositors earn through confidential vaults on top of your existing markets. Your liquidity stays where it is, and users' positions stay confidential. Lattice is not a new lending market and not a credit product.</p></div>
-   <ul>
-    <li><b>Positions encrypted end to end</b><span>Deposit, position, yield and payout are encrypted on chain.</span></li>
-    <li><b>Entry rules that don't leak</b><span>Checks on the amount run encrypted and refund instead of failing in public.</span></li>
-    <li><b>Auditor access built in</b><span>One named auditor per vault, plus read access that expires.</span></li>
-    <li><b>Mainnet route: Venus and Lista</b><span>Planned after Zama's BNB Chain mainnet. Today every strategy is a mock.</span></li>
-   </ul>
+  <div class="lab"><span class="n">05</span>For protocols</div>
+  <div class="intro"><h2>For lending and yield protocols.</h2><p>Let depositors earn through confidential vaults on top of your existing markets. Your liquidity stays where it is, and users' positions stay confidential. Lattice is not a new lending market and not a credit product.</p></div>
+  <div class="grid g4">
+   <article class="glass card"><span class="tag">Encrypted</span><h3>Positions, end to end</h3><p>Deposit, position, yield and payout are encrypted on chain.</p></article>
+   <article class="glass card"><span class="tag">No leaks</span><h3>Entry rules</h3><p>Checks on the amount run encrypted and refund instead of failing in public.</p></article>
+   <article class="glass card"><span class="tag">Built in</span><h3>Auditor access</h3><p>One named auditor per vault, plus read access that expires.</p></article>
+   <article class="glass card"><span class="tag red">Planned</span><h3>Venus and Lista</h3><p>After Zama's BNB Chain mainnet. Today every strategy is a mock.</p></article>
   </div>
  </section>
 
  <section class="s" id="honest">
-  <div class="s-h"><h2>What is real, and what is not.</h2></div>
-  <div class="grid g4">
-   <div class="card"><h3>Live on testnet</h3><p>The vault contract runs on BNB Chain testnet with the real Zama Protocol. Its source is an <a class="u" href="https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e" target="_blank" rel="noopener">exact Sourcify match</a>.</p></div>
-   <div class="card"><h3>Mock strategies</h3><p>Nothing is invested. The APY is simulated and labelled wherever a rate appears.</p></div>
-   <div class="card"><h3>Unaudited</h3><p>Tests and Slither run in CI, and <a class="u" href="https://github.com/kaizen-builds/lattice/blob/main/evidence/verify-gate.mjs" target="_blank" rel="noopener">one script</a> re-checks the testnet run. Test tokens only.</p></div>
-   <div class="card"><h3>What stays public</h3><p>Your address, the vault, the time, the shield amount and each vault's named auditor.</p></div>
+  <div class="lab"><span class="n">06</span>Status</div>
+  <div class="intro"><h2>What is real, and what is not.</h2><p>Everything below is on BNB Chain testnet. One script re-checks every on-chain claim, with no keys.</p></div>
+  <div class="glass card" style="padding:8px 30px">
+   <table class="tbl"><tbody>
+    <tr><th>Vault contract</th><td>Live on BNB Chain testnet, source an <a class="u" href="https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e" target="_blank" rel="noopener">exact Sourcify match</a></td><td><span class="st">LIVE</span></td></tr>
+    <tr><th>Encryption</th><td>Zama Protocol on BNB Chain testnet, real FHE</td><td><span class="st">LIVE</span></td></tr>
+    <tr><th>Strategies and APY</th><td>Nothing is invested; the APY is simulated and labelled wherever a rate appears</td><td><span class="st mock">MOCK</span></td></tr>
+    <tr><th>Security</th><td>Tests and Slither in CI, <a class="u" href="https://github.com/kaizen-builds/lattice/blob/main/evidence/verify-gate.mjs" target="_blank" rel="noopener">one script</a> re-checks the testnet run. No audit yet</td><td><span class="st plan">UNAUDITED</span></td></tr>
+    <tr><th>What stays public</th><td>Your address, the vault, the time, the shield amount and each vault's named auditor</td><td><span class="st plan">PUBLIC</span></td></tr>
+   </tbody></table>
   </div>
  </section>
 
- <section class="field close" aria-label="Get started">
+ <section class="glass close" aria-label="Get started">
+  <span class="tag">Sample account</span>
   <h2>Try it in two minutes.</h2>
   <p>The sample account runs the same checks and maths in your browser, with no wallet and no tokens.</p>
-  <div class="acts"><a class="btn pri" href="/app/?sample=1">Try the sample</a><a class="btn gh" href="/app/">Open app</a></div>
+  <div class="acts"><a class="cta" href="/app/?sample=1">Try the sample<span class="ar"><svg class="i"><use href="#ar"/></svg></span></a><a class="ghost" href="/app/">Open app</a></div>
  </section>
 </main>
 
 <footer>
- <div class="wrap">
-  <div class="ft">
-   <div><a class="logo" href="#top"><svg class="mark"><use href="#m"/></svg>Lattice</a><p>Confidential vaults on top of BNB Chain markets. Built with Zama FHE.</p></div>
-   <ul><li><a href="/app/">App</a></li><li><a href="/app/?sample=1">Sample account</a></li><li><a href="/app/#/evidence">Evidence</a></li></ul>
-   <ul><li><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e" target="_blank" rel="noopener">Contract on BscScan</a></li><li><a href="https://docs.zama.ai" target="_blank" rel="noopener">Zama docs</a></li></ul>
-  </div>
-  <p class="fine">© 2026 Lattice. Build __BUILD_ID__. BNB Chain testnet only, test tokens only, unaudited. Strategies are mocks and the APY is simulated. Not investment advice.</p>
+ <div class="ft">
+  <div><a class="logo" href="#top"><svg class="mark"><use href="#m"/></svg>Lattice</a><p>Confidential vaults on top of BNB Chain markets. Built with Zama FHE for the BNB Privacy Hackathon.</p></div>
+  <div><p class="h">Product</p><ul><li><a href="/app/">App</a></li><li><a href="/app/?sample=1">Sample account</a></li><li><a href="/app/#/evidence">Evidence</a></li></ul></div>
+  <div><p class="h">Learn</p><ul><li><a href="#how">How it works</a></li><li><a href="#vaults">Vaults</a></li><li><a href="#honest">Status</a></li></ul></div>
+  <div><p class="h">Project</p><ul><li><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e" target="_blank" rel="noopener">Contract on BscScan ↗</a></li><li><a href="https://docs.zama.ai" target="_blank" rel="noopener">Zama docs ↗</a></li></ul></div>
  </div>
+ <p class="fine">© 2026 Lattice. Build __BUILD_ID__. BNB Chain testnet only, test tokens only, unaudited. Strategies are mocks and the APY is simulated. Not investment advice.</p>
 </footer>
+</div>
 </body>
 </html>
