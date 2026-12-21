@@ -297,6 +297,7 @@ export function LiveDepositSheet({
     query: { enabled: !!address },
   });
   const permit = useHasPermit({ contractAddresses: [CUSDC_MOCK] });
+  const grantBalancePermit = useGrantPermit();
   const balance = useConfidentialBalance(
     { address: CUSDC_MOCK, account: address as Address },
     { enabled: !!address && !!permit.data },
@@ -402,7 +403,15 @@ export function LiveDepositSheet({
           </p>
         )}
         <div className="btnrow">
-          <button type="button" className="btn sm" onClick={() => setStep("form")}>
+          <button
+            type="button"
+            className="btn sm"
+            onClick={() => {
+              setAmount(v.id === 1 ? "1000" : "500");
+              setSentTx(null);
+              setStep("form");
+            }}
+          >
             Deposit again
           </button>
           {onDone && (
@@ -429,7 +438,20 @@ export function LiveDepositSheet({
             <li>
               <b>Shield it into cUSDC.</b> cUSDC is Zama's confidential USDC on BNB testnet. The shield amount is public; what
               you do with it after is not. Private balance:{" "}
-              {permit.data ? (privBal !== null ? amt(privBal) : "decrypting…") : "hidden until you reveal it"}.
+              {permit.data ? (privBal !== null ? amt(privBal) : "decrypting…") : "hidden"}.{" "}
+              {!permit.data && (
+                <button
+                  type="button"
+                  className="linkish"
+                  disabled={grantBalancePermit.isPending}
+                  onClick={() =>
+                    void grantBalancePermit.mutateAsync([CUSDC_MOCK, GATE_ADDRESS]).then(() => permit.refetch())
+                  }
+                >
+                  {grantBalancePermit.isPending ? "Revealing…" : "Reveal balance"}
+                </button>
+              )}{" "}
+              Reveal it, with a permit your wallet signs and no transaction, so the app can check your amount is covered.
             </li>
             <li>
               <b>Deposit.</b> Already have cUSDC? Start here.
@@ -444,7 +466,7 @@ export function LiveDepositSheet({
             )}
             {guard?.warn && <p className="st warn">{guard.warn}</p>}
             {parsed.ok && privBal === null && !guard?.block && (
-              <p className="hint">Your private balance is hidden, so the app can't check it covers this amount. Over it, 0 is moved.</p>
+              <p className="hint">Your private balance is hidden, so the app can't check it covers this amount. Reveal balance above to check. Over it, 0 is moved.</p>
             )}
           </AmountField>
           {resWarn && (

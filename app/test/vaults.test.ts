@@ -91,6 +91,15 @@ void describe("runDeposit: every check, public ones revert, encrypted ones move 
     assert.match(runDeposit(ploutos, { ...base, eligible: false }, 2_000n * U).reverted!.error, /NotEligible/);
     assert.equal(runDeposit(hestia, { ...base, eligible: false }, 20n * U).reverted, null);
   });
+  void it("a public refusal still lists all five checks, the rest not reached", () => {
+    for (const s of [{ ...base, paused: true }, { ...base, eligible: false }]) {
+      const r = runDeposit(ploutos, s, 2_000n * U);
+      assert.equal(r.checks.length, 5);
+      assert.deepEqual(r.checks.map((c) => c.kind), ["public", "public", "encrypted", "encrypted", "encrypted"]);
+      assert.ok(r.checks.some((c) => c.reached === false));
+      assert.ok(r.checks.filter((c) => c.reached === false).every((c) => /Not reached/.test(c.detail)));
+    }
+  });
   void it("under the minimum ticket: no revert, nothing kept", () => {
     const r = runDeposit(ploutos, base, 999n * U);
     assert.equal(r.reverted, null);

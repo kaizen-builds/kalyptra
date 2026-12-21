@@ -130,9 +130,12 @@ export function toBaseUnits(amount: string): bigint {
   return BigInt(whole) * 1_000_000n + BigInt(frac.padEnd(6, "0"));
 }
 
-/** Base units -> display string with 2 decimals (display only). */
+/** Base units -> display string with 2 decimals, rounded half up (display only). */
 export function fromBaseUnits(value: bigint): string {
-  const whole = value / 1_000_000n;
-  const cents = (value % 1_000_000n) / 10_000n;
-  return `${whole.toLocaleString("en-US")}.${cents.toString().padStart(2, "0")}`;
+  const sign = value < 0n ? "-" : "";
+  const abs = value < 0n ? -value : value;
+  const centsTotal = (abs + 5_000n) / 10_000n;
+  const whole = centsTotal / 100n;
+  const cents = centsTotal % 100n;
+  return `${sign}${whole.toLocaleString("en-US")}.${cents.toString().padStart(2, "0")}`;
 }

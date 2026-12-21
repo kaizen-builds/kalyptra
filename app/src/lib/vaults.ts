@@ -99,7 +99,7 @@ export const VAULTS: VaultTerms[] = [
   {
     id: 2,
     name: "Hermes",
-    tagline: "Market-neutral carry, no auditor.",
+    tagline: "Market-neutral carry, no vault auditor.",
     apyBps: 1400,
     risk: "High",
     lockSeconds: 7 * DAY,
@@ -118,7 +118,7 @@ export const VAULTS: VaultTerms[] = [
     risks: [
       "Mock strategy: the yield is simulated and paid from a reserve the curator funds.",
       "High risk label: a real carry strategy can lose money. This mock cannot, and says so.",
-      "No auditor: only you can read your position.",
+      "No vault auditor: only you, and anyone you share access with, can read your position.",
     ],
   },
 ];
@@ -195,6 +195,8 @@ export type Check = {
   /** "public": a revert anyone sees. "encrypted": an FHE check only you can decrypt. */
   kind: "public" | "encrypted";
   pass: boolean;
+  /** False when an earlier public check refused before this check ran. */
+  reached?: boolean;
   detail: string;
 };
 
@@ -224,11 +226,21 @@ export function runDeposit(
   const enc = (name: string, pass: boolean, detail: string) => checks.push({ name, kind: "encrypted", pass, detail });
   const none = { kept: 0n, entryFee: 0n, added: 0n };
 
+  const notReached = (name: string, kind: Check["kind"]) =>
+    checks.push({ name, kind, pass: false, reached: false, detail: "Not reached: an earlier public check refused first." });
+  const encryptedNames = ["Position stays under the cap", "You hold the amount", "At least the minimum ticket"];
   pub("Vault open for deposits", !s.paused, s.paused ? "Paused by the curator. Exits stay open." : "Not paused.");
-  if (s.paused) return { reverted: gateCheck(v, { exists: true, paused: true, eligible: s.eligible }), checks, ...none };
+  if (s.paused) {
+    notReached("Wallet on the approved list", "public");
+    encryptedNames.forEach((n) => notReached(n, "encrypted"));
+    return { reverted: gateCheck(v, { exists: true, paused: true, eligible: s.eligible }), checks, ...none };
+  }
   if (v.gated) {
     pub("Wallet on the approved list", s.eligible, s.eligible ? "Approved by the curator." : "Not on the list. Ask the curator for access.");
-    if (!s.eligible) return { reverted: gateCheck(v, { exists: true, paused: false, eligible: false }), checks, ...none };
+    if (!s.eligible) {
+      encryptedNames.forEach((n) => notReached(n, "encrypted"));
+      return { reverted: gateCheck(v, { exists: true, paused: false, eligible: false }), checks, ...none };
+    }
   } else pub("Wallet on the approved list", true, "Not needed: open to anyone.");
 
   // Each check grades the amount typed, not the amount an earlier failed
