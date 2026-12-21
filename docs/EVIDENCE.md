@@ -31,7 +31,7 @@ unless the amounts are encrypted. Every hash below is also listed in one place i
 | Who may decrypt each amount (ACL) | **LIVE** | `cd app && node scripts/probe.mjs` |
 | Refusals: replay, unauthorised, stranger decrypt | **RECORDED** 20 Dec, earlier payments contract | probe.mjs |
 | Refusals: expired, wrong chain, insufficient funds | **TEST** | contract tests (named below) |
-| Sample mode (no wallet) | **MOCK** | [app/?sample=1](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/?sample=1) |
+| Sample mode (no wallet) | **MOCK** | [app/?sample=1](https://lattice-vaults.vercel.app/app/?sample=1) |
 | No plaintext amount in URL, storage, console or requests (Sample mode) | **TEST** (browser) | `node evidence/sidechannels.mjs` |
 | The same, in Live mode with a real wallet | **PLANNED** | Needs a funded wallet in a browser |
 | A fresh wallet doing the whole loop in the browser, timed | **PLANNED** | See [Fresh wallet](#fresh-wallet-flow-under-3-minutes) |
@@ -168,7 +168,7 @@ which browsers never send to a server. The app has no analytics and no backend.
 
 1. Add BSC testnet (chain 97) to the wallet and get tBNB from the
    [BNB Chain faucet](https://www.bnbchain.org/en/testnet-faucet). About 0.01 tBNB covers the loop.
-2. Open the [app](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/), connect, press **Get test USDC**, then **Add**.
+2. Open the [app](https://lattice-vaults.vercel.app/app/), connect, press **Get test USDC**, then **Add**.
 3. **Reveal** your private balance (one signature, no gas). **Send** 25 to any address.
 4. **Prove funds**: move 100 into the vault, make a proof of at least 50, **Reveal the answer**.
 5. Open any of your transactions on BscScan. The addresses are there. The amounts are not.

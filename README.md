@@ -1,14 +1,14 @@
 # Lattice
 
 [![track](https://img.shields.io/badge/BNB%20Privacy%20Hackathon-Zama%20track-ffd208)](#for-the-judges)
-[![CI](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml/badge.svg?branch=lattice-fix)](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml)
-[![On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml/badge.svg?branch=lattice-fix)](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml)
+[![CI](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml)
+[![On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml)
 [![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a)
 [![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2087%20app-1d4f35)](#run-it-yourself)
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
-[![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/)
+[![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://lattice-vaults.vercel.app/app/)
 
-**[Live demo](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/) · [Try it without a wallet](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/?sample=1) · [Proof on chain](docs/PROOF.md) · [Demo walkthrough](docs/video/lattice-walkthrough.mp4)**
+**[Live demo](https://lattice-vaults.vercel.app/) · [Try it without a wallet](https://lattice-vaults.vercel.app/app/?sample=1) · [Proof on chain](docs/PROOF.md) · [Demo walkthrough](docs/video/lattice-walkthrough.mp4)**
 
 **Lending and yield protocols: let depositors earn through confidential vaults on top of your existing markets.**
 Your liquidity stays where it is, and users' positions stay confidential. Each depositor's position is encrypted with
@@ -43,7 +43,7 @@ in the app on desktop and on a phone on the earlier gate. [Auditor access that e
 **Honest labels.** The strategies are mocks: nothing is invested. The APY is simulated and paid from reserves the
 curator funds. The app says so wherever a rate appears.
 
-**[App](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/)** · **[Sample account, no wallet](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/?sample=1)** · [Site](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app) ·
+**[App](https://lattice-vaults.vercel.app/app/)** · **[Sample account, no wallet](https://lattice-vaults.vercel.app/app/?sample=1)** · [Site](https://lattice-vaults.vercel.app) ·
 [How the vaults work](docs/YIELD_GATE.md) · [Strategies and the mainnet route](docs/STRATEGIES.md) · [Check every number](docs/verify.md) · Demo video: to record
 
 <p align="center">
@@ -164,7 +164,7 @@ On-chain checks by `node evidence/verify-gate.mjs`: **56 passed, 0 failed** (202
 
 ### Check it yourself in 90 seconds
 
-1. Open the app with the **[sample account](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/?sample=1)**. It runs every check
+1. Open the app with the **[sample account](https://lattice-vaults.vercel.app/app/?sample=1)**. It runs every check
    and all the maths of the gate in your browser, with no wallet, and is labelled "Sample · nothing on-chain".
 2. Open the two deposits at the top of this page on BscScan and compare them.
 3. Run the checks. You need Node 22, no keys and no installs:
@@ -183,7 +183,7 @@ On-chain checks by `node evidence/verify-gate.mjs`: **56 passed, 0 failed** (202
 |---|---|
 | **Use case:** what becomes possible when financial data stays confidential | Yield vaults where the size of each position is private, with a named auditor and entry rules that work on encrypted amounts. On a public chain every vault position is a public number. [How it works](#how-it-works) |
 | **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), findings 2 to 4 above, and [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (key trust, inference risks, the token owner's powers) |
-| **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml) workflow. The [app](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/) deposits and exits on testnet with a browser wallet |
+| **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml) workflow. The [app](https://lattice-vaults.vercel.app/app/) deposits and exits on testnet with a browser wallet |
 | **User experience:** encrypted state made simple | Three pages: Vaults, Portfolio, Evidence, one main action on each screen. Each vault card shows lock, minimum, risk label and the named auditor, with the APY marked Simulated. Simple and Pro views on each vault. A three-screen intro, with Skip. The sample account needs no wallet |
 | **Mainnet readiness:** clean, tested, documented code and a path to production | Verified on Sourcify, 29 contract tests and 87 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
 
@@ -392,7 +392,7 @@ BNB Privacy Hackathon, Zama track. Deadline **15 Jan 2027, 23:59 UTC** on HackQu
 | Required | Where |
 |---|---|
 | Codebase | this repository |
-| App website | <https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app> |
+| App website | <https://lattice-vaults.vercel.app> |
 | Video pitch (3 minutes) | to record; script in [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) |
 | X thread or article | to publish; draft in [docs/X_THREAD.md](docs/X_THREAD.md) |
 | Submission text | draft in [docs/SUBMISSION.md](docs/SUBMISSION.md) |

@@ -57,7 +57,7 @@ export type VaultView = "vaults" | "portfolio" | "evidence";
 type Level = "simple" | "pro";
 type Filter = "all" | "open" | "approved" | "low";
 type Sort = "apy" | "lock" | "min";
-const REPO = "https://github.com/kaizen-builds/lattice/blob/lattice-fix";
+const REPO = "https://github.com/kaizen-builds/lattice/blob/main";
 
 /** Small settings that should survive a reload: detail level, filter, sort. */
 function usePref<T extends string>(key: string, initial: T, allowed: readonly T[]): [T, (v: T) => void] {

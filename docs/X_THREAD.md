@@ -12,7 +12,7 @@ Posting is for the team to do. Swap the app link if the domain changes.
 Lattice adds confidential vaults on top of BNB Chain markets. The liquidity stays where it is. Your position is
 encrypted with @zama FHE.
 
-Live on BSC testnet: https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app
+Live on BSC testnet: https://lattice-vaults.vercel.app
 
 **2/** Two real deposits on BSC testnet:
 
@@ -46,7 +46,7 @@ The contract is an exact Sourcify match, and one script re-reads every on-chain 
 **7/** Built for the BNB Privacy Hackathon, Zama track. Mainnet route: Venus and Lista, once Zama's BNB Chain mainnet
 is live.
 
-Try it with no wallet: https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/?sample=1
+Try it with no wallet: https://lattice-vaults.vercel.app/app/?sample=1
 Code: https://github.com/kaizen-builds/lattice
 
 @BNBCHAIN #ZamaDeveloperProgram

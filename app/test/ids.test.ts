@@ -36,7 +36,7 @@ void describe("claimFromLink", () => {
   const key = `0x${"cd".repeat(32)}`;
 
   void it("reads the secret from a whole link and derives the vault's claim id", () => {
-    const got = claimFromLink(`https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/#/claim?secret=${secret}&key=${key}`);
+    const got = claimFromLink(`https://lattice-vaults.vercel.app/app/#/claim?secret=${secret}&key=${key}`);
     assert.deepEqual(got, { secret, claimId: keccak256(secret) });
   });
 
@@ -46,7 +46,7 @@ void describe("claimFromLink", () => {
 
   void it("rejects anything else", () => {
     assert.equal(claimFromLink(""), null);
-    assert.equal(claimFromLink("https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/#/claim?secret=0x1234"), null);
+    assert.equal(claimFromLink("https://lattice-vaults.vercel.app/app/#/claim?secret=0x1234"), null);
     assert.equal(claimFromLink(`secret=${secret}extra`), null);
   });
 });
