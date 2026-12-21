@@ -95,6 +95,17 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
 .ft a:hover{color:var(--ink)}
 .fine{margin-top:44px;font-size:13px;color:var(--faint)}
 @media(max-width:800px){.ft{grid-template-columns:1fr 1fr}.ft>div:first-child{grid-column:1/-1}}
+
+.eyebrow{font:700 12.5px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--g)}
+.comp{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:start;padding:96px 0 0}
+.comp h2{margin-top:18px;font:800 clamp(34px,4.4vw,54px)/1.08 var(--font);letter-spacing:-.03em;color:var(--ink)}
+.comp>div>p:last-child{margin-top:20px;font-size:17.5px;color:var(--mute);max-width:440px}
+.comp ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.comp li{background:#fff;border-radius:12px;padding:26px;box-shadow:0 1px 2px #16181d0a;border-top:3px solid var(--g)}
+.comp li b{display:block;font:700 18px/1.3 var(--font);color:var(--ink)}
+.comp li span{display:block;margin-top:10px;font-size:15px;line-height:1.6;color:var(--mute)}
+@media(max-width:900px){.comp{grid-template-columns:1fr;gap:32px;padding-top:64px}}
+@media(max-width:560px){.comp ul{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -113,7 +124,7 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
   <section class="hero" aria-label="Lattice">
    <div>
     <h1>Confidential<br><em>Yield</em><br>Vaults.</h1>
-    <p class="sub">Earn on top of the BNB Chain markets you already use. Your liquidity stays where it is, and your position stays encrypted with Zama FHE. Nobody sees how much you hold.</p>
+    <p class="sub">Confidential vaults on top of the BNB Chain markets you already use. Your liquidity stays where it is, and your position stays encrypted with Zama FHE. Nobody sees how much you hold.</p>
     <div class="acts"><a class="btn pri" href="/app/">Explore vaults</a><a class="btn sec" href="/app/?sample=1">Try without a wallet</a></div>
     <p class="note">BNB Chain testnet. Mock strategies, simulated APY, unaudited.</p>
    </div>
@@ -130,11 +141,25 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
  <section class="band" aria-label="What Lattice does">
   <div class="wrap cards">
    <article class="card"><span class="ci"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M12 10v4"/><circle cx="12" cy="9" r=".6"/></svg></span><h3>Encrypted Positions</h3><p>Your deposit and position are encrypted with Fully Homomorphic Encryption. The chain sees that you deposited, never how much.</p></article>
-   <article class="card"><span class="ci"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18M12 3l9 5H3z"/></svg></span><h3>On Top of Your Markets</h3><p>Liquidity stays in the markets it already uses. Lattice adds the confidential layer, and Venus and Lista are the mainnet route.</p></article>
+   <article class="card"><span class="ci"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18M12 3l9 5H3z"/></svg></span><h3>Curated, On Your Markets</h3><p>A curator sets each vault's terms on chain, the same model as Zama's confidential vaults on Ethereum. Liquidity stays in markets like Venus and Lista.</p></article>
    <article class="card"><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/></svg></span><h3>Readers You Choose</h3><p>Each vault names its auditor before you deposit. Share read access with anyone else, for as long as you pick, and revoke it.</p></article>
   </div>
  </section>
 
+
+ <section class="wrap comp" aria-label="Compliance">
+  <div>
+   <p class="eyebrow">Compliance</p>
+   <h2>Private amounts.<br>Still checkable.</h2>
+   <p>Lattice hides how much you hold, not who you are. Exchanges and protocols can still screen every wallet, and the people who must see a position can.</p>
+  </div>
+  <ul>
+   <li><b>Addresses stay public</b><span>Every deposit shows the wallet, the vault and the time, so screening tools for hacks, scams and sanctions still work.</span></li>
+   <li><b>Approved-wallet vaults</b><span>Ploutos and Hermes accept only wallets the curator approved, for example after a KYC check.</span></li>
+   <li><b>A named auditor per vault</b><span>Shown with its address before you deposit. It can read positions in that vault and can never move funds.</span></li>
+   <li><b>Access you give and take back</b><span>Share read access with a compliance team for a set time, and revoke it sooner if you choose.</span></li>
+  </ul>
+ </section>
  <div class="wrap">
   <section class="cta" aria-label="Get started">
    <h2>Ready to earn in private?</h2>
