@@ -16,9 +16,13 @@ import {
   useConfidentialIsOperator,
   useConfidentialSetOperator,
   useDecryptValues,
+  useDelegateDecryption,
+  useDelegatedDecryptValues,
+  useDelegationStatus,
   useEncrypt,
   useGrantPermit,
   useHasPermit,
+  useRevokeDelegation,
   useShield,
 } from "@zama-fhe/react-sdk";
 import { isAddress, parseAbiItem, type Address, type Hex } from "viem";
@@ -118,6 +122,11 @@ function ConnectBox({ goSample }: { goSample?: () => void }) {
         </a>
         .
       </p>
+      <ol className="steps-next">
+        <li><b>Connect.</b> Your wallet joins BNB testnet. Nothing is signed yet.</li>
+        <li><b>Get test USDC and shield it.</b> Two public transactions. After this the amount is encrypted.</li>
+        <li><b>Deposit.</b> The vault checks your encrypted amount. Under the minimum, it comes straight back.</li>
+      </ol>
       <button type="button" className="btn primary" disabled={isPending} onClick={() => connect({ connector: injected() })}>
         {isPending ? "Connecting…" : "Connect wallet"}
       </button>
@@ -512,15 +521,15 @@ function LivePositionRow({ v, account, open }: { v: VaultTerms; account: Address
       </span>
       <span className="vc-strip">
         <span>
-          Position · <b>{pos !== null ? amt(pos) : "encrypted"}</b>
+          <span className="kvp">Position · <b>{pos !== null ? amt(pos) : "encrypted"}</b></span>
           <i />
-          Simulated yield so far · <b>{xq ? amt(xq.yieldDue) : "encrypted"}</b>
+          <span className="kvp">Simulated yield so far · <b>{xq ? amt(xq.yieldDue) : "encrypted"}</b></span>
           <i />
-          Exit fee · <b>{xq ? amt(xq.exitFee) : pct(v.exitFeeBps)}</b>
+          <span className="kvp">Exit fee · <b>{xq ? amt(xq.exitFee) : pct(v.exitFeeBps)}</b></span>
           <i />
-          Unlocks · <b>{locked ? when(unlockAt) : "Now"}</b>
+          <span className="kvp">Unlocks · <b>{locked ? when(unlockAt) : "Now"}</b></span>
           <i />
-          Can read · <b>{v.auditor ? `You, ${v.auditor.label}` : "You"}</b>
+          <span className="kvp">Can read · <b>{v.auditor ? `You, ${v.auditor.label}` : "You"}</b></span>
         </span>
         <span>
           {!posDec.permit && (
@@ -593,6 +602,146 @@ function AuditorRead({ account }: { account: Address }) {
           <b>{typeof dec.value === "bigint" ? amt(dec.value) : "decrypting…"}</b>
         </p>
       )}
+    </section>
+  );
+}
+
+const SHARE_DAYS = [1, 7, 30] as const;
+
+/**
+ * Holder side: give an auditor you choose read access to your gate positions
+ * through Zama's ACL. It expires, it can be revoked, and it never lets them
+ * move funds. The gate contract is not involved.
+ */
+function ShareAccess({ account }: { account: Address }) {
+  const [who, setWho] = useState("");
+  const [days, setDays] = useState<(typeof SHARE_DAYS)[number]>(7);
+  const target = isAddress(who.trim()) ? (who.trim() as Address) : undefined;
+  const self = !!target && target.toLowerCase() === account.toLowerCase();
+  const status = useDelegationStatus({ contractAddress: target && !self ? GATE_ADDRESS : undefined, delegatorAddress: account, delegateAddress: target });
+  const grant = useDelegateDecryption(GATE_ADDRESS);
+  const revoke = useRevokeDelegation(GATE_ADDRESS);
+  const a = useAction();
+  const active = !!status.data?.isActive;
+  const until = status.data && status.data.expiryTimestamp > 0n ? when(Number(status.data.expiryTimestamp)) : null;
+  return (
+    <section className="card fcard" aria-label="Share read access">
+      <h3 className="ct">Share read access</h3>
+      <p className="hint">
+        Let an auditor or compliance provider read your positions in Kalyptra. Access ends on the date you pick, and you
+        can revoke it sooner. It never lets them move funds. This uses Zama's ACL, so it covers your positions in every
+        Kalyptra vault, including Hermes, which named no auditor.
+      </p>
+      <div className="f">
+        <label className="lbl" htmlFor="share-who">
+          Auditor address
+        </label>
+        <input id="share-who" value={who} onChange={(e) => setWho(e.target.value)} placeholder="0x…" autoComplete="off" />
+      </div>
+      {self && <p className="status err">That is your own wallet. You can already read your positions.</p>}
+      {target && !self && (
+        <p className="hint" data-testid="share-status">
+          {status.isLoading ? "Checking access…" : active ? <>Access active until <b>{until}</b>.</> : "No active access for this address."}
+        </p>
+      )}
+      <div className="btnrow">
+        {SHARE_DAYS.map((d) => (
+          <button key={d} type="button" className="btn sm" aria-pressed={days === d} onClick={() => setDays(d)}>
+            {d === 1 ? "1 day" : `${d} days`}
+          </button>
+        ))}
+      </div>
+      <div className="btnrow">
+        <button
+          type="button"
+          className="btn primary sm"
+          disabled={!target || self || !!a.pending}
+          onClick={() =>
+            void a.run("Granting access in your wallet…", async () => {
+              const r = await grant.mutateAsync({ delegateAddress: target!, expirationDate: new Date(Date.now() + days * 86_400_000) });
+              await status.refetch();
+              return <>Access granted for {days === 1 ? "1 day" : `${days} days`}. <TxLink hash={r.txHash} /></>;
+            })
+          }
+        >
+          {active ? "Change expiry" : "Grant access"}
+        </button>
+        {active && (
+          <button
+            type="button"
+            className="btn sm"
+            disabled={!!a.pending}
+            onClick={() =>
+              void a.run("Revoking access in your wallet…", async () => {
+                const r = await revoke.mutateAsync({ delegateAddress: target! });
+                await status.refetch();
+                return <>Access revoked. Their next read is refused. <TxLink hash={r.txHash} /></>;
+              })
+            }
+          >
+            Revoke
+          </button>
+        )}
+      </div>
+      <ActionStatus a={a} />
+    </section>
+  );
+}
+
+/** Auditor side: read a position someone shared with this wallet. */
+function SharedRead() {
+  const [who, setWho] = useState("");
+  const [vaultId, setVaultId] = useState(0);
+  const holder = isAddress(who.trim()) ? (who.trim() as Address) : undefined;
+  const position = useReadContract({
+    address: GATE_ADDRESS,
+    abi: GATE_ABI,
+    functionName: "positionOf",
+    args: holder ? [BigInt(vaultId), holder] : undefined,
+    query: { enabled: !!holder },
+  });
+  const read = useDelegatedDecryptValues();
+  const a = useAction();
+  const handle = position.data as Hex | undefined;
+  return (
+    <section className="card fcard" aria-label="Read a shared position">
+      <h3 className="ct">Read a position shared with you</h3>
+      <p className="hint">For auditors. Works only while the holder's access for this wallet is active.</p>
+      <div className="f">
+        <label className="lbl" htmlFor="shared-who">
+          Holder address
+        </label>
+        <input id="shared-who" value={who} onChange={(e) => setWho(e.target.value)} placeholder="0x…" autoComplete="off" />
+      </div>
+      <div className="btnrow">
+        {VAULTS.map((v) => (
+          <button key={v.id} type="button" className="btn sm" aria-pressed={vaultId === v.id} onClick={() => setVaultId(v.id)}>
+            {v.name}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="btn sm"
+        disabled={!holder || !handle || !!a.pending}
+        onClick={() =>
+          void a.run("Decrypting with shared access…", async () => {
+            if (handle === ZERO_HANDLE) return `${shortAddr(holder!)} has no ${VAULTS[vaultId].name} position.`;
+            const out = await read
+              .mutateAsync({ encryptedInputs: [{ encryptedValue: handle!, contractAddress: GATE_ADDRESS }], delegatorAddress: holder! })
+              .catch((e: unknown) => {
+                const m = String((e as Error)?.message ?? e);
+                if (/no active delegation|DelegationNotFound/i.test(m)) throw new Error(`Refused: ${shortAddr(holder!)} has not shared access with this wallet, or revoked it.`);
+                if (/expired|DelegationExpired/i.test(m)) throw new Error(`Refused: the access ${shortAddr(holder!)} shared with this wallet has expired.`);
+                throw e;
+              });
+            return <>{VAULTS[vaultId].name} position of {shortAddr(holder!)}: <b>{amt(BigInt(out[handle!] as bigint))}</b></>;
+          })
+        }
+      >
+        Read position
+      </button>
+      <ActionStatus a={a} />
     </section>
   );
 }
@@ -713,6 +862,8 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
             </button>
           </section>
           <AuditorRead account={address} />
+          <ShareAccess account={address} />
+          <SharedRead />
         </>
       ) : actErr && past.length === 0 ? (
         <section className="card empty">

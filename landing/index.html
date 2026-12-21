@@ -14,10 +14,10 @@
 <meta name="claude:search" content="A landing page for Kalyptra, private yield vaults for encrypted USDC on BNB Chain testnet powered by Zama FHE. A full-bleed dark hero with a halftone Greek statue head in profile, a thin sans headline Yield, veiled, a white Launch app pill and mono stat labels. Below: the vault contract code, a sample deposit shown as the public sees it and as you see it, six features, and honest notes that strategies are mocks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=DM+Sans:opsz,wght@9..40,300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f1ef;--ink:#10231a;--text:#000;--mute:#797576;--line:#e2dfdc;--g:#2c774f;--night:#14291e;--yellow:#f3c124;--zama:#ffd208;
---serif:'Geist',system-ui,sans-serif;--sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace;--ease:cubic-bezier(.2,.7,.2,1)}
+--serif:'Fraunces',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font:300 16px/30px var(--sans);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -178,6 +178,13 @@ footer .zby{margin-top:22px;color:#bdb7b9;border:0;padding:0}
 @media(max-width:860px){.fgr{grid-template-columns:1fr}.fl a{font-size:15px}}
 
 .rv{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}.rv.in{opacity:1;transform:none}
+/* Type: Fraunces for display and the wordmark, DM Sans for body and UI */
+.logo,.hero h1,.ctr h3,.feat h3.t,.ready h3.t,.stat b,.hstats b{font-family:var(--serif);font-variation-settings:'opsz' 144}
+.logo{font-weight:500;letter-spacing:-.015em}
+.hero h1{font-weight:350;letter-spacing:-.015em}
+.code h2{font-weight:350;letter-spacing:-.02em}
+.ctr h3,.feat h3.t,.ready h3.t{font-weight:400;letter-spacing:-.015em}
+.stat b{font-weight:400;letter-spacing:-.02em}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.statue{animation:none;-webkit-mask:none;mask:none}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -271,7 +278,7 @@ footer .zby{margin-top:22px;color:#bdb7b9;border:0;padding:0}
   <div class="fg">
    <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><rect x="19" y="30" width="28" height="22"/><path d="M24 30v-7a9 9 0 0 1 18 0v7M33 39v5"/></svg><h4>Hidden positions</h4><p>Your deposit, position and payout are encrypted. Only you, and a vault's named auditor, can read them.</p></div>
    <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><path d="M33 13l16 6v12c0 11-7 18-16 22-9-4-16-11-16-22V19z"/><path d="M26 33l5 5 9-9"/></svg><h4>Entry checks that don't leak</h4><p>Pause and the approved list stop a deposit in public. Checks on the amount can't, so a failed one sends it straight back.</p></div>
-   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><circle cx="33" cy="27" r="8"/><path d="M18 52c2-9 8-13 15-13s13 4 15 13"/><path d="M47 12h8v8"/><path d="M55 12l-9 9"/></svg><h4>A named auditor</h4><p>Some vaults name an auditor who can read positions. You see who before you deposit. That access can't be taken back.</p></div>
+   <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><circle cx="33" cy="27" r="8"/><path d="M18 52c2-9 8-13 15-13s13 4 15 13"/><path d="M47 12h8v8"/><path d="M55 12l-9 9"/></svg><h4>Auditor access</h4><p>A vault can name an auditor, shown before you deposit. That access is permanent. You can also give an auditor you pick access that expires, and revoke it. Neither can move funds.</p></div>
    <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><path d="M27 39a8 8 0 0 1 0-11l6-6a8 8 0 0 1 11 11l-3 3"/><path d="M39 27a8 8 0 0 1 0 11l-6 6a8 8 0 0 1-11-11l3-3"/></svg><h4>Hidden, but checkable</h4><p>Strategy weights stay private. The vault publishes a hash of them, so an auditor can check the strategy was not swapped.</p></div>
    <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><path d="M14 33l38-17-12 38-8-14z"/><path d="M32 40l20-24"/></svg><h4>Exit after the lock</h4><p>Exit before the lock ends is refused. Exit after the lock is never blocked. If the reserve runs short, you get your money back with 0 yield, never part.</p></div>
    <div class="rv"><svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="64" height="64"/><circle cx="25" cy="26" r="7"/><circle cx="43" cy="28" r="5.5"/><path d="M12 50c1.5-8 6.5-12 13-12s11.5 4 13 12M40 39c6 0 10.5 3.5 12 11"/></svg><h4>Mock, and it says so</h4><p>Every strategy is a mock and the APY is simulated. Testnet only and unaudited. The code is <a class="u" href="https://github.com/kaizen-builds/kalyptra" target="_blank" rel="noopener">open source</a>.</p></div>

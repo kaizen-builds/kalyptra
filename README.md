@@ -4,15 +4,22 @@
 [![CI](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml)
 [![On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml)
 [![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e)
-[![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2068%20app-1d4f35)](#run-it-yourself)
+[![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2072%20app-1d4f35)](#run-it-yourself)
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
 [![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://kalyptra-app.vercel.app/app/)
 
 **Yield vaults for USDC on BNB Chain where nobody else can see how much you put in. Kalyptra encrypts every
-deposit and position with Zama FHE. Only you, and a vault's named auditor, can read the number.**
+deposit and position with Zama FHE. Only you, a vault's named auditor, and any auditor you choose to share with,
+can read the number.**
 
 On a public chain, a vault deposit is a public number. Anyone can see who is in which vault, with how much, and
 when they leave. Kalyptra keeps the vault and hides the amounts.
+
+Zama's BNB Chain launch post (15 Dec 2026) names this use case for lending and yield protocols: "let depositors earn
+through confidential vaults on top of your existing markets. Your liquidity stays where it is, and users' positions
+stay confidential." That is what Kalyptra is built to be on BNB Chain, on top of Venus, Lista DAO and PancakeSwap. On
+testnet today the strategies are mocks and the Venus route is checked on its own. Zama plans its BNB Chain mainnet for
+Q1 2027. Kalyptra is not a Zama launch partner, and none of these protocols is a Kalyptra partner.
 
 > **What it means for your money.** You put 500 cUSDC into a vault. On the explorer anyone can see that you
 > deposited, and when. Nobody can see how much. If your deposit is under the vault's minimum, the whole amount comes
@@ -29,7 +36,7 @@ curator funds. The app and this README say so wherever a rate appears.
 |---|---|
 | **Demo** | [App](https://kalyptra-app.vercel.app/app/) (BNB testnet, needs a browser wallet) · [Sample account](https://kalyptra-app.vercel.app/app/?sample=1) (no wallet, labelled "Sample · nothing on-chain") · video: to record |
 | **Repo** | You are here. `node evidence/verify-gate.mjs` re-checks the vaults on chain with no keys and no installs |
-| **Proof** | The gate's deploy, 4 vaults and 8 run transactions from a fresh wallet and a stranger, plus a Venus testnet supply and redeem: 53 on-chain checks, no keys. Two refusals replayed today and refused again. [contracts/deployments/yield-gate.json](contracts/deployments/yield-gate.json) |
+| **Proof** | The gate's deploy, 4 vaults and 8 run transactions from a fresh wallet and a stranger, plus a Venus testnet supply and redeem, and auditor access granted and revoked: 60 on-chain checks, no keys. Two refusals replayed today and refused again. [contracts/deployments/yield-gate.json](contracts/deployments/yield-gate.json) |
 | **Status** | LIVE on testnet: 3 vaults with funded reserves, deposit, entry checks, exit after lock, auditor read. MOCK: strategies, APY, Sample mode. PLANNED: mainnet, audit, real strategies on Venus, Lista DAO and PancakeSwap ([what that would and would not hide](docs/STRATEGIES.md)) |
 | **Limits** | Testnet only, unaudited, test tokens. Who deposited, where and when is public; how much is not. [Limits](#limits) |
 
@@ -43,8 +50,12 @@ curator funds. The app and this README say so wherever a rate appears.
 
 ### What only Kalyptra does
 
-- **Your position is encrypted, and you choose the one other reader.** Each vault names its auditor on chain. Your
-  position is readable by you and that auditor. Nobody else, the curator included.
+- **Your position is encrypted, and you choose who else reads it.** Each vault names its auditor on chain, before
+  you deposit. You can also give an auditor or compliance provider of your choice read access that expires, and
+  revoke it sooner. Neither can move funds. Nobody else reads your position, the curator included.
+- **Your own minimum APY.** Set the lowest rate you accept. Vaults below it are marked, and a deposit into one is
+  refused in the app before your wallet is asked. It is a check in your browser against the vault's public rate, not
+  a contract rule.
 - **Entry checks that can't leak.** A minimum deposit on an encrypted amount can't revert without telling everyone
   the amount was small. So under the minimum, the vault sends the whole amount back and keeps 0. Whether it counted
   is stored for you alone to decrypt.
@@ -98,6 +109,7 @@ Each finding links to its transaction, and `node evidence/verify-gate.mjs` re-re
 | **ERC-7984 confidential token** (Zama's official cUSDC wrapper) | Deposits move with `confidentialTransferFrom` under a 10-minute operator. Exits and refunds with `confidentialTransfer` | the gate and [`LiveGate.tsx`](app/src/components/LiveGate.tsx) |
 | **Browser encryption** (`useEncrypt`) | The deposit amount is encrypted before the transaction is built | `LiveDepositSheet` |
 | **User decryption** (`useGrantPermit`, `useDecryptValues`) | You decrypt your own position with a permit only your wallet can sign. A vault's auditor decrypts positions in that vault | Portfolio, the auditor view |
+| **Delegated decryption** (ACL `delegateForUserDecryption`, `useDelegateDecryption`, `useRevokeDelegation`, `useDelegatedDecryptValues`) | You give an auditor you pick read access to your positions, with an expiry, and can revoke it. They can never move funds | Portfolio: Share read access, Read a position shared with you |
 
 ### Measured
 
@@ -116,7 +128,7 @@ Gas for each step of the 20 Dec run, read from the receipts.
 | Refused: exit before the lock | reverted | 31,349 | [0x36743de7…](https://testnet.bscscan.com/tx/0x36743de789288d473ba8bb2bddc1f385840df1c0b2166277aacd9b4c698b9584) |
 | Exit after the lock (Dokime) | succeeded | 913,597 | [0xc2270c65…](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de) |
 
-On-chain checks by `node evidence/verify-gate.mjs`: **53 passed, 0 failed** (2026-12-21).
+On-chain checks by `node evidence/verify-gate.mjs`: **60 passed, 0 failed** (2026-12-21).
 <!-- gate-measured:end -->
 
 ### Check it yourself in 90 seconds
@@ -143,7 +155,7 @@ On-chain checks by `node evidence/verify-gate.mjs`: **53 passed, 0 failed** (202
 | **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), findings 2 to 4 above, and [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (key trust, inference risks, the token owner's powers) |
 | **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml) workflow. The [app](https://kalyptra-app.vercel.app/app/) deposits and exits on testnet with a browser wallet |
 | **User experience:** encrypted state made simple | Three pages: Vaults, Portfolio, Evidence. Each vault card shows risk, lock and who may enter, with the APY marked Simulated. Simple and Pro views on each vault. A short intro, with Skip. The sample account needs no wallet |
-| **Mainnet readiness:** clean, tested, documented code and a path to production | Both contracts verified on Sourcify, 29 contract tests and 68 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
+| **Mainnet readiness:** clean, tested, documented code and a path to production | Both contracts verified on Sourcify, 29 contract tests and 72 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
 
 ### How it runs
 
@@ -237,14 +249,31 @@ this repository. The app sees an ordinary browser wallet. It is not MetaMask its
 
 What this run found, and what was fixed before this preview: refusals showed raw revert hex, a refused deposit asked
 for an operator approval first (that is the desktop approval above, sent before the fix), and the activity list could
-hang on public RPCs. Exit after the 1-day lock and the auditor view are **not** yet run in the app: the lock has not
-ended, and the demo auditor's key is not on this machine.
+hang on public RPCs. Exit after the 1-day lock and the demo auditor's view are **not** yet run in the app: the lock has
+not ended, and the demo auditor's key is not on this machine. Two later deposits of 5 cUSDC from the desktop wallet
+were under Hestia's 10 minimum: the gate sent them back and the position stayed at 170.
+
+### Auditor access that expires and can be revoked, 21 Dec 2026
+
+The desktop wallet shared read access to its positions with the phone wallet, acting as an auditor, through Zama's
+ACL. The gate contract is unchanged. The same flow ran from a script and in the app on both screen sizes.
+
+| Step | Script | App, desktop | App, phone |
+|---|---|---|---|
+| Auditor reads before any grant | refused | refused | refused |
+| Holder grants access (2 hours by script, 1 day in the app) | [`0x47a0…51b0`](https://testnet.bscscan.com/tx/0x47a04c5f1a451107616b000b0734002223762fa10472266680c65d1c725a51b0) | [`0x41e0…a217`](https://testnet.bscscan.com/tx/0x41e02d81fc6ae4ee680757cd3e85c3960a5b2cd9f7b75dda88d26b256a92a217) | [`0x4f99…098e`](https://testnet.bscscan.com/tx/0x4f9917a670277ec3584fc8dc3f3d537566f7f9c6468282d982b54c7cd2c4098e) |
+| Auditor decrypts the holder's Hestia position | **170** | **170** | **170** |
+| Holder revokes | [`0xf214…c37d`](https://testnet.bscscan.com/tx/0xf214e93b73356d842b2ca7e5d41c9ef28be909491efa60440d421e781e443c7d) | [`0xec9c…ad6c`](https://testnet.bscscan.com/tx/0xec9cfaa9cb80059fcf888e4caad67b7ddb58a2aecfaa528574540298698dad6c) | [`0xc82a…b1d1`](https://testnet.bscscan.com/tx/0xc82acb64c8c006de2d600cbc71026f1436d3c7252965d16cd6303233c945b1d1) |
+| Auditor reads after revoke | refused | refused | refused |
+
+Not tested: an access that runs out on its own. The shortest expiry Zama allows is one hour, and no run waited for
+one to end. Record: [contracts/deployments/delegation-testnet.json](contracts/deployments/delegation-testnet.json).
 
 ## Who can read what
 
 | What | Encrypted? | Who can read it |
 |---|---|---|
-| Your position in a vault | Yes | You, and the vault's named auditor if it has one |
+| Your position in a vault | Yes | You, the vault's named auditor if it has one, and any auditor you share with until it expires or you revoke it |
 | Whether your last deposit counted | Yes | Only you |
 | A vault's reserve | Yes | Its curator |
 | A vault's total deposits | Not published | Nobody: the gate keeps no public total |

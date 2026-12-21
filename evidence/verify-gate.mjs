@@ -338,6 +338,47 @@ check(blob(vaultByName("Ploutos").createTx).includes(u64(1_000_000_000n)), "cont
   }
 }
 
+// ------------------------------------------- expiring, revocable auditor access
+// A holder grants read access to their gate position through Zama's ACL, then
+// revokes it. Script run plus the same flow in the app with a browser wallet.
+
+{
+  const DF = join(ROOT, "contracts/deployments/delegation-testnet.json");
+  let DL = null;
+  try {
+    DL = JSON.parse(readFileSync(DF, "utf8"));
+  } catch {
+    /* no delegation record yet */
+  }
+  if (DL) {
+    section("Auditor access that expires and can be revoked (Zama ACL, gate unchanged)");
+    const GRANT = "0x04f61a95"; // delegateForUserDecryption(address,address,uint64)
+    const REVOKE = "0x669e6316"; // revokeDelegationForUserDecryption(address,address)
+    const pairs = [
+      { tag: "script", grant: DL.steps.find((x) => x.step === "grant").tx, revoke: DL.steps.find((x) => x.step === "revoke").tx },
+      ...DL.inApp.map((x) => ({ tag: `app, ${x.viewport}`, grant: x.grant, revoke: x.revoke })),
+    ];
+    for (const pr of pairs) {
+      for (const [kind, sel] of [["grant", GRANT], ["revoke", REVOKE]]) {
+        const r = await load(pr[kind]);
+        const t = txs.get(pr[kind]);
+        const forGate = t.input.toLowerCase().includes(G.gate.slice(2).toLowerCase());
+        const toDelegate = t.input.toLowerCase().includes(DL.auditor.slice(2).toLowerCase());
+        check(
+          r?.status === "0x1" && lc(t.from) === lc(DL.holder) && lc(t.to) === lc(DL.acl) && t.input.slice(0, 10) === sel && forGate && toDelegate &&
+            r.logs.some((l) => lc(l.address) === lc(DL.acl)),
+          `${pr.tag}: ${kind} sent by the holder to Zama's ACL, for this gate and this auditor, event emitted`,
+          pr[kind].slice(0, 12),
+        );
+      }
+    }
+    const refusedBefore = DL.steps.find((x) => x.step === "before-grant");
+    const read = DL.steps.find((x) => x.step === "auditor-reads");
+    const refusedAfter = DL.steps.find((x) => x.step === "after-revoke");
+    check(!refusedBefore.ok && read.ok && !refusedAfter.ok, `recorded: refused before grant, read ${Number(read.value) / 1e6} while active, refused after revoke`);
+  }
+}
+
 // -------------------------------------------------------------------- gas table
 
 const ROWS = [

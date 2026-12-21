@@ -245,3 +245,17 @@ export function runDeposit(
   const entryFee = (kept * BigInt(v.entryFeeBps)) / 10_000n;
   return { reverted: null, checks, kept, entryFee, added: kept - entryFee };
 }
+
+/**
+ * Depositor guardrail: the lowest APY this depositor accepts, in basis points
+ * (0 = no minimum). Checked in the browser against the vault's public on-chain
+ * APY before anything is sent. It is not a contract check.
+ */
+export const MIN_APY_CHOICES = [0, 500, 800, 1000] as const;
+export function belowMinApy(v: { apyBps: number }, minApyBps: number): boolean {
+  return minApyBps > 0 && v.apyBps < minApyBps;
+}
+export function readMinApy(store: Pick<Storage, "getItem"> | undefined): number {
+  const n = Number(store?.getItem("kal.minApy") ?? 0);
+  return (MIN_APY_CHOICES as readonly number[]).includes(n) ? n : 0;
+}

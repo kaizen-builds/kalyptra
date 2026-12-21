@@ -20,8 +20,7 @@ import {
   runDeposit,
   strategyCommitment,
   type Check,
-  type VaultTerms,
-} from "../lib/vaults";
+  type VaultTerms, MIN_APY_CHOICES, belowMinApy, readMinApy } from "../lib/vaults";
 import { AmountField, I, More, Sheet } from "./ui";
 import { AddrLink, LiveDepositSheet, LiveExitSheet, LivePortfolio, TxLink, useGateVaults } from "./LiveGate";
 import { GATE_ADDRESS } from "../lib/config";
@@ -319,7 +318,7 @@ function SimChart({ v }: { v: VaultTerms }) {
   );
 }
 
-function VaultCard({ v, pro, inVault, onOpen }: { v: VaultTerms; pro: boolean; inVault: boolean; onOpen: () => void }) {
+function VaultCard({ v, pro, inVault, below, onOpen }: { v: VaultTerms; pro: boolean; inVault: boolean; below: boolean; onOpen: () => void }) {
   return (
     <button type="button" className="vc" onClick={onOpen} aria-label={`Open ${v.name}`}>
       <span className="vc-top">
@@ -328,6 +327,7 @@ function VaultCard({ v, pro, inVault, onOpen }: { v: VaultTerms; pro: boolean; i
           <b>{v.name}</b>
           <span className="chip smp">Mock</span>
           {inVault && <span className="chip">You're in</span>}
+          {below && <span className="chip warnchip">Below your minimum</span>}
         </span>
         <span className="vc-apy sim">
           <em>Simulated</em>
@@ -377,6 +377,15 @@ export function VaultsApp({
 }) {
   const [level, setLevel] = useState<Level>("simple");
   const [filter, setFilter] = useState<Filter>("all");
+  const [minApy, setMinApyState] = useState(() => readMinApy(typeof localStorage === "undefined" ? undefined : localStorage));
+  const setMinApy = (n: number) => {
+    setMinApyState(n);
+    try {
+      localStorage.setItem("kal.minApy", String(n));
+    } catch {
+      /* private mode: keep it for this visit */
+    }
+  };
   const [openId, setOpenId] = useState<number | null>(null);
   const [tab, setTab] = useState<"checks" | "strategy" | "privacy" | "terms">("checks");
   const [sheet, setSheet] = useState<"deposit" | "exit" | null>(null);
@@ -620,11 +629,11 @@ export function VaultsApp({
                       </span>
                       <span className="vc-strip">
                         <span>
-                          Position · <b data-testid="position">{shown ? amt(p.principal) : HIDDEN}</b>
+                          <span className="kvp">Position · <b data-testid="position">{shown ? amt(p.principal) : HIDDEN}</b></span>
                           <i />
-                          Unlocks · <b>{lock ? date(p.lastDepositAt + v.lockSeconds) : "Now"}</b>
+                          <span className="kvp">Unlocks · <b>{lock ? date(p.lastDepositAt + v.lockSeconds) : "Now"}</b></span>
                           <i />
-                          Can read · <b>{v.auditor ? `You, ${v.auditor.label}` : "You"}</b>
+                          <span className="kvp">Can read · <b>{v.auditor ? `You, ${v.auditor.label}` : "You"}</b></span>
                         </span>
                         <span>
                           <button type="button" className="btn sm" onClick={() => exit(v)}>
@@ -883,7 +892,6 @@ export function VaultsApp({
         </section>
         <div className="wrap stack dpage">
           <p className="hint">{v.tagline} {live && "Live on BNB testnet. Deposits and exits are real testnet transactions."}</p>
-          <VaultFacts v={v} depositors={gateVaults[v.id] ? String(gateVaults[v.id]!.depositors) : "…"} />
           <Tabs
             label="Vault details"
             value={tab}
@@ -925,7 +933,8 @@ export function VaultsApp({
                 <h3 className="sub-h">Mainnet route · planned, not live</h3>
                 <p className="hint">
                   On testnet nothing is invested: the strategy is a mock. On BNB Chain mainnet, each bucket would go here. These
-                  protocols are not connected to Kalyptra today.
+                  protocols are not connected to Kalyptra today. Zama plans its BNB Chain mainnet for Q1 2027. Kalyptra's
+                  mainnet route waits on it. Kalyptra is not a Zama launch partner.
                 </p>
                 <table className="ptable route">
                   <tbody>
@@ -999,6 +1008,7 @@ export function VaultsApp({
               </>
             )}
           </section>
+          <VaultFacts v={v} depositors={gateVaults[v.id] ? String(gateVaults[v.id]!.depositors) : "…"} />
           {pro && !live && (
             <More label="Curator controls (sample)">
               <label className="chk">
@@ -1024,7 +1034,18 @@ export function VaultsApp({
 
         {sheet && (
           <Sheet title={`${sheet === "deposit" ? "Deposit into" : "Exit"} ${v.name}`} onClose={() => setSheet(null)}>
-            {live ? (
+            {sheet === "deposit" && belowMinApy(v, minApy) ? (
+              <div className="egate" data-testid="minapy-refusal">
+                <p>
+                  <b>Refused by your minimum APY.</b> You asked for at least {pct(minApy)}. {v.name}'s simulated APY is{" "}
+                  {pct(v.apyBps)}, read from its terms on chain. Nothing was sent.
+                </p>
+                <p className="hint">This check runs in your browser before your wallet is asked for anything. It is your rule, not the vault's.</p>
+                <button type="button" className="btn sm" onClick={() => setMinApy(0)}>
+                  Remove my minimum
+                </button>
+              </div>
+            ) : live ? (
               sheet === "deposit" ? (
                 <LiveDepositSheet v={v} goSample={goSample} />
               ) : (
@@ -1123,8 +1144,8 @@ export function VaultsApp({
             nobody else can see.
           </>
         }
-        sub="Private cUSDC vaults on BNB testnet. Powered by Zama. Strategies are mock. APY is simulated."
-        chips={["Amount encrypted", "Strategy hidden", "Exit after lock"]}
+        sub="Confidential vaults built to sit on top of BNB Chain markets like Venus, Lista and PancakeSwap. Only your position is encrypted. On testnet: strategies are mock. APY is simulated."
+        chips={["Amount encrypted", "Strategy hidden", "Auditor access you can revoke", "Exit after lock"]}
       />
       <div className="wrap">
         <div className="sec-l">Vaults · highest simulated APY first</div>
@@ -1135,9 +1156,18 @@ export function VaultsApp({
             </button>
           ))}
         </div>
+        <div className="minapy" role="group" aria-label="Your minimum APY">
+          <span>Your minimum APY</span>
+          {MIN_APY_CHOICES.map((n) => (
+            <button key={n} type="button" aria-pressed={minApy === n} onClick={() => setMinApy(n)}>
+              {n === 0 ? "None" : pct(n)}
+            </button>
+          ))}
+          <small>Deposits below it are refused before your wallet is asked.</small>
+        </div>
         <section className="vlist" aria-label="Vaults">
           {shownVaults.map((x) => (
-            <VaultCard key={x.id} v={x} pro={pro} inVault={!live && !!positions[x.id]} onOpen={() => open(x.id)} />
+            <VaultCard key={x.id} v={x} pro={pro} inVault={!live && !!positions[x.id]} below={belowMinApy(x, minApy)} onOpen={() => open(x.id)} />
           ))}
         </section>
         <p className="hint vnote">
