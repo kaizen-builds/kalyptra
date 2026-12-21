@@ -21,6 +21,9 @@ Deposit 500 cUSDC into a Lattice vault: a vault id, an address and encrypted han
 
 Both transactions are linked on the site.
 
+Then we put Lattice on top of Venus. Two wallets joined one batch with 250 and 100 U. The chain shows one number: 350.
+Each got their money back with interest.
+
 **3/** How it works:
 
 1. Shield USDC into cUSDC, Zama's confidential USDC. This step is public.
@@ -38,10 +41,10 @@ You. The vault's named auditor, shown before you deposit, permanent.
 Anyone you share access with, until it expires or you revoke it.
 Not the curator, not other depositors, not the public.
 
-**6/** Honest labels: on testnet the strategies are mocks and nothing is invested. The APY is simulated from a reserve
-the curator funds. The code is unaudited.
+**6/** Honest labels: one vault earns from Venus's testnet market, on test tokens. The other three are mocks with a
+simulated APY from a reserve the curator funds. The code is unaudited.
 
-The contract is an exact Sourcify match, and one script re-reads every on-chain claim with no keys.
+The contracts are exact Sourcify matches, and one script re-reads every on-chain claim with no keys.
 
 **7/** Built for the BNB Privacy Hackathon, Zama track. Mainnet route: Venus and Lista, once Zama's BNB Chain mainnet
 is live.

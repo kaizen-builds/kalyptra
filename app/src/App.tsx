@@ -323,7 +323,7 @@ export default function App() {
 
         <footer className="wrap foot-note">
           <p>
-            Testnet only, unaudited. Strategies are mocks. cUSDC wrapper{" "}
+            Testnet only, unaudited. Strategies are mocks, except Aphrodite. cUSDC wrapper{" "}
             <a href={`${EXPLORER}/address/${CUSDC_MOCK}`} target="_blank" rel="noreferrer">
               {CUSDC_MOCK.slice(0, 10)}…
             </a>{" "}

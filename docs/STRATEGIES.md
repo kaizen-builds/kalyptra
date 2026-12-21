@@ -1,7 +1,8 @@
 # Strategies: what is mock today, and the mainnet route
 
-Every Lattice vault strategy is a **mock** on BNB testnet. Nothing is invested. The APY is a fixed, simulated rate in
-each vault's on-chain terms, paid from a reserve the curator funds. This page says what a real strategy would use on
+One Lattice vault, **Aphrodite**, supplies a real market: Venus's testnet pool for U. In the other three (Hestia, Ploutos,
+Hermes) every strategy is a **mock** on BNB testnet. Nothing is invested, and the APY is a fixed, simulated rate in the
+vault's on-chain terms, paid from a reserve the curator funds. This page says what a real strategy would use on
 BNB Chain mainnet, and what would stay private and what would not.
 
 ## What is real on testnet today
@@ -14,6 +15,7 @@ BNB Chain mainnet, and what would stay private and what would not.
 | Weights inside each bucket | **MOCK**, hidden behind the commitment | Only the curator and auditor hold the text |
 | APY | **SIMULATED** | A fixed rate set at `createVault`, 21 Dec 2026. Not a market rate |
 | Reserve | **LIVE**, encrypted | Funded with `fundReserve`. Only the curator can decrypt it |
+| Aphrodite: encrypted deposits batched into Venus's U market | **LIVE** on testnet, test tokens | [venus-vault.json](../contracts/deployments/venus-vault.json), re-read by `verify-gate.mjs` |
 | Venus vUSDT market on BSC testnet | **RECORDED** 21 Dec 2026, re-checked **LIVE** | A test wallet supplied 100 plain test USDT and redeemed it in full. Not connected to the gate |
 | Lista DAO, PancakeSwap | **PLANNED**, not checked on testnet | Nothing calls them |
 
@@ -32,11 +34,11 @@ comptroller `0x94d1…b77D`, vUSDT `0xb752…441A`, test USDT `0xA11c…782c`. O
 | Redeem all vUSDT | [`0xe900…bea5`](https://testnet.bscscan.com/tx/0xe90045ebb7f78fca64b2c831d41622541e97a8330e89e33933201135a30abea5) |
 
 99.999999 USDT came back: the vToken exchange rate rounds down by one base unit. The market's supply rate on testnet
-was **0 per block**, so a testnet Venus route earns nothing, and the vault APY stays simulated. `node
+was **0 per block** in vUSDT, and in vUSDC too. The U market does pay, about 2.8% a year on 21 Dec 2026, which is why Aphrodite uses U. `node
 evidence/verify-gate.mjs` re-checks the market listing, each receipt and Venus's Mint and Redeem events, with no keys.
 
-What this does not show: the gate cannot move encrypted cUSDC into Venus. Venus takes plaintext USDT, so a real route
-needs the vault to unwrap an aggregate amount first, which makes that amount public (below). PancakeSwap was not
+What this step alone does not show: Venus takes plaintext tokens, so an encrypted vault has to unwrap an aggregate
+amount first, which makes that total public. Aphrodite does exactly that (below). PancakeSwap was not
 needed for this check and is not wired in. Cross-chain intents and shielded swaps are out of scope.
 
 ## The mainnet route (planned, not live)
@@ -69,18 +71,21 @@ So on mainnet a curator's allocation becomes visible in aggregate whenever funds
 how much of it. Batching many depositors into one move is what gives that protection, and a vault with one depositor
 gives almost none.
 
-## How the link to a real market would work (planned, not built)
+## How Aphrodite links to a real market (live on testnet)
 
 The model is Zama's own [Confidential Vault](https://docs.zama.org/protocol/confidential-vault/understand/architecture),
-live on Ethereum. A separate contract, a **batcher**, would sit between the encrypted token and the market:
+live on Ethereum. A separate contract, a **batcher**, sits between the encrypted token and the market:
 
 1. Depositors join the open batch with encrypted amounts. The contract adds them up while encrypted.
 2. When the batch closes, Zama decrypts **only the total**, with a proof the contract checks.
-3. The contract supplies that one total to the market, Venus vUSDT for example.
+3. The contract supplies that one total to Venus's U market.
 4. Each depositor claims an encrypted share at one public exchange rate. Exits run the same way in reverse.
 
 What it costs in privacy, as Zama's docs say too: the batch total is public, and a batch with one real depositor
-reveals that depositor's amount. It would be a new contract beside the current vaults, with its own tests and review.
+reveals that depositor's amount. In a batch of two, each can subtract their own amount and learn the other's. A batch
+can close after 2 minutes with two wallets, or after 10 with one. Anyone can close and settle it, and nobody can pause or
+upgrade it. If Venus refuses a batch for a day, everyone can take their money back. The two batchers and two wrappers
+are in [`contracts/contracts/venus`](../contracts/contracts/venus), with 13 tests. Unaudited.
 
 ## Shielded rebalance: roadmap only
 
@@ -102,5 +107,6 @@ the amount. Lattice will not call that private.
 |---|---|
 | Encrypted positions, deposits and exits | LIVE on testnet |
 | Strategy weights behind an on-chain commitment | LIVE on testnet |
-| Aggregate moves into public protocols, amount public | PLANNED, mainnet |
+| Aggregate moves into Venus, total public | LIVE on testnet (Aphrodite) |
+| Aggregate moves into Lista and others | PLANNED, mainnet |
 | Swaps between two confidential tokens, amount hidden by FHE | ROADMAP, research only |

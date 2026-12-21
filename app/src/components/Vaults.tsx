@@ -5,6 +5,8 @@
 // Sample mode runs every check and all the maths of the vault contract in the
 // browser (lib/vaults.ts, tested against the contract's numbers). Live mode
 // talks to the deployed gate on BSC testnet (components/LiveGate.tsx).
+import { VENUS } from "../lib/venus";
+import { VenusCard, VenusHolding, VenusPage } from "./Venus";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { fromBaseUnits, parseUsdcAmount } from "../lib/csv";
@@ -90,6 +92,8 @@ function vaultFromHash(): number | null {
   const v = VAULTS.find((x) => x.name.toLowerCase() === m[1]!.toLowerCase());
   return v ? v.id : null;
 }
+const VENUS_HASH = `#/vault/${VENUS.name.toLowerCase()}`;
+const venusFromHash = () => typeof window !== "undefined" && window.location.hash.toLowerCase() === VENUS_HASH;
 type Position = { principal: bigint; lastDepositAt: number };
 type Event = {
   at: number; // sample clock, seconds
@@ -518,6 +522,7 @@ export function VaultsApp({
     }
   };
   const [openId, setOpenId] = useState<number | null>(vaultFromHash);
+  const [venus, setVenus] = useState(venusFromHash);
   const [step, setStep] = useState<"form" | "review" | "done">("form");
   const [tab, setTab] = useState<"checks" | "strategy" | "privacy" | "terms">("checks");
   const [sheet, setSheetState] = useState<"deposit" | "exit" | null>(null);
@@ -605,6 +610,7 @@ export function VaultsApp({
     const onHash = () => {
       const id = vaultFromHash();
       setOpenId(id);
+      setVenus(venusFromHash());
       setAmount(defaultAmount(id));
       setLast(null);
       setRefusalReceipt(null);
@@ -626,7 +632,8 @@ export function VaultsApp({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const h = window.location.hash;
-    if (h === "#/vaults") setOpenId(null);
+    setVenus(venusFromHash());
+    if (h === "#/vaults" || venusFromHash()) setOpenId(null);
     else {
       const id = vaultFromHash();
       if (id !== null && view === "vaults") setOpenId(id);
@@ -638,7 +645,7 @@ export function VaultsApp({
   useEffect(() => {
     if (typeof window === "undefined" || window.location.hash.startsWith("#/claim")) return;
     const h = window.location.hash;
-    const valid = h === "#/vaults" || h === "#/portfolio" || h === "#/evidence" || vaultFromHash() !== null;
+    const valid = h === "#/vaults" || h === "#/portfolio" || h === "#/evidence" || vaultFromHash() !== null || venusFromHash();
     if (valid) return;
     const v = view === "vaults" && openId !== null ? `#/vault/${VAULTS[openId]!.name.toLowerCase()}` : `#/${view}`;
     history.replaceState(null, "", v);
@@ -659,7 +666,14 @@ export function VaultsApp({
     setLog((l) => [stamped, ...l].slice(0, 30));
     setLast(stamped);
   };
+  const openVenus = () => {
+    setOpenId(null);
+    setVenus(true);
+    try { history.pushState(null, "", VENUS_HASH); } catch { /* file preview */ }
+    window.scrollTo({ top: 0 });
+  };
   const open = (id: number) => {
+    setVenus(false);
     setOpenId(id);
     setLast(null);
     setRefusalReceipt(null);
@@ -795,6 +809,7 @@ export function VaultsApp({
           title="Your positions"
           sub="Live on BNB Chain testnet. Amounts are encrypted and stay hidden on screen until you reveal them. Readers: you, a vault's named auditor, and anyone you share access with."
         />
+        <VenusHolding onOpen={() => { go("vaults"); openVenus(); }} />
         <LivePortfolio go={go} open={open} openExit={(id) => { open(id); setSheet("exit", id); }} goSample={goSample} />
       </>
     );
@@ -1059,7 +1074,7 @@ export function VaultsApp({
                     <tr>
                       <td>Planned route: Venus</td>
                       <td>
-                        CHECKED on testnet {VENUS_TESTNET.date}, not connected: plain USDT supplied and redeemed, amount public.{" "}
+                        Not connected to these vaults. Checked on testnet {VENUS_TESTNET.date} with plain USDT, amount public. {VENUS.name} is connected.{" "}
                         <TxLink hash={VENUS_TESTNET.supplyTx} label="supply" /> · <TxLink hash={VENUS_TESTNET.redeemTx} label="redeem" />
                       </td>
                     </tr>
@@ -1148,6 +1163,18 @@ export function VaultsApp({
       </>
     );
   }
+
+  // ===================================================================== venus
+  if (venus)
+    return (
+      <VenusPage
+        back={() => {
+          setVenus(false);
+          try { history.pushState(null, "", "#/vaults"); } catch { /* file preview */ }
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
 
   // ==================================================================== detail
   const v = openId === null ? null : VAULTS[openId];
@@ -1527,7 +1554,7 @@ export function VaultsApp({
                 <h3 className="sub-h">Mainnet route · planned, not live</h3>
                 <p className="hint">
                   On testnet nothing is invested: the strategy is a mock. On BNB Chain mainnet, each bucket would go here. These
-                  protocols are not connected to Lattice today. Zama plans its BNB Chain mainnet for Q1 2027. Lattice's
+                  protocols are not connected to this vault today. Zama plans its BNB Chain mainnet for Q1 2027. Lattice's
                   mainnet route waits on it. Lattice is not a Zama launch partner.
                 </p>
                 <table className="ptable route">
@@ -1543,7 +1570,7 @@ export function VaultsApp({
                               Checked on testnet {VENUS_TESTNET.date}: plain test USDT supplied and redeemed in full (
                               <TxLink hash={VENUS_TESTNET.supplyTx} label="supply" /> ·{" "}
                               <TxLink hash={VENUS_TESTNET.redeemTx} label="redeem" />
-                              ). The testnet supply rate is 0%. Not connected to this vault.
+                              ). That market's testnet rate is 0%. Not connected to this vault.
                             </span>
                           )}
                         </td>
@@ -1682,14 +1709,14 @@ export function VaultsApp({
       <Hero
         art="temple"
         title="Vaults"
-        sub="Vaults that keep your position encrypted, built to sit on top of BNB Chain markets. On testnet no market is connected: every strategy is a mock and the APY is simulated."
+        sub="Vaults that keep your position encrypted, built to sit on top of BNB Chain markets. Aphrodite earns real interest from Venus's testnet. The others are mocks with a simulated APY."
       />
       <div className="wrap">
         <div className="vbar">
           <div className="pills" role="tablist" aria-label="Filter vaults">
             {filters.map((f) => (
               <button key={f.v} type="button" role="tab" aria-selected={fview === f.v} onClick={() => setFilter(f.v)}>
-                {f.label} <small>{VAULTS.filter((x) => match(x, f.v)).length}</small>
+                {f.label} <small>{VAULTS.filter((x) => match(x, f.v)).length + (f.v === "approved" ? 0 : 1)}</small>
               </button>
             ))}
           </div>
@@ -1713,12 +1740,14 @@ export function VaultsApp({
           <p className="hint minnote">Vaults under {pct(minApy)} are marked, and a deposit into one is refused in your browser before your wallet is asked.</p>
         )}
         <section className="mkgrid" aria-label="Vaults">
+          {fview !== "approved" && <VenusCard onOpen={openVenus} />}
           {shownVaults.map((x) => (
             <VaultCard key={x.id} v={x} inVault={!live && !!positions[x.id]} below={belowMinApy(x, minApy)} onOpen={() => open(x.id)} onDeposit={() => { open(x.id); setSheet("deposit", x.id); }} />
           ))}
         </section>
         <p className="hint vnote">
-          Nothing is invested: the APY is paid from a reserve the curator funds. That you deposited, which vault and when is
+          {VENUS.name} earns real testnet interest from Venus. The other vaults invest nothing: their APY is simulated and paid
+          from a reserve the curator funds. That you deposited, which vault and when is
           public. The amount is not.
         </p>
       </div>

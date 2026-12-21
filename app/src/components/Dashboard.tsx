@@ -2,7 +2,9 @@
 // how to start. Every number here is read from the vault contract.
 import { EXPLORER, GATE_ADDRESS } from "../lib/config";
 import { VAULTS, lockLabel, pct } from "../lib/vaults";
+import { VENUS } from "../lib/venus";
 import { useGateVaults } from "./LiveGate";
+import { useVenusMarket } from "./Venus";
 
 function Lock() {
   return (
@@ -15,6 +17,7 @@ function Lock() {
 
 export function Dashboard({ sample, goSample }: { sample: boolean; goSample: () => void }) {
   const vaults = useGateVaults();
+  const venus = useVenusMarket();
   const loaded = vaults.every((x) => x !== null);
   // The contract counts a wallet once per vault and never counts down on exit.
   const joined = vaults.reduce((n, x) => n + (x?.depositors ?? 0), 0);
@@ -32,19 +35,19 @@ export function Dashboard({ sample, goSample }: { sample: boolean; goSample: () 
         <div className="card stat">
           <span className="k">Total deposited</span>
           <b className="hid" aria-label="Hidden">••••••</b>
-          <small>Encrypted. Lattice does not publish it, not even as a total.</small>
+          <small>Encrypted. Only {VENUS.name}'s batch totals are public.</small>
         </div>
         <div className="card stat">
           <span className="k">Vaults</span>
-          <b>{VAULTS.length}</b>
+          <b>{VAULTS.length + 1}</b>
           <small>
-            {VAULTS.filter((v) => !v.gated).length} open to all, {VAULTS.filter((v) => v.gated).length} for approved wallets
+            {VAULTS.filter((v) => !v.gated).length + 1} open to all, {VAULTS.filter((v) => v.gated).length} for approved wallets
           </small>
         </div>
         <div className="card stat">
           <span className="k">Wallets joined, all time</span>
           <b data-testid="joined">{loaded ? joined : "…"}</b>
-          <small>{loaded ? "Read live from the contract, once per vault. It never shows amounts." : "Reading the contract"}</small>
+          <small>{loaded ? `Read live from the contract, once per vault, without ${VENUS.name}.` : "Reading the contract"}</small>
         </div>
         <div className="card stat">
           <span className="k">Contract</span>
@@ -111,6 +114,17 @@ export function Dashboard({ sample, goSample }: { sample: boolean; goSample: () 
           <h2>Vaults</h2>
           <a href="#/vaults">See all</a>
         </div>
+        <a className="drow" href={`#/vault/${VENUS.name.toLowerCase()}`}>
+          <span className="n">
+            <b>{VENUS.name}</b>
+            <small>Real interest from Venus's testnet</small>
+          </span>
+          <span className="l">No lock</span>
+          <span className="a">
+            <b>{venus.apy}</b>
+            <small>Venus supply APY</small>
+          </span>
+        </a>
         {VAULTS.map((v) => (
           <a key={v.id} className="drow" href={`#/vault/${v.name.toLowerCase()}`}>
             <span className="n">
@@ -124,7 +138,7 @@ export function Dashboard({ sample, goSample }: { sample: boolean; goSample: () 
             </span>
           </a>
         ))}
-        <p className="hint">Strategies are mocks. Nothing is invested, and the APY is paid from a reserve the curator funds.</p>
+        <p className="hint">{VENUS.name} supplies Venus's testnet market. The other strategies are mocks: nothing is invested, and their APY is paid from a reserve the curator funds.</p>
       </section>
     </div>
   );

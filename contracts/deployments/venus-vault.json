@@ -1,0 +1,171 @@
+{
+  "chainId": 97,
+  "network": "BNB Smart Chain testnet",
+  "explorer": "https://testnet.bscscan.com",
+  "market": {
+    "venue": "Venus Core Pool (testnet)",
+    "asset": "0x180Bc1a9843A65D4116e44886FD3558515a56A49",
+    "vToken": "0x93969F17d4c1C7B22000eA26D5C2766E0f616D90"
+  },
+  "contracts": {
+    "cU": {
+      "tx": "0xf254c6a92d168259d8a48237c1adf6a398bb50eb77215bee1734eef034e4ab62",
+      "address": "0x898da3ff667e6916ef181e5e670b47965ad01044",
+      "block": 149838153,
+      "gas": 2477208,
+      "args": [
+        "0x180Bc1a9843A65D4116e44886FD3558515a56A49",
+        "Lattice Confidential U",
+        "cU"
+      ],
+      "at": "2026-12-21T21:11:45.090Z"
+    },
+    "cvU": {
+      "tx": "0x197dea13ff5d0a059e3b88ced5ccc90d3a1f669fc080c029198434bda16f36d0",
+      "address": "0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93",
+      "block": 149838164,
+      "gas": 2479330,
+      "args": [
+        "0x93969F17d4c1C7B22000eA26D5C2766E0f616D90",
+        "Lattice Confidential vU",
+        "cvU"
+      ],
+      "at": "2026-12-21T21:11:49.798Z"
+    },
+    "depositBatcher": {
+      "tx": "0x9240c32f088d44de9e6b597cff8f2cb80561a4a22c3366a98a5189a517de33d5",
+      "address": "0x3894136fe93c2a236a49efce66889c143b70b30c",
+      "block": 149838174,
+      "gas": 2855384,
+      "args": [
+        "0x898da3ff667e6916ef181e5e670b47965ad01044",
+        "0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93",
+        120,
+        600,
+        2
+      ],
+      "at": "2026-12-21T21:11:54.495Z"
+    },
+    "redeemBatcher": {
+      "tx": "0xd1e9af7d50b1bb3bfb114a57d341fda76485a452c35d63f55a3f46d3f559ca4c",
+      "address": "0x4c2a6ea4d2f6c5fcd0d0775856ef5d0b588584ec",
+      "block": 149838184,
+      "gas": 2755535,
+      "args": [
+        "0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93",
+        "0x898da3ff667e6916ef181e5e670b47965ad01044",
+        120,
+        600,
+        2
+      ],
+      "at": "2026-12-21T21:11:51.000Z"
+    }
+  },
+  "settings": {
+    "minAgeSeconds": 120,
+    "maxWaitSeconds": 600,
+    "minJoiners": 2
+  },
+  "run": {
+    "how": "app/scripts/venus-vault-run.mjs with Zama's official SDK (Node relayer)",
+    "wallets": {
+      "A": "0xF0e2EBE14b7e8F8b74C6f5A982D647BA6fD072Ae",
+      "B": "0x625908eAF1df8873346D0E81cdB77dD41f58CC1B"
+    },
+    "deposits": {
+      "A": "250000000",
+      "B": "100000000"
+    },
+    "steps": {
+      "A-wrap": {
+        "faucetTx": "0x0c2a6052561a9b93692c549d2167d87604813e98a19f856146ff6fe8723e801c",
+        "approveTx": "0x99a11b9af18706eeef1079c2f8744a4f7faf6e7ea2d15f1381c73b8d16f9cf41",
+        "tx": "0x125b9dc2622aa6519c3a1a5bec4c3a741c57eb3e00ed3b181b02e01e16e9e914",
+        "amount": "300000000000000000000",
+        "at": "2026-12-21T23:09:29.642Z"
+      },
+      "A-join": {
+        "tx": "0x5b5d3b763942804f0f8b01392155d67940a1b6df723bb583e4c569d3d2afca21",
+        "batchId": 1,
+        "gas": 1284479,
+        "at": "2026-12-21T23:09:45.010Z"
+      },
+      "B-wrap": {
+        "faucetTx": "0x4c7b66391fbe7ed1394f2795b1f15e9db64111488a9c142257127905232b894d",
+        "approveTx": "0xc2bb9b27ad33c05c56ac68a1958e26dcc9426a82dd5f54a5c3158a5a056da5ea",
+        "tx": "0xf5871612ea8493284c478afd3a40ad0223bc624b43511d6ad9dbbac15a15c03b",
+        "amount": "150000000000000000000",
+        "at": "2026-12-21T23:09:59.723Z"
+      },
+      "B-join": {
+        "tx": "0xc97bac914572b4ebaaa94fe9fd81367ba3749a48e9ebc7d258fe2780d2bec6e4",
+        "batchId": 1,
+        "gas": 1272519,
+        "at": "2026-12-21T23:10:12.109Z"
+      },
+      "deposit-dispatch": {
+        "tx": "0xd00d38c6bbe4b33d0a5002e90a0732d26e56c4e4ec0fe9ecdc317baaa911d8aa",
+        "gas": 450048,
+        "at": "2026-12-21T23:11:51.821Z"
+      },
+      "deposit-settle": {
+        "tx": "0xba97060030ade9337bc98c3727432be5f1582d8161b51f1a15d46aeaac3bc6de",
+        "total": "350000000",
+        "rate": "999051648",
+        "decryptSeconds": 3,
+        "gas": 1116888,
+        "at": "2026-12-21T23:11:59.793Z"
+      },
+      "A-claim": {
+        "tx": "0xda133c210fd2f8cc1b5d744faf85f6b1e2b5f8c5b966b3f6f9d778743b06f504",
+        "shares": "249762912",
+        "at": "2026-12-21T23:12:10.106Z"
+      },
+      "B-claim": {
+        "tx": "0xd188db1dfbdc9202c499297e88e7cd7bb89d158138d99f796be668e1952a9e81",
+        "shares": "99905164",
+        "at": "2026-12-21T23:12:20.641Z"
+      },
+      "not-readable": {
+        "reader": "0x625908eAF1df8873346D0E81cdB77dD41f58CC1B",
+        "refused": "NotEntitledError: Account 0x625908eAF1df8873346D0E81cdB77dD41f58CC1B is not entitled to decrypt encrypted value 0x9575a1236755da171a5e03e8e6d8d9f2ba590fa9d8ff00000000000000610500 on contract 0x70332E5",
+        "at": "2026-12-21T23:12:21.112Z"
+      },
+      "A-exit-join": {
+        "tx": "0x797802530428b3781bd0702cec2c38497339de2cad721bf111303a9d1e2c3177",
+        "batchId": 1,
+        "gas": 1284455,
+        "at": "2026-12-21T23:12:31.474Z"
+      },
+      "B-exit-join": {
+        "tx": "0xabc1bb7bf9ee0d468e04b110f4e0265897d94af5db8e12fbca075c092742a6d0",
+        "batchId": 1,
+        "gas": 1272507,
+        "at": "2026-12-21T23:12:43.437Z"
+      },
+      "exit-dispatch": {
+        "tx": "0x6a6723eb7680a3e94864baf45e15e1a164c4576b106ad5d2ffc0134ac62e3ef9",
+        "gas": 450048,
+        "at": "2026-12-21T23:14:37.690Z"
+      },
+      "exit-settle": {
+        "tx": "0x00ccfcdcaeed9111bee4ab72646120769417551b9a5ee9b67d26c858daafe2d3",
+        "total": "349668076",
+        "rate": "1000949386",
+        "decryptSeconds": 3,
+        "gas": 1053497,
+        "at": "2026-12-21T23:14:45.493Z"
+      },
+      "A-exit-claim": {
+        "tx": "0xb5cfaafceb2526ede240d18dbe159c19a925b04ae82343a58808e2c9a37ff630",
+        "received": "250000033",
+        "at": "2026-12-21T23:14:59.670Z"
+      },
+      "B-exit-claim": {
+        "tx": "0x299b307b79ed3daf6ae33825c148f81053a9e0a6c28938c01b42edb4a13e0cb2",
+        "received": "100000012",
+        "at": "2026-12-21T23:15:12.990Z"
+      }
+    }
+  }
+}

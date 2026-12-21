@@ -16,10 +16,11 @@ unless the amounts are encrypted. Every hash below is also listed in one place i
 
 | Part | Status | How to check |
 |---|---|---|
-| Yield gate: deployed, 4 vaults, terms equal the record | **LIVE** | `node evidence/verify-gate.mjs` (53 checks, Venus included) |
+| Yield gate: deployed, 4 vaults, terms equal the record | **LIVE** | `node evidence/verify-gate.mjs` (Venus included) |
 | Yield gate: deposits, refusals (`NotEligible`, `Locked`, `NoPosition`), exit after the lock | **LIVE** (2 refusals replayed today), **RECORDED** (21 Dec run) | verify-gate.mjs; [README](../README.md#the-vault-run-21-dec-2026) |
 | Yield gate: decrypted position, auditor read, curator reserve read | **RECORDED**, **TEST** | the README run table; `cd contracts && npm test` |
-| Venus vUSDT on testnet: supply and redeem of plain USDT (planned route, not connected) | **RECORDED** 21 Dec, re-checked **LIVE** | verify-gate.mjs; [STRATEGIES.md](STRATEGIES.md#venus-on-testnet-checked) |
+| Aphrodite: encrypted deposits batched into Venus's U market, and out again | **LIVE** | verify-gate.mjs; [venus-vault.json](../contracts/deployments/venus-vault.json) |
+| Venus vUSDT on testnet: supply and redeem of plain USDT, the public comparison | **RECORDED** 21 Dec, re-checked **LIVE** | verify-gate.mjs; [STRATEGIES.md](STRATEGIES.md#venus-on-testnet-checked) |
 | Yield gate: strategies and APY | **MOCK** | Nothing is invested; APY is simulated and paid from curator reserves |
 | In the app with a browser wallet: mint, shield, encrypted deposit, NotEligible and Locked refusals, decrypted position, desktop and 390 px | **RECORDED** 21 Dec 2026 | [README](../README.md#in-the-app-with-a-browser-wallet-21-dec-2026) |
 | In the app: exit after the lock, auditor view | **PLANNED** | The lock ends 22 Dec; the auditor key is held by the team |
@@ -181,7 +182,7 @@ No step needs a Lattice account, an API key or a server.
 |---|---|---|
 | Deploy script | Hardhat Ignition module; `live-run.mjs` deploys a fresh vault and runs the loop | `contracts/ignition/modules/LatticePayments.ts` |
 | Verified source | Sourcify exact match, creation and runtime (**LIVE**) | [Sourcify](https://sourcify.dev/server/v2/contract/97/0x2ac578858e69881ed4114cfbb68521295ac91230) |
-| Tests | 29 contract tests (11 for the vault contract, 18 for payments), 92 app tests, 93% line coverage on the payments contract, Slither in CI | [SLITHER.md](SLITHER.md) |
+| Tests | 42 contract tests (11 for the vault contract, 13 for the Venus vault, 18 for payments), 97 app tests, 93% line coverage on the payments contract, Slither in CI | [SLITHER.md](SLITHER.md) |
 | Gas | Every step measured on testnet (table above). 2-person payroll: 1,483,230 | verify.mjs |
 | HCU (Zama's per-transaction FHE budget) | **Not measured.** The payroll cap of 20 lines is not yet checked against it | [PRODUCTION.md](PRODUCTION.md) item 6 |
 | Pause | **None, by design.** The vault has no owner, so nobody can freeze or move users' money. The cUSDC token's owner can pause the token itself | [CONFIDENTIALITY.md](CONFIDENTIALITY.md) |

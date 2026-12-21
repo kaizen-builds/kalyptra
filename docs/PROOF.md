@@ -2,7 +2,7 @@
 
 <!-- Written by evidence/proof.mjs from contracts/deployments/*.json. Do not edit by hand. -->
 
-Every transaction below is on BNB Chain testnet (chain 97). Open any of them on BscScan and look for the amount. Strategies are mocks, the APY is simulated, and nothing here is audited.
+Every transaction below is on BNB Chain testnet (chain 97). Open any of them on BscScan and look for the amount. Strategies are mocks with a simulated APY, except the Venus vault, and nothing here is audited.
 
 ## Re-check it yourself
 

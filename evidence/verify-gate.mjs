@@ -314,7 +314,7 @@ check(blob(vaultByName("Ploutos").createTx).includes(u64(1_000_000_000n)), "cont
     /* no Venus record yet */
   }
   if (VN) {
-    section("Venus vUSDT on BSC testnet (planned route, not connected to the gate)");
+    section("Venus vUSDT on BSC testnet (a plain, public supply, not connected to the gate)");
     const underlying = wordAddr(word(await call(VN.vUSDT, "0x6f307dc3"), 0)); // underlying()
     check(lc(underlying) === lc(VN.USDT), "vUSDT's underlying() is the recorded test USDT", underlying);
     const listed = await call(VN.comptroller, "0x8e8f294b" + pad(VN.vUSDT)); // markets(address)
@@ -334,7 +334,78 @@ check(blob(vaultByName("Ploutos").createTx).includes(u64(1_000_000_000n)), "cont
     check(receipts.get(mintTx).logs.some((l) => lc(l.address) === lc(VN.vUSDT) && lc(l.topics[0]) === MINT_T), "the supply emitted Venus's Mint event");
     check(receipts.get(redeemTx).logs.some((l) => lc(l.address) === lc(VN.vUSDT) && lc(l.topics[0]) === REDEEM_T), "the redeem emitted Venus's Redeem event");
     const rate = BigInt(await call(VN.vUSDT, "0xae9d70b0")); // supplyRatePerBlock()
-    console.log(`  info supply rate per block today: ${rate} (0 means no interest on this testnet market)`);
+    console.log(`  info supply rate per block today: ${rate} (this market pays nothing on testnet; the U market below does)`);
+  }
+}
+
+// ---------------------------------------------------- the Venus vault, batched
+// Two wallets deposit encrypted amounts in one batch. Only the total goes to
+// Venus. Then both leave the same way. venus-app-run.json is the same loop,
+// made in the app with browser wallets.
+
+{
+  const read = (f) => {
+    try { return JSON.parse(readFileSync(join(ROOT, "contracts/deployments", f), "utf8")); } catch { return null; }
+  };
+  const V = read("venus-vault.json");
+  const VA = read("venus-app-run.json");
+  if (V) {
+    section("The Venus vault: real interest, encrypted shares");
+    const C = V.contracts;
+    const S = V.run.steps;
+    const addr = Object.fromEntries(Object.entries(C).map(([k, v]) => [k, lc(v.address)]));
+    for (const [k, c] of Object.entries(C)) {
+      const [has, r] = await Promise.all([rpc("eth_getCode", [c.address, "latest"]), load(c.tx)]);
+      check(has.length > 2 && r.status === "0x1" && lc(r.contractAddress) === lc(c.address), `${k} is deployed at the recorded address`, c.address);
+    }
+    const vU = lc(V.market.vToken);
+    const under = async (a) => lc(wordAddr(word(await call(a, "0x6f307dc3"), 0))); // underlying()
+    check((await under(vU)) === lc(V.market.asset) && (await under(addr.cvU)) === vU, "cvU wraps Venus's own vU, and vU's underlying is U");
+    const JOIN = "0xde642119"; // confidentialTransferAndCall(address,bytes32,bytes,bytes)
+    const MINT_T = "0xb4c03061fb5b7fed76389d5af8f2e0ddb09f8c70d1333abbb62582835e10accb";
+    const REDEEM_T = "0xbd5034ffbd47e4e72a94baa2cdb74c6fad73cb3bcdc13036b72ec8306f5a7646";
+    const U18 = (v) => (BigInt(v) * 10n ** 12n).toString(16).padStart(32, "0");
+    const amount = (v) => `${Number(v) / 1e6} U`;
+    // One loop: { wallets, deposits, joins, dispatch, settle, total, claims } in and out.
+    async function side(tag, x, out) {
+      const [batcher, token] = out ? [addr.redeemBatcher, addr.cvU] : [addr.depositBatcher, addr.cU];
+      const every = [...x.joins, x.dispatch, x.settle, ...x.claims];
+      await Promise.all(every.map(load));
+      check(every.every((h) => receipts.get(h)?.status === "0x1"), `${tag}: all ${every.length} transactions succeeded`);
+      check(x.joins.every((h) => lc(txs.get(h).to) === token && txs.get(h).input.startsWith(JOIN) && lc(txs.get(h).input).includes(batcher.slice(2))), `${tag}: ${x.joins.length} wallets joined the batch with an encrypted amount`);
+      check(receipts.get(x.settle).logs.some((l) => lc(l.address) === vU && lc(l.topics[0]) === (out ? REDEEM_T : MINT_T)), `${tag}: settling it emitted Venus's own ${out ? "Redeem" : "Mint"} event`, x.settle);
+      if (x.total) check(blob(x.settle).includes(u64(x.total)), `${tag}: control: the batch total IS public`, `${Number(x.total) / 1e6}`);
+    }
+    async function deposits(tag, x) {
+      x.joins.forEach((h, i) => {
+        const d = x.deposits[i];
+        const seen = [blob(h), blob(x.settle), blob(x.claims[i])].some((b) => b.includes(u64(d)) || b.includes(U18(d)));
+        check(!seen, `${tag}: ${amount(d)} is not in that wallet's deposit, the settlement or the claim`);
+      });
+    }
+    const inn = {
+      joins: [S["A-join"].tx, S["B-join"].tx], dispatch: S["deposit-dispatch"].tx, settle: S["deposit-settle"].tx,
+      claims: [S["A-claim"].tx, S["B-claim"].tx], total: S["deposit-settle"].total, deposits: [V.run.deposits.A, V.run.deposits.B],
+    };
+    await side("script, in", inn, false);
+    await deposits("script, in", inn);
+    await load(S["A-wrap"].tx);
+    check(blob(S["A-wrap"].tx).includes(BigInt(S["A-wrap"].amount).toString(16).padStart(32, "0")), "script: control: the amount IS public when U is first wrapped", "300 U");
+    await side("script, out", {
+      joins: [S["A-exit-join"].tx, S["B-exit-join"].tx], dispatch: S["exit-dispatch"].tx, settle: S["exit-settle"].tx,
+      claims: [S["A-exit-claim"].tx, S["B-exit-claim"].tx], total: S["exit-settle"].total,
+    }, true);
+    const got = [S["A-exit-claim"].received, S["B-exit-claim"].received];
+    check(BigInt(got[0]) > BigInt(V.run.deposits.A) && BigInt(got[1]) > BigInt(V.run.deposits.B), "recorded: both wallets got back more than they put in", got.map(amount).join(" and "));
+    check(/NotEntitled/.test(S["not-readable"].refused), "recorded: one depositor asked for the other's balance and Zama refused");
+    if (VA) {
+      await side("app, in", VA.in, false);
+      await deposits("app, in", VA.in);
+      await side("app, out", VA.out, true);
+      check(VA.in.joins.every((h, i) => lc(txs.get(h).from) === lc(VA.wallets[i])), "app: each deposit came from its own browser wallet", VA.viewports.join(" and "));
+    }
+    const rate = BigInt(await call(V.market.vToken, "0xae9d70b0"));
+    check(rate > 0n, "Venus pays interest on this market now", `${((Number(rate) / 1e18) * (31_536_000 / 0.45) * 100).toFixed(2)}% a year at 0.45 s blocks`);
   }
 }
 

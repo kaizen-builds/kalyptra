@@ -4,7 +4,7 @@
 [![CI](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml)
 [![On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml)
 [![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a)
-[![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2092%20app-1d4f35)](#run-it-yourself)
+[![tests](https://img.shields.io/badge/tests-42%20contract%20%C2%B7%2097%20app-1d4f35)](#run-it-yourself)
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
 [![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://lattice-vaults.vercel.app/app/)
 
@@ -12,8 +12,8 @@
 
 **Yield vaults on BNB Chain where the size of your position is encrypted.** Only you, the vault's named auditor (shown
 before anyone deposits) and anyone you share access with can read the number. It uses Zama FHE and the curated vault
-model of Zama's confidential vaults on Ethereum. Lattice is built to sit on top of markets like Venus, so the liquidity
-can stay there. That link is not wired yet: on testnet every strategy is a labelled mock.
+model of Zama's confidential vaults on Ethereum. One vault, **Aphrodite, earns real interest from Venus's own testnet
+market**: many encrypted deposits go in as one total. The other three run on labelled mock strategies.
 
 Two deposits on BSC testnet, 14 hours apart. Open them on BscScan.
 
@@ -39,8 +39,9 @@ deposits, three refusals, an auditor read and a full exit. **None of the deposit
 (500 cUSDC), the holder revoked, and the auditor's next read was refused. Done from a script, and in the app on desktop
 and on a phone-sized screen. [Auditor access that expires](#auditor-access-that-expires-and-can-be-revoked-21-dec-2026).
 
-**Honest labels.** The strategies are mocks: nothing is invested. The APY is simulated and paid from reserves the
-curator funds. The app says so wherever a rate appears.
+**Honest labels.** Aphrodite's rate is Venus's testnet rate, on test tokens. The other vaults' strategies are mocks:
+nothing is invested, and their APY is simulated and paid from reserves the curator funds. The app says so wherever a
+rate appears.
 
 **[App](https://lattice-vaults.vercel.app/app/)** · **[Sample account, no wallet](https://lattice-vaults.vercel.app/app/?sample=1)** · [Site](https://lattice-vaults.vercel.app) ·
 [How the vaults work](docs/YIELD_GATE.md) · [Strategies and the mainnet route](docs/STRATEGIES.md) · [Check every number](docs/verify.md) · Demo video: to record
@@ -68,7 +69,7 @@ curator funds. The app says so wherever a rate appears.
   a contract rule.
 - **Exit is never paused.** A curator can pause new deposits. Nothing can stop an exit once the lock ends.
 - **The strategy is committed, not shown.** Each vault stores a hash of its strategy. The public sees buckets, the
-  curator and auditor hold the detail. Here every strategy is a labelled mock.
+  curator and auditor hold the detail. In these vaults every strategy is a labelled mock.
 - **Every on-chain number below is re-checked** by one script, with no keys and nothing to install.
 
 ### Private amounts, still checkable
@@ -122,9 +123,9 @@ Each finding links to its transaction. `node evidence/verify-gate.mjs` re-reads 
 8. **The app does it with a browser wallet.** On desktop and on a 390 px phone screen, fresh wallets got test USDC,
    shielded it, deposited encrypted (50 and 25 cUSDC), shared read access and revoked it. Refusals showed in plain words.
    The wallet is a test wallet, not MetaMask. [In the app](#in-the-app-with-a-browser-wallet-21-dec-2026).
-9. **The public market it is built to sit on is live, and public.** A test wallet supplied 100 USDT to Venus on BSC
-   testnet and redeemed it. The amount is in plain view in both. Lattice is not connected to Venus yet.
-   [The planned route](#the-planned-route-checked-venus-on-testnet-21-dec-2026).
+9. **It works on top of a real market.** Two wallets put 250 and 100 test U into one batch. Only the total, 350, went to
+   Venus. Minutes later they withdrew and got 250.000033 and 100.000012 back. Neither 250 nor 100 is in their deposits,
+   the settlement or their claims. [The Venus vault](#the-venus-vault-real-interest-21-dec-2026).
 
 ### Every Zama feature it uses
 
@@ -157,7 +158,7 @@ Gas for each step of the 21 Dec run, read from the receipts by the On-chain proo
 | Refused: exit before the lock | reverted | 31,349 | [0x0c0bce85…](https://testnet.bscscan.com/tx/0x0c0bce858d80930f6640cdbcca4b8119bfd75e45a1176dd3197ff0c454d04825) |
 | Exit after the lock (Dokime) | succeeded | 913,597 | [0x469d37ae…](https://testnet.bscscan.com/tx/0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77) |
 
-On-chain checks by `node evidence/verify-gate.mjs`: **71 passed, 0 failed** (2026-12-21).
+On-chain checks by `node evidence/verify-gate.mjs`: **100 passed, 0 failed** (2026-12-21).
 <!-- gate-measured:end -->
 
 ### Check it yourself in 90 seconds
@@ -186,7 +187,7 @@ findings from BNB Chain testnet, with no wallet. The page also lists what is not
 | **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), findings 2 to 4 above, and [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (key trust, inference risks, the token owner's powers) |
 | **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml) workflow. The [app](https://lattice-vaults.vercel.app/app/) deposits and exits on testnet with a browser wallet |
 | **User experience:** encrypted state made simple | Four pages: Dashboard, Vaults, Portfolio, Evidence, one main action on each screen. Each vault card shows lock, minimum, risk label and the named auditor, with the APY marked Simulated. Simple and Pro views on each vault. No intro screens: the app opens on the dashboard, with three steps to start. The sample account needs no wallet |
-| **Mainnet readiness:** clean, tested, documented code and a path to production | Verified on Sourcify, 29 contract tests and 92 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
+| **Mainnet readiness:** clean, tested, documented code and a path to production | Verified on Sourcify, 42 contract tests and 97 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
 
 ### How it runs
 
@@ -248,13 +249,39 @@ as the app's buttons, from a fresh wallet
 | 100 into Dokime, 2-minute lock | deposited | [`0xe56c…60d1`](https://testnet.bscscan.com/tx/0xe56c1cb55762c786dd4d2f40b3959627494bce3021c3de167fab2a5cdde360d1) |
 | Exit Dokime after the lock | principal back, minus the 0.10% exit fee. Two minutes of yield rounds to 0. Position decrypted **0** | [`0x469d…3f77`](https://testnet.bscscan.com/tx/0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77) |
 
-### The planned route, checked: Venus on testnet, 21 Dec 2026
+### The Venus vault: real interest, 21 Dec 2026
 
-A test wallet supplied 100 plain test USDT to Venus's vUSDT market on BSC testnet and redeemed it in full
+Aphrodite sits on Venus's Core Pool market for U on BSC testnet. Wallets join a batch with encrypted amounts. When the
+batch closes, Zama decrypts **only the total**, the contract supplies it to Venus, and each wallet claims an encrypted
+share. Leaving works the same way in reverse. No owner, no pause, no upgrade, no Lattice fee.
+
+| Step | Wallet A | Wallet B |
+|---|---|---|
+| Join with an encrypted amount | 250 U: [`0x5b5d…ca21`](https://testnet.bscscan.com/tx/0x5b5d3b763942804f0f8b01392155d67940a1b6df723bb583e4c569d3d2afca21) | 100 U: [`0xc97b…c6e4`](https://testnet.bscscan.com/tx/0xc97bac914572b4ebaaa94fe9fd81367ba3749a48e9ebc7d258fe2780d2bec6e4) |
+| Batch closes, the total goes to Venus | [`0xd00d…d8aa`](https://testnet.bscscan.com/tx/0xd00d38c6bbe4b33d0a5002e90a0732d26e56c4e4ec0fe9ecdc317baaa911d8aa) · [`0xba97…c6de`](https://testnet.bscscan.com/tx/0xba97060030ade9337bc98c3727432be5f1582d8161b51f1a15d46aeaac3bc6de). Public total: **350** | same |
+| Claim an encrypted share | [`0xda13…f504`](https://testnet.bscscan.com/tx/0xda133c210fd2f8cc1b5d744faf85f6b1e2b5f8c5b966b3f6f9d778743b06f504) | [`0xd188…9e81`](https://testnet.bscscan.com/tx/0xd188db1dfbdc9202c499297e88e7cd7bb89d158138d99f796be668e1952a9e81) |
+| B asks for A's balance | | **refused** by Zama |
+| Ask to leave | [`0x7978…3177`](https://testnet.bscscan.com/tx/0x797802530428b3781bd0702cec2c38497339de2cad721bf111303a9d1e2c3177) | [`0xabc1…a6d0`](https://testnet.bscscan.com/tx/0xabc1bb7bf9ee0d468e04b110f4e0265897d94af5db8e12fbca075c092742a6d0) |
+| Batch closes, Venus pays out | [`0x6a67…3ef9`](https://testnet.bscscan.com/tx/0x6a6723eb7680a3e94864baf45e15e1a164c4576b106ad5d2ffc0134ac62e3ef9) · [`0x00cc…e2d3`](https://testnet.bscscan.com/tx/0x00ccfcdcaeed9111bee4ab72646120769417551b9a5ee9b67d26c858daafe2d3) | same |
+| Claim | **250.000033 U**: [`0xb5cf…f630`](https://testnet.bscscan.com/tx/0xb5cfaafceb2526ede240d18dbe159c19a925b04ae82343a58808e2c9a37ff630) | **100.000012 U**: [`0x299b…0cb2`](https://testnet.bscscan.com/tx/0x299b307b79ed3daf6ae33825c148f81053a9e0a6c28938c01b42edb4a13e0cb2) |
+
+**The same loop in the app**, with two browser wallets, one at desktop size and one at phone size: 120 and 80 in
+([`0xd1cf…ed3e`](https://testnet.bscscan.com/tx/0xd1cf7c1507f9c9e7cf0b257f97d89391da7003cce2c1b3e95304d0b0c395ed3e), [`0x93a3…b54f`](https://testnet.bscscan.com/tx/0x93a34fe93d435a7306d3e4130b0eb5a7c2c444396973bc5ef8e5153ee1edb54f)), settled as one public total of 200 ([`0x4a45…c5cd`](https://testnet.bscscan.com/tx/0x4a451e85800ce9ccebc3b0d82db60521a6449c1aca078a02e5492935debfc5cd)), then 50 and 30 out
+([`0xb3d8…2f10`](https://testnet.bscscan.com/tx/0xb3d8680dc3cda8b4ae1b5c2fd8163e2f99a7bbe7df44b3fc9bac8a6f4c1c2f10)). The app showed 70 and 50 still in Venus. The wallets are a test harness, not MetaMask. Record:
+[venus-app-run.json](contracts/deployments/venus-app-run.json).
+
+**What it does not hide.** The batch total is public. A wallet alone in a batch shows its amount, and in a batch of two
+each can subtract their own amount from the total and learn the other's. The joiner count can be padded with empty
+wallets. Wrapping U is public too. The contracts are unaudited. Sources:
+[VenusBatcher.sol](contracts/contracts/venus/VenusBatcher.sol),
+[LatticeWrapper.sol](contracts/contracts/venus/LatticeWrapper.sol), built on OpenZeppelin's `BatcherConfidential`. All four
+deployed contracts are exact Sourcify matches. Record: [venus-vault.json](contracts/deployments/venus-vault.json).
+
+**The public comparison.** A test wallet also supplied 100 plain test USDT to Venus's vUSDT market and redeemed it
 ([supply](https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4) ·
 [redeem](https://testnet.bscscan.com/tx/0xe90045ebb7f78fca64b2c831d41622541e97a8330e89e33933201135a30abea5)).
-The testnet supply rate was 0%, and the gate is **not** connected to Venus: it cannot send encrypted cUSDC to a public
-market. Addresses from Venus's own repository; re-checked by `verify-gate.mjs`. [docs/STRATEGIES.md](docs/STRATEGIES.md)
+The amount is in plain view in both. The other three vaults are **not** connected to Venus. Addresses from Venus's own
+repository; re-checked by `verify-gate.mjs`. [docs/STRATEGIES.md](docs/STRATEGIES.md)
 
 ### In the app, with a browser wallet, 21 Dec 2026
 
@@ -331,9 +358,9 @@ Every rule and number: [docs/YIELD_GATE.md](docs/YIELD_GATE.md).
 ## Road to mainnet
 
 Lattice is built to sit on top of BNB Chain markets like Venus, Lista DAO and PancakeSwap: the liquidity would stay in
-those markets, and only each depositor's position would be encrypted. Today none of that is wired. The gate cannot send
-encrypted cUSDC into a public market, and what a real strategy would and would not hide is written down in
-[docs/STRATEGIES.md](docs/STRATEGIES.md), with the batching design that would connect them. Zama plans its BNB Chain mainnet for Q1 2027, and Lattice's mainnet waits
+those markets, and only each depositor's position would be encrypted. The Venus vault does this on testnet now. Lista
+and PancakeSwap are not wired. What a real strategy would and would not hide is written down in
+[docs/STRATEGIES.md](docs/STRATEGIES.md). Zama plans its BNB Chain mainnet for Q1 2027, and Lattice's mainnet waits
 on it. Lattice is not a Zama launch partner, and none of these protocols is a Lattice partner. The rest of the
 path, and four changes that need an independent review first: [docs/PRODUCTION.md](docs/PRODUCTION.md).
 
@@ -349,7 +376,7 @@ cd app && npm install && node scripts/probe.mjs   # ACL matrix and 10 refusals, 
 cd app && npm install && npm run dev     # the app; Sample mode needs nothing else
 cd app && npm test                       # 92 unit tests: vault maths, minimum APY, terms and strategy hashes against the deployment record, receipts, errors
 
-cd contracts && npm install && npm test  # 29 tests on the cleartext FHEVM: 11 for the gate, 18 for the payments contract
+cd contracts && npm install && npm test  # 42 tests on the cleartext FHEVM: 11 for the gate, 13 for the Venus vault, 18 for the payments contract
 
 bash scripts/build-site.sh               # the whole website as Vercel builds it, into site-dist/
 ```
@@ -380,7 +407,7 @@ HTTPS proxy, add `NODE_USE_ENV_PROXY=1`. No key or secret belongs in this reposi
 Not proven yet, and listed on the [judge page](https://lattice-vaults.vercel.app/judge/) too: real yield, an exit from Hestia in the
 app after its 1-day lock, a recorded run with MetaMask or WalletConnect, and a live transaction on the redesigned pages.
 
-Testnet only, unaudited, test tokens with no value. Every vault strategy is a mock and nothing is invested: the
+Testnet only, unaudited, test tokens with no value. Every vault strategy except Aphrodite's is a mock, where nothing is invested: the
 APY is simulated and paid from reserves the curator funds. Who deposited, where and when is public; how much is not.
 The demo auditor's key is held by the team, so the auditor read could be shown; a real auditor holds their own.
 Privacy rests on Zama's threshold KMS and coprocessors, and on the relayer being up. ERC-7984 is a draft standard,

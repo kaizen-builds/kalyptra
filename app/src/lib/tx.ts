@@ -106,6 +106,12 @@ export async function confirmTx<R extends { status: "success" | "reverted" }>(
 
 /** Plain-language hints for the payments contract's custom errors. */
 const VAULT_ERROR_HINTS: Record<string, string> = {
+  // the Venus batches
+  BatchTooYoung: "the batch is still open. Wait for the countdown to end",
+  BatchEmpty: "nobody is in this batch yet",
+  BatchUnexpectedState: "someone has already done this step. The page will catch up in a few seconds",
+  MarketRefused: "Venus is not taking this batch right now. Try again later, or take your money back after one day",
+  ZeroDeposits: "you have nothing in this batch",
   VaultLocked: "your vault is locked by an active proof-of-funds until it expires",
   EmptyBatch: "the payroll has no lines",
   BatchTooLarge: "a payroll run can pay at most 20 people",

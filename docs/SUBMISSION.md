@@ -9,8 +9,8 @@ Lattice
 
 ## One line
 
-Confidential yield vaults for BNB Chain: each depositor's position is encrypted with Zama FHE. Built to sit on top of
-markets like Venus, which are not connected yet.
+Confidential yield vaults for BNB Chain: each depositor's position is encrypted with Zama FHE. One vault
+already earns from Venus's testnet market.
 
 ## Short description
 
@@ -19,8 +19,9 @@ top of the markets that already exist. A depositor shields USDC into cUSDC, depo
 and exits after the lock. The chain sees that they deposited, which vault and when, never how much. Lattice is not a
 new lending market and not a credit product.
 
-Live on BSC testnet against the real Zama Protocol, with three vaults. On testnet every strategy is a mock and the APY
-is simulated from a reserve the curator funds. The code is unaudited.
+Live on BSC testnet against the real Zama Protocol, with four vaults. Aphrodite batches encrypted deposits into Venus's
+testnet market and earns its real rate. The other three use mock strategies and a simulated APY from a reserve the
+curator funds. The code is unaudited.
 
 ## What stays encrypted, and who can decrypt it
 
@@ -50,8 +51,9 @@ is simulated from a reserve the curator funds. The code is unaudited.
 - A fresh-wallet run: deposits, three refusals, an auditor read and a full exit. `node evidence/verify-gate.mjs`
   re-reads every transaction with no keys.
 - Shared access: an auditor read 500 cUSDC, the holder revoked, and the next read was refused.
-- The planned route: a plain USDT supply and redeem on Venus testnet, checked and not connected.
-- 29 contract tests (11 for the vault contract), 92 app tests and Slither run in CI.
+- The Venus vault: two wallets put 250 and 100 test U into one batch, only the 350 total was public, and they got
+  250.000033 and 100.000012 back.
+- 42 contract tests (11 for the vault contract, 13 for the Venus vault), 97 app tests and Slither run in CI.
 
 ## Mainnet path
 

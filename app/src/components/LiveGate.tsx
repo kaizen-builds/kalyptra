@@ -58,7 +58,7 @@ export function AddrLink({ address, label }: { address: string; label?: string }
   );
 }
 
-function useAction() {
+export function useAction() {
   const [pending, setPending] = useState<string | null>(null);
   const [note, setNote] = useState<ReactNode>(null);
   const [error, setError] = useState<string | null>(null);
@@ -76,7 +76,7 @@ function useAction() {
   }
   return { pending, note, error, run };
 }
-function ActionStatus({ a }: { a: ReturnType<typeof useAction> }) {
+export function ActionStatus({ a }: { a: ReturnType<typeof useAction> }) {
   return (
     <>
       {a.pending && (
@@ -113,7 +113,13 @@ export function useGateVaults() {
   });
 }
 
-function ConnectBox({ goSample }: { goSample?: () => void }) {
+const GATE_STEPS: [string, string][] = [
+  ["Connect.", "Your wallet joins BNB testnet. Nothing is signed yet."],
+  ["Get test USDC and shield it.", "Two public transactions. After this the amount is encrypted."],
+  ["Deposit.", "The vault checks your encrypted amount. Under the minimum, it comes straight back."],
+];
+
+export function ConnectBox({ goSample, steps = GATE_STEPS }: { goSample?: () => void; steps?: [string, string][] }) {
   const { connect, isPending, error } = useConnect();
   return (
     <>
@@ -126,9 +132,9 @@ function ConnectBox({ goSample }: { goSample?: () => void }) {
         .
       </p>
       <ol className="steps-next">
-        <li><b>Connect.</b> Your wallet joins BNB testnet. Nothing is signed yet.</li>
-        <li><b>Get test USDC and shield it.</b> Two public transactions. After this the amount is encrypted.</li>
-        <li><b>Deposit.</b> The vault checks your encrypted amount. Under the minimum, it comes straight back.</li>
+        {steps.map(([t, d]) => (
+          <li key={t}><b>{t}</b> {d}</li>
+        ))}
       </ol>
       <button type="button" className="btn primary" disabled={isPending} onClick={() => connect({ connector: preferredConnector() })}>
         {isPending ? "Connecting…" : "Connect wallet"}
@@ -246,7 +252,7 @@ function useGateDecrypt(handle: Hex | undefined, enabled: boolean) {
 
 // ------------------------------------------------------------------ sheets
 
-function WrongNetwork() {
+export function WrongNetwork() {
   const { switchChain } = useSwitchChain();
   return (
     <>

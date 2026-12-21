@@ -7,9 +7,14 @@
   const TX = "https://testnet.bscscan.com/tx/";
   const GATE = "0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a";
   const ACL = "0x9adac873ae2f737af011f0778305cff0b220ac36";
+  const VU = "0x93969f17d4c1c7b22000ea26d5c2766e0f616d90";
+  const VENUS_MINT = "0xb4c03061fb5b7fed76389d5af8f2e0ddb09f8c70d1333abbb62582835e10accb";
   const NOT_ELIGIBLE = "0x6fc842cf";
   const T = {
     venusSupply: "0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4",
+    batchA: "0x5b5d3b763942804f0f8b01392155d67940a1b6df723bb583e4c569d3d2afca21",
+    batchB: "0xc97bac914572b4ebaaa94fe9fd81367ba3749a48e9ebc7d258fe2780d2bec6e4",
+    batchSettle: "0xba97060030ade9337bc98c3727432be5f1582d8161b51f1a15d46aeaac3bc6de",
     deposit: "0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e",
     stranger: "0x595b882330a364d2c5764cbc275cdadb1f5974c5ffb253246e553215144dfeb6",
     appShield: "0x746c818ab48291d53fb1a5e68beef664bfd55a49012acbd25e47516e94a70dab",
@@ -92,6 +97,17 @@
       async run() {
         const [s, d] = await Promise.all([tx(T.appShield), tx(T.appDeposit)]);
         return [worked(s) && worked(d) && to(d, GATE) && shows(s, 50) && !shows(d, 50), (shows(s, 50) ? "Found in the shield" : "Not found in the shield") + (shows(d, 50) ? ", found in the deposit" : ", not in the deposit")];
+      },
+    },
+    {
+      name: "Real money market, one public total",
+      hint: "Two wallets put 250 and 100 test U into one batch. Venus should see 350 and nothing else.",
+      link: ["Open tx", TX + T.batchSettle],
+      async run() {
+        const [a, b, s] = await Promise.all([tx(T.batchA), tx(T.batchB), tx(T.batchSettle)]);
+        const minted = s.r.logs.some((l) => l.address.toLowerCase() === VU && l.topics[0] === VENUS_MINT);
+        const leak = [a, b, s].some((x) => shows(x, 250) || shows(x, 100));
+        return [worked(a) && worked(b) && worked(s) && minted && shows(s, 350) && !leak, (minted ? "Venus took the deposit" : "No Venus deposit") + (shows(s, 350) ? ". Found 350" : ". 350 not found") + (leak ? ", and a single amount leaked" : ", not 250 or 100")];
       },
     },
     {
@@ -180,7 +196,7 @@
     const line = n("Passed") + " passed, " + n("Failed") + " failed, " + n("Not checked") + " not checked";
     const when = new Date().toISOString();
     $("sum").textContent = line + ".";
-    report = ["Lattice: checks run in the browser", when, "RPC: " + RPC, "Contract: " + GATE, "", ...out.map((o) => "[" + o.word + "] " + o.c.name + "\n  " + o.detail + "\n  " + o.c.link[1]), "", line, "", "Not covered here: strategies are mocks, the APY is simulated, and the contract is unaudited."].join("\n");
+    report = ["Lattice: checks run in the browser", when, "RPC: " + RPC, "Contract: " + GATE, "", ...out.map((o) => "[" + o.word + "] " + o.c.name + "\n  " + o.detail + "\n  " + o.c.link[1]), "", line, "", "Not covered here: every strategy but the Venus one is a mock with a simulated APY, and the contracts are unaudited."].join("\n");
     $("save").hidden = false;
     btn.disabled = false;
     btn.textContent = "Run again";

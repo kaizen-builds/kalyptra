@@ -18,7 +18,7 @@ strategy hash differs from the earlier gate's.
 ## Steps
 
 ```bash
-cd contracts && npm ci && npm run compile && npm test     # 29 tests, writes the artifacts the scripts read
+cd contracts && npm ci && npm run compile && npm test     # 42 tests, writes the artifacts the scripts read
 cd ../app && npm ci
 
 # 1. Deploy LatticeYieldGate, create the 4 vaults, fund reserves, run the full loop (about 15 minutes)
