@@ -6,7 +6,7 @@ import { LiveApp, type Tab } from "./components/Live";
 import { SampleApp } from "./components/Sample";
 import { VaultsApp, type VaultView } from "./components/Vaults";
 import { Intro, shouldShowIntro } from "./components/Intro";
-import { CHAIN, CUSDC_MOCK, EXPLORER, USDC_MOCK } from "./lib/config";
+import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK } from "./lib/config";
 
 type Meta = { id: Tab; label: string; short: string; title: string; blurb: string };
 
@@ -209,7 +209,11 @@ export default function App() {
             <a href={`${EXPLORER}/address/${USDC_MOCK}`} target="_blank" rel="noreferrer">
               {USDC_MOCK.slice(0, 10)}…
             </a>{" "}
-            · KalyptraYieldGate not deployed yet ·{" "}
+            · KalyptraYieldGate{" "}
+            <a href={`${EXPLORER}/address/${GATE_ADDRESS}`} target="_blank" rel="noreferrer">
+              {GATE_ADDRESS.slice(0, 10)}…
+            </a>{" "}
+            ·{" "}
             <button type="button" className="linkish" onClick={() => setIntro(true)}>
               Replay intro
             </button>{" "}

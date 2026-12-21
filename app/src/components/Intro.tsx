@@ -23,8 +23,8 @@ const SLIDES: Slide[] = [
     art: "profile",
   },
   {
-    title: "This is a sample",
-    body: "Strategies are mocks and the APY is simulated. The vault contract is tested but not on testnet yet.",
+    title: "Live on testnet, honestly labelled",
+    body: "The vaults are live on BNB Chain testnet. Strategies are mocks and the APY is simulated. Try the sample first, no wallet needed.",
     art: "temple",
   },
 ];

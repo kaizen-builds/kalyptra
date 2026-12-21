@@ -30,8 +30,12 @@ const DAY = 86_400;
 export const YEAR = 365 * DAY;
 export const MAX_POSITION = 1_000_000n * 1_000_000n; // 1,000,000 cUSDC in base units
 
-/** A clearly fake auditor address for the demo catalogue. */
-export const DEMO_AUDITOR = "0xA0D17000000000000000000000000000000A0D17" as const;
+/**
+ * The auditor named on chain for Hestia and Ploutos. A testnet demo wallet:
+ * its key is held outside the repo so the auditor read can be demonstrated.
+ * ACL grants are permanent, so this address is shown before anyone deposits.
+ */
+export const DEMO_AUDITOR = "0x9558A770BE5013A702B4086112d7Cf8776655501" as const;
 
 export const VAULTS: VaultTerms[] = [
   {

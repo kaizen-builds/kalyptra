@@ -35,7 +35,7 @@ for good, so the job can't be done at all unless the amounts are encrypted.
 | **Status** | LIVE on testnet: send, payroll, claim links, proof of funds. MOCK: Sample mode. PLANNED: mainnet, audit, 20-person payroll measured. [The full table](docs/EVIDENCE.md#what-is-live-mocked-or-planned) |
 | **Limits** | Testnet only, unaudited, test tokens. Addresses and timing are public; amounts are not. [Limits](#limits) |
 
-**On the `yield-gate` branch, not on testnet yet:** the app becomes vaults only. Mock strategies, entry checks on encrypted amounts, a named auditor. Contract tested (11 tests), Sample mode only. [docs/YIELD_GATE.md](docs/YIELD_GATE.md)
+**Yield vaults, live on testnet:** the app is vaults only. `KalyptraYieldGate` ([`0x4da3608311408e4662ad9843364a87bca9411b7e`](https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e)) holds Hestia, Ploutos and Hermes with funded reserves. Mock strategies, simulated APY, entry checks on encrypted amounts, a named auditor. A fresh-wallet proof run covers deposits, refusals, the auditor read and a full exit. [docs/YIELD_GATE.md](docs/YIELD_GATE.md) · [deployment record](contracts/deployments/yield-gate.json)
 
 [Site](https://kalyptra-app.vercel.app) · [Evidence](docs/EVIDENCE.md) · [Check every number](docs/verify.md) · [Path to production](docs/PRODUCTION.md)
 

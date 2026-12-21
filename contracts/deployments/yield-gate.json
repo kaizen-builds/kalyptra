@@ -1,0 +1,163 @@
+{
+  "chainId": 97,
+  "network": "BNB Smart Chain testnet",
+  "explorer": "https://testnet.bscscan.com",
+  "gate": "0x4da3608311408e4662ad9843364a87bca9411b7e",
+  "deployTx": "0x56e64d5b56812f966557af1a3060ba8268ff2296ecfa87867bc885e29a42956a",
+  "deployBlock": 149651284,
+  "curator": "0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A",
+  "auditor": "0x9558A770BE5013A702B4086112d7Cf8776655501",
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "usdcMock": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+  "vaults": [
+    {
+      "id": 0,
+      "name": "Hestia",
+      "createTx": "0xd5adc8b47046085796683a436b3f2e6236b294234fc31a9d46bc19a1688cdd82",
+      "reserveTx": "0x56e58008f6d879cf8b8aed15563df91cde7e9f1be72d1292903718db4c7ab292",
+      "reserveFunded": "500000000",
+      "terms": {
+        "apyBps": 480,
+        "risk": 0,
+        "lockSeconds": 86400,
+        "entryFeeBps": 0,
+        "exitFeeBps": 10,
+        "gated": false,
+        "auditor": "0x9558A770BE5013A702B4086112d7Cf8776655501",
+        "strategyCommitment": "0x10fb89ee6db3a60b42da86bef068a3da835637b8c7099567c0cf34cfa9a4a1e2",
+        "minTicket": "10000000"
+      },
+      "curator": "0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A",
+      "depositors": 1
+    },
+    {
+      "id": 1,
+      "name": "Ploutos",
+      "createTx": "0x0de488697f0167ee020bbaa3273a6d4b8802b4fa5d83db111a4403aa06978b46",
+      "reserveTx": "0xf0344caef5caa5d7e645e4172c0a49bae0b98b4429eecdd91aeb19cbbcb07ff7",
+      "reserveFunded": "1000000000",
+      "terms": {
+        "apyBps": 950,
+        "risk": 1,
+        "lockSeconds": 2592000,
+        "entryFeeBps": 25,
+        "exitFeeBps": 50,
+        "gated": true,
+        "auditor": "0x9558A770BE5013A702B4086112d7Cf8776655501",
+        "strategyCommitment": "0xc74839d95afc02f2a305971a1336624612567ff7be2d3a9689f0bd7416a52d2d",
+        "minTicket": "1000000000"
+      },
+      "curator": "0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A",
+      "depositors": 1
+    },
+    {
+      "id": 2,
+      "name": "Hermes",
+      "createTx": "0xa7e3149b8ebb8e7093378c96503cba8effe50b481473cc499d363ade82aa1f75",
+      "reserveTx": "0xf03fef9b758ba3393c2e3bfc87562ca7b3f46997a5055ab29d960ee7965ba970",
+      "reserveFunded": "1000000000",
+      "terms": {
+        "apyBps": 1400,
+        "risk": 2,
+        "lockSeconds": 604800,
+        "entryFeeBps": 10,
+        "exitFeeBps": 30,
+        "gated": true,
+        "auditor": "0x0000000000000000000000000000000000000000",
+        "strategyCommitment": "0x582a2513fcc0432b9b4b0202e21393f4a679828df4dabf663d8423f61df056a6",
+        "minTicket": "250000000"
+      },
+      "curator": "0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A",
+      "depositors": 0
+    },
+    {
+      "id": 3,
+      "name": "Dokime",
+      "createTx": "0x2e86f92c188733bebd5a9b2c57fac10c3cbef01c0fc055b2f71756630b65d534",
+      "reserveTx": "0x3ee6a5928959450dc6960d4068bba58c8c450c78add1513366c77cf410425f3b",
+      "reserveFunded": "100000000",
+      "terms": {
+        "apyBps": 1400,
+        "risk": 0,
+        "lockSeconds": 120,
+        "entryFeeBps": 0,
+        "exitFeeBps": 10,
+        "gated": false,
+        "auditor": "0x9558A770BE5013A702B4086112d7Cf8776655501",
+        "strategyCommitment": "0x13b99dd87c9d2ea1b6603d88521c6123467c34cf5b8ad361b77299ba7d5e0692",
+        "minTicket": "10000000"
+      },
+      "curator": "0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A",
+      "depositors": 1
+    }
+  ],
+  "liveRun": {
+    "date": "2026-12-20",
+    "how": "app/scripts/gate-live-run.mjs with Zama's official SDK (@zama-fhe/sdk, Node relayer), fresh wallets",
+    "wallets": {
+      "fresh": "0xB654dE433Cb176293A9c0bFA5D2A7Cb61959eE05",
+      "stranger": "0xeCc6e39f32cbCaAAF5B69fee7087a6fe49063f2E"
+    },
+    "steps": [
+      {
+        "step": "refusal-not-eligible",
+        "tx": "0xbe51adac03ac03ef4a524d3e6e3aedcb25bec681116bbd16f94a42f325c5dc00",
+        "detail": "stranger deposits into gated Ploutos, reverts NotEligible"
+      },
+      {
+        "step": "deposit-under-minimum",
+        "tx": "0x0b8f2092b7453c1e3d03120814362c0a0d6f3dcb6eb646f9669d69ab4d3e5a6c",
+        "detail": "5 cUSDC into Hestia (min 10): refunded in full, lastTicketOk decrypts false, position 0"
+      },
+      {
+        "step": "deposit-hestia",
+        "tx": "0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450",
+        "detail": "500 cUSDC encrypted, position decrypts 500, lastTicketOk true"
+      },
+      {
+        "step": "deposit-ploutos",
+        "tx": "0xd8387ca9646cca89482c13d303a4cb10ed268824f95881171840f45fa71714d7",
+        "detail": "1000 cUSDC encrypted, position decrypts 997.5 after 0.25% entry fee"
+      },
+      {
+        "step": "auditor-reads-hestia",
+        "detail": "named auditor decrypts the fresh wallet's Hestia position: 500000000 base units"
+      },
+      {
+        "step": "curator-reads-reserve",
+        "detail": "curator decrypts Hestia reserve: 500000000 base units"
+      },
+      {
+        "step": "refusal-locked-exit",
+        "tx": "0x36743de789288d473ba8bb2bddc1f385840df1c0b2166277aacd9b4c698b9584",
+        "detail": "exit Hestia before 1-day lock, reverts Locked"
+      },
+      {
+        "step": "refusal-no-position",
+        "tx": "0xaa80dbce708810f43cc612077fd8c15667f5565360e11a50e290ee49d56ad9ad",
+        "detail": "exit Hermes with no position, reverts NoPosition"
+      },
+      {
+        "step": "deposit-dokime",
+        "tx": "0x64be6b8e6ffdc3c5388645d12e8e17bcaafe4cf29efd060459bc1b7a4e68f8f6",
+        "detail": "100 cUSDC into Dokime proof vault (2-minute lock)"
+      },
+      {
+        "step": "exit-dokime",
+        "tx": "0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de",
+        "detail": "exit after lock: principal plus simulated yield minus 0.10% exit fee, position decrypts 0"
+      }
+    ]
+  },
+  "notes": [
+    "Strategies are mocks. Nothing is invested. APY is simulated and paid from curator-funded reserves.",
+    "Dokime (vault 3) is a proof vault with a 2-minute lock, not part of the app catalogue.",
+    "The auditor is a testnet demo wallet; its key is held outside the repo so the auditor read can be demonstrated."
+  ],
+  "sourceVerification": {
+    "sourcify": "exact_match",
+    "verifiedAt": "2026-12-20T21:59:29Z",
+    "url": "https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e",
+    "bscScan": "not verified via API (needs Etherscan V2 key); Sourcify exact match instead"
+  }
+}

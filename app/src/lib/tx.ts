@@ -71,6 +71,14 @@ const VAULT_ERROR_HINTS: Record<string, string> = {
   ProofNotFound: "no proof exists with this id",
   ProofAlreadyRevealed: "this proof was already revealed",
   ZeroAddress: "an address is missing",
+  // KalyptraYieldGate
+  NotEligible: "this vault is for approved wallets only, and yours is not on the list",
+  VaultPaused: "the curator has paused new deposits. Exits stay open",
+  Locked: "your lock has not ended yet. Exit after the lock is never blocked",
+  NoPosition: "you have no position in this vault",
+  NotCurator: "only the curator can do that",
+  UnknownVault: "there is no vault with this number",
+  BadTerms: "the vault terms are outside the contract bounds",
 };
 
 /** Turn a wallet, viem, contract or SDK error into one readable sentence. */

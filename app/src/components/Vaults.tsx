@@ -4,8 +4,7 @@
 //
 // Sample mode runs every check and all the maths of KalyptraYieldGate in the
 // browser (lib/vaults.ts, tested against the contract's numbers). Live mode
-// shows the real terms but can't deposit: the contract is tested, not
-// deployed on BSC testnet yet, and every page says so.
+// talks to the deployed gate on BSC testnet (components/LiveGate.tsx).
 import { useState, type ReactNode } from "react";
 
 import { fromBaseUnits, parseUsdcAmount } from "../lib/csv";
@@ -23,6 +22,9 @@ import {
   type VaultTerms,
 } from "../lib/vaults";
 import { AmountField, I, More, Sheet } from "./ui";
+import { AddrLink, LiveDepositSheet, LiveExitSheet, LivePortfolio, TxLink, useGateVaults } from "./LiveGate";
+import { GATE_ADDRESS } from "../lib/config";
+import { GATE_EVIDENCE } from "../lib/gate-evidence";
 
 export type VaultView = "vaults" | "portfolio" | "evidence";
 type Level = "simple" | "pro";
@@ -300,6 +302,7 @@ export function VaultsApp({
   const [last, setLast] = useState<Event | null>(null);
   const parsed = parseUsdcAmount(amount);
   const pro = level === "pro";
+  const gateVaults = useGateVaults();
 
   const add = (e: Event) => {
     setLog((l) => [e, ...l].slice(0, 30));
@@ -383,6 +386,24 @@ export function VaultsApp({
   );
 
   // ================================================================ portfolio
+  if (view === "portfolio" && live) {
+    return (
+      <>
+        <Hero
+          art="profile"
+          title={
+            <>
+              Your positions.
+              <br />
+              Only you hold the key.
+            </>
+          }
+          sub="On BNB Chain testnet. Amounts are encrypted. Only you, and a vault's named auditor, can read them."
+        />
+        <LivePortfolio go={go} open={open} goSample={goSample} />
+      </>
+    );
+  }
   if (view === "portfolio") {
     const rows = live ? [] : Object.entries(positions).map(([id, p]) => ({ v: VAULTS[Number(id)], p }));
     const total = rows.reduce((s, r) => s + r.p.principal, 0n);
@@ -400,7 +421,7 @@ export function VaultsApp({
               Only you hold the key.
             </>
           }
-          sub={live ? "Not on BSC testnet yet, so there is nothing on-chain to show. The sample account runs the whole flow." : "Amounts are encrypted. Only you, and a vault's named auditor, can read them."}
+          sub="Amounts are encrypted. Only you, and a vault's named auditor, can read them."
           right={
             !live && (
               <button type="button" className="hbtn" onClick={() => setShown(!shown)}>
@@ -566,7 +587,7 @@ export function VaultsApp({
             </>
           }
           sub="Tested, mocked or planned. Who can read what. Every refusal, and who learns about it."
-          chips={["11 contract tests", "57 app tests", "Not on testnet yet"]}
+          chips={["Live on BNB testnet", "11 contract tests", "Mock strategies"]}
         />
         <div className="wrap stack">
           <Tabs
@@ -593,11 +614,28 @@ export function VaultsApp({
                   <tbody>
                     <tr>
                       <td>Contract KalyptraYieldGate</td>
-                      <td>TEST: 11 tests pass on the fhevm mock</td>
+                      <td>
+                        LIVE on BNB testnet: <AddrLink address={GATE_ADDRESS} /> ·{" "}
+                        <TxLink hash={GATE_EVIDENCE.deployTx} label="deploy tx" /> · 11 tests pass on the fhevm mock
+                      </td>
                     </tr>
                     <tr>
-                      <td>On BSC testnet</td>
-                      <td>PLANNED: not deployed yet</td>
+                      <td>Vaults Hestia, Ploutos, Hermes</td>
+                      <td>
+                        LIVE: created and reserves funded on chain.{" "}
+                        {GATE_EVIDENCE.vaults.map((x) => (
+                          <span key={x.name}>
+                            {x.name} <TxLink hash={x.createTx} label="create" /> / <TxLink hash={x.reserveTx} label="reserve" />.{" "}
+                          </span>
+                        ))}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Fresh-wallet proof run</td>
+                      <td>
+                        LIVE: deposits, refusals, auditor read and a full exit, all real chain-97 transactions. See
+                        Refusals, and contracts/deployments/yield-gate.json in the repo.
+                      </td>
                     </tr>
                     <tr>
                       <td>This app in Sample mode</td>
@@ -637,6 +675,14 @@ export function VaultsApp({
                 <p className="hint" style={{ marginTop: 12 }}>
                   The checks on the amount can't revert: a revert would tell everyone the amount was too small or too big.
                 </p>
+                <h3 className="sub-h">Proved on chain, 20 Dec 2026</h3>
+                <ul className="bul">
+                  {GATE_EVIDENCE.proof.map((x) => (
+                    <li key={x.step}>
+                      {x.detail} {x.tx && <TxLink hash={x.tx} />}
+                    </li>
+                  ))}
+                </ul>
               </>
             )}
             {etab === "limits" && (
@@ -679,8 +725,8 @@ export function VaultsApp({
       ["Fees in / out", `${pct(v.entryFeeBps)} / ${pct(v.exitFeeBps)}`],
       ["Min. deposit", fromBaseUnits(v.minTicket)],
       ["Entry", v.gated ? "Approved only" : "Open to all"],
-      ["Depositors", live ? "-" : String(depositors[v.id] ?? 0)],
-      ["Your position", live ? "-" : p ? (shown ? amt(p.principal) : HIDDEN) : "None"],
+      ["Depositors", live ? (gateVaults[v.id] ? String(gateVaults[v.id]!.depositors) : "…") : String(depositors[v.id] ?? 0)],
+      ["Your position", live ? "encrypted" : p ? (shown ? amt(p.principal) : HIDDEN) : "None"],
     ];
     return (
       <>
@@ -708,7 +754,7 @@ export function VaultsApp({
           </div>
         </section>
         <div className="wrap stack dpage">
-          <p className="hint">{v.tagline} {live && "Not on BSC testnet yet: deposits are off until it is deployed. The sample account runs the whole flow."}</p>
+          <p className="hint">{v.tagline} {live && "Live on BNB testnet. Deposits and exits are real testnet transactions."}</p>
           <Tabs
             label="Vault details"
             value={tab}
@@ -818,17 +864,11 @@ export function VaultsApp({
         {sheet && (
           <Sheet title={`${sheet === "deposit" ? "Deposit into" : "Exit"} ${v.name}`} onClose={() => setSheet(null)}>
             {live ? (
-              <>
-                <p className="st warn">Not on BSC testnet yet. The contract is tested, not deployed. The sample account runs the whole flow.</p>
-                {goSample && (
-                  <button type="button" className="btn" onClick={goSample}>
-                    Use the sample account
-                  </button>
-                )}
-                <button className="btn primary" disabled>
-                  {sheet === "deposit" ? `Deposit into ${v.name}` : `Exit ${v.name}`}
-                </button>
-              </>
+              sheet === "deposit" ? (
+                <LiveDepositSheet v={v} goSample={goSample} />
+              ) : (
+                <LiveExitSheet v={v} goSample={goSample} />
+              )
             ) : sheet === "deposit" ? (
               <>
                 <AmountField id="yv-amt" label="Amount" value={amount} onChange={setAmount} token="cUSDC">

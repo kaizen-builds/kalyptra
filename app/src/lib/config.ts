@@ -25,6 +25,14 @@ const vaultEnv = import.meta.env.VITE_KALYPTRA_VAULT_ADDRESS as string | undefin
 export const VAULT_ADDRESS: Address | null =
   vaultEnv && isAddress(vaultEnv) ? vaultEnv : null;
 
+// KalyptraYieldGate, deployed on BSC testnet 20 Dec 2026
+// (contracts/deployments/yield-gate.json). Public address, safe to ship;
+// VITE_KALYPTRA_YIELD_GATE_ADDRESS overrides it for preview builds.
+const gateEnv = import.meta.env.VITE_KALYPTRA_YIELD_GATE_ADDRESS as string | undefined;
+export const GATE_ADDRESS: Address =
+  gateEnv && isAddress(gateEnv) ? gateEnv : "0x4da3608311408e4662ad9843364a87bca9411b7e";
+export const GATE_DEPLOY_BLOCK = 149651284n;
+
 export const wagmiConfig = createWagmiConfig({
   chains: [CHAIN],
   connectors: [injected()],
