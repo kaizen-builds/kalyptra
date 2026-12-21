@@ -3,7 +3,7 @@
 // testnet RPC. No keys, no wallet, no installs: Node 22+ only.
 //
 //   node evidence/verify.mjs            print each check, exit 1 on any FAIL
-//   node evidence/verify.mjs --readme   also rewrite the "Measured" block in README.md
+//   node evidence/verify.mjs --readme   also rewrite the "Measured" block in docs/PAYMENTS.md
 //
 // RPC: set RPC_BSC_TESTNET to use your own node. Behind an HTTPS proxy, run
 // with NODE_USE_ENV_PROXY=1.
@@ -299,17 +299,17 @@ console.log(`\n${passed} checks passed, ${failed} failed`);
 console.log(`Full loop, mint to cash out: ${Math.floor((t1 - t0) / 60)} min ${(t1 - t0) % 60} s of chain time.`);
 
 if (process.argv.includes("--readme")) {
-  const path = join(ROOT, "README.md");
+  const path = join(ROOT, "docs/PAYMENTS.md");
   const readme = readFileSync(path, "utf8");
   const start = "<!-- measured:start (written by evidence/verify.mjs --readme; do not edit by hand) -->";
   const end = "<!-- measured:end -->";
   const i = readme.indexOf(start);
   const j = readme.indexOf(end);
-  if (i < 0 || j < 0) throw new Error("README.md has no measured block");
+  if (i < 0 || j < 0) throw new Error("docs/PAYMENTS.md has no measured block");
   const today = new Date().toISOString().slice(0, 10);
   const body = `${table}\n\nOn-chain checks by \`node evidence/verify.mjs\`: **${passed} passed, ${failed} failed** (${today}).`;
   writeFileSync(path, readme.slice(0, i + start.length) + "\n" + body + "\n" + readme.slice(j));
-  console.log("README.md measured block updated.");
+  console.log("docs/PAYMENTS.md measured block updated.");
 }
 
 process.exit(failed ? 1 : 0);
