@@ -990,3 +990,11 @@ code { color: var(--deep); }
 @media (max-width: 420px) {
   .vc-name .mono-g { display: none; }
 }
+@media (min-width: 861px) { .dstats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .abar .zby { display: none; }
+  .abar .acct .lg { display: none; }
+  .abar-in { gap: 8px; }
+  .abar .net { padding: 0 10px; font-size: 10.5px; }
+}
+html, body { overflow-x: hidden; }

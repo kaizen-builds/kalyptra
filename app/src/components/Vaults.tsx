@@ -1620,7 +1620,8 @@ export function VaultsApp({
   };
   // The low-risk filter was retired; a saved "low" shows all vaults.
   const fview: Filter = filter === "low" ? "all" : filter;
-  const shownVaults = VAULTS.filter((x) => match(x, fview)).sort(order.apy);
+  // Catalogue order: lowest risk first, so the open vault leads.
+  const shownVaults = VAULTS.filter((x) => match(x, fview));
   const filters: { v: Filter; label: string }[] = [
     { v: "all", label: "All" },
     { v: "open", label: "Open to all" },
