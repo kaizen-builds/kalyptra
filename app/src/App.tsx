@@ -4,6 +4,7 @@ import { useConnect, useConnection, useDisconnect, type Connector } from "wagmi"
 import { LiveApp, type Tab } from "./components/Live";
 import { SampleApp } from "./components/Sample";
 import { VaultsApp, type VaultView } from "./components/Vaults";
+import { Dashboard } from "./components/Dashboard";
 import { Intro, shouldShowIntro } from "./components/Intro";
 import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK, REOWN_PROJECT_ID, preferredConnector, warmReown } from "./lib/config";
 import { WalletHelp } from "./components/WalletHelp";
@@ -14,6 +15,13 @@ type Meta = { id: Tab; label: string; short: string; title: string; blurb: strin
 // Lattice is vaults only. The older payment pages stay in the code so claim
 // links already sent still open, but they are not in the nav.
 const TABS: Meta[] = [
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    short: "Dashboard",
+    title: "Dashboard",
+    blurb: "Confidential vaults on BNB Chain.",
+  },
   {
     id: "vaults",
     label: "Vaults",
@@ -48,6 +56,14 @@ const HIDDEN: Meta[] = [
 const isVaultView = (t: Tab): t is VaultView => t === "vaults" || t === "portfolio" || t === "evidence";
 
 const ICONS: Partial<Record<Tab, ReactNode>> = {
+  dashboard: (
+    <>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.6" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.6" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.6" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1.6" />
+    </>
+  ),
   vaults: (
     <>
       <path d="M3 9.5 12 4l9 5.5H3z" />
@@ -103,6 +119,15 @@ function Lockup() {
       </span>
     </div>
   );
+}
+
+/** The page a hash names. Nothing, or something unknown, is the dashboard. */
+function tabFromHash(h: string): Tab {
+  if (h.startsWith("#/claim")) return "claims";
+  if (h.startsWith("#/portfolio")) return "portfolio";
+  if (h.startsWith("#/evidence")) return "evidence";
+  if (h.startsWith("#/vault")) return "vaults";
+  return "dashboard";
 }
 
 type Mode = AppMode;
@@ -228,29 +253,21 @@ export default function App() {
     } catch { /* private mode: mode still changes for this page */ }
   };
   // Deep links: #/portfolio, #/evidence, #/vault/hestia (the vault itself opens in VaultsApp).
-  const [tab, setTab] = useState<Tab>(
-    claimLink ? "claims" : hash.startsWith("#/portfolio") ? "portfolio" : hash.startsWith("#/evidence") ? "evidence" : "vaults",
-  );
+  const [tab, setTab] = useState<Tab>(() => tabFromHash(hash));
   const { connect } = useConnect();
   const [intro, setIntro] = useState(shouldShowIntro);
   const active = [...TABS, ...HIDDEN].find((t) => t.id === tab) ?? TABS[0];
 
   const go = (t: Tab) => {
     setTab(t);
-    if (t === "vaults" || t === "portfolio" || t === "evidence") {
+    if (t === "dashboard" || isVaultView(t)) {
       try { history.pushState(null, "", `#/${t}`); } catch { /* file preview */ }
     }
     window.scrollTo({ top: 0 });
   };
   // Manual hash edits and Back/Forward switch tabs without a reload.
   useEffect(() => {
-    const onHash = () => {
-      const h = window.location.hash;
-      if (h.startsWith("#/claim")) setTab("claims");
-      else if (h.startsWith("#/portfolio")) setTab("portfolio");
-      else if (h.startsWith("#/evidence")) setTab("evidence");
-      else setTab("vaults");
-    };
+    const onHash = () => setTab(tabFromHash(window.location.hash));
     window.addEventListener("hashchange", onHash);
     window.addEventListener("popstate", onHash);
     return () => {
@@ -276,6 +293,19 @@ export default function App() {
       <header className="abar">
         <div className="abar-in">
           <Lockup />
+          <nav className="tabbar" aria-label="App">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                aria-current={tab === t.id ? "page" : undefined}
+                onClick={() => go(t.id)}
+              >
+                <Icon tab={t.id} />
+                {t.short}
+              </button>
+            ))}
+          </nav>
           <div className="abar-r">
             <span className="net">
               <i aria-hidden="true" />
@@ -287,7 +317,9 @@ export default function App() {
       </header>
 
       <main className="amain">
-        {isVaultView(tab) ? (
+        {tab === "dashboard" ? (
+          <Dashboard sample={mode === "sample"} goSample={() => setMode("sample")} />
+        ) : isVaultView(tab) ? (
           <VaultsApp view={tab} live={mode === "live"} go={go} goSample={() => setMode("sample")} />
         ) : (
           <div className="wrap">
@@ -334,20 +366,6 @@ export default function App() {
           </p>
         </footer>
       </main>
-
-      <nav className="tabbar" aria-label="App">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            aria-current={tab === t.id ? "page" : undefined}
-            onClick={() => go(t.id)}
-          >
-            <Icon tab={t.id} />
-            {t.short}
-          </button>
-        ))}
-      </nav>
     </div>
   );
 }

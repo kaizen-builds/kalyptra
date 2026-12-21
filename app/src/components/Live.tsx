@@ -49,7 +49,7 @@ import { confirmTx, describeError } from "../lib/tx";
 import { AmountField, Choice, Dots, I, More, Sheet, initials } from "./ui";
 import { WalletHelp } from "./WalletHelp";
 
-export type Tab = "balance" | "send" | "payroll" | "claims" | "prove" | "vaults" | "portfolio" | "evidence";
+export type Tab = "balance" | "send" | "payroll" | "claims" | "prove" | "dashboard" | "vaults" | "portfolio" | "evidence";
 
 function short(addr: string): string {
   return `${addr.slice(0, 6)}…${addr.slice(-4)}`;

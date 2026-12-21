@@ -402,35 +402,35 @@ function SimChart({ v }: { v: VaultTerms }) {
   );
 }
 
-function VaultCard({ v, inVault, below, onOpen }: { v: VaultTerms; inVault: boolean; below: boolean; depositors?: string; onOpen: () => void }) {
+function VaultCard({ v, inVault, below, onOpen, onDeposit }: { v: VaultTerms; inVault: boolean; below: boolean; onOpen: () => void; onDeposit: () => void }) {
   return (
-    <button type="button" className="vc" onClick={onOpen} aria-label={`Open ${v.name}`}>
-      <span className="vc-top">
-        <span className="vc-name">
-          <Mono id={v.id} />
-          <span className="vc-title">
-            <b>{v.name}</b>
-            <small>{v.tagline}</small>
-          </span>
-        </span>
-        <span className="vc-apy sim">
-          <b>{pct(v.apyBps)}</b>
-          <em>Simulated APY</em>
-        </span>
-      </span>
-      <span className="vc-tags">
+    <article className="vc mk">
+      <div className="mk-h">
+        <Mono id={v.id} />
+        <h2>{v.name}</h2>
+        <span className="chip pub">{v.gated ? "Approved only" : "Open to all"}</span>
+      </div>
+      <p className="mk-t">{v.tagline}</p>
+      <div className="mk-apy">
+        <small>Simulated APY</small>
+        <b>{pct(v.apyBps)}</b>
+      </div>
+      <dl className="mk-f">
+        <div><dt>Lock</dt><dd>{lockLabel(v.lockSeconds)}</dd></div>
+        <div><dt>Minimum</dt><dd>{fmt(v.minTicket)} cUSDC</dd></div>
+        <div><dt>Risk label</dt><dd><RiskTag risk={v.risk} /></dd></div>
+        <div><dt>Vault auditor</dt><dd>{v.auditor ? `${v.auditor.label}, permanent` : "None"}</dd></div>
+      </dl>
+      <div className="mk-c">
         <span className="chip smp">Mock strategy</span>
-        <span className="chip pub">{v.gated ? "Approved wallets only" : "Open to all"}</span>
         {inVault && <span className="chip">You're in</span>}
         {below && <span className="chip warnchip">Below your minimum</span>}
-      </span>
-      <span className="vc-facts">
-        <span><small>Lock</small><b>{lockLabel(v.lockSeconds)}</b></span>
-        <span><small>Minimum</small><b>{fmt(v.minTicket)} cUSDC</b></span>
-        <span><small>Risk label</small><b><RiskTag risk={v.risk} /></b></span>
-        <span><small>Vault auditor</small><b>{v.auditor ? `${v.auditor.label}, permanent` : "None"}</b></span>
-      </span>
-    </button>
+      </div>
+      <div className="mk-a">
+        <button type="button" className="btn" onClick={onOpen} aria-label={`Open ${v.name}`}>Details</button>
+        <button type="button" className="btn primary" onClick={onDeposit} aria-label={`Deposit into ${v.name}`}>Deposit</button>
+      </div>
+    </article>
   );
 }
 
@@ -1663,9 +1663,9 @@ export function VaultsApp({
         {minApy > 0 && (
           <p className="hint minnote">Vaults under {pct(minApy)} are marked, and a deposit into one is refused in your browser before your wallet is asked.</p>
         )}
-        <section className="vlist" aria-label="Vaults">
+        <section className="mkgrid" aria-label="Vaults">
           {shownVaults.map((x) => (
-            <VaultCard key={x.id} v={x} inVault={!live && !!positions[x.id]} below={belowMinApy(x, minApy)} onOpen={() => open(x.id)} />
+            <VaultCard key={x.id} v={x} inVault={!live && !!positions[x.id]} below={belowMinApy(x, minApy)} onOpen={() => open(x.id)} onDeposit={() => { open(x.id); setSheet("deposit", x.id); }} />
           ))}
         </section>
         <p className="hint vnote">
