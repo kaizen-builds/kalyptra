@@ -1,4 +1,5 @@
 {
+ "retired": "History: this probe ran on 20 Dec 2026 against the earlier payments contract, retired on 21 Dec. Rerun app/scripts/probe.mjs for the current one.",
  "ranAt": "2026-12-20T10:46:57.094Z",
  "rpc": "https://bsc-testnet.bnbchain.org",
  "vault": "0x2f1456db5efacefbd4977c031dd919df8b0e0e27",

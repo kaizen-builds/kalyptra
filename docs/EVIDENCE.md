@@ -29,7 +29,7 @@ unless the amounts are encrypted. Every hash below is also listed in one place i
 | Claim links: create, claim, take back after expiry | **LIVE** (create, claim), **TEST** (take back) | verify.mjs; contract tests |
 | Proof of funds: create, reveal with KMS signatures | **LIVE** | verify.mjs |
 | Who may decrypt each amount (ACL) | **LIVE** | `cd app && node scripts/probe.mjs` |
-| Refusals: replay, unauthorised, stranger decrypt | **LIVE** | probe.mjs |
+| Refusals: replay, unauthorised, stranger decrypt | **RECORDED** 20 Dec, earlier payments contract | probe.mjs |
 | Refusals: expired, wrong chain, insufficient funds | **TEST** | contract tests (named below) |
 | Sample mode (no wallet) | **MOCK** | [app/?sample=1](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/?sample=1) |
 | No plaintext amount in URL, storage, console or requests (Sample mode) | **TEST** (browser) | `node evidence/sidechannels.mjs` |
@@ -90,7 +90,7 @@ How to read it:
 
 ## Refusal log
 
-### LIVE: against the deployed vault, re-run by probe.mjs
+### RECORDED 20 Dec: against the earlier payments contract, by probe.mjs (not yet rerun on the 21 Dec contract)
 
 Each attempt replays a real transaction's exact calldata, or a crafted call, as an `eth_call` from the named
 wallet. Nothing is sent, nothing is spent. The last row is a real request to Zama's relayer.
