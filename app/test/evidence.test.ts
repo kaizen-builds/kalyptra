@@ -43,8 +43,8 @@ describe("evidence/verify.mjs constants", () => {
       assert.equal(constant(name), toFunctionSelector(sig));
     });
   }
-  it("the vault's event signatures match KalyptraVault.sol", () => {
-    const sol = readFileSync(new URL("../../contracts/contracts/KalyptraVault.sol", import.meta.url), "utf8");
+  it("the vault's event signatures match LatticePayments.sol", () => {
+    const sol = readFileSync(new URL("../../contracts/contracts/LatticePayments.sol", import.meta.url), "utf8");
     const flat = sol.replace(/\s+/g, " ");
     assert.match(flat, /event Deposited\(address indexed account\)/);
     assert.match(flat, /event PayrollRun\(address indexed employer, bytes32 indexed runId, uint256 recipientCount\)/);

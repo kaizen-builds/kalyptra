@@ -116,7 +116,7 @@ a recorded browser run.
 
 | Zama feature | What the vaults do with it | Where |
 |---|---|---|
-| **Zama Protocol on BSC testnet** (`ZamaBscConfig`) | The gate reads the ACL, executor and KMS verifier for chain 97 from Zama's own config | [`KalyptraYieldGate.sol`](contracts/contracts/KalyptraYieldGate.sol) |
+| **Zama Protocol on BSC testnet** (`ZamaBscConfig`) | The gate reads the ACL, executor and KMS verifier for chain 97 from Zama's own config | [`LatticeYieldGate.sol`](contracts/contracts/LatticeYieldGate.sol) |
 | **Encrypted inputs** (`externalEuint64`, `FHE.fromExternal`) | Deposits and reserve funding arrive encrypted in the browser for this gate and this wallet | `deposit`, `fundReserve` |
 | **Encrypted arithmetic** (`FHE.add`, `sub`, `mul`, `div`) | Positions, entry and exit fees, and simulated yield are all computed on encrypted amounts | `deposit`, `_quote` |
 | **Encrypted comparisons and branching** (`FHE.ge`, `le`, `eq`, `select`) | The minimum check, the position cap, and "pay yield only if the reserve covers it". No revert on a secret | `_ticketCheck`, `deposit`, `_quote`, `_settleExit` |
@@ -297,7 +297,7 @@ you are in, not how much. [All the inference risks, stated](docs/CONFIDENTIALITY
 
 ## How it works
 
-**The vault contract** ([source](contracts/contracts/KalyptraYieldGate.sol)) holds many vaults. A curator creates each one with public terms and a hash of its strategy, then funds its reserve
+**The vault contract** ([source](contracts/contracts/LatticeYieldGate.sol)) holds many vaults. A curator creates each one with public terms and a hash of its strategy, then funds its reserve
 with an encrypted amount.
 
 - **Deposit.** The amount arrives encrypted. The gate moves it with a time-limited operator, checks it against the

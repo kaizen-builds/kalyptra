@@ -65,8 +65,8 @@ void describe("describeError", () => {
 });
 
 void describe("VAULT_ABI errors", () => {
-  void it("lists exactly the custom errors declared in KalyptraVault.sol, with the same parameters", () => {
-    const sol = readFileSync(new URL("../../contracts/contracts/KalyptraVault.sol", import.meta.url), "utf8");
+  void it("lists exactly the custom errors declared in LatticePayments.sol, with the same parameters", () => {
+    const sol = readFileSync(new URL("../../contracts/contracts/LatticePayments.sol", import.meta.url), "utf8");
     const norm = (s: string) => s.replace(/\s+/g, " ").trim();
     const fromSol = [...sol.matchAll(/^\s*error\s+(\w+)\(([^)]*)\);/gm)]
       .map((m) => norm(`${m[1]}(${m[2]})`))

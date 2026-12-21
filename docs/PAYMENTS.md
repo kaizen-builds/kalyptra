@@ -61,7 +61,7 @@ Each finding links to its transaction or to the check that re-reads it.
 
 | Zama feature | What Lattice does with it | Where |
 |---|---|---|
-| **Zama Protocol on BSC testnet** (`ZamaBscConfig`) | The vault reads the ACL, executor and KMS verifier addresses for chain 97 from Zama's own config | [`KalyptraVault.sol`](../contracts/contracts/KalyptraVault.sol) |
+| **Zama Protocol on BSC testnet** (`ZamaBscConfig`) | The vault reads the ACL, executor and KMS verifier addresses for chain 97 from Zama's own config | [`LatticePayments.sol`](../contracts/contracts/LatticePayments.sol) |
 | **Encrypted inputs** (`externalEuint64`, `FHE.fromExternal`) | Every amount sent to the vault is encrypted in the browser for that vault and that wallet, then checked on chain. It can't be replayed elsewhere | `deposit`, `withdraw`, `runPayroll`, `createClaim` |
 | **Encrypted arithmetic and comparisons** (`FHE.add`, `sub`, `le`, `ge`, `eq`) | Vault balances go up and down while encrypted. Payroll compares each salary with the balance without decrypting either | `runPayroll`, `withdraw`, `createClaim`, `createProof` |
 | **Encrypted branching** (`FHE.select`) | The only way to branch on a secret. A short balance pays 0, never a part | `withdraw`, `runPayroll`, `createClaim` |
@@ -126,7 +126,7 @@ public), decrypt your balance with a permit only your wallet can sign, and send 
 official token never reverts on a short balance: it moves the whole amount or nothing. So the app asks you to
 reveal your balance before you send.
 
-**KalyptraVault** ([`contracts/contracts/KalyptraVault.sol`](../contracts/contracts/KalyptraVault.sol)) adds the
+**LatticePayments** ([`contracts/contracts/LatticePayments.sol`](../contracts/contracts/LatticePayments.sol)) adds the
 three things a plain token can't do:
 
 - **Payroll.** You move money into your vault balance once. `runPayroll` then pays up to 20 people from it. Each
@@ -170,7 +170,7 @@ The official token moves all or nothing. The vault is correct under both, and al
 
 ## Production notes for the payments contract
 
-Kept from before Lattice became vaults only. These notes are about `KalyptraVault.sol`, not the vaults.
+Kept from before Lattice became vaults only. These notes are about `LatticePayments.sol`, not the vaults.
 
 What works today, what stands between Lattice and BNB Chain mainnet, and which changes need an independent
 review before anyone makes them. Every "today" line is checked by `node evidence/verify.mjs` or by CI.
@@ -182,7 +182,7 @@ review before anyone makes them. Every "today" line is checked by `node evidence
 | The whole loop runs on BSC testnet against the real Zama Protocol: mint, shield, private send, vault, payroll, claim link, proof of funds, cash out | 12 transactions, all re-checked on chain: `node evidence/verify.mjs` |
 | Hidden amounts are not on chain | The same script searches every private transaction's calldata and logs for the plaintext amount: none found. Control rows find the public ones (mint, shield, cash out, proof threshold) |
 | The deployed vault is this repo's source | [Sourcify exact match](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27), creation and runtime |
-| Contract behaviour | 18 Hardhat tests, 93% line coverage on `KalyptraVault.sol` ([SLITHER.md](SLITHER.md#coverage)) |
+| Contract behaviour | 18 Hardhat tests, 93% line coverage on `LatticePayments.sol` ([SLITHER.md](SLITHER.md#coverage)) |
 | Static analysis | Slither in CI, 0 high, every other finding triaged in [SLITHER.md](SLITHER.md) |
 | App | 43 unit tests (amount parsing, CSV, payroll run ids, claim links, transaction outcomes, contract error names, proof-script constants); type-checked; built in CI |
 
@@ -194,7 +194,7 @@ review before anyone makes them. Every "today" line is checked by `node evidence
    real stablecoin from Zama's [token registry](https://github.com/zama-ai/protocol-registry). Its owner can
    upgrade, pause and block users, and can add observers who can decrypt every balance
    ([CONFIDENTIALITY.md](CONFIDENTIALITY.md)). Users must accept that trust, and the app should say so.
-3. **An external audit** of `KalyptraVault.sol`, after the v2 changes below.
+3. **An external audit** of `LatticePayments.sol`, after the v2 changes below.
 4. **Wallets.** The app connects to browser wallets only. Phones need WalletConnect or a similar connector.
 5. **Hosting hardening.** Add a Content Security Policy and other security headers in `vercel.json`. Pin the
    relayer URL per network.
@@ -211,10 +211,10 @@ on 18 Dec 2026.
 | # | Change | Why | Where |
 |---|---|---|---|
 | R1 | **Done, 18 Dec.** Payroll run id: one per pay period, not one per click. The id is derived from the employer, the list and a "Pay period" field (`app/src/lib/ids.ts`), so the contract's existing `PayrollRunAlreadyUsed` check stops a second press. The app reads `payrollRunUsed` first and says "Already paid". | Double-pay risk | `app/`, no contract change |
-| R2 | **Record a claim before calling the token** (checks, effects, interactions) in `createClaim`. | Slither `reentrancy-no-eth`. Not exploitable with the deployed token, which never calls back on these functions, but that token is upgradeable | v2 `KalyptraVault.sol` |
-| R3 | **Compare what moved** in `claim` and `refundClaim`, as `runPayroll` and `withdraw` already do. | Slither `unused-return` on `confidentialTransfer` | v2 `KalyptraVault.sol` |
+| R2 | **Record a claim before calling the token** (checks, effects, interactions) in `createClaim`. | Slither `reentrancy-no-eth`. Not exploitable with the deployed token, which never calls back on these functions, but that token is upgradeable | v2 `LatticePayments.sol` |
+| R3 | **Compare what moved** in `claim` and `refundClaim`, as `runPayroll` and `withdraw` already do. | Slither `unused-return` on `confidentialTransfer` | v2 `LatticePayments.sol` |
 | R4 | **Make the test token all-or-nothing**, like the official one. `MockConfidentialToken` moves `min(requested, balance)`, so the "underfunded" tests exercise a behaviour mainnet will not have. | Test fidelity | `contracts/contracts/mocks/MockConfidentialToken.sol`, `contracts/test/` |
-| R5 | **Fund the vault without an operator.** ERC-7984 operators can move any amount until they expire. The app asks for 10 minutes, and the 18 Dec run used the same window (`verify.mjs` reports 599 s). The official token's `confidentialTransferAndCall` sends to a receiver hook, so a v2 vault could accept deposits pushed by the user and never need an operator. | Smaller permission | v2 `KalyptraVault.sol`, app |
+| R5 | **Fund the vault without an operator.** ERC-7984 operators can move any amount until they expire. The app asks for 10 minutes, and the 18 Dec run used the same window (`verify.mjs` reports 599 s). The official token's `confidentialTransferAndCall` sends to a receiver hook, so a v2 vault could accept deposits pushed by the user and never need an operator. | Smaller permission | v2 `LatticePayments.sol`, app |
 | R6 | **Done, 18 Dec.** Withdraw and refund in the app. The vault card has "Take out" (`withdraw`, disabled while a proof locks the vault), and Claim links has "Take back a link nobody claimed" (`refundClaim`, after expiry, funder only). | Users can always get money back | `app/`, no contract change |
 
 ### Out of scope

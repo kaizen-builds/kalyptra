@@ -5,7 +5,7 @@ import {FHE, ebool, euint64, externalEuint64} from "@fhevm/solidity/lib/FHE.sol"
 import {ZamaBscConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {IERC7984} from "./interfaces/IERC7984.sol";
 
-/// @title KalyptraYieldGate
+/// @title LatticeYieldGate
 /// @notice A catalogue of confidential yield vaults on cUSDC. Each vault has
 ///         public terms (simulated APY, risk tier, lock, fees, who may enter)
 ///         and a hidden strategy, published only as a commitment (a hash).
@@ -23,7 +23,7 @@ import {IERC7984} from "./interfaces/IERC7984.sol";
 ///        at creation. There is no upgrade path: ACL grants are permanent.
 ///      - The auditor is named before anyone deposits and is shown at the
 ///        gate, so every depositor knows who else can read their position.
-contract KalyptraYieldGate is ZamaBscConfig {
+contract LatticeYieldGate is ZamaBscConfig {
     IERC7984 public immutable token;
 
     uint16 public constant MAX_APY_BPS = 5_000; // 50%: it's a simulation, keep it bounded

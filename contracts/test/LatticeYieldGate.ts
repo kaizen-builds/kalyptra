@@ -10,7 +10,7 @@ const USDC = 1_000_000n;
 const DAY = 86_400n;
 const YEAR = 365n * DAY;
 
-void describe("KalyptraYieldGate", async function () {
+void describe("LatticeYieldGate", async function () {
   const connection = await network.create();
   const { fhevm, viem } = connection;
   const [curator, alice, bob, auditor, stranger] = await viem.getWalletClients();
@@ -33,13 +33,13 @@ void describe("KalyptraYieldGate", async function () {
 
   async function deploy() {
     const token = await viem.deployContract("MockConfidentialToken");
-    const gate = await viem.deployContract("KalyptraYieldGate", [token.address]);
+    const gate = await viem.deployContract("LatticeYieldGate", [token.address]);
     return { token, gate };
   }
   type D = Awaited<ReturnType<typeof deploy>>;
 
-  const as = (name: "KalyptraYieldGate" | "MockConfidentialToken", c: { address: Address }, w: typeof alice) =>
-    viem.getContractAt(name as "KalyptraYieldGate", c.address, { client: { wallet: w } });
+  const as = (name: "LatticeYieldGate" | "MockConfidentialToken", c: { address: Address }, w: typeof alice) =>
+    viem.getContractAt(name as "LatticeYieldGate", c.address, { client: { wallet: w } });
   const tokenAs = (c: { address: Address }, w: typeof alice) =>
     viem.getContractAt("MockConfidentialToken", c.address, { client: { wallet: w } });
 
@@ -63,7 +63,7 @@ void describe("KalyptraYieldGate", async function () {
   }
   async function deposit({ gate }: D, w: typeof alice, id: bigint, amount: bigint) {
     const enc = await fhevm.helpers.encryptUint64({ value: amount, contractAddress: gate.address, userAddress: w.account.address });
-    await (await as("KalyptraYieldGate", gate, w)).write.deposit([id, enc.externalEuint64, enc.inputProof]);
+    await (await as("LatticeYieldGate", gate, w)).write.deposit([id, enc.externalEuint64, enc.inputProof]);
   }
   async function fundReserve({ gate }: D, id: bigint, amount: bigint) {
     const enc = await fhevm.helpers.encryptUint64({ value: amount, contractAddress: gate.address, userAddress: curator.account.address });
@@ -98,7 +98,7 @@ void describe("KalyptraYieldGate", async function () {
     await d.gate.write.setEligible([id, [alice.account.address], true]);
     await d.gate.write.setPaused([id, true]);
     await assert.rejects(deposit(d, alice, id, 10n * USDC), /VaultPaused/);
-    const gateAsStranger = await as("KalyptraYieldGate", d.gate, stranger);
+    const gateAsStranger = await as("LatticeYieldGate", d.gate, stranger);
     await assert.rejects(gateAsStranger.write.setPaused([id, false]), /NotCurator/);
     await assert.rejects(gateAsStranger.write.setEligible([id, [stranger.account.address], true]), /NotCurator/);
     await d.gate.write.setPaused([id, false]);
@@ -140,7 +140,7 @@ void describe("KalyptraYieldGate", async function () {
     const id = await create(d, { gated: false, apyBps: 0, lockSeconds: 86_400 });
     await fund(d, alice, 100n * USDC);
     await deposit(d, alice, id, 100n * USDC);
-    const gateAsAlice = await as("KalyptraYieldGate", d.gate, alice);
+    const gateAsAlice = await as("LatticeYieldGate", d.gate, alice);
     await assert.rejects(gateAsAlice.write.exit([id]), /Locked/);
     await d.gate.write.setPaused([id, true]);
     await warp(DAY);
@@ -157,7 +157,7 @@ void describe("KalyptraYieldGate", async function () {
     await fund(d, alice, 100_000n * USDC);
     await deposit(d, alice, id, 100_000n * USDC);
     await warp(2n * DAY);
-    await (await as("KalyptraYieldGate", d.gate, alice)).write.exit([id]);
+    await (await as("LatticeYieldGate", d.gate, alice)).write.exit([id]);
     const got = await balance(d, alice.account.address);
     // 100,000 at 50% for 2 days is about 273.97 yield; exit fee 0.5% of the gross.
     const yieldDue = (100_000n * USDC * 500_000n * 2n * DAY) / YEAR / 1_000_000n;
@@ -176,7 +176,7 @@ void describe("KalyptraYieldGate", async function () {
     await fund(d, alice, 100_000n * USDC);
     await deposit(d, alice, id, 100_000n * USDC);
     await warp(2n * DAY); // about 109 yield due, reserve holds 1
-    await (await as("KalyptraYieldGate", d.gate, alice)).write.exit([id]);
+    await (await as("LatticeYieldGate", d.gate, alice)).write.exit([id]);
     assert.equal(await balance(d, alice.account.address), 100_000n * USDC);
     const reserve = await d.gate.read.reserveOf([id]).then((h) => dec(h, d.gate.address, curator.account.address));
     assert.equal(reserve, 1n * USDC);
@@ -190,7 +190,7 @@ void describe("KalyptraYieldGate", async function () {
     await deposit(d, alice, id, cap + 1n);
     assert.equal(await position(d, id, alice.account.address), 0n);
     assert.equal(await balance(d, alice.account.address), cap + 1n);
-    await assert.rejects((await as("KalyptraYieldGate", d.gate, bob)).write.exit([id]), /NoPosition/);
+    await assert.rejects((await as("LatticeYieldGate", d.gate, bob)).write.exit([id]), /NoPosition/);
   });
 
   void it("fees: only the curator collects them", async function () {
@@ -198,7 +198,7 @@ void describe("KalyptraYieldGate", async function () {
     const id = await create(d, { gated: false, entryFeeBps: 1_000 });
     await fund(d, alice, 100n * USDC);
     await deposit(d, alice, id, 100n * USDC);
-    await assert.rejects((await as("KalyptraYieldGate", d.gate, stranger)).write.collectFees([id]), /NotCurator/);
+    await assert.rejects((await as("LatticeYieldGate", d.gate, stranger)).write.collectFees([id]), /NotCurator/);
     await d.gate.write.collectFees([id]);
     assert.equal(await balance(d, curator.account.address), 10n * USDC);
   });

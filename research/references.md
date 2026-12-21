@@ -363,7 +363,7 @@ and users cannot grant compute access from the frontend (delegated
 *decryption* ≠ delegated computation). Options:
 
 1. **Escrow proof (recommended v1, works with official cUSDCMock):**
-   user deposits into `KalyptraVault`; vault stores per-user `euint64`
+   user deposits into `LatticePayments`; vault stores per-user `euint64`
    (it has ACL), `proveAtLeast(uint64 threshold)` computes
    `ebool ok = FHE.ge(balance, FHE.asEuint64(threshold))`,
    `FHE.allow(ok, verifier)` for user-decrypt by verifier, or

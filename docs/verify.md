@@ -28,7 +28,7 @@ workflow runs it on every push to `main` and once a day.
 
 - **The decrypted values.** 25, 125, 150 and 175 were read by each wallet with its own permit during the run. You
   would need those wallets to read them again, so docs/PAYMENTS.md labels them as recorded. The rule that only the
-  right wallet can decrypt is tested in `contracts/test/KalyptraVault.ts`.
+  right wallet can decrypt is tested in `contracts/test/LatticePayments.ts`.
 - **That the search is the whole story.** Not finding a plaintext amount shows it was not published in that form.
   The confidentiality argument itself, and what can still be inferred, is in [CONFIDENTIALITY.md](CONFIDENTIALITY.md).
 
@@ -58,5 +58,5 @@ node evidence/verify-gate.mjs --readme    # ...then rewrite the README's gate-me
 
 It cannot check the decrypted values (500, 997.5, the auditor's read, the curator's reserve read, "did not count"):
 those need the wallets' keys, so the README labels them as recorded. The rules behind them are tested in
-`contracts/test/KalyptraYieldGate.ts`. The app's own copy of the terms and hashes is checked against the record by
+`contracts/test/LatticeYieldGate.ts`. The app's own copy of the terms and hashes is checked against the record by
 `app/test/gate-record.test.ts`.

@@ -1119,9 +1119,9 @@ export function VaultsApp({
                   <li>Position cap: {fromBaseUnits(MAX_POSITION)} cUSDC. Testnet only, unaudited.</li>
                 </ul>
                 <p className="hint">
-                  Source and tests: <a href={`${REPO}/contracts/contracts/KalyptraYieldGate.sol`} target="_blank" rel="noreferrer">vault contract</a>
+                  Source and tests: <a href={`${REPO}/contracts/contracts/LatticeYieldGate.sol`} target="_blank" rel="noreferrer">vault contract</a>
                   {" · "}
-                  <a href={`${REPO}/contracts/test/KalyptraYieldGate.ts`} target="_blank" rel="noreferrer">its tests</a>
+                  <a href={`${REPO}/contracts/test/LatticeYieldGate.ts`} target="_blank" rel="noreferrer">its tests</a>
                   {" · "}
                   <a href={`${REPO}/docs/YIELD_GATE.md`} target="_blank" rel="noreferrer">docs/YIELD_GATE.md</a>
                   {" · "}

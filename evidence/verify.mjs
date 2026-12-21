@@ -131,11 +131,11 @@ for (const [name, addr] of Object.entries(named)) {
 check(wordInt(word(await call(USDC, SEL.decimals), 0)) === 6n, "USDCMock has 6 decimals");
 check(wordInt(word(await call(CUSDC, SEL.decimals), 0)) === 6n, "cUSDCMock has 6 decimals");
 check(lc(wordAddr(word(await call(CUSDC, SEL.underlying), 0))) === USDC, "cUSDCMock wraps USDCMock (underlying())");
-check(lc(wordAddr(word(await call(VAULT, SEL.token), 0))) === CUSDC, "KalyptraVault.token() is cUSDCMock");
+check(lc(wordAddr(word(await call(VAULT, SEL.token), 0))) === CUSDC, "LatticePayments.token() is cUSDCMock");
 
 {
   const { r, t } = await load(D.latticeVaultDeployment.deployTx);
-  check(r.status === "0x1" && lc(r.contractAddress) === VAULT, "KalyptraVault was created by the recorded deploy tx");
+  check(r.status === "0x1" && lc(r.contractAddress) === VAULT, "LatticePayments was created by the recorded deploy tx");
   check(lc(t.from) === DEPLOYER, "deployed by the recorded deployer", DEPLOYER);
   check(Number(r.blockNumber) === D.latticeVaultDeployment.block, "in the recorded block", String(D.latticeVaultDeployment.block));
 }

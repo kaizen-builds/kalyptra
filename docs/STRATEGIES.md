@@ -45,8 +45,8 @@ needed for this check and is not wired in. Cross-chain intents and shielded swap
 |---|---|---|
 | Hestia | Cash buffer | Venus Core Pool, a stablecoin supply market (vTokens) |
 | Hestia | Short-dated government bills | A tokenized treasury fund issued on BNB Chain |
-| Ploutos | Trade receivables, senior secured loans | Off-chain credit through a regulated originator. Not a BSC DeFi protocol |
-| Ploutos | Cash buffer | Venus Core Pool, a stablecoin supply market |
+| Ploutos | USDT and USDC lending supply | Venus Core Pool and Lista DAO lending, stablecoin supply markets |
+| Ploutos | Cash buffer | Held in the vault, not invested |
 | Hermes | Hedged spot | slisBNB from Lista DAO liquid staking, with BNB price exposure hedged |
 | Hermes | Funding-rate carry | Short perpetuals against the spot leg, with rebalancing swaps on PancakeSwap |
 

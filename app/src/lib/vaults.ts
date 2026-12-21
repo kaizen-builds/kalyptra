@@ -1,6 +1,6 @@
 // The yield-gate catalogue and its maths. Every strategy here is a MOCK:
 // nothing is invested, and the APY is a simulation paid from a reserve the
-// curator funds. The maths mirrors contracts/contracts/KalyptraYieldGate.sol
+// curator funds. The maths mirrors contracts/contracts/LatticeYieldGate.sol
 // exactly, so the app can show a quote that matches what the vault pays.
 import { keccak256, stringToHex, type Hex } from "viem";
 
@@ -82,12 +82,12 @@ export const VAULTS: VaultTerms[] = [
     minTicket: 1_000n * 1_000_000n,
     gated: true,
     auditor: { label: "Demo auditor", address: DEMO_AUDITOR },
-    publicBuckets: ["Trade receivables (mock)", "Senior secured loans (mock)", "Cash buffer (mock)"],
+    publicBuckets: ["USDT lending supply (mock)", "USDC lending supply (mock)", "Cash buffer (mock)"],
     composition:
-      "Ploutos v1 | MOCK, nothing is invested | 55% trade receivables, 35% senior secured loans, 10% cash buffer | max single obligor 8% | salt c41e02",
+      "Ploutos v1 | MOCK, nothing is invested | 60% USDT supply on a lending market, 30% USDC supply on a lending market, 10% cash buffer | max 70% in one market | salt c41e02",
     mainnetRoute: [
-      { bucket: "Trade receivables, senior secured loans", route: "Off-chain credit through a regulated originator. Not a BSC DeFi protocol" },
-      { bucket: "Cash buffer", route: "Venus Core Pool, stablecoin supply market" },
+      { bucket: "USDT and USDC lending supply", route: "Venus Core Pool and Lista DAO lending, stablecoin supply markets" },
+      { bucket: "Cash buffer", route: "Held in the vault, not invested" },
     ],
     risks: [
       "Mock strategy: the yield is simulated and paid from a reserve the curator funds.",

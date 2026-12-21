@@ -57,7 +57,7 @@ security gain at this scope.
 | Piece | Where | Notes |
 |---|---|---|
 | USDCMock / cUSDCMock | Official Zama deployment | 6 decimals, rate 1:1 (verify `rate()` before mainnet) |
-| `KalyptraVault.sol` | `contracts/contracts/` | Vault balances, payroll, claims, proofs |
+| `LatticePayments.sol` | `contracts/contracts/` | Vault balances, payroll, claims, proofs |
 | `IERC7984.sol` | `contracts/contracts/interfaces/` | Interface subset only |
 | `MockConfidentialToken.sol` | `contracts/contracts/mocks/` | **Test-only** faithful ERC-7984 semantics for cleartext tests; permissionless mint, never deploy |
 | App | `app/` | React + Vite + TS + wagmi + `@zama-fhe/react-sdk` |

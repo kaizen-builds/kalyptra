@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Re-checks every on-chain claim about the yield vaults (KalyptraYieldGate)
+// Re-checks every on-chain claim about the yield vaults (LatticeYieldGate)
 // from a public BSC testnet RPC. No keys, no wallet, no installs: Node 22+.
 //
 //   node evidence/verify-gate.mjs            print each check, exit 1 on any FAIL
@@ -149,7 +149,7 @@ async function revertOf(to, data, from) {
 
 section("The gate contract");
 const code = await rpc("eth_getCode", [GATE, "latest"]);
-check(code.length > 2, "KalyptraYieldGate has code on chain 97", `${(code.length - 2) / 2} bytes at ${G.gate}`);
+check(code.length > 2, "LatticeYieldGate has code on chain 97", `${(code.length - 2) / 2} bytes at ${G.gate}`);
 const dr = await load(G.deployTx);
 check(dr.status === "0x1" && lc(dr.contractAddress) === GATE, "deploy transaction created this address", G.deployTx);
 check(Number(BigInt(dr.blockNumber)) === G.deployBlock, "deploy block matches the record", String(G.deployBlock));

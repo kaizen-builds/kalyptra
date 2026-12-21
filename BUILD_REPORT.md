@@ -8,7 +8,7 @@ testnet run, not re-checked since), or **unverified**.
 
 | Part | Where | Status |
 |---|---|---|
-| Payments contract: vault balances, payroll, claim links, proof-of-funds | `contracts/contracts/KalyptraVault.sol` | 18 tests pass in mock FHEVM mode (**CI**) |
+| Payments contract: vault balances, payroll, claim links, proof-of-funds | `contracts/contracts/LatticePayments.sol` | 18 tests pass in mock FHEVM mode (**CI**) |
 | Deployment on BNB Smart Chain testnet (97) | `0x2f1456db5efacefbd4977c031dd919df8b0e0e27` | Deploy tx and a 12-step run on 18 Dec (**recorded** in `contracts/deployments/bsc-testnet.json`) |
 | Contract source verified on BscScan |, | Not done (**unverified**) |
 | Web app (React, wagmi, `@zama-fhe/react-sdk` 3.9.2), served at `/app` | `app/` | Typecheck, 21 unit tests and build pass (**CI**) |

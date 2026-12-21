@@ -37,7 +37,7 @@ import { createConfig } from "@zama-fhe/sdk/viem";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const RECORD = path.join(ROOT, "contracts/deployments/bsc-testnet.json");
-const ARTIFACT = path.join(ROOT, "contracts/artifacts/contracts/KalyptraVault.sol/KalyptraVault.json");
+const ARTIFACT = path.join(ROOT, "contracts/artifacts/contracts/LatticePayments.sol/LatticePayments.json");
 const RPC = process.env.RPC_BSC_TESTNET ?? "https://bsc-testnet.bnbchain.org";
 const KEYS_FILE = process.env.KEYS_FILE;
 const STATE_FILE = process.env.STATE_FILE;
@@ -325,7 +325,7 @@ record.liveRun = {
     { step: "unshield", tx: S.unshield.tx, unwrapTx: S.unshield.unwrapTx, amount: "10 cUSDC -> 10 USDC public" },
   ],
 };
-record.status = `KalyptraVault deployed and live end-to-end run completed on BSC testnet ${date}. All tx hashes below are real chain-97 transactions.`;
+record.status = `LatticePayments deployed and live end-to-end run completed on BSC testnet ${date}. All tx hashes below are real chain-97 transactions.`;
 fs.writeFileSync(RECORD, JSON.stringify(record, null, 2) + "\n");
 console.log(`\nrecord written: ${path.relative(ROOT, RECORD)}`);
 process.exit(0); // the SDK keeps sockets open

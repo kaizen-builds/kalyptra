@@ -1,6 +1,6 @@
 # Static analysis (Slither) and coverage
 
-CI runs [Slither](https://github.com/crytic/slither) 0.11.6 on `KalyptraVault.sol` and `KalyptraYieldGate.sol` on every push and fails on
+CI runs [Slither](https://github.com/crytic/slither) 0.11.6 on `LatticePayments.sol` and `LatticeYieldGate.sol` on every push and fails on
 any **high**-impact finding. There are none. Every medium and low finding is triaged below. The deployed vault
 cannot change (its source is verified as an exact match on
 [Sourcify](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27)), so
@@ -11,7 +11,7 @@ Run it yourself:
 ```bash
 cd contracts && npm ci
 pip install slither-analyzer==0.11.6 solc-select && solc-select install 0.8.27 && solc-select use 0.8.27
-slither contracts/KalyptraVault.sol \
+slither contracts/LatticePayments.sol \
   --solc-remaps "@fhevm/solidity/=node_modules/@fhevm/solidity/ encrypted-types/=node_modules/encrypted-types/" \
   --filter-paths "node_modules|mocks" --exclude-dependencies
 ```
@@ -30,7 +30,7 @@ slither contracts/KalyptraVault.sol \
 
 ## Vault contract (21 Dec 2026): 0 high, 16 medium, 2 low
 
-Same command, with `contracts/KalyptraYieldGate.sol`. The deployed gate is an exact match on
+Same command, with `contracts/LatticeYieldGate.sol`. The deployed gate is an exact match on
 [Sourcify](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e).
 
 | Finding | Count | Verdict |
@@ -46,7 +46,7 @@ Same command, with `contracts/KalyptraYieldGate.sol`. The deployed gate is an ex
 
 | File | Lines | Statements |
 |---|---:|---:|
-| `KalyptraVault.sol` | 93.4% | 93.0% |
+| `LatticePayments.sol` | 93.4% | 93.0% |
 
 The tests run against `MockConfidentialToken`, which moves `min(requested, balance)` on a short balance. The
 official token moves all or nothing (see "Silent zero transfers" in [ARCHITECTURE.md](ARCHITECTURE.md)). The vault

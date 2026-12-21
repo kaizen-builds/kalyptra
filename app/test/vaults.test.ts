@@ -38,7 +38,7 @@ void describe("yield gate catalogue", () => {
   });
 });
 
-void describe("quote: same maths as KalyptraYieldGate", () => {
+void describe("quote: same maths as LatticeYieldGate", () => {
   void it("matches the contract test: 100,000 at 50% for 2 days, 0.5% exit fee", () => {
     const q = quote({ apyBps: 5_000, entryFeeBps: 0, exitFeeBps: 50 }, 100_000n * U, 2 * 86_400);
     const due = (100_000n * U * ((5_000n * 100n * 172_800n) / 31_536_000n)) / 1_000_000n;

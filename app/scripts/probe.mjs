@@ -128,7 +128,7 @@ const parties = [
   ["Employee B", W.employeeB],
   ["Employee C", W.employeeC],
   ["Stranger (new random wallet)", stranger],
-  ["KalyptraVault", VAULT],
+  ["LatticePayments", VAULT],
   ["cUSDC token", CUSDC],
 ];
 

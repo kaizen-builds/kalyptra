@@ -4,7 +4,7 @@
     "USDCMock": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
     "cUSDCMock": "0xbD875FBC6048461f703691793049Da082CeF9e78",
     "confidentialTokenRegistry": "0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43",
-    "kalyptraVault": "0x2f1456db5efacefbd4977c031dd919df8b0e0e27"
+    "latticeVault": "0x2f1456db5efacefbd4977c031dd919df8b0e0e27"
   },
   "explorer": "https://testnet.bscscan.com",
   "network": "BNB Smart Chain testnet",
@@ -23,7 +23,7 @@
     "protocolConfig": "0xC320dd3d4e15D8E4c20dff42fE09Aa936A88b3ED",
     "relayerUrl": "https://relayer.testnet.zama.org"
   },
-  "kalyptraVaultDeployment": {
+  "latticeVaultDeployment": {
     "address": "0x2f1456db5efacefbd4977c031dd919df8b0e0e27",
     "deployTx": "0x30aa31066e417b1c613a0544432982b43084753e784560248c04526532940c9e",
     "block": 149243512,

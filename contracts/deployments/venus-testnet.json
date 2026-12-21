@@ -1,7 +1,7 @@
 {
   "chainId": 97,
   "date": "2026-12-21",
-  "what": "A test wallet supplied 100 test USDT to Venus vUSDT on BSC testnet and redeemed it. Plain USDT, not connected to KalyptraYieldGate.",
+  "what": "A test wallet supplied 100 test USDT to Venus vUSDT on BSC testnet and redeemed it. Plain USDT, not connected to the Lattice vault contract.",
   "source": "https://github.com/VenusProtocol/venus-protocol/blob/main/deployments/bsctestnet_addresses.json",
   "comptroller": "0x94d1820b2D1c7c7452A163983Dc888CEC546b77D",
   "vUSDT": "0xb7526572FFE56AB9D7489838Bf2E18e3323b441A",

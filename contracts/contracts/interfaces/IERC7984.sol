@@ -4,8 +4,8 @@ pragma solidity ^0.8.24;
 import {euint64, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
 
 /// @title IERC7984 (subset)
-/// @notice The slice of the ERC-7984 confidential-token interface Kalyptra
-///         depends on. Interface-only on purpose: on BSC testnet Kalyptra
+/// @notice The slice of the ERC-7984 confidential-token interface Lattice
+///         depends on. Interface-only on purpose: on BSC testnet Lattice
 ///         reuses Zama's official cUSDCMock wrapper instead of deploying its
 ///         own token, and OpenZeppelin's confidential-contracts 0.5.3
 ///         predates FHEVM 0.14, so inheriting it would need a compile spike

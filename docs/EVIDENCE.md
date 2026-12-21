@@ -114,7 +114,7 @@ behind a proxy). It exits 1 if any attempt is accepted.
 
 ### TEST: cases that need time to pass, another chain or an empty balance
 
-| Kind | What happens | Test in `contracts/test/KalyptraVault.ts` |
+| Kind | What happens | Test in `contracts/test/LatticePayments.ts` |
 |---|---|---|
 | Expired | Claiming after expiry reverts `ClaimExpired`. The sender can take it back once, then never again | "claim: expiry blocks redemption and unlocks funder refund exactly once" |
 | Wrong chain | A claim signature made for chain 56 or 97, or for another vault, reverts `BadClaimSignature`. The signature covers the claim id, the claimer, `block.chainid` and the vault address | "claim: ephemeral signature stops a front-runner and a wrong-chain signature" |
@@ -178,7 +178,7 @@ No step needs a Lattice account, an API key or a server.
 
 | Item | State | Where |
 |---|---|---|
-| Deploy script | Hardhat Ignition module; `live-run.mjs` deploys a fresh vault and runs the loop | `contracts/ignition/modules/KalyptraVault.ts` |
+| Deploy script | Hardhat Ignition module; `live-run.mjs` deploys a fresh vault and runs the loop | `contracts/ignition/modules/LatticePayments.ts` |
 | Verified source | Sourcify exact match, creation and runtime (**LIVE**). BscScan verification not done | [Sourcify](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27) |
 | Tests | 18 contract tests, 43 app tests, 93% vault line coverage, Slither in CI | [SLITHER.md](SLITHER.md) |
 | Gas | Every step measured on testnet (table above). 2-person payroll: 1,483,230 | verify.mjs |

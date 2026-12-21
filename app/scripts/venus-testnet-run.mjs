@@ -76,7 +76,7 @@ writeFileSync(
     {
       chainId: 97,
       date: new Date().toISOString().slice(0, 10),
-      what: "A test wallet supplied 100 test USDT to Venus vUSDT on BSC testnet and redeemed it. Plain USDT, not connected to KalyptraYieldGate.",
+      what: "A test wallet supplied 100 test USDT to Venus vUSDT on BSC testnet and redeemed it. Plain USDT, not connected to LatticeYieldGate.",
       source: SOURCE,
       comptroller: COMPTROLLER,
       vUSDT: VUSDT,

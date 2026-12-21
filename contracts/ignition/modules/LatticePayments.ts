@@ -6,9 +6,9 @@ import { buildModule } from "@nomicfoundation/hardhat-ignition/modules";
 // zama-ai/protocol-registry before deploying, this stack moves fast.
 const CUSDC_MOCK_BSC_TESTNET = "0xbD875FBC6048461f703691793049Da082CeF9e78";
 
-export default buildModule("KalyptraVaultModule", (m) => {
+export default buildModule("LatticePaymentsModule", (m) => {
   const token = m.getParameter("token", CUSDC_MOCK_BSC_TESTNET);
-  const kalyptraVault = m.contract("KalyptraVault", [token]);
+  const latticePayments = m.contract("LatticePayments", [token]);
 
-  return { kalyptraVault };
+  return { latticePayments };
 });

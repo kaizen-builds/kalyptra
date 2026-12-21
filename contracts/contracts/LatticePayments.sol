@@ -5,12 +5,12 @@ import {FHE, ebool, euint64, externalEuint64} from "@fhevm/solidity/lib/FHE.sol"
 import {ZamaBscConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {IERC7984} from "./interfaces/IERC7984.sol";
 
-/// @title KalyptraVault
+/// @title LatticePayments
 /// @notice Encrypted-USDC payroll, expiring claim links and yes/no
 ///         proof-of-funds on BNB Smart Chain testnet (97), built on Zama's
 ///         official ERC-7984 cUSDC wrapper. Private balance and private send
 ///         are plain ERC-7984 operations on that wrapper and need no
-///         Kalyptra contract; this vault exists for the three features that
+///         Lattice contract; this vault exists for the three features that
 ///         need a contract to own an encrypted handle:
 ///
 ///         1. Payroll — the employer pre-funds an encrypted vault balance
@@ -45,7 +45,7 @@ import {IERC7984} from "./interfaces/IERC7984.sol";
 ///        Arithmetic wraps silently; balances are bounded by the wrapper's
 ///        total supply, far below 2^64, so overflow is not reachable with
 ///        the official token.
-contract KalyptraVault is ZamaBscConfig {
+contract LatticePayments is ZamaBscConfig {
     /// @notice The confidential token this vault escrows (cUSDCMock on 97).
     IERC7984 public immutable token;
 
@@ -432,7 +432,7 @@ contract KalyptraVault is ZamaBscConfig {
     ///      off-chain via the relayer/SDK); `FHE.checkSignatures` reverts
     ///      unless the proof really attests `outcome` for this proof's
     ///      result handle. Nobody is obliged to complete the round trip —
-    ///      Kalyptra's frontend does it immediately after createProof.
+    ///      Lattice's frontend does it immediately after createProof.
     function revealProof(uint256 proofId, bool outcome, bytes calldata decryptionProof) external {
         Proof storage p = _proofs[proofId];
         if (p.holder == address(0)) revert ProofNotFound(proofId);

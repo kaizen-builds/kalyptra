@@ -1,4 +1,4 @@
-// Deploy KalyptraYieldGate on BSC testnet (97), create the catalogue vaults
+// Deploy LatticeYieldGate on BSC testnet (97), create the catalogue vaults
 // plus a short-lock proof vault, fund reserves, and run the full gate loop
 // from a fresh wallet: refusals, deposits, auditor read, exit.
 //
@@ -31,7 +31,7 @@ import { createConfig } from "@zama-fhe/sdk/viem";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const RECORD = path.join(ROOT, "contracts/deployments/yield-gate.json");
-const ARTIFACT = path.join(ROOT, "contracts/artifacts/contracts/KalyptraYieldGate.sol/KalyptraYieldGate.json");
+const ARTIFACT = path.join(ROOT, "contracts/artifacts/contracts/LatticeYieldGate.sol/LatticeYieldGate.json");
 // bnbchain.org rate-limits (403) under this script's call volume.
 const RPC = process.env.RPC_BSC_TESTNET ?? "https://bsc-testnet-rpc.publicnode.com";
 const { DEPLOYER_KEY_FILE, KEYS_FILE, STATE_FILE } = process.env;
@@ -75,7 +75,7 @@ const CATALOGUE = [
   {
     name: "Ploutos", apyBps: 950, risk: 1, lockSeconds: 30 * DAY, entryFeeBps: 25, exitFeeBps: 50,
     gated: true, auditor: true, minTicket: 1_000n * U, reserve: 1_000n * U,
-    composition: "Ploutos v1 | MOCK, nothing is invested | 55% trade receivables, 35% senior secured loans, 10% cash buffer | max single obligor 8% | salt c41e02",
+    composition: "Ploutos v1 | MOCK, nothing is invested | 60% USDT supply on a lending market, 30% USDC supply on a lending market, 10% cash buffer | max 70% in one market | salt c41e02",
   },
   {
     name: "Hermes", apyBps: 1400, risk: 2, lockSeconds: 7 * DAY, entryFeeBps: 10, exitFeeBps: 30,

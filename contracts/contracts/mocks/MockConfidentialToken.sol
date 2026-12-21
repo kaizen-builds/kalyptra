@@ -11,7 +11,7 @@ import {IERC7984} from "../interfaces/IERC7984.sol";
 ///         cUSDCMock (which only exists on BSC testnet). Never deploy this
 ///         anywhere real: `mint` is permissionless and there is no
 ///         underlying ERC-20, wrap or unwrap.
-/// @dev Faithful where it matters for Kalyptra's logic:
+/// @dev Faithful where it matters for Lattice's logic:
 ///      - transfers move `min(requested, balance)`, never revert on
 ///        insufficient balance, and return the actual `moved` handle with
 ///        transient ACL to the caller;

@@ -1,6 +1,6 @@
 import { parseAbi } from "viem";
 
-// the payments contract (contracts/contracts/KalyptraVault.sol). Encrypted types
+// the payments contract (contracts/contracts/LatticePayments.sol). Encrypted types
 // are bytes32 handles on the wire: euint64/externalEuint64/ebool.
 export const VAULT_ABI = parseAbi([
   "function token() view returns (address)",
@@ -19,7 +19,7 @@ export const VAULT_ABI = parseAbi([
   "function getProof(uint256 proofId) view returns (address holder, uint64 threshold, uint64 createdAt, uint64 expiresAt, bytes32 result, bool revealed, bool outcome)",
   "function nextProofId() view returns (uint256)",
   "event ProofCreated(uint256 indexed proofId, address indexed holder, uint64 threshold, uint64 expiresAt)",
-  // Custom errors, copied from KalyptraVault.sol so viem can name a revert
+  // Custom errors, copied from LatticePayments.sol so viem can name a revert
   // (test/abi.test.ts checks this list against the contract source).
   "error ZeroAddress()",
   "error VaultLocked(uint64 lockedUntil)",
@@ -49,7 +49,7 @@ export const USDC_MOCK_ABI = parseAbi([
   "function decimals() view returns (uint8)",
 ]);
 
-// the vault contract (contracts/contracts/KalyptraYieldGate.sol), deployed
+// the vault contract (contracts/contracts/LatticeYieldGate.sol), deployed
 // on BSC testnet 20 Dec 2026. Encrypted types are bytes32 handles.
 export const GATE_ABI = parseAbi([
   "function token() view returns (address)",

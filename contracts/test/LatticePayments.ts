@@ -19,7 +19,7 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 // "End-to-end test plan"). Amounts are euint64 base units, 6 decimals.
 const USDC = 1_000_000n;
 
-void describe("KalyptraVault", async function () {
+void describe("LatticePayments", async function () {
   const connection = await network.create();
   const { fhevm, viem } = connection;
   const [alice, bob, carol, dave] = await viem.getWalletClients();
@@ -28,23 +28,23 @@ void describe("KalyptraVault", async function () {
 
   async function deploy() {
     const token = await viem.deployContract("MockConfidentialToken");
-    const vault = await viem.deployContract("KalyptraVault", [token.address]);
+    const vault = await viem.deployContract("LatticePayments", [token.address]);
     return { token, vault };
   }
 
   // Rebind a deployed contract to another wallet (msg.sender).
   async function as(
-    name: "KalyptraVault",
+    name: "LatticePayments",
     contract: { address: Address },
     wallet: typeof alice,
-  ): ReturnType<typeof viem.getContractAt<"KalyptraVault">>;
+  ): ReturnType<typeof viem.getContractAt<"LatticePayments">>;
   async function as(
     name: "MockConfidentialToken",
     contract: { address: Address },
     wallet: typeof alice,
   ): ReturnType<typeof viem.getContractAt<"MockConfidentialToken">>;
   async function as(
-    name: "MockConfidentialToken" | "KalyptraVault",
+    name: "MockConfidentialToken" | "LatticePayments",
     contract: { address: Address },
     wallet: typeof alice,
   ) {
@@ -101,7 +101,7 @@ void describe("KalyptraVault", async function () {
     amount: bigint,
   ) {
     const enc = await encrypt64(amount, vault.address, user.account.address);
-    const vaultAsUser = await as("KalyptraVault", vault, user);
+    const vaultAsUser = await as("LatticePayments", vault, user);
     await vaultAsUser.write.deposit([enc.externalEuint64, enc.inputProof]);
   }
 
@@ -188,7 +188,7 @@ void describe("KalyptraVault", async function () {
     const encs = await Promise.all(
       lines.map((l) => encrypt64(l.amount, vault.address, employer.account.address)),
     );
-    const vaultAsEmployer = await as("KalyptraVault", vault, employer);
+    const vaultAsEmployer = await as("LatticePayments", vault, employer);
     await vaultAsEmployer.write.runPayroll([
       runId,
       lines.map((l) => l.to),
@@ -272,7 +272,7 @@ void describe("KalyptraVault", async function () {
     amount: bigint,
   ) {
     const enc = await encrypt64(amount, vault.address, funder.account.address);
-    const vaultAsFunder = await as("KalyptraVault", vault, funder);
+    const vaultAsFunder = await as("LatticePayments", vault, funder);
     await vaultAsFunder.write.createClaim([
       claimId,
       boundTo,
@@ -297,10 +297,10 @@ void describe("KalyptraVault", async function () {
       25n * USDC,
     );
     // Carol knows the secret (e.g. saw it in the mempool) but is not bound.
-    const vaultAsCarol = await as("KalyptraVault", vault, carol);
+    const vaultAsCarol = await as("LatticePayments", vault, carol);
     await assert.rejects(vaultAsCarol.write.claim([secret, "0x"]));
 
-    const vaultAsBob = await as("KalyptraVault", vault, bob);
+    const vaultAsBob = await as("LatticePayments", vault, bob);
     await vaultAsBob.write.claim([secret, "0x"]);
     assert.equal(await tokenBalance(token, bob.account.address), 25n * USDC);
     await assert.rejects(vaultAsBob.write.claim([secret, "0x"]));
@@ -335,10 +335,10 @@ void describe("KalyptraVault", async function () {
 
     // Bob's link signature is useless to Carol: it names Bob as claimant.
     const sigForBob = await signFor(bob.account.address);
-    const vaultAsCarol = await as("KalyptraVault", vault, carol);
+    const vaultAsCarol = await as("LatticePayments", vault, carol);
     await assert.rejects(vaultAsCarol.write.claim([secret, sigForBob]));
     // No signature at all also fails.
-    const vaultAsBob = await as("KalyptraVault", vault, bob);
+    const vaultAsBob = await as("LatticePayments", vault, bob);
     await assert.rejects(vaultAsBob.write.claim([secret, "0x"]));
 
     // Wrong chain: a signature made for BSC mainnet (56) or BSC testnet (97)
@@ -368,7 +368,7 @@ void describe("KalyptraVault", async function () {
       25n * USDC,
     );
     assert.equal(await tokenBalance(token, alice.account.address), 10n * USDC);
-    const vaultAsBob = await as("KalyptraVault", vault, bob);
+    const vaultAsBob = await as("LatticePayments", vault, bob);
     await vaultAsBob.write.claim([secret, "0x"]);
     assert.equal(await tokenBalance(token, bob.account.address), 0n);
   });
@@ -390,10 +390,10 @@ void describe("KalyptraVault", async function () {
 
     await testClient.increaseTime({ seconds: 200 });
     await testClient.mine({ blocks: 1 });
-    const vaultAsBob = await as("KalyptraVault", vault, bob);
+    const vaultAsBob = await as("LatticePayments", vault, bob);
     await assert.rejects(vaultAsBob.write.claim([secret, "0x"]));
 
-    const vaultAsCarol = await as("KalyptraVault", vault, carol);
+    const vaultAsCarol = await as("LatticePayments", vault, carol);
     await assert.rejects(vaultAsCarol.write.refundClaim([claimId]));
     await vault.write.refundClaim([claimId]);
     assert.equal(await tokenBalance(token, alice.account.address), 100n * USDC);
@@ -444,7 +444,7 @@ void describe("KalyptraVault", async function () {
     assert.equal(pub.clearValue, true);
 
     // Anyone may relay the reveal, but only with the true outcome + proof.
-    const vaultAsCarol = await as("KalyptraVault", vault, carol);
+    const vaultAsCarol = await as("LatticePayments", vault, carol);
     await assert.rejects(
       vaultAsCarol.write.revealProof([0n, false, pub.checkSignaturesArgs.decryptionProof]),
     );

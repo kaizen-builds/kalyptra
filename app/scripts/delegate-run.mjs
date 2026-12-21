@@ -1,6 +1,6 @@
 // Expiring, revocable auditor access to a vault position, on BSC testnet.
 //
-// A holder delegates read access to their KalyptraYieldGate position to an
+// A holder delegates read access to their LatticeYieldGate position to an
 // auditor of their choice through Zama's ACL (delegateForUserDecryption), with
 // an expiry. The auditor decrypts the position. The holder revokes. The
 // auditor's next read is refused. The gate contract is not changed and the
