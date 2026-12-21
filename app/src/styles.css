@@ -1148,3 +1148,7 @@ body { background: var(--bg); font-feature-settings: normal; }
 .act-in:hover, .btn.primary:hover { background: #046c50; }
 .act-in, .btn.primary, .pills button[aria-selected="true"], .intro-go { background: #059669; }
 .logo svg { color: #059669; }
+
+/* Refusals and partial results never share the success green */
+.result.r-refused { background: #fdecea; }
+.result.r-partial { background: #fdf5dc; }
