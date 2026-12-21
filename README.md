@@ -95,7 +95,7 @@ a recorded browser run.
    Exit from Dokime, a proof vault with a 2-minute lock, 126 seconds after depositing:
    [paid out](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de),
    and the position decrypted to 0. Two minutes of simulated yield rounds down to 0, which Slither flags and
-   [docs/SLITHER.md](docs/SLITHER.md#latticeyieldgate-21-dec-2026-0-high-16-medium-2-low) explains.
+   [docs/SLITHER.md](docs/SLITHER.md#vault-contract-21-dec-2026-0-high-16-medium-2-low) explains.
 6. **Fees and readers work as written.** 500 into Hestia decrypted to a position of 500. 1,000 into Ploutos
    decrypted to 997.5, after its 0.25% entry fee. Hestia's named auditor decrypted that wallet's position, 500, and
    the curator decrypted Hestia's reserve, 500. These decrypted values are recorded, not re-checkable without those
@@ -229,7 +229,7 @@ as the app's buttons, from a fresh wallet
 | Exit Hestia inside the 1-day lock | reverts `Locked` | [`0x3674…9584`](https://testnet.bscscan.com/tx/0x36743de789288d473ba8bb2bddc1f385840df1c0b2166277aacd9b4c698b9584) |
 | Exit Hermes with no position | reverts `NoPosition` | [`0xaa80…d9ad`](https://testnet.bscscan.com/tx/0xaa80dbce708810f43cc612077fd8c15667f5565360e11a50e290ee49d56ad9ad) |
 | 100 into Dokime, 2-minute lock | deposited | [`0x64be…f8f6`](https://testnet.bscscan.com/tx/0x64be6b8e6ffdc3c5388645d12e8e17bcaafe4cf29efd060459bc1b7a4e68f8f6) |
-| Exit Dokime after the lock | principal back, minus 0.10%. Two minutes of simulated yield rounds to 0 ([why](docs/SLITHER.md#latticeyieldgate-21-dec-2026-0-high-16-medium-2-low)). Position decrypted **0** | [`0xc227…2de`](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de) |
+| Exit Dokime after the lock | principal back, minus 0.10%. Two minutes of simulated yield rounds to 0 ([why](docs/SLITHER.md#vault-contract-21-dec-2026-0-high-16-medium-2-low)). Position decrypted **0** | [`0xc227…2de`](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de) |
 
 ### The planned route, checked: Venus on testnet, 21 Dec 2026
 

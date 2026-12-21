@@ -1084,3 +1084,4 @@ code { color: var(--ink); }
   .vc-tags { padding-left: 16px; }
   .vc-apy.sim b { font-size: 34px; }
 }
+.chip.smp { background: var(--bg); color: #33363b; }
