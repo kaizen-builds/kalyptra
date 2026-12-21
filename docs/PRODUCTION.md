@@ -1,6 +1,6 @@
 # Path to production
 
-What works today for the Lattice vaults (`KalyptraYieldGate`), what stands between them and BNB Chain mainnet, and
+What works today for the Lattice vaults, what stands between them and BNB Chain mainnet, and
 what the app still lacks. Notes for the earlier payments contract are in [PAYMENTS.md](PAYMENTS.md).
 
 ## Ready today

@@ -1,4 +1,4 @@
-// Live KalyptraYieldGate flows on BSC testnet: real deposits, refusals,
+// Live vault flows on BSC testnet: real deposits, refusals,
 // exits, portfolio and the named-auditor read. Sample mode lives in
 // Vaults.tsx and runs the same checks in the browser.
 import { useEffect, useState, type ReactNode } from "react";

@@ -47,6 +47,6 @@ The contract is an exact Sourcify match, and one script re-reads every on-chain 
 is live.
 
 Try it with no wallet: https://kalyptra-app.vercel.app/app/?sample=1
-Code: https://github.com/kaizen-builds/kalyptra
+Code: https://github.com/kaizen-builds/lattice
 
 @BNBCHAIN #ZamaDeveloperProgram

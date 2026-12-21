@@ -45,7 +45,7 @@ is simulated from a reserve the curator funds. The code is unaudited.
 
 ## What is live, and how to check it
 
-- Vault contract `KalyptraYieldGate` (the project's earlier name) at `0x4da3608311408e4662ad9843364a87bca9411b7e` on
+- Vault contract at `0x4da3608311408e4662ad9843364a87bca9411b7e` on
   BSC testnet, an exact Sourcify match.
 - A fresh-wallet run: deposits, three refusals, an auditor read and a full exit. `node evidence/verify-gate.mjs`
   re-reads every transaction with no keys.
@@ -64,6 +64,6 @@ partner today.
 
 - App: https://kalyptra-app.vercel.app
 - Sample account, no wallet: https://kalyptra-app.vercel.app/app/?sample=1
-- Code: https://github.com/kaizen-builds/kalyptra
+- Code: https://github.com/kaizen-builds/lattice
 - Video: (to record, script in docs/VIDEO_SCRIPT.md)
 - X thread: (to post, draft in docs/X_THREAD.md)

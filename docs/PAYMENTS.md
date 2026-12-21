@@ -1,6 +1,6 @@
-# KalyptraVault: private payments
+# Private payments contract
 
-`KalyptraVault` is a second contract in this repository: private send, payroll, claim links and proof of funds on
+The payments contract is a second contract in this repository: private send, payroll, claim links and proof of funds on
 Zama's cUSDC. It is live on BSC testnet and re-checked daily by `node evidence/verify.mjs`. The app shows the vaults;
 this contract has no screen in it.
 
@@ -109,7 +109,7 @@ the vault and paid), employee B [`0xe742…e20E`](https://testnet.bscscan.com/ad
 
 | Step | Result | Transaction |
 |---|---|---|
-| Deploy KalyptraVault | 18,029 bytes, block 149,243,512 | [`0x30aa…0c9e`](https://testnet.bscscan.com/tx/0x30aa31066e417b1c613a0544432982b43084753e784560248c04526532940c9e) |
+| Deploy the payments contract | 18,029 bytes, block 149,243,512 | [`0x30aa…0c9e`](https://testnet.bscscan.com/tx/0x30aa31066e417b1c613a0544432982b43084753e784560248c04526532940c9e) |
 | Get 1,000 test USDC, approve | public, as designed | [mint](https://testnet.bscscan.com/tx/0xf7952f33a0ec56593d9684297aa9256f3f5e6f3e9cd2312bb64e33aa55802dca) · [approve](https://testnet.bscscan.com/tx/0xc74de8ca7035bc89dd164b6b66b540f21c53598192ca4a20b744ee30787bef2a) |
 | Add 1,000 to the private balance | owner decrypted **1,000** | [`0x11ac…17e0`](https://testnet.bscscan.com/tx/0x11acb50365c7f7b3b89126f1c8b3f10a77afca33e6f9eb23eafd7366b24717e0) |
 | Private send of 25 | recipient decrypted **25**; not on the explorer | [`0x466d…cabd`](https://testnet.bscscan.com/tx/0x466d745696aa649f89d497874762178f0173901100a5d388ca4923472299cabd) |
@@ -159,7 +159,7 @@ two minutes. It is how the current vault and record were made.
    ```
 
 It rewrites `contracts/deployments/bsc-testnet.json` with your vault and transactions, which
-`node evidence/verify.mjs` then checks. To point the app at your vault, set `VITE_KALYPTRA_VAULT_ADDRESS` in
+`node evidence/verify.mjs` then checks. To point the app at your vault, set `VITE_LATTICE_VAULT_ADDRESS` in
 `app/.env`. Behind an HTTPS proxy, add `NODE_USE_ENV_PROXY=1`. Zama's SDK also reads
 `ethereum-sepolia-rpc.publicnode.com` to check its keys. No key or secret belongs in this repository
 ([SECURITY.md](../SECURITY.md)).

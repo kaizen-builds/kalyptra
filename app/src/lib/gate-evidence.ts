@@ -1,4 +1,4 @@
-// Real BSC testnet proof for KalyptraYieldGate, generated from
+// Real BSC testnet proof for the vault contract, generated from
 // contracts/deployments/yield-gate.json (app/scripts/gate-live-run.mjs,
 // fresh wallets, 20 Dec 2026). Every hash is a chain-97 transaction.
 export const GATE_EVIDENCE = {

@@ -1,6 +1,6 @@
 name: On-chain proof
 
-# Re-reads every recorded Kalyptra address and transaction from a public BSC
+# Re-reads every recorded Lattice address and transaction from a public BSC
 # testnet RPC (no keys). Separate from CI so a slow public RPC never blocks a
 # pull request.
 on:

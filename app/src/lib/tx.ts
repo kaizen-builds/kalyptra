@@ -1,5 +1,5 @@
 // Transaction confirmation and error messages for Lattice's own contract
-// calls (USDCMock mint and every KalyptraVault write). The Zama SDK hooks
+// calls (USDCMock mint and every payments contract write). The Zama SDK hooks
 // (shield, unshield, confidential transfer, operator grant) already check
 // receipts themselves and throw TransactionRevertedError.
 
@@ -104,7 +104,7 @@ export async function confirmTx<R extends { status: "success" | "reverted" }>(
   return receipt;
 }
 
-/** Plain-language hints for KalyptraVault's custom errors. */
+/** Plain-language hints for the payments contract's custom errors. */
 const VAULT_ERROR_HINTS: Record<string, string> = {
   VaultLocked: "your vault is locked by an active proof-of-funds until it expires",
   EmptyBatch: "the payroll has no lines",
@@ -125,7 +125,7 @@ const VAULT_ERROR_HINTS: Record<string, string> = {
   ProofNotFound: "no proof exists with this id",
   ProofAlreadyRevealed: "this proof was already revealed",
   ZeroAddress: "an address is missing",
-  // KalyptraYieldGate
+  // the vault contract
   NotEligible: "this vault is for approved wallets only, and yours is not on the list",
   VaultPaused: "the curator has paused new deposits. Exits stay open",
   Locked: "your lock has not ended yet. Exit after the lock is never blocked",

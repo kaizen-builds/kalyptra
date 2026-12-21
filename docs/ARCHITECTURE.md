@@ -23,7 +23,7 @@ Plaintext amounts exist only in the user's browser and wallet.
 │ cUSDCMock (ERC-7984 wrapper, official Zama)      │  │ no API key       │
 │    ▲ confidentialTransfer / transferFrom         │  └───────┬──────────┘
 │    │ (moved handle returned)                     │          │
-│ KalyptraVault (this repo)                        │          ▼
+│ Payments contract (this repo)                    │          ▼
 │    vault balances · payroll · claims · proofs    │  ┌──────────────────┐
 │                                                  │  │ Coprocessors +   │
 │ Zama Protocol host contracts: ACL,               │  │ threshold KMS    │
@@ -48,7 +48,7 @@ semantics changed), so inheriting it needs a compile spike first. Lattice
 therefore depends on ERC-7984 **interface-only**
 (`contracts/contracts/interfaces/IERC7984.sol`).
 
-`KalyptraVault` exists for the three features that need a contract to own
+The payments contract exists for the three features that need a contract to own
 an encrypted handle: payroll, claim links, proof-of-funds. One contract,
 not four, because all three share the same escrow balance and ACL
 bookkeeping; splitting them would mean cross-contract handle grants for no
@@ -192,7 +192,7 @@ judge walkthrough, no wallet, no fake tx hashes. Live mode connects an
 injected wallet, forces chain 97, and wires: mint → shield → permit +
 decrypt → send → vault deposit → payroll CSV → claim create/redeem (link
 fragment auto-detected) → proof create/reveal → unshield. If
-`VITE_KALYPTRA_VAULT_ADDRESS` is unset, vault panels say the vault is not
+`VITE_LATTICE_VAULT_ADDRESS` is unset, vault panels say the vault is not
 deployed yet instead of simulating.
 
 ## Threat model and key trust
@@ -228,7 +228,7 @@ deployed yet instead of simulating.
 | USDCMock (underlying, 6 dec) | `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC` |
 | cUSDCMock (ERC-7984 wrapper, 6 dec) | `0xbD875FBC6048461f703691793049Da082CeF9e78` |
 | Confidential token registry | `0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43` |
-| KalyptraVault | `0x2f1456db5efacefbd4977c031dd919df8b0e0e27` (deployed 18 Dec 2026; live run in deployments JSON) |
+| Payments contract | `0x2f1456db5efacefbd4977c031dd919df8b0e0e27` (deployed 18 Dec 2026; live run in deployments JSON) |
 | ACL | `0x9Adac873Ae2f737AF011f0778305Cff0B220ac36` |
 | FHEVMExecutor (coprocessor) | `0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08` |
 | InputVerifier | `0xDd378841F0125656b97818d9d371e1027Df4c424` |
@@ -260,8 +260,8 @@ Manual live gate (BSC testnet, real protocol, mock ≠ real). Record tx
 hashes and dates in `contracts/deployments/bsc-testnet.json` as each step
 passes; do not claim a step works until its hash exists:
 
-1. Deploy `KalyptraVault` against cUSDCMock; verify on BscScan; record
-   address + deploy tx; set `VITE_KALYPTRA_VAULT_ADDRESS`.
+1. Deploy the payments contract against cUSDCMock; verify on BscScan; record
+   address + deploy tx; set `VITE_LATTICE_VAULT_ADDRESS`.
 2. Wallet A: mint USDCMock → shield → grant permit → decrypt balance.
 3. A sends cUSDC to wallet B; B decrypts; confirm explorer shows no amount.
 4. A funds vault (operator warning shown) → runs payroll CSV to B and C;

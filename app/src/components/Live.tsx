@@ -115,7 +115,7 @@ function VaultGate({ children }: { children: ReactNode }) {
       <section className="card pad">
         <h3 className="ct">Not available yet</h3>
         <p className="hint">
-          This needs the KalyptraVault contract, which is not deployed on BNB Chain testnet in
+          This needs the payments contract, which is not deployed on BNB Chain testnet in
           this build. Nothing on this page is simulated in Live mode.
         </p>
       </section>

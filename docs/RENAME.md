@@ -1,23 +1,10 @@
-# Renaming the repo and the domain to Lattice
+# Renaming to Lattice
 
-Prepared, not done. Both steps reach past the preview, so they wait for the team's yes. Nothing below touches the
-deployed contracts: `KalyptraYieldGate` and `KalyptraVault` keep their names on chain, and the README says so.
+The repository is renamed: `kaizen-builds/lattice`, done 21 Dec 2026, and every link in the repo points at the new
+name. GitHub redirects the old URL. The domain is the step left.
 
-## 1. Repository: `kaizen-builds/kalyptra` to `kaizen-builds/lattice`
-
-1. GitHub, repo Settings, General, Repository name: `lattice`. GitHub redirects the old URL, clones and badges keep
-   working.
-2. Vercel follows a GitHub rename on its own. Check the project's Git settings show `kaizen-builds/lattice`.
-3. Replace the old repo URL in the files that link to it (one commit, after the rename):
-
-   | File | Links |
-   |---|---|
-   | README.md | 4 |
-   | landing/index.html | 4 |
-   | app/src/components/Vaults.tsx (`REPO`) | 1 |
-   | docs/verify.md, docs/SUBMISSION.md, docs/X_THREAD.md | 1 each |
-
-   `grep -rn "kaizen-builds/kalyptra" --exclude-dir=node_modules .` lists them.
+The Solidity files and the contracts on chain keep the names they were verified under, so the source still matches
+the deployed code byte for byte.
 
 ## 2. Domain: `kalyptra-app.vercel.app` to a Lattice name
 

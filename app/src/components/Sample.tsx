@@ -463,7 +463,7 @@ function SampleClaims({ priv, setPriv }: S) {
   const claimerAddr = claimer === "recipient" ? RECIPIENT : OTHER_WALLET;
   const add = (t: ClaimTry) => setLog((l) => [t, ...l]);
 
-  // Same order of checks as KalyptraVault.claim and refundClaim.
+  // Same order of checks as the payments contract's claim and refundClaim.
   function tryClaim() {
     if (!link) return;
     let result = "";

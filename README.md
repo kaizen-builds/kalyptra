@@ -1,10 +1,8 @@
 # Lattice
 
-> The deployed contracts are `KalyptraYieldGate` and `KalyptraVault`. Their names, addresses and history are kept exact in the evidence below.
-
 [![track](https://img.shields.io/badge/BNB%20Privacy%20Hackathon-Zama%20track-ffd208)](#for-the-judges)
-[![CI](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml)
-[![On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml)
+[![CI](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml)
+[![On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml)
 [![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e)
 [![checks](https://img.shields.io/badge/on--chain%20checks-60%20passing-1d4f35)](#measured)
 [![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2087%20app-1d4f35)](#run-it-yourself)
@@ -76,7 +74,7 @@ curator funds. The app says so wherever a rate appears.
 Each finding links to its transaction. `node evidence/verify-gate.mjs` re-reads every one except finding 8, which is
 a recorded browser run.
 
-1. **The gate is live and is this repository's code.** `KalyptraYieldGate` at
+1. **The gate is live and is this repository's code.** The vault contract at
    [`0x4da3…1b7e`](https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e) is an exact
    Sourcify match, creation and runtime ([Sourcify](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e)).
    Its four vaults' terms, read from chain, equal the record. A test checks the app's catalogue equals the record too.
@@ -156,7 +154,7 @@ On-chain checks by `node evidence/verify-gate.mjs`: **60 passed, 0 failed** (202
 3. Run the checks. You need Node 22, no keys and no installs:
 
    ```bash
-   git clone https://github.com/kaizen-builds/kalyptra && cd kalyptra
+   git clone https://github.com/kaizen-builds/lattice && cd lattice
    node evidence/verify-gate.mjs
    ```
 
@@ -169,7 +167,7 @@ On-chain checks by `node evidence/verify-gate.mjs`: **60 passed, 0 failed** (202
 |---|---|
 | **Use case:** what becomes possible when financial data stays confidential | Yield vaults where the size of each position is private, with a named auditor and entry rules that work on encrypted amounts. On a public chain every vault position is a public number. [How it works](#how-it-works) |
 | **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), findings 2 to 4 above, and [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (key trust, inference risks, the token owner's powers) |
-| **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml) workflow. The [app](https://kalyptra-app.vercel.app/app/) deposits and exits on testnet with a browser wallet |
+| **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml) workflow. The [app](https://kalyptra-app.vercel.app/app/) deposits and exits on testnet with a browser wallet |
 | **User experience:** encrypted state made simple | Three pages: Vaults, Portfolio, Evidence, one main action on each screen. Each vault card shows lock, minimum, risk label and the named auditor, with the APY marked Simulated. Simple and Pro views on each vault. A three-screen intro, with Skip. The sample account needs no wallet |
 | **Mainnet readiness:** clean, tested, documented code and a path to production | Verified on Sourcify, 29 contract tests and 87 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
 
@@ -185,7 +183,7 @@ browser (React + wagmi + @zama-fhe/react-sdk)
   ▼
 BSC testnet:  USDCMock ──shield──▶ cUSDCMock (ERC-7984, Zama's official wrapper)
                                        ▲
-                     KalyptraYieldGate (vaults · entry checks · simulated yield · exit)
+                     Lattice vault contract (vaults · entry checks · simulated yield · exit)
   Zama Protocol: ACL (incl. delegated decryption) · FHEVMExecutor · InputVerifier · KMSVerifier
   off chain: coprocessors + threshold KMS, through relayer.testnet.zama.org
 ```
@@ -196,7 +194,7 @@ BSC testnet:  USDCMock ──shield──▶ cUSDCMock (ERC-7984, Zama's officia
 |---|---|---|
 | USDCMock | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) | Public test USDC (Zama's, 6 decimals) |
 | cUSDCMock | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | Zama's official ERC-7984 wrapper for it ([Sourcify](https://sourcify.dev/server/v2/contract/97/0xbD875FBC6048461f703691793049Da082CeF9e78)) |
-| KalyptraYieldGate | [`0x4da3608311408e4662ad9843364a87bca9411b7e`](https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e) | The vaults, from this repository ([Sourcify](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e), exact match) |
+| Lattice vaults | [`0x4da3608311408e4662ad9843364a87bca9411b7e`](https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e) | The vaults, from this repository ([Sourcify](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e), exact match) |
 
 The vaults on chain. Terms are public; amounts are not.
 
@@ -299,8 +297,7 @@ you are in, not how much. [All the inference risks, stated](docs/CONFIDENTIALITY
 
 ## How it works
 
-**KalyptraYieldGate** ([`contracts/contracts/KalyptraYieldGate.sol`](contracts/contracts/KalyptraYieldGate.sol))
-holds many vaults. A curator creates each one with public terms and a hash of its strategy, then funds its reserve
+**The vault contract** ([source](contracts/contracts/KalyptraYieldGate.sol)) holds many vaults. A curator creates each one with public terms and a hash of its strategy, then funds its reserve
 with an encrypted amount.
 
 - **Deposit.** The amount arrives encrypted. The gate moves it with a time-limited operator, checks it against the
@@ -385,7 +382,7 @@ BNB Privacy Hackathon, Zama track. Deadline **15 Jan 2027, 23:59 UTC** on HackQu
 
 | Path | What is there |
 |---|---|
-| `contracts/` | `KalyptraYieldGate.sol`, its tests, deploy module and record (`deployments/yield-gate.json`). Also `KalyptraVault.sol`, a private payments contract, live and checked on its own ([docs/PAYMENTS.md](docs/PAYMENTS.md)) |
+| `contracts/` | The vault contract, its tests, deploy module and record (`deployments/yield-gate.json`). Also a private payments contract, live and checked on its own ([docs/PAYMENTS.md](docs/PAYMENTS.md)). The Solidity files keep the names they were verified under, so the source still matches the deployed code byte for byte |
 | `app/` | The app: React, Vite, wagmi and Zama's React SDK; Vaults, Portfolio, Evidence; a sample account and testnet. `scripts/gate-live-run.mjs` and `scripts/delegate-run.mjs` do the recorded runs on chain |
 | `evidence/` | `verify-gate.mjs`, which re-checks every on-chain claim in this README; `probe.json`, the last ACL and refusal run; `sidechannels.mjs`, the browser leak check |
 | `landing/` | The site served at `/` |

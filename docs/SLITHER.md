@@ -28,7 +28,7 @@ slither contracts/KalyptraVault.sol \
 | `calls-loop` in `runPayroll` | 1 | **Accepted.** The loop is capped at 20 people (`MAX_PAYROLL_BATCH`) and each transfer is all-or-nothing. |
 | `timestamp` | 5 | **Intended.** Claim expiry and proof locks are measured in hours to days. A validator can shift a timestamp by seconds. |
 
-## KalyptraYieldGate (21 Dec 2026): 0 high, 16 medium, 2 low
+## Vault contract (21 Dec 2026): 0 high, 16 medium, 2 low
 
 Same command, with `contracts/KalyptraYieldGate.sol`. The deployed gate is an exact match on
 [Sourcify](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e).

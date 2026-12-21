@@ -11,7 +11,7 @@ RPC_BSC_TESTNET=https://… node evidence/verify.mjs   # use your own RPC
 
 It reads addresses and hashes from [`contracts/deployments/bsc-testnet.json`](../contracts/deployments/bsc-testnet.json)
 and nowhere else. Each check prints `ok` or `FAIL`. The run ends with `N checks passed, M failed` and exits 1 if
-anything failed. The [On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml)
+anything failed. The [On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml)
 workflow runs it on every push to `main` and once a day.
 
 ## What each part checks
@@ -37,7 +37,7 @@ The event and function selectors the script uses are checked against the contrac
 
 ## The vaults: `evidence/verify-gate.mjs`
 
-The same idea for `KalyptraYieldGate`. It reads [`contracts/deployments/yield-gate.json`](../contracts/deployments/yield-gate.json)
+The same idea for the vault contract. It reads [`contracts/deployments/yield-gate.json`](../contracts/deployments/yield-gate.json)
 and nowhere else.
 
 ```bash

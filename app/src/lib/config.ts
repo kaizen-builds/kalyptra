@@ -18,17 +18,17 @@ export const EXPLORER = "https://testnet.bscscan.com";
 export const USDC_MOCK: Address = "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC";
 export const CUSDC_MOCK: Address = "0xbD875FBC6048461f703691793049Da082CeF9e78";
 
-// KalyptraVault deployment. Unset until contracts/ is deployed to BSC
+// The payments contract deployment. Unset until contracts/ is deployed to BSC
 // testnet, payroll/claim/prove panels say so honestly instead of faking it.
-// Set VITE_KALYPTRA_VAULT_ADDRESS in app/.env (see app/.env.example).
-const vaultEnv = import.meta.env.VITE_KALYPTRA_VAULT_ADDRESS as string | undefined;
+// Set VITE_LATTICE_VAULT_ADDRESS in app/.env (see app/.env.example).
+const vaultEnv = import.meta.env.VITE_LATTICE_VAULT_ADDRESS as string | undefined;
 export const VAULT_ADDRESS: Address | null =
   vaultEnv && isAddress(vaultEnv) ? vaultEnv : null;
 
-// KalyptraYieldGate, deployed on BSC testnet 20 Dec 2026
+// the vault contract, deployed on BSC testnet 20 Dec 2026
 // (contracts/deployments/yield-gate.json). Public address, safe to ship;
-// VITE_KALYPTRA_YIELD_GATE_ADDRESS overrides it for preview builds.
-const gateEnv = import.meta.env.VITE_KALYPTRA_YIELD_GATE_ADDRESS as string | undefined;
+// VITE_LATTICE_YIELD_GATE_ADDRESS overrides it for preview builds.
+const gateEnv = import.meta.env.VITE_LATTICE_YIELD_GATE_ADDRESS as string | undefined;
 export const GATE_ADDRESS: Address =
   gateEnv && isAddress(gateEnv) ? gateEnv : "0x4da3608311408e4662ad9843364a87bca9411b7e";
 export const GATE_DEPLOY_BLOCK = 149651284n;

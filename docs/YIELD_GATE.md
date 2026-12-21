@@ -1,4 +1,4 @@
-# Yield vaults (KalyptraYieldGate)
+# Lattice vaults
 
 Earn simulated yield on encrypted cUSDC. Pick a vault, check its terms, deposit in one step.
 

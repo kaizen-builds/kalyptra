@@ -1,6 +1,6 @@
 import { parseAbi } from "viem";
 
-// KalyptraVault (contracts/contracts/KalyptraVault.sol). Encrypted types
+// the payments contract (contracts/contracts/KalyptraVault.sol). Encrypted types
 // are bytes32 handles on the wire: euint64/externalEuint64/ebool.
 export const VAULT_ABI = parseAbi([
   "function token() view returns (address)",
@@ -49,7 +49,7 @@ export const USDC_MOCK_ABI = parseAbi([
   "function decimals() view returns (uint8)",
 ]);
 
-// KalyptraYieldGate (contracts/contracts/KalyptraYieldGate.sol), deployed
+// the vault contract (contracts/contracts/KalyptraYieldGate.sol), deployed
 // on BSC testnet 20 Dec 2026. Encrypted types are bytes32 handles.
 export const GATE_ABI = parseAbi([
   "function token() view returns (address)",

@@ -2,7 +2,7 @@
 // action), Portfolio and Evidence. Simple mode shows what most people need;
 // Pro adds the checks' details, the maths, the commitment and error names.
 //
-// Sample mode runs every check and all the maths of KalyptraYieldGate in the
+// Sample mode runs every check and all the maths of the vault contract in the
 // browser (lib/vaults.ts, tested against the contract's numbers). Live mode
 // talks to the deployed gate on BSC testnet (components/LiveGate.tsx).
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -57,7 +57,7 @@ export type VaultView = "vaults" | "portfolio" | "evidence";
 type Level = "simple" | "pro";
 type Filter = "all" | "open" | "approved" | "low";
 type Sort = "apy" | "lock" | "min";
-const REPO = "https://github.com/kaizen-builds/kalyptra/blob/main";
+const REPO = "https://github.com/kaizen-builds/lattice/blob/main";
 
 /** Small settings that should survive a reload: detail level, filter, sort. */
 function usePref<T extends string>(key: string, initial: T, allowed: readonly T[]): [T, (v: T) => void] {
@@ -1005,7 +1005,7 @@ export function VaultsApp({
                   </thead>
                   <tbody>
                     <tr>
-                      <td>Contract KalyptraYieldGate</td>
+                      <td>Vault contract</td>
                       <td>
                         LIVE on BNB testnet: <AddrLink address={GATE_ADDRESS} /> ·{" "}
                         <TxLink hash={GATE_EVIDENCE.deployTx} label="deploy tx" /> · 11 tests pass on the fhevm mock
@@ -1119,7 +1119,7 @@ export function VaultsApp({
                   <li>Position cap: {fromBaseUnits(MAX_POSITION)} cUSDC. Testnet only, unaudited.</li>
                 </ul>
                 <p className="hint">
-                  Source and tests: <a href={`${REPO}/contracts/contracts/KalyptraYieldGate.sol`} target="_blank" rel="noreferrer">KalyptraYieldGate.sol</a>
+                  Source and tests: <a href={`${REPO}/contracts/contracts/KalyptraYieldGate.sol`} target="_blank" rel="noreferrer">vault contract</a>
                   {" · "}
                   <a href={`${REPO}/contracts/test/KalyptraYieldGate.ts`} target="_blank" rel="noreferrer">its tests</a>
                   {" · "}
