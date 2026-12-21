@@ -181,7 +181,7 @@ No step needs a Lattice account, an API key or a server.
 |---|---|---|
 | Deploy script | Hardhat Ignition module; `live-run.mjs` deploys a fresh vault and runs the loop | `contracts/ignition/modules/LatticePayments.ts` |
 | Verified source | Sourcify exact match, creation and runtime (**LIVE**) | [Sourcify](https://sourcify.dev/server/v2/contract/97/0x2ac578858e69881ed4114cfbb68521295ac91230) |
-| Tests | 29 contract tests (11 for the vault contract, 18 for payments), 90 app tests, 93% line coverage on the payments contract, Slither in CI | [SLITHER.md](SLITHER.md) |
+| Tests | 29 contract tests (11 for the vault contract, 18 for payments), 92 app tests, 93% line coverage on the payments contract, Slither in CI | [SLITHER.md](SLITHER.md) |
 | Gas | Every step measured on testnet (table above). 2-person payroll: 1,483,230 | verify.mjs |
 | HCU (Zama's per-transaction FHE budget) | **Not measured.** The payroll cap of 20 lines is not yet checked against it | [PRODUCTION.md](PRODUCTION.md) item 6 |
 | Pause | **None, by design.** The vault has no owner, so nobody can freeze or move users' money. The cUSDC token's owner can pause the token itself | [CONFIDENTIALITY.md](CONFIDENTIALITY.md) |

@@ -183,7 +183,7 @@ review before anyone makes them. Every "today" line is checked by `node evidence
 | The deployed vault is this repo's source | [Sourcify exact match](https://sourcify.dev/server/v2/contract/97/0x2ac578858e69881ed4114cfbb68521295ac91230), creation and runtime |
 | Contract behaviour | 18 Hardhat tests, 93% line coverage on `LatticePayments.sol` ([SLITHER.md](SLITHER.md#coverage)) |
 | Static analysis | Slither in CI, 0 high, every other finding triaged in [SLITHER.md](SLITHER.md) |
-| App | 90 unit tests in total, including amount parsing, CSV, payroll run ids, claim links, transaction outcomes, contract error names and proof-script constants; type-checked; built in CI |
+| App | 92 unit tests in total, including amount parsing, CSV, payroll run ids, claim links, transaction outcomes, contract error names and proof-script constants; type-checked; built in CI |
 
 ### Before mainnet
 

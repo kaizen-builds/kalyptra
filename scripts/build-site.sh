@@ -15,5 +15,5 @@ cp -R "$root/landing/." "$out/"
 cp -R "$root/app/dist" "$out/app"
 build_id="${VITE_BUILD_ID:-${VERCEL_GIT_COMMIT_SHA:-${GITHUB_SHA:-local}}}"
 # Landing is static: stamp the same build id the app bundle carries.
-sed -i "s/__BUILD_ID__/${build_id:0:12}/g" "$out/index.html"
+sed -i "s/__BUILD_ID__/${build_id:0:12}/g" "$out/index.html" "$out/judge/index.html"
 echo "site-dist ready: $(find "$out" -type f | wc -l) files"

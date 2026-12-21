@@ -4,11 +4,11 @@
 [![CI](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml)
 [![On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml)
 [![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a)
-[![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2090%20app-1d4f35)](#run-it-yourself)
+[![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2092%20app-1d4f35)](#run-it-yourself)
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
 [![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://lattice-vaults.vercel.app/app/)
 
-**[Live demo](https://lattice-vaults.vercel.app/) · [Try it without a wallet](https://lattice-vaults.vercel.app/app/?sample=1) · [Proof on chain](docs/PROOF.md) · [Demo walkthrough](docs/video/lattice-walkthrough.mp4)**
+**[Judges: check it in your browser](https://lattice-vaults.vercel.app/judge/) · [Live demo](https://lattice-vaults.vercel.app/) · [Try it without a wallet](https://lattice-vaults.vercel.app/app/?sample=1) · [Proof on chain](docs/PROOF.md) · [Demo walkthrough](docs/video/lattice-walkthrough.mp4)**
 
 **Yield vaults on BNB Chain where the size of your position is encrypted.** Only you, the vault's named auditor (shown
 before anyone deposits) and anyone you share access with can read the number. It uses Zama FHE and the curated vault
@@ -162,6 +162,9 @@ On-chain checks by `node evidence/verify-gate.mjs`: **71 passed, 0 failed** (202
 
 ### Check it yourself in 90 seconds
 
+Fastest: open [/judge](https://lattice-vaults.vercel.app/judge/) and press **Run the checks**. Your browser re-reads seven
+findings from BNB Chain testnet, with no wallet. The page also lists what is not proven yet. For more:
+
 1. Open the app with the **[sample account](https://lattice-vaults.vercel.app/app/?sample=1)**. It runs every check
    and all the maths of the gate in your browser, with no wallet, and is labelled "Sample · nothing on-chain".
 2. Open the two deposits at the top of this page on BscScan and compare them.
@@ -183,7 +186,7 @@ On-chain checks by `node evidence/verify-gate.mjs`: **71 passed, 0 failed** (202
 | **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), findings 2 to 4 above, and [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (key trust, inference risks, the token owner's powers) |
 | **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml) workflow. The [app](https://lattice-vaults.vercel.app/app/) deposits and exits on testnet with a browser wallet |
 | **User experience:** encrypted state made simple | Four pages: Dashboard, Vaults, Portfolio, Evidence, one main action on each screen. Each vault card shows lock, minimum, risk label and the named auditor, with the APY marked Simulated. Simple and Pro views on each vault. No intro screens: the app opens on the dashboard, with three steps to start. The sample account needs no wallet |
-| **Mainnet readiness:** clean, tested, documented code and a path to production | Verified on Sourcify, 29 contract tests and 90 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
+| **Mainnet readiness:** clean, tested, documented code and a path to production | Verified on Sourcify, 29 contract tests and 92 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
 
 ### How it runs
 
@@ -344,7 +347,7 @@ node evidence/verify-gate.mjs --readme   # ...and rewrite the Measured table fro
 cd app && npm install && node scripts/probe.mjs   # ACL matrix and 10 refusals, live (no keys, no gas)
 
 cd app && npm install && npm run dev     # the app; Sample mode needs nothing else
-cd app && npm test                       # 90 unit tests: vault maths, minimum APY, terms and strategy hashes against the deployment record, receipts, errors
+cd app && npm test                       # 92 unit tests: vault maths, minimum APY, terms and strategy hashes against the deployment record, receipts, errors
 
 cd contracts && npm install && npm test  # 29 tests on the cleartext FHEVM: 11 for the gate, 18 for the payments contract
 
@@ -373,6 +376,9 @@ auditor grant and revoke, run `HOLDER_KEY_FILE=… DELEGATE_KEY_FILE=… node ap
 HTTPS proxy, add `NODE_USE_ENV_PROXY=1`. No key or secret belongs in this repository ([SECURITY.md](SECURITY.md)).
 
 ## Limits
+
+Not proven yet, and listed on the [judge page](https://lattice-vaults.vercel.app/judge/) too: real yield, an exit from Hestia in the
+app after its 1-day lock, a recorded run with MetaMask or WalletConnect, and a live transaction on the redesigned pages.
 
 Testnet only, unaudited, test tokens with no value. Every vault strategy is a mock and nothing is invested: the
 APY is simulated and paid from reserves the curator funds. Who deposited, where and when is public; how much is not.

@@ -12,7 +12,7 @@ what the app still lacks. Notes for the earlier payments contract are in [PAYMEN
 | The deployed gate is this repo's source | [Sourcify exact match](https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a), creation and runtime |
 | Contract behaviour | 11 Hardhat tests for `LatticeYieldGate.sol` on the FHEVM mock (29 in the repo, with the payments contract) |
 | Static analysis | Slither in CI, 0 high, the rest triaged in [SLITHER.md](SLITHER.md) |
-| App | 90 unit tests (vault maths and terms against the deployment record, entry checks, minimum APY, guards, amounts, receipts); type-checked and built in CI |
+| App | 92 unit tests (vault maths and terms against the deployment record, entry checks, minimum APY, guards, amounts, receipts); type-checked and built in CI |
 | Shared access that expires and can be revoked | Granted, read and revoked on testnet through Zama's ACL ([delegation record](../contracts/deployments/delegation-testnet.json)) |
 
 ## Before mainnet

@@ -51,7 +51,7 @@ is simulated from a reserve the curator funds. The code is unaudited.
   re-reads every transaction with no keys.
 - Shared access: an auditor read 500 cUSDC, the holder revoked, and the next read was refused.
 - The planned route: a plain USDT supply and redeem on Venus testnet, checked and not connected.
-- 29 contract tests (11 for the vault contract), 90 app tests and Slither run in CI.
+- 29 contract tests (11 for the vault contract), 92 app tests and Slither run in CI.
 
 ## Mainnet path
 
