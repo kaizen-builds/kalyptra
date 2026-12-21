@@ -20,7 +20,7 @@ import {
   runDeposit,
   strategyCommitment,
   type Check,
-  type VaultTerms, MIN_APY_CHOICES, belowMinApy, readMinApy, depositGuard, reserveWarning, fmt } from "../lib/vaults";
+  type VaultTerms, MIN_APY_CHOICES, belowMinApy, minApyCheck, readMinApy, depositGuard, reserveWarning, fmt } from "../lib/vaults";
 import { unlockLabel, whenTz } from "../lib/time";
 import { AuditorName, MaterialTerms, TermsLine, readersText } from "./Terms";
 import { AmountField, I, More, Sheet } from "./ui";
@@ -104,6 +104,18 @@ const HIDDEN = "••••••";
 const sealAmounts = (s: string) => s.replace(/[\d,]+(?:\.\d+)?\s*cUSDC/g, `${HIDDEN} cUSDC`);
 /** Fresh amount for a vault sheet. A typed amount never leaks across vaults. */
 const defaultAmount = (id: number | null) => (id === 1 ? "1000" : "500");
+/** One reveal, one surface. Revealing reseals itself after 30 seconds. */
+function useReveal(): [boolean, (v: boolean) => void] {
+  const [shown, setShown] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const set = (v: boolean) => {
+    window.clearTimeout(timer.current);
+    setShown(v);
+    if (v) timer.current = window.setTimeout(() => setShown(false), 30_000);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return [shown, set];
+}
 
 // ------------------------------------------------------------ small parts
 
@@ -212,8 +224,8 @@ function ChecksTable({ checks, pro, pending }: { checks: Check[]; pro: boolean; 
           {checks.map((c) => (
             <tr key={c.name}>
               <td>{c.name}</td>
-              <td>{c.kind === "public" ? "Everyone (it reverts)" : "Only you (encrypted)"}</td>
-              {pending ? (
+              <td>{c.kind === "public" ? "Everyone (it reverts)" : c.kind === "browser" ? "Only you (your browser rule)" : "Only you (encrypted)"}</td>
+              {pending && c.kind !== "browser" ? (
                 <td>At deposit</td>
               ) : c.reached === false ? (
                 <td>
@@ -240,12 +252,16 @@ function AclTable({ v }: { v?: VaultTerms }) {
     : "You, the vault auditor if the vault names one (permanent), and anyone you share access with until it ends";
   const rows: [string, string][] = [
     ["Deposit amount, position, yield, payout", reader],
-    ["Result of the encrypted entry checks", "You only"],
-    ["Reserve and fees collected", "The curator"],
-    ["Strategy weights", "The curator and who they share it with. On chain: a hash"],
-    ["That you deposited or exited, and when", "Everyone"],
+    ["Your private cUSDC balance", "You only. Shared access covers vault positions, not this balance"],
+    ["Result of the encrypted entry checks, and whether a deposit counted", "You only"],
+    ["Your minimum APY setting", "You only. It stays in your browser and nothing is sent when it refuses"],
+    ["Reserve balance and fees collected", "The curator"],
+    ["Strategy weights", "The curator and who they share the document with. On chain: only a hash"],
+    ["That you deposited or exited, which vault, and when", "Everyone"],
+    ["Your unlock time and last deposit time", "Everyone"],
     ["Depositor count (all time), terms, approved list, vault auditor", "Everyone"],
-    ["Shield and unshield amounts (getting cUSDC in and out)", "Everyone"],
+    ["Shield and unshield amounts (getting cUSDC in and out)", "Everyone. Shielding the exact deposit amount can reveal it by inference"],
+    ["Access you share, and when it ends", "Everyone sees the addresses and expiry. Only that person can read the position"],
   ];
   return (
     <div className="scroll">
@@ -327,8 +343,9 @@ function VaultFacts({ v, depositors }: { v: VaultTerms; depositors: string }) {
         </dd>
         <dt>Depositors, all time</dt>
         <dd>
-          {depositors}, read from the gate now. Wallets that have deposited at least once. It never goes down after an exit,
-          so it doesn't show who is still in. It counts wallets, never amounts.
+          {depositors}. Wallets that have deposited at least once. The on-chain count never goes down after an exit, so it
+          doesn't show who is still in. A sample deposit adds you, labelled sample, only while your sample position is open.
+          It counts wallets, never amounts.
         </dd>
         <dt>Total deposits</dt>
         <dd>Not published. The gate keeps no public total.</dd>
@@ -402,7 +419,7 @@ function VaultCard({ v, inVault, below, depositors, onOpen }: { v: VaultTerms; i
         <span>
           <span className="kvp">Vault auditor · <b>{v.auditor ? v.auditor.label : "None"}</b></span>
           <i />
-          <span className="kvp">Depositors · <b>{depositors}</b></span>
+          <span className="kvp">Depositors (all time) · <b>{depositors}</b></span>
           <i />
           <b>{v.gated ? "Approved only" : "Open to all"}</b>
         </span>
@@ -441,7 +458,7 @@ function ResultCard({
           {checks.map((c) => (
             <li key={c.name} className={c.reached === false ? undefined : c.pass ? "yes" : "no"}>
               {c.reached === false ? "Not reached" : c.pass ? "Pass" : "Fail"} · {c.name}
-              <small>{c.kind === "public" ? "public" : "only you"}</small>
+              <small>{c.kind === "public" ? "public" : c.kind === "browser" ? "your browser rule" : "only you"}</small>
             </li>
           ))}
         </ul>
@@ -527,11 +544,21 @@ export function VaultsApp({
       log,
     });
   }, [priv, positions, depositors, eligible, clock, log]);
-  const [shown, setShown] = useState(false);
-  const [amount, setAmount] = useState("500");
+  // Each reveal is scoped to its surface and reseals after 30 seconds:
+  // portfolio amounts, the deposit balance, the exit figures, the detail stat.
+  const [shown, setShown] = useReveal();
+  const [balanceShown, setBalanceShown] = useReveal();
+  const [exitShown, setExitShown] = useReveal();
+  const [detailShown, setDetailShown] = useReveal();
+  const [amount, setAmount] = useState(() => defaultAmount(vaultFromHash()));
   const [last, setLast] = useState<Event | null>(null);
   const parsed = parseUsdcAmount(amount);
   const pro = level === "pro";
+  const firstMinApy = useRef(true);
+  useEffect(() => {
+    if (firstMinApy.current) { firstMinApy.current = false; return; }
+    setLast(null);
+  }, [minApy]);
   const gateVaults = useGateVaults();
   // Manual hash edits and Back/Forward re-render without a reload.
   useEffect(() => {
@@ -542,6 +569,9 @@ export function VaultsApp({
       setLast(null);
       setSheetState(null);
       setStep("form");
+      setBalanceShown(false);
+      setExitShown(false);
+      setDetailShown(false);
     };
     window.addEventListener("hashchange", onHash);
     window.addEventListener("popstate", onHash);
@@ -575,11 +605,11 @@ export function VaultsApp({
   /** One depositor count everywhere: the gate's, read now. Sample deposits are added and labelled. */
   const depositorsText = (id: number) => {
     const chain = gateVaults[id];
-    const base = chain ? String(chain.depositors) : "…";
-    // Sample addition only while you hold a sample position. After exit the
-    // incl. you label goes, and the sample count is decremented in exit().
-    if (live || !positions[id]) return base;
-    return chain ? `${chain.depositors + 1} (incl. you, sample)` : "…";
+    if (!chain) return "…";
+    // One label everywhere: all time. Sample addition only while you hold a
+    // sample position; after a sample exit the label and the +1 go together.
+    if (live || !positions[id]) return String(chain.depositors);
+    return `${chain.depositors + 1} (incl. you, sample)`;
   };
   const isPaused = (id: number) => (live ? !!gateVaults[id]?.paused : !!paused[id]);
 
@@ -590,6 +620,9 @@ export function VaultsApp({
   const open = (id: number) => {
     setOpenId(id);
     setLast(null);
+    setBalanceShown(false);
+    setExitShown(false);
+    setDetailShown(false);
     setTab("checks");
     setAmount(defaultAmount(id));
     setSheetState(null);
@@ -605,47 +638,15 @@ export function VaultsApp({
     position: positions[v.id]?.principal ?? 0n,
   });
 
-  // Every refusal the sheet shows is written to Activity, once per opening.
-  // Pre-blocked tries never reach deposit()/exit(), so log them here.
-  const refusalLogged = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    if (!sheet) {
-      refusalLogged.current.clear();
-      return;
-    }
-    if (live || openId === null) return;
-    const v = VAULTS[openId]!;
-    const pos = positions[v.id];
-    let refusal: { what: string; result: string; key: string; wait?: boolean } | null = null;
-    if (sheet === "deposit" && belowMinApy(v, minApy))
-      refusal = { what: "Deposit", key: `minapy-${v.id}-${minApy}`, result: `Refused by your minimum APY. You asked for at least ${pct(minApy)}; ${v.name} simulates ${pct(v.apyBps)}. Nothing was sent.` };
-    else if (sheet === "deposit" && paused[v.id])
-      refusal = { what: "Deposit", key: `paused-${v.id}`, result: "Refused: VaultPaused. Deposits are paused. Exits stay open. Nothing was sent." };
-    else if (sheet === "deposit" && v.gated && !eligible[v.id])
-      refusal = { what: "Deposit", key: `eligible-${v.id}`, result: "Refused: NotEligible. Approved wallets only. Nothing was sent." };
-    else if (sheet === "exit" && !pos)
-      refusal = { what: "Exit", key: `nopos-${v.id}`, result: "Refused: NoPosition. You are not in this vault. Nothing was sent." };
-    else if (sheet === "exit" && pos && exitCheck(pos.lastDepositAt, v.lockSeconds, clock))
-      refusal = { what: "Exit", key: `locked-${v.id}-${pos.lastDepositAt}`, result: `Refused: Locked. Exit opens ${unlockLabel(pos.lastDepositAt + v.lockSeconds, clock)}. Nothing was sent.` };
-    else if (sheet === "deposit" && !parsed.ok)
-      refusal = { what: "Deposit", key: `amount-${v.id}-${amount}`, result: `Refused: ${parsed.error} Nothing was sent.`, wait: true };
-    else if (sheet === "deposit" && parsed.ok) {
-      const g = depositGuard(v, parsed.value, { balance: priv, position: pos?.principal ?? 0n });
-      if (g.block) refusal = { what: "Deposit", key: `guard-${v.id}-${amount}`, result: `Refused before sending: ${g.block}`, wait: true };
-    }
-    if (!refusal || refusalLogged.current.has(refusal.key)) return;
-    const r = refusal;
-    const write = () => {
-      if (refusalLogged.current.has(r.key)) return;
-      refusalLogged.current.add(r.key);
-      setLog((l) => [{ at: clock, vault: v.name, what: r.what, result: r.result, ok: false }, ...l].slice(0, 30));
-    };
-    if (!r.wait) write();
-    else {
-      const t = window.setTimeout(write, 900);
-      return () => window.clearTimeout(t);
-    }
-  }, [sheet, live, openId, minApy, paused, eligible, positions, clock, amount, parsed, priv]);
+  // A refusal is logged only when the user actually tries: a Try button on a
+  // preblocked sheet, Review on a blocked amount, or Confirm. Opening a
+  // sheet, typing, or changing a setting logs nothing.
+  const logRefusal = (v: VaultTerms, what: string, result: string, checks?: Check[]) =>
+    add({ at: clock, vault: v.name, what, result, ok: false, checks });
+  const loggedNote = (v: VaultTerms) =>
+    last && !last.ok && last.vault === v.name && last.result.startsWith("Refused") ? (
+      <p className="hint" role="status">Logged in Activity. Nothing was sent.</p>
+    ) : null;
 
   function deposit(v: VaultTerms) {
     if (!parsed.ok) return;
@@ -657,7 +658,7 @@ export function VaultsApp({
       parsed.value,
     );
     if (r.reverted) {
-      return add({ at: clock, vault: v.name, what: "Deposit", result: `Refused: ${r.reverted.error}. ${r.reverted.plain}`, ok: false, checks: r.checks });
+      return add({ at: clock, vault: v.name, what: "Deposit", result: `Refused: ${r.reverted.error}. ${r.reverted.plain}`, ok: false, checks: [minApyCheck(v, minApy), ...r.checks] });
     }
     // The transaction went through: the depositor count moves and the lock restarts, pass or fail.
     const next = {
@@ -675,7 +676,7 @@ export function VaultsApp({
       vault: v.name,
       what: "Deposit",
       ok: failed.length === 0,
-      checks: r.checks,
+      checks: [minApyCheck(v, minApy), ...r.checks],
       result:
         failed.length === 0
           ? `In. ${amt(r.added)} added to your position, entry fee ${amt(r.entryFee)}.`
@@ -709,10 +710,10 @@ export function VaultsApp({
   const clockBar = (
     <div className="clockbar">
       <span>Sample clock · {date(clock)}</span>
-      <button type="button" className="btn sm" onClick={() => setClock(clock + DAY)}>
+      <button type="button" className="btn sm" onClick={() => { setClock(clock + DAY); setLast(null); }}>
         +1 day
       </button>
-      <button type="button" className="btn sm" onClick={() => setClock(clock + 30 * DAY)}>
+      <button type="button" className="btn sm" onClick={() => { setClock(clock + 30 * DAY); setLast(null); }}>
         +30 days
       </button>
     </div>
@@ -903,16 +904,20 @@ export function VaultsApp({
   // ================================================================= evidence
   if (view === "evidence") {
     const refusals: [string, string, boolean, string][] = [
-      ["Deposit into a paused vault", "Reverts: VaultPaused", false, "Everyone"],
-      ["Deposit without approval", "Reverts: NotEligible", false, "Everyone"],
-      ["Deposit more than you hold", "Goes through, moves 0", false, "Only you"],
-      ["Deposit under the minimum", "Goes through, all sent back", false, "Only you"],
-      ["Deposit over the 1,000,000 cap", "Goes through, moves 0", false, "Only you"],
-      ["Exit before the lock ends", "Reverts: Locked(until)", false, "Everyone"],
-      ["Exit with no position", "Reverts: NoPosition", false, "Everyone"],
-      ["Stranger or curator decrypts your position", "Refused by the ACL", false, "Tested"],
-      ["Stranger decrypts your entry-check result", "Refused by the ACL", false, "Tested"],
-      ["Curator pauses, then you exit", "Exit works", true, "Tested"],
+      ["Deposit below your minimum APY", "Refused in your browser, nothing sent", false, "Only you. No transaction exists"],
+      ["Deposit into a paused vault", "Reverts: VaultPaused", false, "Everyone sees the refused transaction, your address, the vault and the time. No amount"],
+      ["Deposit without approval", "Reverts: NotEligible", false, "Everyone sees the refused transaction, your address, the vault and the time. No amount"],
+      ["Deposit more than you hold", "Goes through, moves 0", false, "Everyone sees a deposit happened. Only you learn it moved 0"],
+      ["Deposit under the minimum", "Goes through, all sent back", false, "Everyone sees a deposit happened. Only you learn it came back"],
+      ["Deposit over the 1,000,000 cap", "Goes through, moves 0", false, "Everyone sees a deposit happened. Only you learn it moved 0"],
+      ["Exit before the lock ends", "Reverts: Locked(until)", false, "Everyone, including your unlock time. No amount"],
+      ["Exit with no position", "Reverts: NoPosition", false, "Everyone. No amount"],
+      ["Stranger or curator decrypts your position", "Refused by the ACL", false, "Nobody learns the amount. Tested"],
+      ["Stranger decrypts your entry-check result", "Refused by the ACL", false, "Nobody learns the result. Tested"],
+      ["Vault auditor reads your position", "Read succeeds, funds cannot move", true, "The named auditor learns the amount. No on-chain record of the read"],
+      ["Someone you shared access with reads it", "Read succeeds until expiry or revoke", true, "That person learns the amount. Everyone sees the grant and expiry addresses"],
+      ["Curator pauses, then you exit", "Exit works", true, "Everyone sees the exit and time. The payout amount stays with its readers. Tested"],
+      ["Reserve is short at exit", "Principal back, 0 yield, minus exit fee", true, "Everyone sees the exit. Only its readers learn the payout and that yield was 0"],
     ];
     return (
       <>
@@ -1080,8 +1085,8 @@ export function VaultsApp({
   if (v) {
     const p = live ? undefined : positions[v.id];
     const lastChecks = last && last.vault === v.name ? last.checks : undefined;
-    const preview = parsed.ok ? runDeposit(v, state(v), parsed.value).checks : [];
-    const allChecks = runDeposit(v, { paused: false, eligible: true, balance: MAX_POSITION, position: 0n }, v.minTicket).checks;
+    const preview = [minApyCheck(v, minApy), ...(parsed.ok ? runDeposit(v, state(v), parsed.value).checks : [])];
+    const allChecks = [minApyCheck(v, minApy), ...runDeposit(v, { paused: false, eligible: true, balance: MAX_POSITION, position: 0n }, v.minTicket).checks];
     const q = parsed.ok ? quote(v, parsed.value, 0) : null;
     const lock = p ? exitCheck(p.lastDepositAt, v.lockSeconds, clock) : null;
     const xq = p ? exitQuote(v, p.principal, clock - p.lastDepositAt, !reserveShort) : null;
@@ -1097,14 +1102,14 @@ export function VaultsApp({
       ["Vault auditor", v.auditor ? v.auditor.label : "None"],
       ["Entry", v.gated ? "Approved only" : "Open to all"],
       ["Depositors, all time", depositorsText(v.id)],
-      ["Your position (net of entry fee)", live ? "encrypted" : p ? (shown ? amt(p.principal) : HIDDEN) : "None"],
+      ["Your position (net of entry fee)", live ? "encrypted" : p ? (detailShown ? amt(p.principal) : HIDDEN) : "None"],
     ];
     return (
       <>
         <section className="dbar">
           <div className="wrap">
             <div className="dbar-top">
-              <button type="button" className="back" aria-label="All vaults" onClick={() => { setOpenId(null); setAmount("500"); try { history.pushState(null, "", "#/vaults"); } catch { /* file preview */ } }}>
+              <button type="button" className="back" aria-label="All vaults" onClick={() => { setOpenId(null); setAmount(defaultAmount(null)); setLast(null); setDetailShown(false); setBalanceShown(false); setExitShown(false); try { history.pushState(null, "", "#/vaults"); } catch { /* file preview */ } }}>
                 ←
               </button>
               <span className="vpill">
@@ -1126,6 +1131,14 @@ export function VaultsApp({
         </section>
         <div className="wrap stack dpage">
           <p className="hint">{v.tagline} {live && "Live on BNB testnet. Deposits and exits are real testnet transactions."}</p>
+          {!live && p && (
+            <p className="hint">
+              Position amounts on this page stay sealed until you reveal them here.{" "}
+              <button type="button" className="linkish" onClick={() => setDetailShown(!detailShown)}>
+                {detailShown ? "Hide position" : "Reveal position"}
+              </button>
+            </p>
+          )}
           <Tabs
             label="Vault details"
             value={tab}
@@ -1141,16 +1154,17 @@ export function VaultsApp({
             {tab === "checks" && (
               <>
                 <p className="hint">
-                  Two checks are public and stop the transaction. Three run on the encrypted amount. They can't stop it without
-                  revealing the amount, so a failed one moves 0 or sends it straight back. Only you can decrypt their result.
+                  Your minimum APY check runs in your browser first and sends nothing. Two checks are public and stop the
+                  transaction. Three run on the encrypted amount. They can't stop it without revealing the amount, so a failed
+                  one moves 0 or sends it straight back. Only you can decrypt their result.
                 </p>
                 {live ? (
                   <ChecksTable checks={allChecks} pro={false} pending />
                 ) : (
                   <>
-                    <ChecksTable checks={lastChecks ?? preview} pro={pro} />
+                    <ChecksTable checks={lastChecks ?? (parsed.ok ? preview : allChecks)} pro={pro} pending={!lastChecks && !parsed.ok} />
                     <p className="hint" style={{ marginTop: 10 }}>
-                      {lastChecks ? "Result of your last try." : `Preview for ${parsed.ok ? amt(parsed.value) : "the amount you type"}.`}
+                      {lastChecks ? "Result of your last try." : parsed.ok ? `Preview for ${amt(parsed.value)}.` : "Preview resets to the vault minimum until you type a valid amount in the deposit sheet."}
                     </p>
                   </>
                 )}
@@ -1257,11 +1271,11 @@ export function VaultsApp({
           {pro && !live && (
             <More label="Curator controls (sample)">
               <label className="chk">
-                <input type="checkbox" checked={!!paused[v.id]} onChange={(e) => setPaused({ ...paused, [v.id]: e.target.checked })} />{" "}
+                <input type="checkbox" checked={!!paused[v.id]} onChange={(e) => { setPaused({ ...paused, [v.id]: e.target.checked }); setLast(null); }} />{" "}
                 Pause new deposits
               </label>
               <label className="chk">
-                <input type="checkbox" checked={reserveShort} onChange={(e) => setReserveShort(e.target.checked)} /> Reserve runs short
+                <input type="checkbox" checked={reserveShort} onChange={(e) => { setReserveShort(e.target.checked); setLast(null); }} /> Reserve runs short
               </label>
               {clockBar}
             </More>
@@ -1278,7 +1292,7 @@ export function VaultsApp({
         </div>
 
         {sheet && (
-          <Sheet title={`${sheet === "deposit" ? "Deposit into" : "Exit"} ${v.name}`} onClose={() => setSheet(null)}>
+          <Sheet title={`${sheet === "deposit" ? "Deposit into" : "Exit"} ${v.name}`} onClose={() => { setSheet(null); setBalanceShown(false); setExitShown(false); }}>
             {sheet === "deposit" && belowMinApy(v, minApy) ? (
               <div className="egate" data-testid="minapy-refusal">
                 <p>
@@ -1286,9 +1300,21 @@ export function VaultsApp({
                   {pct(v.apyBps)}, read from its terms on chain. Nothing was sent.
                 </p>
                 <p className="hint">This check runs in your browser before your wallet is asked for anything. It is your rule, not the vault's.</p>
-                <button type="button" className="btn sm" onClick={() => setMinApy(0)}>
-                  Remove my minimum
-                </button>
+                <div className="btnrow">
+                  <button
+                    type="button"
+                    className="btn sm"
+                    onClick={() =>
+                      logRefusal(v, "Deposit", `Refused by your minimum APY. You asked for at least ${pct(minApy)}; ${v.name} simulates ${pct(v.apyBps)}. Nothing was sent.`, preview)
+                    }
+                  >
+                    Try deposit anyway
+                  </button>
+                  <button type="button" className="btn sm" onClick={() => setMinApy(0)}>
+                    Remove my minimum
+                  </button>
+                </div>
+                {loggedNote(v)}
               </div>
             ) : live ? (
               sheet === "deposit" ? (
@@ -1314,6 +1340,14 @@ export function VaultsApp({
                     <b>Deposits are paused.</b> The curator has paused new deposits into {v.name}. Exits stay open.
                   </p>
                   <p className="hint">The contract would refuse this with VaultPaused, so nothing is offered to send.</p>
+                  <button
+                    type="button"
+                    className="btn sm"
+                    onClick={() => logRefusal(v, "Deposit", "Refused: VaultPaused. Deposits are paused. Exits stay open. Nothing was sent.", preview)}
+                  >
+                    Try deposit anyway
+                  </button>
+                  {loggedNote(v)}
                 </div>
               ) : v.gated && !eligible[v.id] ? (
                 <div className="egate" data-testid="preblock">
@@ -1321,25 +1355,39 @@ export function VaultsApp({
                     <b>Approved wallets only.</b> Yours is not on {v.name}'s list, so the contract would refuse a deposit with
                     NotEligible. Nothing is offered to send.
                   </p>
-                  <button
-                    type="button"
-                    className="btn sm"
-                    onClick={() => {
-                      setEligible({ ...eligible, [v.id]: true });
-                      add({ at: clock, vault: v.name, what: "Access", result: "The curator added your wallet (sample of setEligible).", ok: true });
-                    }}
-                  >
-                    Request access
-                  </button>
-                  <p className="hint">Sample: the curator approves at once.</p>
+                  <div className="btnrow">
+                    <button
+                      type="button"
+                      className="btn sm"
+                      onClick={() => logRefusal(v, "Deposit", "Refused: NotEligible. Approved wallets only. Nothing was sent.", preview)}
+                    >
+                      Try deposit anyway
+                    </button>
+                    <button
+                      type="button"
+                      className="btn sm"
+                      onClick={() => {
+                        setEligible({ ...eligible, [v.id]: true });
+                        setLast(null);
+                        add({ at: clock, vault: v.name, what: "Access", result: "The curator approved this wallet in the sample. No request was sent on chain.", ok: true });
+                      }}
+                    >
+                      Ask the curator to approve this wallet
+                    </button>
+                  </div>
+                  <p className="hint">
+                    Sample only: approval is instant here. Live, the curator has to add your wallet themselves. This app sends
+                    no request for you.
+                  </p>
+                  {loggedNote(v)}
                 </div>
               ) : step === "form" ? (
                 <>
                   <AmountField id="yv-amt" label="Amount" value={amount} onChange={setAmount} token="cUSDC">
                     <p className="hint">
-                      Private balance: {shown ? amt(priv) : "hidden"}.{" "}
-                      <button type="button" className="linkish" onClick={() => setShown(!shown)}>
-                        {shown ? "Hide balance" : "Reveal balance"}
+                      Private balance: {balanceShown ? amt(priv) : "hidden"}.{" "}
+                      <button type="button" className="linkish" onClick={() => setBalanceShown(!balanceShown)}>
+                        {balanceShown ? "Hide balance" : "Reveal balance"}
                       </button>{" "}
                       Reveal it to check this amount is covered. The deposit amount is encrypted in your browser.
                     </p>
@@ -1362,9 +1410,17 @@ export function VaultsApp({
                     </p>
                   )}
                   <TermsLine v={v} />
-                  <button className="btn primary" disabled={!parsed.ok || !!guard?.block} onClick={() => setStep("review")}>
+                  <button
+                    className="btn primary"
+                    onClick={() => {
+                      if (!parsed.ok) logRefusal(v, "Deposit", `Refused: ${parsed.error} Nothing was sent.`, preview);
+                      else if (guard?.block) logRefusal(v, "Deposit", `Refused before sending: ${guard.block}`, preview);
+                      else setStep("review");
+                    }}
+                  >
                     Review deposit
                   </button>
+                  {loggedNote(v)}
                 </>
               ) : (
                 <>
@@ -1409,11 +1465,19 @@ export function VaultsApp({
                 <p>
                   <b>No position.</b> You are not in {v.name}, so there is nothing to exit.
                 </p>
+                <button
+                  type="button"
+                  className="btn sm"
+                  onClick={() => logRefusal(v, "Exit", "Refused: NoPosition. You are not in this vault. Nothing was sent.")}
+                >
+                  Try exit anyway
+                </button>
+                {loggedNote(v)}
               </div>
             ) : lock ? (
               <>
                 <div className="pv">
-                  <Row k="Position (net of entry fee)">{shown ? amt(p.principal) : HIDDEN}</Row>
+                  <Row k="Position (net of entry fee)">{exitShown ? amt(p.principal) : HIDDEN}</Row>
                   <Row k="Unlocks">{unlockLabel(p.lastDepositAt + v.lockSeconds, clock)}</Row>
                 </div>
                 <div className="egate" data-testid="preblock">
@@ -1422,21 +1486,31 @@ export function VaultsApp({
                     refuse it before then with Locked, so nothing is offered to send.
                   </p>
                   <p className="hint">Sample: move the clock forward to see the exit.</p>
+                  <button
+                    type="button"
+                    className="btn sm"
+                    onClick={() =>
+                      logRefusal(v, "Exit", `Refused: Locked. Exit opens ${unlockLabel(p.lastDepositAt + v.lockSeconds, clock)}. Nothing was sent.`)
+                    }
+                  >
+                    Try exit anyway
+                  </button>
+                  {loggedNote(v)}
                   {clockBar}
                 </div>
               </>
             ) : (
               <>
                 <div className="pv" data-testid={step === "review" ? "review" : undefined}>
-                  <Row k="Position (net of entry fee)">{shown ? amt(p.principal) : HIDDEN}</Row>
-                  <Row k="Simulated yield">{xq ? (shown ? amt(xq.yieldDue) : HIDDEN) : "-"}</Row>
-                  <Row k="Exit fee">{xq ? (shown ? amt(xq.exitFee) : HIDDEN) : pct(v.exitFeeBps)}</Row>
-                  <Row k="You get now">{xq ? (shown ? amt(xq.payout) : HIDDEN) : "-"}</Row>
+                  <Row k="Position (net of entry fee)">{exitShown ? amt(p.principal) : HIDDEN}</Row>
+                  <Row k="Simulated yield">{xq ? (exitShown ? amt(xq.yieldDue) : HIDDEN) : "-"}</Row>
+                  <Row k="Exit fee">{xq ? (exitShown ? amt(xq.exitFee) : HIDDEN) : pct(v.exitFeeBps)}</Row>
+                  <Row k="You get now">{xq ? (exitShown ? amt(xq.payout) : HIDDEN) : "-"}</Row>
                   <Row k="Unlocked">Since {whenTz(p.lastDepositAt + v.lockSeconds)}</Row>
                 </div>
                 {reserveShort && <p className="st warn">The reserve is short: you get your position back with 0 yield, minus the exit fee.</p>}
-                {!shown && (
-                  <button type="button" className="txt" onClick={() => setShown(true)}>
+                {!exitShown && (
+                  <button type="button" className="txt" onClick={() => setExitShown(true)}>
                     <I n="eye" />
                     Reveal
                   </button>

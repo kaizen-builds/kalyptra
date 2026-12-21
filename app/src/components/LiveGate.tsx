@@ -134,15 +134,18 @@ function ConnectBox({ goSample }: { goSample?: () => void }) {
       <button type="button" className="btn primary" disabled={isPending} onClick={() => connect({ connector: injected() })}>
         {isPending ? "Connecting…" : "Connect wallet"}
       </button>
-      <WalletHelp compact />
-      {error &&
-        (/provider not found/i.test(error.message) ? (
-          <WalletHelp />
-        ) : (
-          <p className="status err" role="alert">
-            {error.message}
-          </p>
-        ))}
+      {error && /provider not found/i.test(error.message) ? (
+        <WalletHelp />
+      ) : (
+        <>
+          <WalletHelp compact />
+          {error && (
+            <p className="status err" role="alert">
+              {error.message}
+            </p>
+          )}
+        </>
+      )}
       {goSample && (
         <button type="button" className="btn" onClick={goSample}>
           Use the sample account instead
@@ -1018,7 +1021,15 @@ export function LivePortfolio({
   openExit: (id: number) => void;
   goSample?: () => void;
 }) {
-  const [shown, setShown] = useState(false);
+  // Reveal is scoped: one vault row, or all rows only via Show amounts.
+  // Either way it reseals itself after 30 seconds.
+  const [shownIds, setShownIds] = useState<ReadonlySet<number>>(new Set());
+  const shown = shownIds.size > 0;
+  useEffect(() => {
+    if (!shown) return;
+    const t = window.setTimeout(() => setShownIds(new Set()), 30_000);
+    return () => window.clearTimeout(t);
+  }, [shownIds, shown]);
   const { address, chainId, isConnected } = useConnection();
   const { switchChain } = useSwitchChain();
   const publicClient = usePublicClient();
@@ -1112,7 +1123,11 @@ export function LivePortfolio({
         </div>
         <span className="hint">
           Gate <AddrLink address={GATE_ADDRESS} /> · {shortAddr(address)} ·{" "}
-          <button type="button" className="linkish" onClick={() => setShown(!shown)}>
+          <button
+            type="button"
+            className="linkish"
+            onClick={() => setShownIds(shown ? new Set() : new Set(VAULTS.map((v) => v.id)))}
+          >
             {shown ? "Hide amounts" : "Show amounts"}
           </button>
         </span>
@@ -1121,7 +1136,15 @@ export function LivePortfolio({
         <>
           <section className="vlist" aria-label="Your vaults">
             {VAULTS.map((v) => (
-              <LivePositionRow key={v.id} v={v} account={address} open={open} openExit={openExit} shown={shown} reveal={() => setShown(true)} />
+              <LivePositionRow
+                key={v.id}
+                v={v}
+                account={address}
+                open={open}
+                openExit={openExit}
+                shown={shownIds.has(v.id)}
+                reveal={() => setShownIds(new Set([v.id]))}
+              />
             ))}
           </section>
           <section className="card empty">

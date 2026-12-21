@@ -17,7 +17,8 @@ test("blocks more than the private balance", () => {
     balance: u(4_280),
     position: 0n,
   });
-  assert.match(g.block ?? "", /More than your private balance of 4,280 cUSDC/);
+  assert.match(g.block ?? "", /More than your private balance\./);
+  assert.doesNotMatch(g.block ?? "", /4,280/); // sealed balance must not leak in the error
 });
 test("blocks over the position cap, counting the position already held", () => {
   assert.match(

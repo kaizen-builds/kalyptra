@@ -192,8 +192,9 @@ export function exitCheck(lastDepositAt: number, lockSeconds: number, now: numbe
 
 export type Check = {
   name: string;
-  /** "public": a revert anyone sees. "encrypted": an FHE check only you can decrypt. */
-  kind: "public" | "encrypted";
+  /** public: a revert anyone sees. encrypted: an FHE check only you can decrypt.
+   *  browser: your own rule, checked before anything is sent. */
+  kind: "public" | "encrypted" | "browser";
   pass: boolean;
   /** False when an earlier public check refused before this check ran. */
   reached?: boolean;
@@ -272,6 +273,21 @@ export const MIN_APY_CHOICES = [0, 500, 800, 1000] as const;
 export function belowMinApy(v: { apyBps: number }, minApyBps: number): boolean {
   return minApyBps > 0 && v.apyBps < minApyBps;
 }
+/** The minimum-APY rule as a check row, so the table shows the preblock too. */
+export function minApyCheck(v: { apyBps: number }, minApyBps: number): Check {
+  const pass = !belowMinApy(v, minApyBps);
+  return {
+    name: minApyBps > 0 ? `Your minimum APY (${pct(minApyBps)})` : "Your minimum APY (none set)",
+    kind: "browser",
+    pass,
+    detail:
+      minApyBps === 0
+        ? "No minimum set, so this rule refuses nothing."
+        : pass
+          ? `Simulated APY ${pct(v.apyBps)} meets your minimum.`
+          : `Simulated APY ${pct(v.apyBps)} is below your minimum, so the deposit is refused in your browser before anything is sent.`,
+  };
+}
 export function readMinApy(store: Pick<Storage, "getItem"> | undefined): number {
   const n = Number(store?.getItem("kal.minApy") ?? 0);
   return (MIN_APY_CHOICES as readonly number[]).includes(n) ? n : 0;
@@ -298,7 +314,8 @@ export function depositGuard(
     };
   if (s.balance !== null && amount > s.balance)
     return {
-      block: `More than your private balance of ${fmt(s.balance)} cUSDC. The token would move 0. Shield more first, or enter less.`,
+      // Never name the balance here: this error can show while it is sealed.
+      block: "More than your private balance. The token would move 0. Shield more first, or enter less.",
       warn: null,
     };
   if (amount < v.minTicket)
