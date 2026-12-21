@@ -44,6 +44,8 @@ export const MAX_POSITION = 1_000_000n * 1_000_000n; // 1,000,000 cUSDC in base 
  */
 export const DEMO_AUDITOR = "0x9558A770BE5013A702B4086112d7Cf8776655501" as const;
 
+// Vault 2 (Hermes) is still on chain but retired from the app: nobody ever
+// deposited in it. Vault 3 (Dokime) is a proof vault. Ids must stay 0 and 1.
 export const VAULTS: VaultTerms[] = [
   {
     id: 0,
@@ -94,31 +96,6 @@ export const VAULTS: VaultTerms[] = [
       "Approved wallets only. The curator keeps the list and can pause new deposits, not exits.",
       "30-day lock from your last deposit.",
       "The named auditor can read your position. You see this before you deposit.",
-    ],
-  },
-  {
-    id: 2,
-    name: "Hermes",
-    tagline: "Market-neutral carry, no vault auditor.",
-    apyBps: 1400,
-    risk: "High",
-    lockSeconds: 7 * DAY,
-    entryFeeBps: 10,
-    exitFeeBps: 30,
-    minTicket: 250n * 1_000_000n,
-    gated: true,
-    auditor: null,
-    publicBuckets: ["Funding-rate carry (mock)", "Hedged spot (mock)"],
-    composition:
-      "Hermes v1 | MOCK, nothing is invested | 60% funding-rate carry, 40% hedged spot | max leverage 2x | salt 9be7d5",
-    mainnetRoute: [
-      { bucket: "Hedged spot", route: "slisBNB from Lista DAO liquid staking, with the BNB price exposure hedged" },
-      { bucket: "Funding-rate carry", route: "Short perpetuals against the spot leg. Rebalancing swaps on PancakeSwap" },
-    ],
-    risks: [
-      "Mock strategy: the yield is simulated and paid from a reserve the curator funds.",
-      "High risk label: a real carry strategy can lose money. This mock cannot, and says so.",
-      "No vault auditor: only you, and anyone you share access with, can read your position.",
     ],
   },
 ];

@@ -1,7 +1,7 @@
 # Strategies: what is mock today, and the mainnet route
 
-One Lattice vault, **Aphrodite**, supplies a real market: Venus's testnet pool for U. In the other three (Hestia, Ploutos,
-Hermes) every strategy is a **mock** on BNB testnet. Nothing is invested, and the APY is a fixed, simulated rate in the
+One Lattice vault, **Aphrodite**, supplies a real market: Venus's testnet pool for U. In the other two (Hestia and
+Ploutos) every strategy is a **mock** on BNB testnet. Nothing is invested, and the APY is a fixed, simulated rate in the
 vault's on-chain terms, paid from a reserve the curator funds. This page says what a real strategy would use on
 BNB Chain mainnet, and what would stay private and what would not.
 
@@ -49,8 +49,6 @@ needed for this check and is not wired in. Cross-chain intents and shielded swap
 | Hestia | Short-dated government bills | A tokenized treasury fund issued on BNB Chain |
 | Ploutos | USDT and USDC lending supply | Venus Core Pool and Lista DAO lending, stablecoin supply markets |
 | Ploutos | Cash buffer | Held in the vault, not invested |
-| Hermes | Hedged spot | slisBNB from Lista DAO liquid staking, with BNB price exposure hedged |
-| Hermes | Funding-rate carry | Short perpetuals against the spot leg, with rebalancing swaps on PancakeSwap |
 
 These routes are a design, not a promise. Each would need its own integration, audit and risk limits.
 

@@ -10,7 +10,6 @@ test("no minimum refuses nothing", () => {
 test("8% minimum refuses Hestia (4.80%) only", () => {
   assert.equal(belowMinApy(byName("Hestia"), 800), true);
   assert.equal(belowMinApy(byName("Ploutos"), 800), false);
-  assert.equal(belowMinApy(byName("Hermes"), 800), false);
 });
 test("a vault exactly at the minimum is allowed", () => {
   assert.equal(belowMinApy({ apyBps: 1000 }, 1000), false);

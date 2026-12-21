@@ -13,7 +13,7 @@
 **Yield vaults on BNB Chain where the size of your position is encrypted.** Only you, the vault's named auditor (shown
 before anyone deposits) and anyone you share access with can read the number. It uses Zama FHE and the curated vault
 model of Zama's confidential vaults on Ethereum. One vault, **Aphrodite, earns real interest from Venus's own testnet
-market**: many encrypted deposits go in as one total. The other three run on labelled mock strategies.
+market**: many encrypted deposits go in as one total. The other two run on labelled mock strategies.
 
 Two deposits on BSC testnet, 14 hours apart. Open them on BscScan.
 
@@ -79,7 +79,7 @@ Lattice hides how much a depositor holds, not who they are, so the usual complia
 - **Addresses stay public.** Every deposit shows the wallet, the vault and the time, so KYT, anti-money-laundering and
   sanctions screening of wallets works as on any public market.
 - **Approved-wallet vaults.** A curator can limit a vault to wallets it approved, for example after a KYC check.
-  Ploutos and Hermes work this way; a wallet not on the list is refused before any money moves (`NotEligible`).
+  Ploutos works this way; a wallet not on the list is refused before any money moves (`NotEligible`).
 - **A named auditor per vault.** Set on chain and shown before anyone deposits. It can read positions in that vault and
   can never move funds.
 - **Selective disclosure.** A holder can give a compliance team read access through Zama's ACL, with an expiry, and
@@ -106,7 +106,7 @@ Each finding links to its transaction. `node evidence/verify-gate.mjs` re-reads 
    succeeded, refunded in full, and the wallet decrypted "did not count" and a position of 0.
 5. **Locks hold, and end.** Exit from Hestia a minute after depositing:
    [reverted `Locked`](https://testnet.bscscan.com/tx/0x0c0bce858d80930f6640cdbcca4b8119bfd75e45a1176dd3197ff0c454d04825).
-   Exit from Hermes with no position: [reverted `NoPosition`](https://testnet.bscscan.com/tx/0x37e34474dfd25593547749711e25886bfb7135efff96e036f249476ee9217932).
+   Exit from Hermes, a vault since retired, with no position: [reverted `NoPosition`](https://testnet.bscscan.com/tx/0x37e34474dfd25593547749711e25886bfb7135efff96e036f249476ee9217932).
    Exit from Dokime, a proof vault with a 2-minute lock, 126 seconds after depositing:
    [paid out](https://testnet.bscscan.com/tx/0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77),
    and the position decrypted to 0. Two minutes of simulated yield rounds down to 0, which Slither flags and
@@ -220,10 +220,11 @@ The vaults on chain. Terms are public; amounts are not.
 |---|---|---|---:|---|---:|---|---|
 | Hestia (0) | Low | 1 day | 4.80% | 0% / 0.10% | 10 | Open to all | Demo auditor |
 | Ploutos (1) | Medium | 30 days | 9.50% | 0.25% / 0.50% | 1,000 | Approved only | Demo auditor |
-| Hermes (2) | High | 7 days | 14% | 0.10% / 0.30% | 250 | Approved only | None |
+| Hermes (2), retired | High | 7 days | 14% | 0.10% / 0.30% | 250 | Approved only | None |
 | Dokime (3) | Low | 2 minutes | 14% | 0% / 0.10% | 10 | Open to all | Demo auditor |
 
-Dokime is a proof vault, there so an exit after the lock could be shown in minutes. It is not in the app. The demo
+Dokime is a proof vault, there so an exit after the lock could be shown in minutes. It is not in the app. Hermes is retired from
+the app too: nobody ever deposited in it, and a contract entry can't be deleted. The demo
 auditor is a testnet wallet whose key is held outside this repository.
 
 The only source of truth for addresses and hashes is
@@ -280,7 +281,7 @@ deployed contracts are exact Sourcify matches. Record: [venus-vault.json](contra
 **The public comparison.** A test wallet also supplied 100 plain test USDT to Venus's vUSDT market and redeemed it
 ([supply](https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4) ·
 [redeem](https://testnet.bscscan.com/tx/0xe90045ebb7f78fca64b2c831d41622541e97a8330e89e33933201135a30abea5)).
-The amount is in plain view in both. The other three vaults are **not** connected to Venus. Addresses from Venus's own
+The amount is in plain view in both. The other vaults are **not** connected to Venus. Addresses from Venus's own
 repository; re-checked by `verify-gate.mjs`. [docs/STRATEGIES.md](docs/STRATEGIES.md)
 
 ### In the app, with a browser wallet, 21 Dec 2026

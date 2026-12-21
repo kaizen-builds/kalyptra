@@ -31,6 +31,7 @@ import { GATE_ABI, USDC_MOCK_ABI } from "../lib/abi";
 import { fromBaseUnits, parseUsdcAmount, requireAmount } from "../lib/csv";
 import { confirmTx, describeError, isNoDelegation, retryWhile } from "../lib/tx";
 import { addReceipt, mergeActivity, readReceipts, type Receipt } from "../lib/receipts";
+import { VENUS } from "../lib/venus";
 import { DEMO_AUDITOR, VAULTS, depositGuard, fmt, exitBreakdown, exitQuote, pct, quote, reserveWarning, type VaultTerms } from "../lib/vaults";
 import { unlockLabel, whenTz } from "../lib/time";
 import { AuditorName, MaterialTerms, TermsLine, readersText } from "./Terms";
@@ -869,8 +870,7 @@ function AuditorRead({ account }: { account: Address }) {
     <section className="card fcard" aria-label="Auditor read">
       <h3 className="ct">Auditor read</h3>
       <p className="hint">
-        This wallet is the vault auditor for Hestia and Ploutos. It can decrypt those positions. It cannot move them. Hermes
-        names no vault auditor: a Hermes position is readable only by its owner, and by anyone the owner shares access with.
+        This wallet is the vault auditor for Hestia and Ploutos. It can decrypt those positions. It cannot move them.
       </p>
       <div className="f">
         <label className="lbl" htmlFor="aud-who">
@@ -923,8 +923,8 @@ function ShareAccess({ account }: { account: Address }) {
       <h3 className="ct">Share read access</h3>
       <p className="hint">
         Let an auditor or compliance provider read your positions in Lattice. Access ends on the date you pick, and you
-        can revoke it sooner. It never lets them move funds. This uses Zama's ACL, so it covers your positions in every
-        Lattice vault, including Hermes, which named no auditor.
+        can revoke it sooner. It never lets them move funds. This uses Zama's ACL, so it covers your
+        positions in Hestia and Ploutos. It does not cover {VENUS.name}.
       </p>
       <div className="f">
         <label className="lbl" htmlFor="share-who">
@@ -1044,7 +1044,7 @@ function SharedRead() {
 
 /** Dokime (vault 3) is the 2-minute proof vault from the recorded run, not in the catalogue. */
 function vaultLabel(id: number): string {
-  return VAULTS[id]?.name ?? (id === 3 ? "Dokime (proof vault)" : `Vault ${id}`);
+  return VAULTS[id]?.name ?? (id === 2 ? "Hermes (retired)" : id === 3 ? "Dokime (proof vault)" : `Vault ${id}`);
 }
 
 export function LivePortfolio({

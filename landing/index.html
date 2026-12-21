@@ -144,8 +144,6 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
 .fine{margin-top:44px;font-size:13px;color:var(--faint)}
 @media(max-width:800px){.ft{grid-template-columns:1fr 1fr}.ft>div:first-child{grid-column:1/-1}}
 
-@media(min-width:1100px){.g3.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g4 .mk .apy b{font-size:36px}}
-@media(min-width:700px) and (max-width:1099px){.g3.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -180,11 +178,10 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
 
   <section class="sec" aria-label="Vaults">
    <div class="sh"><h2 class="t">Pick a vault.</h2><a class="btn sm" href="/app/#/vaults">See all vaults</a></div>
-   <div class="g3 g4">
+   <div class="g3">
    <article class="box mk"><div class="mk-h"><span class="ico" aria-hidden="true">Αφ</span><h3>Aphrodite</h3></div><p class="apy"><b>Venus</b><small>Real testnet interest</small></p><dl><div><dt>Lock</dt><dd>None</dd></div><div><dt>Asset</dt><dd>U (test)</dd></div><div><dt>Who can join</dt><dd>Everyone</dd></div></dl><a class="btn sm" href="/app/#/vault/aphrodite">View Aphrodite</a></article>
    <article class="box mk"><div class="mk-h"><span class="ico" aria-hidden="true">Εσ</span><h3>Hestia</h3></div><p class="apy"><b>4.80%</b><small>Simulated APY</small></p><dl><div><dt>Lock</dt><dd>1 day</dd></div><div><dt>Minimum</dt><dd>10 cUSDC</dd></div><div><dt>Who can join</dt><dd>Everyone</dd></div></dl><a class="btn sm" href="/app/#/vault/hestia">View Hestia</a></article>
    <article class="box mk"><div class="mk-h"><span class="ico" aria-hidden="true">Πλ</span><h3>Ploutos</h3></div><p class="apy"><b>9.50%</b><small>Simulated APY</small></p><dl><div><dt>Lock</dt><dd>30 days</dd></div><div><dt>Minimum</dt><dd>1,000 cUSDC</dd></div><div><dt>Who can join</dt><dd>Approved wallets</dd></div></dl><a class="btn sm" href="/app/#/vault/ploutos">View Ploutos</a></article>
-   <article class="box mk"><div class="mk-h"><span class="ico" aria-hidden="true">Ερ</span><h3>Hermes</h3></div><p class="apy"><b>14%</b><small>Simulated APY</small></p><dl><div><dt>Lock</dt><dd>7 days</dd></div><div><dt>Minimum</dt><dd>250 cUSDC</dd></div><div><dt>Who can join</dt><dd>Approved wallets</dd></div></dl><a class="btn sm" href="/app/#/vault/hermes">View Hermes</a></article>
    </div>
    <p class="foot">Aphrodite supplies Venus's testnet market, at whatever rate Venus pays. The others are mocks: nothing is invested, and their APY is paid from a reserve the curator funds.</p>
   </section>
@@ -217,8 +214,8 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
   </div>
   <ul class="box">
    <li><b>Addresses stay public</b><span>Every deposit shows the wallet, the vault and the time, so screening tools for hacks, scams and sanctions still work.</span></li>
-   <li><b>Approved-wallet vaults</b><span>Ploutos and Hermes accept only wallets the curator approved, for example after a KYC check.</span></li>
-   <li><b>Auditors named up front</b><span>Hestia and Ploutos show their auditor's address before you deposit. Hermes has none. An auditor can read positions in that vault and can never move funds.</span></li>
+   <li><b>Approved-wallet vaults</b><span>Ploutos accepts only wallets the curator approved, for example after a KYC check.</span></li>
+   <li><b>Auditors named up front</b><span>Hestia and Ploutos show their auditor's address before you deposit. An auditor can read positions in that vault and can never move funds.</span></li>
    <li><b>Access you give and take back</b><span>Share read access with a compliance team for a set time, and revoke it sooner if you choose.</span></li>
   </ul>
  </section>

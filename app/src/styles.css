@@ -1172,7 +1172,7 @@ body { background: var(--bg); font-feature-settings: normal; }
 .drow .l { font-size: 14px; color: var(--text); }
 .dlist .hint { margin: 12px 0 0; }
 
-.mkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+.mkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
 .vc.mk { display: flex; flex-direction: column; padding: 22px; border-radius: 20px; cursor: default; }
 .mk-h { display: flex; align-items: center; gap: 12px; }
 .mk-h h2 { margin: 0; flex: 1; min-width: 0; font: 800 21px/1.1 var(--sans); letter-spacing: -0.02em; color: var(--ink); }

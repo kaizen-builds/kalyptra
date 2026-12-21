@@ -41,7 +41,7 @@ You. The vault's named auditor, shown before you deposit, permanent.
 Anyone you share access with, until it expires or you revoke it.
 Not the curator, not other depositors, not the public.
 
-**6/** Honest labels: one vault earns from Venus's testnet market, on test tokens. The other three are mocks with a
+**6/** Honest labels: one vault earns from Venus's testnet market, on test tokens. The other two are mocks with a
 simulated APY from a reserve the curator funds. The code is unaudited.
 
 The contracts are exact Sourcify matches, and one script re-reads every on-chain claim with no keys.

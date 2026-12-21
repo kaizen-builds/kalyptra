@@ -42,7 +42,10 @@ type SavedSample = {
 };
 function loadSample(): SavedSample | null {
   try {
-    return JSON.parse(sessionStorage.getItem(SAMPLE_KEY) ?? "null");
+    const s: SavedSample | null = JSON.parse(sessionStorage.getItem(SAMPLE_KEY) ?? "null");
+    // A sample saved before a vault was retired may still hold a position in it.
+    if (s) s.positions = Object.fromEntries(Object.entries(s.positions).filter(([id]) => VAULTS[Number(id)]));
+    return s;
   } catch {
     return null;
   }
@@ -108,8 +111,8 @@ type Event = {
 
 const DAY = 86_400;
 /** Greek monograms, in place of token icons. */
-/** First two Greek letters of each name: Hestia, Ploutos, Hermes. */
-const MONO: Record<number, string> = { 0: "Εσ", 1: "Πλ", 2: "Ερ" };
+/** First two Greek letters of each name: Hestia, Ploutos. */
+const MONO: Record<number, string> = { 0: "Εσ", 1: "Πλ" };
 const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
 const amt = (v: bigint) => `${fromBaseUnits(v)} cUSDC`;
 const date = (s: number) => new Date(s * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
@@ -1041,10 +1044,10 @@ export function VaultsApp({
                       </td>
                     </tr>
                     <tr>
-                      <td>Vaults Hestia, Ploutos, Hermes, and Dokime</td>
+                      <td>Vaults Hestia, Ploutos, Hermes and Dokime</td>
                       <td>
                         LIVE: created and reserves funded on chain. Dokime is a proof vault with a 2-minute lock, so an
-                        exit after the lock could be shown in minutes. It is not in the catalogue.{" "}
+                        exit after the lock could be shown in minutes. Hermes is retired: nobody ever deposited in it. Neither is in the app.{" "}
                         {GATE_EVIDENCE.vaults.map((x) => (
                           <span key={x.name}>
                             {x.name} <TxLink hash={x.createTx} label="create" /> / <TxLink hash={x.reserveTx} label="reserve" />.{" "}
@@ -1083,7 +1086,7 @@ export function VaultsApp({
                       <td>MOCK: the contract's checks and maths, run in your browser</td>
                     </tr>
                     <tr>
-                      <td>Hestia, Ploutos, Hermes</td>
+                      <td>Hestia, Ploutos</td>
                       <td>MOCK strategies: nothing is invested, the APY is simulated</td>
                     </tr>
                   </tbody>

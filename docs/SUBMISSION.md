@@ -19,8 +19,8 @@ top of the markets that already exist. A depositor shields USDC into cUSDC, depo
 and exits after the lock. The chain sees that they deposited, which vault and when, never how much. Lattice is not a
 new lending market and not a credit product.
 
-Live on BSC testnet against the real Zama Protocol, with four vaults. Aphrodite batches encrypted deposits into Venus's
-testnet market and earns its real rate. The other three use mock strategies and a simulated APY from a reserve the
+Live on BSC testnet against the real Zama Protocol, with three vaults. Aphrodite batches encrypted deposits into Venus's
+testnet market and earns its real rate. The other two use mock strategies and a simulated APY from a reserve the
 curator funds. The code is unaudited.
 
 ## What stays encrypted, and who can decrypt it
