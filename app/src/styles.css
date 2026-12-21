@@ -1162,3 +1162,4 @@ body { background: var(--bg); font-feature-settings: normal; }
   .pv > div > :last-child { text-align: left; }
 }
 .pv .addr-full { display: block; margin-top: 2px; font-size: 12.5px; letter-spacing: 0; }
+.qr-err { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: #fdecea; color: #7a1c14; font-size: 13.5px; line-height: 1.45; }

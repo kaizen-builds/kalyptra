@@ -48,8 +48,8 @@ export const reownConnector = REOWN_PROJECT_ID
       metadata: {
         name: "Lattice",
         description: "Confidential vaults on BNB Chain, encrypted with Zama FHE. Testnet.",
-        url: typeof window === "undefined" ? "https://lattice-vault.vercel.app" : window.location.origin,
-        icons: [typeof window === "undefined" ? "https://lattice-vault.vercel.app/favicon.svg" : `${window.location.origin}/favicon.svg`],
+        url: typeof window === "undefined" ? "https://github.com/kaizen-builds/lattice" : window.location.origin,
+        icons: typeof window === "undefined" ? [] : [`${window.location.origin}/favicon.svg`],
       },
     })
   : null;

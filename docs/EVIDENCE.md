@@ -31,14 +31,13 @@ unless the amounts are encrypted. Every hash below is also listed in one place i
 | Who may decrypt each amount (ACL) | **LIVE** | `cd app && node scripts/probe.mjs` |
 | Refusals: replay, unauthorised, stranger decrypt | **LIVE** | probe.mjs |
 | Refusals: expired, wrong chain, insufficient funds | **TEST** | contract tests (named below) |
-| Sample mode (no wallet) | **MOCK** | [app/?sample=1](https://kalyptra-app.vercel.app/app/?sample=1) |
+| Sample mode (no wallet) | **MOCK** | [app/?sample=1](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/?sample=1) |
 | No plaintext amount in URL, storage, console or requests (Sample mode) | **TEST** (browser) | `node evidence/sidechannels.mjs` |
 | The same, in Live mode with a real wallet | **PLANNED** | Needs a funded wallet in a browser |
 | A fresh wallet doing the whole loop in the browser, timed | **PLANNED** | See [Fresh wallet](#fresh-wallet-flow-under-3-minutes) |
 | 20-person payroll: gas and HCU | **PLANNED** | Only a 2-person run is measured |
 | BNB Chain mainnet | **PLANNED** | Zama mainnet on chain 56 is not live yet |
 | Demo walkthrough, Sample mode, silent with captions, 61 s | **RECORDED** 21 Dec 2026 | [video/lattice-walkthrough.mp4](video/lattice-walkthrough.mp4) |
-| Narrated demo video with a real wallet, X thread | **PLANNED** | Drafts: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md), [X_THREAD.md](X_THREAD.md) |
 
 ## Payroll, on chain (RECORDED 21 Dec 2026)
 
@@ -165,11 +164,11 @@ which browsers never send to a server. The app has no analytics and no backend.
 | 8 | Proof of at least 300, revealed YES | [`0xb860…efc2`](https://testnet.bscscan.com/tx/0xb860fc77ede1b4d9bff225b947d71ff05a2dafa3992fb8fb453dac5d442cefc2) · [`0xed9f…6629`](https://testnet.bscscan.com/tx/0xed9f146756721ed1046c2315823ac4564486e006cefc41043d6789ac95f56629) |
 | 9 | Cash out 10 | [`0x5ce1…b2c6`](https://testnet.bscscan.com/tx/0x5ce122843e9217a06bc85453132d32694779c0594c79257aef3d3f43f4fcb2c6) |
 
-**For a judge with a new wallet in the browser** (**PLANNED** to time on video; the steps are the app's buttons):
+**For a judge with a new wallet in the browser** (the steps are the app's buttons):
 
 1. Add BSC testnet (chain 97) to the wallet and get tBNB from the
    [BNB Chain faucet](https://www.bnbchain.org/en/testnet-faucet). About 0.01 tBNB covers the loop.
-2. Open the [app](https://kalyptra-app.vercel.app/app/), connect, press **Get test USDC**, then **Add**.
+2. Open the [app](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/), connect, press **Get test USDC**, then **Add**.
 3. **Reveal** your private balance (one signature, no gas). **Send** 25 to any address.
 4. **Prove funds**: move 100 into the vault, make a proof of at least 50, **Reveal the answer**.
 5. Open any of your transactions on BscScan. The addresses are there. The amounts are not.
@@ -181,8 +180,8 @@ No step needs a Lattice account, an API key or a server.
 | Item | State | Where |
 |---|---|---|
 | Deploy script | Hardhat Ignition module; `live-run.mjs` deploys a fresh vault and runs the loop | `contracts/ignition/modules/LatticePayments.ts` |
-| Verified source | Sourcify exact match, creation and runtime (**LIVE**). BscScan verification not done | [Sourcify](https://sourcify.dev/server/v2/contract/97/0x2ac578858e69881ed4114cfbb68521295ac91230) |
-| Tests | 18 contract tests, 43 app tests, 93% vault line coverage, Slither in CI | [SLITHER.md](SLITHER.md) |
+| Verified source | Sourcify exact match, creation and runtime (**LIVE**) | [Sourcify](https://sourcify.dev/server/v2/contract/97/0x2ac578858e69881ed4114cfbb68521295ac91230) |
+| Tests | 29 contract tests (11 for the vault contract, 18 for payments), 87 app tests, 93% line coverage on the payments contract, Slither in CI | [SLITHER.md](SLITHER.md) |
 | Gas | Every step measured on testnet (table above). 2-person payroll: 1,483,230 | verify.mjs |
 | HCU (Zama's per-transaction FHE budget) | **Not measured.** The payroll cap of 20 lines is not yet checked against it | [PRODUCTION.md](PRODUCTION.md) item 6 |
 | Pause | **None, by design.** The vault has no owner, so nobody can freeze or move users' money. The cUSDC token's owner can pause the token itself | [CONFIDENTIALITY.md](CONFIDENTIALITY.md) |

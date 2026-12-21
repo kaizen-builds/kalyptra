@@ -1,25 +1,19 @@
 # Renaming to Lattice
 
-The repository is renamed: `kaizen-builds/lattice`, done 21 Dec 2026, and every link in the repo points at the new
-name. GitHub redirects the old URL. The domain is the step left.
+The repository is renamed: `kaizen-builds/lattice`, done 21 Dec 2026. GitHub redirects the old URL.
 
-The Solidity files and the contracts on chain keep the names they were verified under, so the source still matches
-the deployed code byte for byte.
+The contracts are renamed too (`LatticeYieldGate`, `LatticePayments`) and were redeployed on 21 Dec 2026 under those
+names. Both are exact Sourcify matches. The earlier deployments are retired and appear only as labelled history.
 
-## 2. Domain: `kalyptra-app.vercel.app` to a Lattice name
+## Domain, still open
 
-1. Pick the name. Options: a free `*.vercel.app` name such as `lattice-vaults.vercel.app` (rename the Vercel project or
-   add it as a project domain, if it is free), or a custom domain.
-2. Add it to the production project and check it serves the same build as `kalyptra-app.vercel.app`.
-3. Keep `kalyptra-app.vercel.app` working and redirect it to the new name in `vercel.json`, the same way
-   `kalyptra-orcin.vercel.app` is redirected today, so links already shared (the README, evidence records,
-   receipts) still open.
-4. Update the canonical and `og:url` tags in `landing/index.html` and `app/index.html`, and the app links in
-   README.md, docs/SUBMISSION.md, docs/X_THREAD.md and docs/EVIDENCE.md. `app/test/ids.test.ts` uses the old host in
-   two test links; either host passes, so it can stay.
-5. Production deploys need kaizen's approval. Do this step together with that deploy.
+`lattice-vault.vercel.app` belongs to an unrelated project, so it is not ours to use. Until kaizen picks a free name
+and promotes production, the only link to share is the preview alias:
+https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/
+
+The steps for the domain are in [RELEASE.md](RELEASE.md).
 
 ## What stays
 
-- Contract names, addresses and every transaction in `contracts/deployments/`.
+- Every transaction in `contracts/deployments/`, including the labelled history of the earlier gate.
 - `evidence/` scripts and records, which point at chain data, not at the domain.

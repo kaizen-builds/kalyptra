@@ -1,15 +1,14 @@
 # Lattice
 
 [![track](https://img.shields.io/badge/BNB%20Privacy%20Hackathon-Zama%20track-ffd208)](#for-the-judges)
-[![CI](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml)
-[![On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml)
+[![CI](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml/badge.svg?branch=lattice-fix)](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml)
+[![On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml/badge.svg?branch=lattice-fix)](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml)
 [![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a)
-[![checks](https://img.shields.io/badge/on--chain%20checks-60%20passing-1d4f35)](#measured)
 [![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2087%20app-1d4f35)](#run-it-yourself)
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
-[![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://kalyptra-app.vercel.app/app/)
+[![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/)
 
-**[Live demo](https://kalyptra-app.vercel.app/) · [Try it without a wallet](https://kalyptra-app.vercel.app/app/?sample=1) · [Proof on chain](docs/PROOF.md) · [Demo walkthrough](docs/video/lattice-walkthrough.mp4)**
+**[Live demo](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/) · [Try it without a wallet](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/?sample=1) · [Proof on chain](docs/PROOF.md) · [Demo walkthrough](docs/video/lattice-walkthrough.mp4)**
 
 **Lending and yield protocols: let depositors earn through confidential vaults on top of your existing markets.**
 Your liquidity stays where it is, and users' positions stay confidential. Each depositor's position is encrypted with
@@ -44,7 +43,7 @@ in the app on desktop and on a phone on the earlier gate. [Auditor access that e
 **Honest labels.** The strategies are mocks: nothing is invested. The APY is simulated and paid from reserves the
 curator funds. The app says so wherever a rate appears.
 
-**[App](https://kalyptra-app.vercel.app/app/)** · **[Sample account, no wallet](https://kalyptra-app.vercel.app/app/?sample=1)** · [Site](https://kalyptra-app.vercel.app) ·
+**[App](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/)** · **[Sample account, no wallet](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/?sample=1)** · [Site](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app) ·
 [How the vaults work](docs/YIELD_GATE.md) · [Strategies and the mainnet route](docs/STRATEGIES.md) · [Check every number](docs/verify.md) · Demo video: to record
 
 <p align="center">
@@ -145,28 +144,27 @@ a recorded browser run.
 
 ### Measured
 
-Gas for each step of the 21 Dec run, read from the receipts.
+Each step of the 21 Dec run, on BscScan.
 
 <!-- gate-measured:start (written by evidence/verify-gate.mjs --readme; do not edit by hand) -->
-| Action | Result | Gas used | Transaction |
-|---|---|---:|---|
-| Deploy the gate | succeeded | to measure | [0x2b75d063…](https://testnet.bscscan.com/tx/0x2b75d0634b9bad89708d64a499563bce2f9ab1eac3d57554020500a3b72c2467) |
-| Create a vault (Ploutos) | succeeded | to measure | [0xf202c8ef…](https://testnet.bscscan.com/tx/0xf202c8efa52430e639df3f2cfe809cc7ea11894e9787c4b45875a08c2a984f56) |
-| Fund a reserve (Ploutos) | succeeded | to measure | [0x1863e9f2…](https://testnet.bscscan.com/tx/0x1863e9f2f8faa204270bd46a9589a1a93dfd2c3c14d7c7b4ad6de1bbfc1761f2) |
-| Deposit, encrypted (Hestia, 500) | succeeded | to measure | [0x4b697e1d…](https://testnet.bscscan.com/tx/0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e) |
-| Deposit with entry fee (Ploutos, 1,000) | succeeded | to measure | [0x77e49cb0…](https://testnet.bscscan.com/tx/0x77e49cb0a987da497367c13302ae3a13f91f54f11a569be99d4596d0a5bf11ee) |
-| Deposit under the minimum: sent back | succeeded | to measure | [0x309371d0…](https://testnet.bscscan.com/tx/0x309371d0745b50307a569b67a1b0c753d3e5b157b2abd41b816c3e3173945e33) |
-| Refused: not on the approved list | reverted | to measure | [0x595b8823…](https://testnet.bscscan.com/tx/0x595b882330a364d2c5764cbc275cdadb1f5974c5ffb253246e553215144dfeb6) |
-| Refused: exit before the lock | reverted | to measure | [0x0c0bce85…](https://testnet.bscscan.com/tx/0x0c0bce858d80930f6640cdbcca4b8119bfd75e45a1176dd3197ff0c454d04825) |
-| Exit after the lock (Dokime) | succeeded | to measure | [0x469d37ae…](https://testnet.bscscan.com/tx/0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77) |
+| Action | Result | Transaction |
+|---|---|---|
+| Deploy the gate | succeeded | [0x2b75d063…](https://testnet.bscscan.com/tx/0x2b75d0634b9bad89708d64a499563bce2f9ab1eac3d57554020500a3b72c2467) |
+| Create a vault (Ploutos) | succeeded | [0xf202c8ef…](https://testnet.bscscan.com/tx/0xf202c8efa52430e639df3f2cfe809cc7ea11894e9787c4b45875a08c2a984f56) |
+| Fund a reserve (Ploutos) | succeeded | [0x1863e9f2…](https://testnet.bscscan.com/tx/0x1863e9f2f8faa204270bd46a9589a1a93dfd2c3c14d7c7b4ad6de1bbfc1761f2) |
+| Deposit, encrypted (Hestia, 500) | succeeded | [0x4b697e1d…](https://testnet.bscscan.com/tx/0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e) |
+| Deposit with entry fee (Ploutos, 1,000) | succeeded | [0x77e49cb0…](https://testnet.bscscan.com/tx/0x77e49cb0a987da497367c13302ae3a13f91f54f11a569be99d4596d0a5bf11ee) |
+| Deposit under the minimum: sent back | succeeded | [0x309371d0…](https://testnet.bscscan.com/tx/0x309371d0745b50307a569b67a1b0c753d3e5b157b2abd41b816c3e3173945e33) |
+| Refused: not on the approved list | reverted | [0x595b8823…](https://testnet.bscscan.com/tx/0x595b882330a364d2c5764cbc275cdadb1f5974c5ffb253246e553215144dfeb6) |
+| Refused: exit before the lock | reverted | [0x0c0bce85…](https://testnet.bscscan.com/tx/0x0c0bce858d80930f6640cdbcca4b8119bfd75e45a1176dd3197ff0c454d04825) |
+| Exit after the lock (Dokime) | succeeded | [0x469d37ae…](https://testnet.bscscan.com/tx/0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77) |
 
-Gas and the check count are rewritten from the receipts by `node evidence/verify-gate.mjs --readme`, not yet run
-against the 21 Dec redeploy.
+Gas per step is added to this table from the receipts by `node evidence/verify-gate.mjs --readme`.
 <!-- gate-measured:end -->
 
 ### Check it yourself in 90 seconds
 
-1. Open the app with the **[sample account](https://kalyptra-app.vercel.app/app/?sample=1)**. It runs every check
+1. Open the app with the **[sample account](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/?sample=1)**. It runs every check
    and all the maths of the gate in your browser, with no wallet, and is labelled "Sample · nothing on-chain".
 2. Open the two deposits at the top of this page on BscScan and compare them.
 3. Run the checks. You need Node 22, no keys and no installs:
@@ -185,7 +183,7 @@ against the 21 Dec redeploy.
 |---|---|
 | **Use case:** what becomes possible when financial data stays confidential | Yield vaults where the size of each position is private, with a named auditor and entry rules that work on encrypted amounts. On a public chain every vault position is a public number. [How it works](#how-it-works) |
 | **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), findings 2 to 4 above, and [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (key trust, inference risks, the token owner's powers) |
-| **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml) workflow. The [app](https://kalyptra-app.vercel.app/app/) deposits and exits on testnet with a browser wallet |
+| **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml) workflow. The [app](https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/) deposits and exits on testnet with a browser wallet |
 | **User experience:** encrypted state made simple | Three pages: Vaults, Portfolio, Evidence, one main action on each screen. Each vault card shows lock, minimum, risk label and the named auditor, with the APY marked Simulated. Simple and Pro views on each vault. A three-screen intro, with Skip. The sample account needs no wallet |
 | **Mainnet readiness:** clean, tested, documented code and a path to production | Verified on Sourcify, 29 contract tests and 87 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
 
@@ -351,7 +349,7 @@ node evidence/verify-gate.mjs --readme   # ...and rewrite the Measured table fro
 cd app && npm install && node scripts/probe.mjs   # ACL matrix and 10 refusals, live (no keys, no gas)
 
 cd app && npm install && npm run dev     # the app; Sample mode needs nothing else
-cd app && npm test                       # 72 unit tests: vault maths, minimum APY, terms and strategy hashes against the deployment record, receipts, errors
+cd app && npm test                       # 87 unit tests: vault maths, minimum APY, terms and strategy hashes against the deployment record, receipts, errors
 
 cd contracts && npm install && npm test  # 29 tests on the cleartext FHEVM: 11 for the gate, 18 for the payments contract
 
@@ -394,7 +392,7 @@ BNB Privacy Hackathon, Zama track. Deadline **15 Jan 2027, 23:59 UTC** on HackQu
 | Required | Where |
 |---|---|
 | Codebase | this repository |
-| App website | <https://kalyptra-app.vercel.app> |
+| App website | <https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app> |
 | Video pitch (3 minutes) | to record; script in [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) |
 | X thread or article | to publish; draft in [docs/X_THREAD.md](docs/X_THREAD.md) |
 | Submission text | draft in [docs/SUBMISSION.md](docs/SUBMISSION.md) |

@@ -1,6 +1,6 @@
 # Build report
 
-Status as of **18 Dec 2026**. Every line says how it is known:
+Status as of **21 Dec 2026**. Every line says how it is known:
 **CI** (checked automatically on GitHub), **recorded** (written down from a
 testnet run, not re-checked since), or **unverified**.
 
@@ -10,9 +10,9 @@ testnet run, not re-checked since), or **unverified**.
 |---|---|---|
 | Payments contract: vault balances, payroll, claim links, proof-of-funds | `contracts/contracts/LatticePayments.sol` | 18 tests pass in mock FHEVM mode (**CI**) |
 | Deployment on BNB Smart Chain testnet (97) | `0x2ac578858e69881ed4114cfbb68521295ac91230` | Deploy tx and a 12-step run on 21 Dec (**recorded** in `contracts/deployments/bsc-testnet.json`) |
-| Contract source verified on BscScan |, | Not done (**unverified**) |
-| Web app (React, wagmi, `@zama-fhe/react-sdk` 3.9.2), served at `/app` | `app/` | Typecheck, 21 unit tests and build pass (**CI**) |
-| Website (landing at `/`, app at `/app/`) | `landing/`, `scripts/build-site.sh`, `vercel.json` | Live at https://kalyptra-app.vercel.app, built from this repo |
+| Contract source verified | Sourcify | Exact match, creation and runtime, for both contracts (checked 21 Dec) |
+| Web app (React, wagmi, `@zama-fhe/react-sdk` 3.9.2), served at `/app` | `app/` | Typecheck, 87 unit tests and build pass (**CI**) |
+| Website (landing at `/`, app at `/app/`) | `landing/`, `scripts/build-site.sh`, `vercel.json` | Live at https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app, built from this repo |
 | A full run through the live website with a real wallet |, | **Unverified** until the demo recording |
 
 ## Checked against Zama's official sources (18 Dec)

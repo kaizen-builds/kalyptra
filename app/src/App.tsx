@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { useConnect, useConnection, useDisconnect } from "wagmi";
+import { useConnect, useConnection, useDisconnect, type Connector } from "wagmi";
 
 import { LiveApp, type Tab } from "./components/Live";
 import { SampleApp } from "./components/Sample";
 import { VaultsApp, type VaultView } from "./components/Vaults";
 import { Intro, shouldShowIntro } from "./components/Intro";
-import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK, preferredConnector, warmReown } from "./lib/config";
+import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK, REOWN_PROJECT_ID, preferredConnector, warmReown } from "./lib/config";
 import { WalletHelp } from "./components/WalletHelp";
 import { MODE_KEY, initialMode, modeSearch, type AppMode } from "./lib/mode";
 
@@ -113,6 +113,7 @@ function Account({ mode, setMode, helpNonce }: { mode: Mode; setMode: (m: Mode) 
   const { connect, isPending, error } = useConnect();
   const { disconnect } = useDisconnect();
   const [showHelp, setShowHelp] = useState(false);
+  const [qrError, setQrError] = useState<string | null>(null);
   useEffect(() => {
     if (helpNonce > 0) setShowHelp(true);
   }, [helpNonce]);
@@ -140,9 +141,33 @@ function Account({ mode, setMode, helpNonce }: { mode: Mode; setMode: (m: Mode) 
           disabled={isPending}
           onClick={() => {
             setShowHelp(false);
+            setQrError(null);
+            const connector = preferredConnector() as Connector;
+            // Reown's QR needs a pairing link from its relay. If none arrives,
+            // say so by name instead of leaving a blank QR and "Connecting…".
+            let gotUri = false;
+            const onMessage = ({ type }: { type: string }) => {
+              if (type === "display_uri") gotUri = true;
+            };
+            const isQr = connector.id === "walletConnect";
+            if (isQr) connector.emitter.on("message", onMessage);
+            const timer = isQr
+              ? window.setTimeout(() => {
+                  if (gotUri) return;
+                  setQrError(
+                    "Reown's relay sent no pairing link to this browser within 20 seconds, so no QR can be drawn. An ad blocker or a network that blocks relay.walletconnect.org is the usual cause. Open the app inside MetaMask's own browser instead.",
+                  );
+                  setShowHelp(true);
+                  void connector.disconnect().catch(() => undefined);
+                }, 20_000)
+              : 0;
+            const done = () => {
+              window.clearTimeout(timer);
+              if (isQr) connector.emitter.off("message", onMessage);
+            };
             connect(
-              { connector: preferredConnector() },
-              { onError: () => setShowHelp(true) },
+              { connector },
+              { onError: () => { done(); setShowHelp(true); }, onSuccess: done },
             );
           }}
         >
@@ -154,6 +179,7 @@ function Account({ mode, setMode, helpNonce }: { mode: Mode; setMode: (m: Mode) 
         </button>
         {showHelp && (
           <div className="wallet-pop" role="alert">
+            {qrError && <p className="qr-err">{qrError}</p>}
             <WalletHelp />
             <button type="button" className="btn sm" onClick={() => setShowHelp(false)}>
               Close
@@ -294,7 +320,7 @@ export default function App() {
           </p>
           <p>
             Lattice: confidential vaults on top of BNB Chain markets. Built with Zama FHE for the BNB Privacy Hackathon, Zama track.{" "}
-            <span className="build-stamp" data-testid="build-stamp">Build {__BUILD_ID__.slice(0, 12)}</span>
+            <span className="build-stamp" data-testid="build-stamp">Build {__BUILD_ID__.slice(0, 12)}{REOWN_PROJECT_ID ? ` · Reown ${REOWN_PROJECT_ID.slice(0, 4)}…${REOWN_PROJECT_ID.slice(-4)}` : " · no Reown ID"}</span>
           </p>
         </footer>
       </main>

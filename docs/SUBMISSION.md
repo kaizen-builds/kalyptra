@@ -62,8 +62,8 @@ partner today.
 
 ## Links
 
-- App: https://kalyptra-app.vercel.app
-- Sample account, no wallet: https://kalyptra-app.vercel.app/app/?sample=1
-- Code: https://github.com/kaizen-builds/lattice
-- Video: (to record, script in docs/VIDEO_SCRIPT.md)
+- App (preview, the only link to submit until production is promoted): https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app
+- Sample account, no wallet: https://kalyptra-git-lattice-fix-defiemmy6-9900.vercel.app/app/?sample=1
+- Code: https://github.com/kaizen-builds/lattice/tree/lattice-fix (the lattice-fix branch; main still holds the earlier build)
+- Walkthrough video, 61 s, captioned, Sample mode: https://github.com/kaizen-builds/lattice/blob/lattice-fix/docs/video/lattice-walkthrough.mp4
 - X thread: (to post, draft in docs/X_THREAD.md)
