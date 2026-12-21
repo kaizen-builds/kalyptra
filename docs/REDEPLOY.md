@@ -27,7 +27,8 @@ cd ../app && npm ci
 DEPLOYER_KEY_FILE=/path/deployer.key KEYS_FILE=/path/gate-keys.json \
 STATE_FILE=/path/gate-state-new.json node scripts/gate-live-run.mjs
 
-# 2. Auditor access that expires and is revoked, against the new gate
+# 2. Auditor access that expires and is revoked, against the new gate.
+#    holder.key: the "fresh" key from gate-keys.json, which now holds a Hestia position. delegate.key: any other test wallet.
 HOLDER_KEY_FILE=/path/holder.key DELEGATE_KEY_FILE=/path/delegate.key node scripts/delegate-run.mjs
 
 # 3. Optional: the payments contract under its new name
