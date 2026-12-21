@@ -46,7 +46,7 @@ curator funds. The app says so wherever a rate appears.
 [How the vaults work](docs/YIELD_GATE.md) · [Strategies and the mainnet route](docs/STRATEGIES.md) · [Check every number](docs/verify.md) · Demo video: to record
 
 <p align="center">
-  <img src="docs/img/landing.webp" alt="Lattice landing page: Earn in the open. Hold in private." width="100%">
+  <img src="docs/img/landing.webp" alt="Lattice landing page: Confidential Yield Vaults, with the three testnet vaults" width="100%">
   <br><br>
   <img src="docs/img/app.webp" alt="Lattice app: three vaults, each with a simulated APY, lock, minimum, risk label and named auditor" width="74%">
   &nbsp;

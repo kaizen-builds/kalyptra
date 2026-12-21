@@ -683,7 +683,7 @@ export function VaultsApp({
   };
   const loggedNote = (v: VaultTerms) =>
     refusalReceipt && refusalReceipt.vault === v.name ? (
-      <div className="result" role="status" data-testid="refusal-receipt">
+      <div className="result r-refused" role="status" data-testid="refusal-receipt">
         <b>{refusalReceipt.what} refused</b>
         <p>{refusalReceipt.result}</p>
         {refusalReceipt.checks && (
