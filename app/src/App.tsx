@@ -5,7 +5,6 @@ import { LiveApp, type Tab } from "./components/Live";
 import { SampleApp } from "./components/Sample";
 import { VaultsApp, type VaultView } from "./components/Vaults";
 import { Dashboard } from "./components/Dashboard";
-import { Intro, shouldShowIntro } from "./components/Intro";
 import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK, REOWN_PROJECT_ID, preferredConnector, warmReown } from "./lib/config";
 import { WalletHelp } from "./components/WalletHelp";
 import { MODE_KEY, initialMode, modeSearch, type AppMode } from "./lib/mode";
@@ -133,15 +132,12 @@ function tabFromHash(h: string): Tab {
 type Mode = AppMode;
 
 /** Wallet chip in the top bar. One wagmi connection drives the whole page. */
-function Account({ mode, setMode, helpNonce }: { mode: Mode; setMode: (m: Mode) => void; helpNonce: number }) {
+function Account({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
   const { address, chainId, isConnected } = useConnection();
   const { connect, isPending, error } = useConnect();
   const { disconnect } = useDisconnect();
   const [showHelp, setShowHelp] = useState(false);
   const [qrError, setQrError] = useState<string | null>(null);
-  useEffect(() => {
-    if (helpNonce > 0) setShowHelp(true);
-  }, [helpNonce]);
   useEffect(() => {
     if (mode === "live") warmReown();
   }, [mode]);
@@ -242,7 +238,6 @@ export default function App() {
   const [mode, setModeState] = useState<Mode>(() =>
     initialMode(window.location.search, hash, storedMode),
   );
-  const [walletHelpNonce, setWalletHelpNonce] = useState(0);
   const setMode = (next: Mode) => {
     setModeState(next);
     try {
@@ -254,8 +249,6 @@ export default function App() {
   };
   // Deep links: #/portfolio, #/evidence, #/vault/hestia (the vault itself opens in VaultsApp).
   const [tab, setTab] = useState<Tab>(() => tabFromHash(hash));
-  const { connect } = useConnect();
-  const [intro, setIntro] = useState(shouldShowIntro);
   const active = [...TABS, ...HIDDEN].find((t) => t.id === tab) ?? TABS[0];
 
   const go = (t: Tab) => {
@@ -278,18 +271,6 @@ export default function App() {
 
   return (
     <div className="ashell">
-      {intro && (
-        <Intro
-          onDone={(choice) => {
-            setIntro(false);
-            if (choice === "sample") setMode("sample");
-            if (choice === "wallet") {
-              setMode("live");
-              connect({ connector: preferredConnector() }, { onError: () => setWalletHelpNonce((n) => n + 1) });
-            }
-          }}
-        />
-      )}
       <header className="abar">
         <div className="abar-in">
           <Lockup />
@@ -311,7 +292,7 @@ export default function App() {
               <i aria-hidden="true" />
               BNB testnet
             </span>
-            <Account mode={mode} setMode={setMode} helpNonce={walletHelpNonce} />
+            <Account mode={mode} setMode={setMode} />
           </div>
         </div>
       </header>
@@ -354,10 +335,6 @@ export default function App() {
             <a href={`${EXPLORER}/address/${GATE_ADDRESS}`} target="_blank" rel="noreferrer">
               {GATE_ADDRESS.slice(0, 10)}…
             </a>{" "}
-            ·{" "}
-            <button type="button" className="linkish" onClick={() => setIntro(true)}>
-              Replay intro
-            </button>{" "}
             · <a href="/">Back to site</a>
           </p>
           <p>
