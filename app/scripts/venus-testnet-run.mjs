@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Supply to and redeem from Venus's vUSDT market on BSC testnet, from a test
-// wallet, and record the receipts. Plain USDT, not Kalyptra's encrypted
+// wallet, and record the receipts. Plain USDT, not Lattice's encrypted
 // cUSDC: this checks the planned mainnet route exists and works on testnet.
 // It is NOT connected to the gate.
 //

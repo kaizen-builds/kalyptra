@@ -1,27 +1,29 @@
-# KALYPTRA
+# Lattice
+
+> Lattice was formerly named Kalyptra. The deployed contracts keep their original names (`KalyptraYieldGate`, `KalyptraVault`), addresses and history, and the GitHub repository and testnet domain still use the old name. Evidence below uses the contract names where continuity matters.
 
 [![track](https://img.shields.io/badge/BNB%20Privacy%20Hackathon-Zama%20track-ffd208)](#for-the-judges)
 [![CI](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml)
 [![On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml)
 [![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e)
 [![checks](https://img.shields.io/badge/on--chain%20checks-60%20passing-1d4f35)](#measured)
-[![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2072%20app-1d4f35)](#run-it-yourself)
+[![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2081%20app-1d4f35)](#run-it-yourself)
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
 [![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://kalyptra-app.vercel.app/app/)
 
-**Earn on BNB Chain without showing anyone how much you have. Kalyptra is a confidential vault: every deposit and
+**Earn on BNB Chain without showing anyone how much you have. Lattice is a confidential vault: every deposit and
 position is encrypted with Zama FHE, and only you, plus an auditor you say yes to, can read the number.**
 
 Two deposits on BSC testnet, a day apart. Open them on BscScan.
 
-| | Supply to a public market | Deposit into Kalyptra |
+| | Supply to a public market | Deposit into Lattice |
 |---|---|---|
 | Transaction | Venus vUSDT, [`0xf2e4…2bb4`](https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4#eventlog) | Hestia vault, [`0xee85…8450`](https://testnet.bscscan.com/tx/0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450#eventlog) |
 | Amount sent | 100 USDT | 500 cUSDC |
 | What anyone can read | **100 USDT**, in the token transfer and in Venus's `Mint` event | A vault id, an address and encrypted handles. **No 500 anywhere** |
 
 Lending markets and yield vaults on a public chain work like the left column. Your balance, your entry, your
-exit: all public, forever, tied to your address. Kalyptra is the right column.
+exit: all public, forever, tied to your address. Lattice is the right column.
 
 > **What it means for your money.** You put 500 cUSDC into a vault. Anyone can see that you deposited, which vault
 > and when. Nobody can see how much, not even the curator. If your deposit is under the vault's minimum, the whole
@@ -43,12 +45,12 @@ curator funds. The app says so wherever a rate appears.
 [How the vaults work](docs/YIELD_GATE.md) · [Strategies and the mainnet route](docs/STRATEGIES.md) · [Check every number](docs/verify.md) · Demo video: to record
 
 <p align="center">
-  <img src="docs/img/app.webp" alt="Kalyptra app: three vaults, each with a simulated APY, risk, lock and who may enter" width="74%">
+  <img src="docs/img/app.webp" alt="Lattice app: three vaults, each with a simulated APY, risk, lock and who may enter" width="74%">
   &nbsp;
-  <img src="docs/img/app-mobile.webp" alt="Kalyptra vaults on a phone" width="22%">
+  <img src="docs/img/app-mobile.webp" alt="Lattice vaults on a phone" width="22%">
 </p>
 
-### What only Kalyptra does
+### What only Lattice does
 
 - **Your position is encrypted, and you choose who else reads it.** Each vault names its auditor on chain, before
   you deposit. You can also give an auditor of your choice read access that expires, and revoke it sooner. Neither
@@ -92,7 +94,7 @@ a recorded browser run.
    Exit from Dokime, a proof vault with a 2-minute lock, 126 seconds after depositing:
    [paid out](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de),
    and the position decrypted to 0. Two minutes of simulated yield rounds down to 0, which Slither flags and
-   [docs/SLITHER.md](docs/SLITHER.md#kalyptrayieldgate-21-dec-2026-0-high-16-medium-2-low) explains.
+   [docs/SLITHER.md](docs/SLITHER.md#latticeyieldgate-21-dec-2026-0-high-16-medium-2-low) explains.
 6. **Fees and readers work as written.** 500 into Hestia decrypted to a position of 500. 1,000 into Ploutos
    decrypted to 997.5, after its 0.25% entry fee. Hestia's named auditor decrypted that wallet's position, 500, and
    the curator decrypted Hestia's reserve, 500. These decrypted values are recorded, not re-checkable without those
@@ -106,7 +108,7 @@ a recorded browser run.
    shielded it, deposited encrypted and decrypted their own positions in the app. Refusals showed in plain words. Each transaction is linked in
    [In the app](#in-the-app-with-a-browser-wallet-21-dec-2026).
 9. **The public market it is built to sit on is live, and public.** A test wallet supplied 100 USDT to Venus on BSC
-   testnet and redeemed it. The amount is in plain view in both. Kalyptra is not connected to Venus yet.
+   testnet and redeemed it. The amount is in plain view in both. Lattice is not connected to Venus yet.
    [The planned route](#the-planned-route-checked-venus-on-testnet-21-dec-2026).
 
 ### Every Zama feature it uses
@@ -166,11 +168,11 @@ On-chain checks by `node evidence/verify-gate.mjs`: **60 passed, 0 failed** (202
 | **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), findings 2 to 4 above, and [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (key trust, inference risks, the token owner's powers) |
 | **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml) workflow. The [app](https://kalyptra-app.vercel.app/app/) deposits and exits on testnet with a browser wallet |
 | **User experience:** encrypted state made simple | Three pages: Vaults, Portfolio, Evidence. Each vault card shows risk, lock and who may enter, with the APY marked Simulated. Simple and Pro views on each vault. A short intro, with Skip. The sample account needs no wallet |
-| **Mainnet readiness:** clean, tested, documented code and a path to production | Verified on Sourcify, 29 contract tests and 72 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
+| **Mainnet readiness:** clean, tested, documented code and a path to production | Verified on Sourcify, 29 contract tests and 81 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
 
 ### How it runs
 
-Your browser talks to the contract directly, with no Kalyptra server in between. Amounts are encrypted in the
+Your browser talks to the contract directly, with no Lattice server in between. Amounts are encrypted in the
 browser with Zama's SDK. The contract computes on them while encrypted. Zama's coprocessors and threshold KMS run
 the FHE work off chain, and Zama's relayer carries decryption requests. No single party can decrypt alone.
 
@@ -206,7 +208,7 @@ Dokime is a proof vault, there so an exit after the lock could be shown in minut
 auditor is a testnet wallet whose key is held outside this repository.
 
 The only source of truth for addresses and hashes is
-[`contracts/deployments/yield-gate.json`](contracts/deployments/yield-gate.json). Trust no other Kalyptra address.
+[`contracts/deployments/yield-gate.json`](contracts/deployments/yield-gate.json). Trust no other Lattice address.
 
 ### The vault run, 20 Dec 2026
 
@@ -226,7 +228,7 @@ as the app's buttons, from a fresh wallet
 | Exit Hestia inside the 1-day lock | reverts `Locked` | [`0x3674…9584`](https://testnet.bscscan.com/tx/0x36743de789288d473ba8bb2bddc1f385840df1c0b2166277aacd9b4c698b9584) |
 | Exit Hermes with no position | reverts `NoPosition` | [`0xaa80…d9ad`](https://testnet.bscscan.com/tx/0xaa80dbce708810f43cc612077fd8c15667f5565360e11a50e290ee49d56ad9ad) |
 | 100 into Dokime, 2-minute lock | deposited | [`0x64be…f8f6`](https://testnet.bscscan.com/tx/0x64be6b8e6ffdc3c5388645d12e8e17bcaafe4cf29efd060459bc1b7a4e68f8f6) |
-| Exit Dokime after the lock | principal back, minus 0.10%. Two minutes of simulated yield rounds to 0 ([why](docs/SLITHER.md#kalyptrayieldgate-21-dec-2026-0-high-16-medium-2-low)). Position decrypted **0** | [`0xc227…2de`](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de) |
+| Exit Dokime after the lock | principal back, minus 0.10%. Two minutes of simulated yield rounds to 0 ([why](docs/SLITHER.md#latticeyieldgate-21-dec-2026-0-high-16-medium-2-low)). Position decrypted **0** | [`0xc227…2de`](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de) |
 
 ### The planned route, checked: Venus on testnet, 21 Dec 2026
 
@@ -288,7 +290,7 @@ one to end. Record: [contracts/deployments/delegation-testnet.json](contracts/de
 | That you deposited or exited, which vault, when; the depositor count | No | Everyone: amounts are hidden, not who |
 | Adding funds to cUSDC and cashing out | No | Everyone: privacy lives between the two |
 
-**Can't someone work out the amount anyway?** Sometimes, and Kalyptra says where. If you shield exactly 1,000 and
+**Can't someone work out the amount anyway?** Sometimes, and Lattice says where. If you shield exactly 1,000 and
 deposit a minute later, those two public facts tell a story. A depositor count that moves after your deposit says
 you are in, not how much. [All the inference risks, stated](docs/CONFIDENTIALITY.md#inference-and-disclosure-risks-stated-not-hidden).
 
@@ -311,11 +313,11 @@ Every rule and number: [docs/YIELD_GATE.md](docs/YIELD_GATE.md).
 
 ## Road to mainnet
 
-Kalyptra is built to sit on top of BNB Chain markets like Venus, Lista DAO and PancakeSwap: the liquidity stays in
+Lattice is built to sit on top of BNB Chain markets like Venus, Lista DAO and PancakeSwap: the liquidity stays in
 those markets, and only each depositor's position is encrypted. Today none of that is wired. The gate cannot send
 encrypted cUSDC into a public market, and what a real strategy would and would not hide is written down in
-[docs/STRATEGIES.md](docs/STRATEGIES.md). Zama plans its BNB Chain mainnet for Q1 2027, and Kalyptra's mainnet waits
-on it. Kalyptra is not a Zama launch partner, and none of these protocols is a Kalyptra partner. The rest of the
+[docs/STRATEGIES.md](docs/STRATEGIES.md). Zama plans its BNB Chain mainnet for Q1 2027, and Lattice's mainnet waits
+on it. Lattice is not a Zama launch partner, and none of these protocols is a Lattice partner. The rest of the
 path, and four changes that need an independent review first: [docs/PRODUCTION.md](docs/PRODUCTION.md).
 
 ## Run it yourself

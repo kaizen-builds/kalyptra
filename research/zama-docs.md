@@ -1,4 +1,4 @@
-# Zama FHE docs research for Kalyptra
+# Zama FHE docs research for Lattice
 
 Date: 17 Dec 2026. Scope: encrypted USDC balances/payments on BNB Smart Chain
 testnet (chain 97) using Zama FHE — private balance/send, payroll, claim links,
@@ -51,7 +51,7 @@ Warnings:
   `relayer.testnet.zama.cloud`. All wrong for BSC.
 - The docs page also lists a `mainnet`/`bnb_smart_chain` (56) stack, but Zama's
   own launch post says BSC mainnet is planned Q1 2027. Treat chain-56 values as
-  pre-deployed/unlaunched; Kalyptra targets 97 only.
+  pre-deployed/unlaunched; Lattice targets 97 only.
 - `zama-ai/protocol-registry` on GitHub is described as "the public source of
   truth for Zama Protocol on-chain contract addresses across mainnet and
   testnet" — re-check addresses there at build time; this stack is moving fast.
@@ -67,7 +67,7 @@ The stack churned hard in late 2026. Two generations coexist in the wild:
   ```solidity
   import { FHE, euint64, externalEuint64 } from "@fhevm/solidity/lib/FHE.sol";
   import { ZamaBscConfig } from "@fhevm/solidity/config/ZamaConfig.sol";
-  contract KalyptraPayroll is ZamaBscConfig { /* ... */ }
+  contract LatticePayroll is ZamaBscConfig { /* ... */ }
   ```
   `ZamaConfig.sol` also has `ZamaEthereumConfig`, `ZamaPolygonConfig`, and
   `ZamaMultiChainConfig` (dispatches on `block.chainid`, also answers on local
@@ -93,7 +93,7 @@ The stack churned hard in late 2026. Two generations coexist in the wild:
   `@fhevm/mock-utils@0.4.2`, `@zama-fhe/relayer-sdk@0.4.1` (exact pin, peer of
   the plugin), Hardhat **2** (`^2.28.4`), Solidity 0.8.27, `evmVersion: cancun`.
   This pin set was registry-verified May 2026 and does **not** know BSC —
-  `ZamaEthereumConfig`/`SepoliaConfig` only. Do not start Kalyptra from these
+  `ZamaEthereumConfig`/`SepoliaConfig` only. Do not start Lattice from these
   pins or from a stale clone of the template; clone the template fresh and
   check its `package.json` contains BSC-aware versions, then pin exact.
 - Deprecated outright: `fhevmjs` (→ relayer-sdk), root `fhevm` package / `TFHE`
@@ -142,11 +142,11 @@ Semantics that bite:
   docs/ARCHITECTURE.md.)* Transfer moves
   `min(requested, balance)` via `FHE.select(success, amount, 0)` and returns
   the actual `transferred` euint64 (transient ACL to caller). A transfer from
-  an empty balance "succeeds" and moves zero. Any Kalyptra flow that must know
+  an empty balance "succeeds" and moves zero. Any Lattice flow that must know
   it paid (payroll, claim) cannot trust tx success — see §8.
 - **Operator replaces allowance.** No encrypted approve amount exists;
   `setOperator(op, until)` lets `op` move **any** amount until the timestamp.
-  Short expiries only, and prefer pre-funding a Kalyptra contract over asking
+  Short expiries only, and prefer pre-funding a Lattice contract over asking
   users to operator-approve it against their whole balance.
 - The `euint64` overloads require the caller to already be ACL-allowed on that
   amount handle (`FHE.isAllowed(amount, msg.sender)`), which is how contracts
@@ -175,7 +175,7 @@ event UnwrapFinalized(address indexed receiver, bytes32 indexed unwrapRequestId,
   below 10^12 base units cannot be shielded.
 - **Wrap amount is public** (ERC-20 transfer + cleartext in event); **unwrap
   amount becomes public** at finalize (`cleartextAmount`). Privacy exists only
-  between shield and unshield. Kalyptra copy must not claim otherwise.
+  between shield and unshield. Lattice copy must not claim otherwise.
 - Unwrap is two-step/async: burn encrypted → `makePubliclyDecryptable` →
   off-chain `publicDecrypt` via relayer → `finalizeUnwrap` with KMS proof.
   The high-level SDK's `unshield()` orchestrates both steps (and can resume
@@ -262,7 +262,7 @@ handle); anyone fetches cleartext + KMS signatures off-chain
 (`instance.publicDecrypt([handle])` / SDK `decryptValues`); a follow-up tx
 submits them and the contract verifies with
 `FHE.checkSignatures(handles, abi.encode(cleartext), proof)`. Nobody is
-obliged to complete the round trip — Kalyptra's own frontend/keeper must.
+obliged to complete the round trip — Lattice's own frontend/keeper must.
 This is the unwrap-finalize and proof-of-funds-reveal mechanism.
 
 ## 7. ACL rules (Solidity)
@@ -307,7 +307,7 @@ FHE.asEuint64(uint64) // trivial encryption of a plaintext (public value!)
 - FHE txs are heavy and decryption is async (relayer round trips): UX needs
   pending states for shield/unshield/decrypt, not spinners that assume 1 block.
 
-## 9. Constraints mapped to Kalyptra features
+## 9. Constraints mapped to Lattice features
 
 **Private balance/send:** straight ERC-7984 + SDK. `shield` (public amount in)
 → `confidentialTransfer` (amount hidden, parties/timing public) →
@@ -317,7 +317,7 @@ freely mintable test token (faucet/mint path to confirm on BSC deployment).
 
 **Payroll:** two viable shapes.
 (a) *Pre-funded payroll contract:* employer shields/transfers cUSDC into the
-Kalyptra contract once (public-ish funding event, amount hidden if via
+Lattice contract once (public-ish funding event, amount hidden if via
 confidentialTransfer), then per-employee payouts are
 `confidentialTransfer(employee, storedEuint64Amount)` using the euint64
 overload. Salary amounts are encrypted inputs bound to the payroll contract +
@@ -335,7 +335,7 @@ public on-chain; only amounts hidden — payroll privacy claim must be scoped
 to amounts.
 
 **Claim links:** escrow shape — creator funds a claim (confidentialTransfer
-into Kalyptra contract, amount handle stored, `allowThis`), link carries a
+into Lattice contract, amount handle stored, `allowThis`), link carries a
 secret whose hash is on-chain with expiry; claimant redeems →
 `confidentialTransfer(claimant, amount)`. Hazards: secret in calldata is
 visible in mempool → front-runnable to attacker's address; mitigate by
@@ -361,7 +361,7 @@ balance ≥ X" primitive, and the token contract owns the balance handle's ACL
    Snapshot semantics also apply: proof is about the handle at proof time;
    funds can move a block later. Timestamp + expiry on every proof.
 3. *Escrow/lock proof:* holder confidential-transfers ≥ threshold into a
-   Kalyptra vault for a lock period; vault (which now owns the amount handle)
+   Lattice vault for a lock period; vault (which now owns the amount handle)
    can do the ge+public-decrypt yes/no trustlessly. Strongest semantics
    ("funds locked until T"), extra UX step.
 4. *User-decrypt + signed statement* — weakest, self-attested; label as such

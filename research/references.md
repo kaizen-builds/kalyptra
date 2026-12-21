@@ -1,4 +1,4 @@
-# Kalyptra — Reference Implementations Research
+# Lattice — Reference Implementations Research
 
 Date: 17 Dec 2026. Scope: encrypted USDC on BSC testnet (chain 97), Zama FHE,
 private balance/send/payroll/claim links/proof-of-funds, React frontend.
@@ -26,11 +26,11 @@ Build a monorepo from two official bases, do **not** fork a community payroll re
 3. **Token:** prefer Zama's official BSC-testnet `cUSDCMock` ERC-7984 wrapper
    (reported `0xbD875FBC6048461f703691793049Da082CeF9e78` — **re-verify in
    `zama-ai/protocol-registry` / docs before hardcoding**) + `USDCMock`
-   underlying for wrap/unwrap. Kalyptra contracts talk to it via `IERC7984`.
+   underlying for wrap/unwrap. Lattice contracts talk to it via `IERC7984`.
    Only deploy your own `ERC7984ERC20Wrapper` subclass if you need
    proof-of-funds over the *wallet* balance (see §6) or branded cUSDC —
    and only after a compile spike against FHEVM 0.14 (OZ lag risk, §3).
-4. **App contracts (custom, small):** `KalyptraPayroll`/`ClaimEscrow` +
+4. **App contracts (custom, small):** `LatticePayroll`/`ClaimEscrow` +
    `ProofOfFunds` over escrowed balances, using the sealed-escrow pattern
    (§5): `confidentialTransferFrom` in, check actual `moved` handle with
    `FHE.eq`/`FHE.select`, never branch/revert on encrypted values.
@@ -98,7 +98,7 @@ Build a monorepo from two official bases, do **not** fork a community payroll re
   Pin sdk + react-sdk to the **same** 3.9.x patch from the lockfile.
 - Structure: `packages/sdk/` (core), `packages/react-sdk/` (hooks),
   `examples/` (`react-wagmi`, `react-viem`, `react-ethers`, Node examples),
-  `docs/`. Copy `examples/react-wagmi` wiring into Kalyptra's existing React
+  `docs/`. Copy `examples/react-wagmi` wiring into Lattice's existing React
   app rather than adopting its UI.
 - Frontend pattern (React + wagmi):
   ```tsx
@@ -166,7 +166,7 @@ Build a monorepo from two official bases, do **not** fork a community payroll re
 - `zama-ai/forge-fhevm` / `@fhevm/forge` (0.14.2 seen): `TestFhevm` base
   deploys cleartext host stack (ACL, executor, input/KMS verifiers) in
   `forge test`; solc 0.8.24+, Cancun. Viable if team prefers Foundry, but
-  Kalyptra is TS/React — Hardhat 3 template (§1.2) keeps one toolchain.
+  Lattice is TS/React — Hardhat 3 template (§1.2) keeps one toolchain.
 
 ---
 
@@ -238,13 +238,13 @@ Finance primitives (payroll-adjacent):
   scheduled payroll; factory = batch-fund many wallets (clones need
   `FHE.setCoprocessor` in initializer — constructors don't run).
 - `finance/BatcherConfidential.sol`: aggregates confidential deposits,
-  routes via plaintext leg between two wrappers. Not needed for Kalyptra v1.
+  routes via plaintext leg between two wrappers. Not needed for Lattice v1.
 
 Minimal own-token (only if §6 requires it):
 ```solidity
 import {ERC7984ERC20Wrapper} from "@openzeppelin/confidential-contracts/token/ERC7984/extensions/ERC7984ERC20Wrapper.sol";
 import {ZamaBscConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
-contract KalyptraUSDC is ZamaBscConfig, ERC7984ERC20Wrapper {
+contract LatticeUSDC is ZamaBscConfig, ERC7984ERC20Wrapper {
     constructor(IERC20 usdc) ERC7984("Confidential USDC","cUSDC","<uri>")
         ERC7984ERC20Wrapper(usdc) {}
 }
@@ -271,7 +271,7 @@ minor versions (input proofs, ACL semantics). Re-verify every address in
 
 ---
 
-## 4. Frontend integration pattern (Kalyptra tabs)
+## 4. Frontend integration pattern (Lattice tabs)
 
 - **Balance:** `useConfidentialBalance({address: cUSDC, account})` →
   cleartext after one EIP-712 permit signature (SDK-managed). Never display
@@ -285,7 +285,7 @@ minor versions (input proofs, ACL semantics). Re-verify every address in
   UI must warn: success tx ≠ full amount moved if balance insufficient —
   decrypt returned `transferred` handle / re-read balance to confirm.
 - **Payroll:** employer encrypts each salary with `useEncrypt` bound to
-  `KalyptraPayroll` contract; one `setOperator(payroll, until)` (short
+  `LatticePayroll` contract; one `setOperator(payroll, until)` (short
   window) or pre-fund escrow; contract pulls via `confidentialTransferFrom`.
 - **Claim link:** secret generated client-side, only `keccak256(secret)`
   (+ expiry, optional bound recipient) on-chain; link carries secret in URL
@@ -302,7 +302,7 @@ minor versions (input proofs, ACL semantics). Re-verify every address in
 
 No official Zama payroll/claim reference exists. Best pattern sources:
 
-### 5.1 Sealed Escrow (BNB hackathon, MIT) — closest to Kalyptra
+### 5.1 Sealed Escrow (BNB hackathon, MIT) — closest to Lattice
 - Code: https://github.com/DesignMaster-Solutions/sealed-escrow
   (write-up: dev.to "Sealed Escrow… Zama FHE on BNB Chain", 16 Dec 2026)
 - Targets official `cUSDCMock` on chain 97 via `IERC7984`; Hardhat + FHEVM
@@ -316,7 +316,7 @@ No official Zama payroll/claim reference exists. Best pattern sources:
   2. Release / claim-after-timeout / refund-after-deadline all use
      `FHE.select`; state/deadlines/addresses public, amounts `euint64`.
   3. ACL: each payee can decrypt only own share; client decrypts total.
-- Directly maps to Kalyptra claim escrow + payroll batch funding.
+- Directly maps to Lattice claim escrow + payroll batch funding.
 
 ### 5.2 Other payroll references (pattern only, Sepolia/legacy SDK)
 - `suhas-sensei/zama-pay` (MIT): `ConfidentialPayrollToken` +
@@ -325,15 +325,15 @@ No official Zama payroll/claim reference exists. Best pattern sources:
 - Private Payroll demo (Sepolia): `ConfidentialPayroll.fundPayroll` per note,
   backend-generated claim links, `claim(secret)` bound to recipient wallet,
   funds in escrow until claimed. Validates claim-link UX; backend custody of
-  secrets is a trust smell — Kalyptra should generate secrets client-side.
+  secrets is a trust smell — Lattice should generate secrets client-side.
 - StreamVeil (Sepolia): streaming payroll on OZ ERC-7984, books exact
   `transferred` amount, opt-in auditor. Confirms "book what actually moved".
 - HashPay Confidential: encrypted salary + FHE decision (`FHE.ge` etc.),
   disbursement in cUSDT; employee decrypts outcome. Proof-style pattern.
 
-### 5.3 Kalyptra claim-escrow sketch
+### 5.3 Lattice claim-escrow sketch
 ```solidity
-contract KalyptraClaims is ZamaBscConfig {
+contract LatticeClaims is ZamaBscConfig {
   IERC7984 token; // official cUSDCMock
   struct Claim { euint64 amount; uint64 expiry; address funder;
                  address boundTo; bool claimed; bool refunded; }
@@ -393,7 +393,7 @@ is the amount-disclosure variant (reveals amount — avoid for threshold proof).
 ## 7. Test setup
 
 - Unit/integration: template's mock/cleartext FHEVM (`npm test`, in-process
-  Hardhat). Deploy mock ERC-20 + (own wrapper or mock ERC-7984) + Kalyptra
+  Hardhat). Deploy mock ERC-20 + (own wrapper or mock ERC-7984) + Lattice
   contracts; encrypt inputs via plugin helper bound to `(contract,user)`;
   assert via user-decrypt of balance/`transferred` handles (bigint compares).
   Must-cover: underfunded transfer moves partial/zero silently, operator

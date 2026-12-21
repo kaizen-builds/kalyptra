@@ -48,6 +48,7 @@ import {
 import { claimFromLink, payrollRunId } from "../lib/ids";
 import { confirmTx, describeError } from "../lib/tx";
 import { AmountField, Choice, Dots, I, More, Sheet, initials } from "./ui";
+import { WalletHelp } from "./WalletHelp";
 
 export type Tab = "balance" | "send" | "payroll" | "claims" | "prove" | "vaults" | "portfolio" | "evidence";
 
@@ -142,7 +143,7 @@ export function LiveApp({ tab, goTab, goSample }: { tab: Tab; goTab: (t: Tab) =>
           Live mode makes real transactions on BNB Chain testnet. Everything is free test money.
         </p>
         <ol className="how">
-          <li>Use a browser wallet like MetaMask, Rabby or OKX.</li>
+          <li>Use a browser wallet like MetaMask, Rabby or Trust Wallet. WalletConnect QR is not enabled in this build.</li>
           <li>
             Get free test BNB for fees from the{" "}
             <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noreferrer">
@@ -155,13 +156,14 @@ export function LiveApp({ tab, goTab, goSample }: { tab: Tab; goTab: (t: Tab) =>
         <button className="btn primary" disabled={connecting} onClick={() => connect({ connector: injected() })}>
           {connecting ? "Connecting…" : "Connect wallet"}
         </button>
-        {connectError && (
-          <p className="status err" role="alert">
-            {/provider not found/i.test(connectError.message)
-              ? "No browser wallet found. Install one, or open this page in your wallet's browser."
-              : connectError.message}
-          </p>
-        )}
+        {connectError &&
+          (/provider not found/i.test(connectError.message) ? (
+            <WalletHelp />
+          ) : (
+            <p className="status err" role="alert">
+              {connectError.message}
+            </p>
+          ))}
         <p className="hint">
           No wallet?{" "}
           <button type="button" className="lnk" onClick={goSample}>
@@ -176,7 +178,7 @@ export function LiveApp({ tab, goTab, goSample }: { tab: Tab; goTab: (t: Tab) =>
     return (
       <section className="card gate">
         <h2>Wrong network</h2>
-        <p>Your wallet ({short(address)}) is on another network. Kalyptra runs on BNB Chain testnet.</p>
+        <p>Your wallet ({short(address)}) is on another network. Lattice runs on BNB Chain testnet.</p>
         <button className="btn primary" onClick={() => switchChain({ chainId: CHAIN.id })}>
           Switch to BNB Chain testnet
         </button>
@@ -622,7 +624,7 @@ function useVaultFunding(account: Address) {
 }
 
 const OPERATOR_NOTE =
-  "Moving money in asks your wallet to let the vault move your cUSDC for 10 minutes. The token has no per-amount allowance, so for those 10 minutes the vault could move any amount. Kalyptra only pulls the exact encrypted amount you enter, and the permission ends on its own.";
+  "Moving money in asks your wallet to let the vault move your cUSDC for 10 minutes. The token has no per-amount allowance, so for those 10 minutes the vault could move any amount. Lattice only pulls the exact encrypted amount you enter, and the permission ends on its own.";
 
 /** Step 1 of Payroll and Prove: vault balance, move money in or take it out. */
 function FundVault({ account, defaultAmount, intro }: { account: Address; defaultAmount: string; intro: string }) {
@@ -1202,7 +1204,7 @@ function RefundClaim({ account }: { account: Address }) {
           onChange={(e) => setPasted(e.target.value)}
         />
         {pasted.trim() !== "" && !parsedLink && (
-          <p className="err">That isn't a Kalyptra claim link. Paste the whole link, including the part after #.</p>
+          <p className="err">That isn't a Lattice claim link. Paste the whole link, including the part after #.</p>
         )}
         {status && <p className="hint">{status}</p>}
       </div>

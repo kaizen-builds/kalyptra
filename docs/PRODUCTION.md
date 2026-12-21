@@ -1,6 +1,6 @@
 # Path to production
 
-What works today, what stands between Kalyptra and BNB Chain mainnet, and which changes need an independent
+What works today, what stands between Lattice and BNB Chain mainnet, and which changes need an independent
 review before anyone makes them. Every "today" line is checked by `node evidence/verify.mjs` or by CI.
 
 ## Ready today
@@ -16,7 +16,7 @@ review before anyone makes them. Every "today" line is checked by `node evidence
 
 ## Before mainnet
 
-1. **Zama Protocol on BNB Chain mainnet.** Kalyptra needs Zama's ACL, executor, KMS and relayer on chain 56.
+1. **Zama Protocol on BNB Chain mainnet.** Lattice needs Zama's ACL, executor, KMS and relayer on chain 56.
    The deployment record notes mainnet as planned for Q1 2027. This repo has not confirmed that date.
 2. **A real confidential stablecoin.** Testnet uses Zama's `cUSDCMock`. Mainnet needs the official wrapper for a
    real stablecoin from Zama's [token registry](https://github.com/zama-ai/protocol-registry). Its owner can
@@ -47,6 +47,6 @@ on 18 Dec 2026.
 
 ## Out of scope
 
-- Hiding who pays whom. Kalyptra hides amounts, not addresses ([CONFIDENTIALITY.md](CONFIDENTIALITY.md)).
+- Hiding who pays whom. Lattice hides amounts, not addresses ([CONFIDENTIALITY.md](CONFIDENTIALITY.md)).
 - A server that sends transactions for visitors without a wallet. That would hold a private key, and Sample mode
   covers the no-wallet walkthrough without one.

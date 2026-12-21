@@ -172,7 +172,7 @@ chain time (`verify.mjs` measures it from block timestamps).
 4. **Prove funds**: move 100 into the vault, make a proof of at least 50, **Reveal the answer**.
 5. Open any of your transactions on BscScan. The addresses are there. The amounts are not.
 
-No step needs a Kalyptra account, an API key or a server.
+No step needs a Lattice account, an API key or a server.
 
 ## Mainnet readiness
 
@@ -189,5 +189,5 @@ No step needs a Kalyptra account, an API key or a server.
 | Relayer trust | The relayer carries encrypted inputs and decryption requests. It never sees plaintext. If it is down, no new encrypted action or decryption works; funds stay safe and on chain | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Audit | **Not done** | [PRODUCTION.md](PRODUCTION.md) |
 
-An owner pause would add an admin who could freeze everyone's money. Kalyptra leaves it out on purpose. Adding
+An owner pause would add an admin who could freeze everyone's money. Lattice leaves it out on purpose. Adding
 one is a v2 decision that needs a redeploy and a new run, and it is not made here.

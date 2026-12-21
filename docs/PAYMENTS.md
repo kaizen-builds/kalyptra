@@ -35,7 +35,7 @@ Each finding links to its transaction or to the check that re-reads it.
    which are public by design.
 3. **The explorer shows who and when, not how much.**
 
-   | | A public USDC transfer ([mint](https://testnet.bscscan.com/tx/0xf7952f33a0ec56593d9684297aa9256f3f5e6f3e9cd2312bb64e33aa55802dca#eventlog)) | A Kalyptra private send ([send](https://testnet.bscscan.com/tx/0x466d745696aa649f89d497874762178f0173901100a5d388ca4923472299cabd#eventlog)) |
+   | | A public USDC transfer ([mint](https://testnet.bscscan.com/tx/0xf7952f33a0ec56593d9684297aa9256f3f5e6f3e9cd2312bb64e33aa55802dca#eventlog)) | A Lattice private send ([send](https://testnet.bscscan.com/tx/0x466d745696aa649f89d497874762178f0173901100a5d388ca4923472299cabd#eventlog)) |
    |---|---|---|
    | Event | `Transfer(from, to, value)` | `ConfidentialTransfer(from, to, amount)` |
    | From, to | visible | visible |
@@ -59,7 +59,7 @@ Each finding links to its transaction or to the check that re-reads it.
 
 ## Every Zama feature the payments contract uses
 
-| Zama feature | What Kalyptra does with it | Where |
+| Zama feature | What Lattice does with it | Where |
 |---|---|---|
 | **Zama Protocol on BSC testnet** (`ZamaBscConfig`) | The vault reads the ACL, executor and KMS verifier addresses for chain 97 from Zama's own config | [`KalyptraVault.sol`](../contracts/contracts/KalyptraVault.sol) |
 | **Encrypted inputs** (`externalEuint64`, `FHE.fromExternal`) | Every amount sent to the vault is encrypted in the browser for that vault and that wallet, then checked on chain. It can't be replayed elsewhere | `deposit`, `withdraw`, `runPayroll`, `createClaim` |
@@ -121,7 +121,7 @@ the vault and paid), employee B [`0xe742…e20E`](https://testnet.bscscan.com/ad
 
 ## How payments work
 
-**Private balance and send** use no Kalyptra contract. You add USDC to Zama's cUSDC wrapper (the amount added is
+**Private balance and send** use no Lattice contract. You add USDC to Zama's cUSDC wrapper (the amount added is
 public), decrypt your balance with a permit only your wallet can sign, and send with the amount encrypted. The
 official token never reverts on a short balance: it moves the whole amount or nothing. So the app asks you to
 reveal your balance before you send.

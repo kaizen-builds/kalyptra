@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useConnect, useConnection, useDisconnect } from "wagmi";
 import { injected } from "wagmi/connectors/injected";
 
@@ -7,10 +7,11 @@ import { SampleApp } from "./components/Sample";
 import { VaultsApp, type VaultView } from "./components/Vaults";
 import { Intro, shouldShowIntro } from "./components/Intro";
 import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK } from "./lib/config";
+import { WalletHelp } from "./components/WalletHelp";
 
 type Meta = { id: Tab; label: string; short: string; title: string; blurb: string };
 
-// Kalyptra is vaults only. The older payment pages stay in the code so claim
+// Lattice is vaults only. The older payment pages stay in the code so claim
 // links already sent still open, but they are not in the nav.
 const TABS: Meta[] = [
   {
@@ -89,13 +90,13 @@ function Mark() {
   );
 }
 
-/** Kalyptra mark + name, with the "Powered by ZAMA" lockup beside it. */
+/** Lattice mark + name, with the "Powered by ZAMA" lockup beside it. */
 function Lockup() {
   return (
     <div className="lock">
-      <a className="logo" href="/" aria-label="Kalyptra home">
+      <a className="logo" href="/" aria-label="Lattice home">
         <Mark />
-        <span>Kalyptra</span>
+        <span>Lattice</span>
       </a>
       <span className="zby">
         Powered by <b>ZAMA</b>
@@ -109,8 +110,9 @@ type Mode = "sample" | "live";
 /** Wallet chip in the top bar. One wagmi connection drives the whole page. */
 function Account({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
   const { address, chainId, isConnected } = useConnection();
-  const { connect, isPending } = useConnect();
+  const { connect, isPending, error } = useConnect();
   const { disconnect } = useDisconnect();
+  const [showHelp, setShowHelp] = useState(false);
   if (mode === "sample")
     return (
       <button type="button" className="acct" title="Leave the sample account" onClick={() => setMode("live")}>
@@ -119,13 +121,34 @@ function Account({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) 
     );
   if (!isConnected || !address)
     return (
-      <button type="button" className="acct btnish" disabled={isPending} onClick={() => connect({ connector: injected() })}>
-        {isPending ? "Connecting…" : (
-          <>
-            Connect<span className="lg"> wallet</span>
-          </>
+      <>
+        <button
+          type="button"
+          className="acct btnish"
+          disabled={isPending}
+          onClick={() => {
+            setShowHelp(false);
+            connect(
+              { connector: injected() },
+              { onError: () => setShowHelp(true) },
+            );
+          }}
+        >
+          {isPending ? "Connecting…" : error && showHelp ? "No wallet found" : (
+            <>
+              Connect<span className="lg"> wallet</span>
+            </>
+          )}
+        </button>
+        {showHelp && (
+          <div className="wallet-pop" role="alert">
+            <WalletHelp />
+            <button type="button" className="btn sm" onClick={() => setShowHelp(false)}>
+              Close
+            </button>
+          </div>
         )}
-      </button>
+      </>
     );
   return (
     <button type="button" className={`acct btnish${chainId !== CHAIN.id ? " wrong" : ""}`} title="Disconnect" onClick={() => disconnect()}>
@@ -154,8 +177,23 @@ export default function App() {
 
   const go = (t: Tab) => {
     setTab(t);
+    if (t === "vaults" || t === "portfolio" || t === "evidence") {
+      try { history.pushState(null, "", `#/${t}`); } catch { /* file preview */ }
+    }
     window.scrollTo({ top: 0 });
   };
+  // Manual hash edits and Back/Forward switch tabs without a reload.
+  useEffect(() => {
+    const onHash = () => {
+      const h = window.location.hash;
+      if (h.startsWith("#/claim")) setTab("claims");
+      else if (h.startsWith("#/portfolio")) setTab("portfolio");
+      else if (h.startsWith("#/evidence")) setTab("evidence");
+      else setTab("vaults");
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   return (
     <div className="ashell">
@@ -226,7 +264,10 @@ export default function App() {
             </button>{" "}
             · <a href="/">Back to site</a>
           </p>
-          <p>Built with Zama FHE for the BNB Privacy Hackathon, Zama track.</p>
+          <p>
+            Lattice, formerly Kalyptra. Contracts keep their original names. Built with Zama FHE for the BNB Privacy Hackathon, Zama track.{" "}
+            <span className="build-stamp" data-testid="build-stamp">Build {__BUILD_ID__.slice(0, 12)}</span>
+          </p>
         </footer>
       </main>
 

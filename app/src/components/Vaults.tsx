@@ -1,4 +1,4 @@
-// Kalyptra vaults. Three pages: Vaults (catalogue, then one vault with one
+// Lattice vaults. Three pages: Vaults (catalogue, then one vault with one
 // action), Portfolio and Evidence. Simple mode shows what most people need;
 // Pro adds the checks' details, the maths, the commitment and error names.
 //
@@ -35,6 +35,7 @@ type SavedSample = {
   depositors: Record<number, number>;
   eligible: Record<number, boolean>;
   clock: number;
+  log?: Event[];
 };
 function loadSample(): SavedSample | null {
   try {
@@ -98,6 +99,8 @@ const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
 const amt = (v: bigint) => `${fromBaseUnits(v)} cUSDC`;
 const date = (s: number) => new Date(s * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 const HIDDEN = "••••••";
+/** Fresh amount for a vault sheet. A typed amount never leaks across vaults. */
+const defaultAmount = (id: number | null) => (id === 1 ? "1000" : "500");
 
 // ------------------------------------------------------------ small parts
 
@@ -309,9 +312,10 @@ function VaultFacts({ v, depositors }: { v: VaultTerms; depositors: string }) {
         </dd>
         <dt>Reserve</dt>
         <dd>
-          Encrypted on chain. The curator says it funded {fromBaseUnits(ev.reserveFunded)} cUSDC on {GATE_EVIDENCE.date}{" "}
-          <TxLink hash={ev.reserveTx} label="fundReserve" />. Only the curator can decrypt the balance. Exits paid since
-          reduce it.
+          Encrypted on chain. The curator initially funded {fromBaseUnits(ev.reserveFunded)} cUSDC on {GATE_EVIDENCE.date}{" "}
+          <TxLink hash={ev.reserveTx} label="fundReserve" />. That is the amount funded then, not a live balance. Only the
+          curator can decrypt the current balance. Yield paid on exits since then reduces it, so do not read the funded
+          amount as what is left.
         </dd>
         <dt>Depositors, all time</dt>
         <dd>
@@ -479,6 +483,8 @@ export function VaultsApp({
     setSheetState(x);
     setStep("form");
     setLast(null);
+    // Never carry a typed amount into another vault or a reopened sheet.
+    setAmount(defaultAmount(openId));
   };
   const [ptab, setPtab] = useState<"active" | "past">("active");
   const [etab, setEtab] = useState<"status" | "acl" | "refusals" | "limits">("status");
@@ -499,6 +505,7 @@ export function VaultsApp({
   const [clock, setClock] = useState(() => saved?.clock ?? Math.floor(Date.now() / 1000));
   const cur = useRef({ priv, positions, depositors });
   cur.current = { priv, positions, depositors };
+  const [log, setLog] = useState<Event[]>(() => saved?.log ?? []);
   useEffect(() => {
     saveSample({
       priv: String(priv),
@@ -508,20 +515,37 @@ export function VaultsApp({
       depositors,
       eligible,
       clock,
+      log,
     });
-  }, [priv, positions, depositors, eligible, clock]);
+  }, [priv, positions, depositors, eligible, clock, log]);
   const [shown, setShown] = useState(false);
-  const [log, setLog] = useState<Event[]>([]);
   const [amount, setAmount] = useState("500");
   const [last, setLast] = useState<Event | null>(null);
   const parsed = parseUsdcAmount(amount);
   const pro = level === "pro";
   const gateVaults = useGateVaults();
+  // Manual hash edits and Back/Forward re-render without a reload.
+  useEffect(() => {
+    const onHash = () => {
+      const id = vaultFromHash();
+      setOpenId(id);
+      if (id !== null) setAmount(defaultAmount(id));
+      setSheetState(null);
+      setStep("form");
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   // Keep the address bar in step with the page, so any view can be shared.
+  // A valid route typed by hand is left alone for the listener above; only
+  // an unknown hash is canonicalised.
   useEffect(() => {
     if (typeof window === "undefined" || window.location.hash.startsWith("#/claim")) return;
+    const h = window.location.hash;
+    const valid = h === "#/vaults" || h === "#/portfolio" || h === "#/evidence" || vaultFromHash() !== null;
+    if (valid) return;
     const v = view === "vaults" && openId !== null ? `#/vault/${VAULTS[openId]!.name.toLowerCase()}` : `#/${view}`;
-    if (window.location.hash !== v) history.replaceState(null, "", v);
+    history.replaceState(null, "", v);
   }, [view, openId]);
   /** One depositor count everywhere: the gate's, read now. Sample deposits are added and labelled. */
   const depositorsText = (id: number) => {
@@ -540,7 +564,11 @@ export function VaultsApp({
     setOpenId(id);
     setLast(null);
     setTab("checks");
+    setAmount(defaultAmount(id));
+    setSheetState(null);
+    setStep("form");
     go("vaults");
+    try { history.pushState(null, "", `#/vault/${VAULTS[id]!.name.toLowerCase()}`); } catch { /* file preview */ }
     window.scrollTo({ top: 0 });
   };
   const state = (v: VaultTerms) => ({
@@ -727,7 +755,7 @@ export function VaultsApp({
                       </span>
                       <span className="vc-strip">
                         <span>
-                          <span className="kvp">Position · <b data-testid="position">{shown ? amt(p.principal) : HIDDEN}</b></span>
+                          <span className="kvp">Position (net of entry fee) · <b data-testid="position">{shown ? amt(p.principal) : HIDDEN}</b></span>
                           <i />
                           <span className="kvp">Unlocks · <b>{lock ? unlockLabel(p.lastDepositAt + v.lockSeconds, clock) : "Now"}</b></span>
                           <i />
@@ -763,7 +791,7 @@ export function VaultsApp({
             <section className="card fcard" aria-label="Activity">
               <h3 className="ct">Activity and refusals</h3>
               {log.length === 0 ? (
-                <p className="hint">Nothing yet. Every deposit, exit and refusal shows here.</p>
+                <p className="hint">Nothing yet in this sample session. Every deposit, exit and refusal shows here and stays after a reload in this tab.</p>
               ) : (
                 <div className="scroll">
                   <table className="ptable">
@@ -992,14 +1020,14 @@ export function VaultsApp({
       ["Vault auditor", v.auditor ? v.auditor.label : "None"],
       ["Entry", v.gated ? "Approved only" : "Open to all"],
       ["Depositors, all time", depositorsText(v.id)],
-      ["Your position", live ? "encrypted" : p ? (shown ? amt(p.principal) : HIDDEN) : "None"],
+      ["Your position (net of entry fee)", live ? "encrypted" : p ? (shown ? amt(p.principal) : HIDDEN) : "None"],
     ];
     return (
       <>
         <section className="dbar">
           <div className="wrap">
             <div className="dbar-top">
-              <button type="button" className="back" aria-label="All vaults" onClick={() => setOpenId(null)}>
+              <button type="button" className="back" aria-label="All vaults" onClick={() => { setOpenId(null); setAmount("500"); try { history.pushState(null, "", "#/vaults"); } catch { /* file preview */ } }}>
                 ←
               </button>
               <span className="vpill">
@@ -1062,8 +1090,8 @@ export function VaultsApp({
                 <h3 className="sub-h">Mainnet route · planned, not live</h3>
                 <p className="hint">
                   On testnet nothing is invested: the strategy is a mock. On BNB Chain mainnet, each bucket would go here. These
-                  protocols are not connected to Kalyptra today. Zama plans its BNB Chain mainnet for Q1 2027. Kalyptra's
-                  mainnet route waits on it. Kalyptra is not a Zama launch partner.
+                  protocols are not connected to Lattice today. Zama plans its BNB Chain mainnet for Q1 2027. Lattice's
+                  mainnet route waits on it. Lattice is not a Zama launch partner.
                 </p>
                 <table className="ptable route">
                   <tbody>
@@ -1187,9 +1215,9 @@ export function VaultsApp({
               </div>
             ) : live ? (
               sheet === "deposit" ? (
-                <LiveDepositSheet v={v} goSample={goSample} paused={isPaused(v.id)} reserveFunded={ev?.reserveFunded} onDone={() => setSheet(null)} />
+                <LiveDepositSheet key={`dep-${v.id}`} v={v} goSample={goSample} paused={isPaused(v.id)} reserveFunded={ev?.reserveFunded} onDone={() => setSheet(null)} />
               ) : (
-                <LiveExitSheet v={v} goSample={goSample} />
+                <LiveExitSheet key={`exit-${v.id}`} v={v} goSample={goSample} />
               )
             ) : step === "done" && last && last.vault === v.name ? (
               <ResultCard
@@ -1245,6 +1273,11 @@ export function VaultsApp({
                       {resWarn}
                     </p>
                   )}
+                  {reserveShort && (
+                    <p className="st warn" data-testid="reserve-short-warn">
+                      Sample reserve is short: at exit you would get your position back with 0 yield, minus the exit fee.
+                    </p>
+                  )}
                   <TermsLine v={v} />
                   <button className="btn primary" disabled={!parsed.ok || !!guard?.block} onClick={() => setStep("review")}>
                     Review deposit
@@ -1256,11 +1289,19 @@ export function VaultsApp({
                   <div className="pv" data-testid="review">
                     <Row k="Amount">{parsed.ok ? amt(parsed.value) : "-"}</Row>
                     <Row k="Entry fee">{q ? amt(q.entryFee) : "-"}</Row>
-                    <Row k="Added to your position">{q ? amt(q.position) : "-"}</Row>
+                    <Row k="Added to your position (net of entry fee)">{q ? amt(q.position) : "-"}</Row>
                     <Row k="Unlocks">{unlockLabel(clock + v.lockSeconds, clock)}</Row>
                     {p && <Row k="Your lock">Restarts from this deposit</Row>}
                     <Row k="Can read it">{readersText(v)}</Row>
+                    <Row k="Vault auditor">
+                      {v.auditor ? <AuditorName v={v} full /> : "None. Nobody is named."}
+                    </Row>
                   </div>
+                  {reserveShort && (
+                    <p className="st warn" data-testid="reserve-short-warn">
+                      Sample reserve is short: at exit you would get your position back with 0 yield, minus the exit fee.
+                    </p>
+                  )}
                   {guard?.warn && <p className="st warn">{guard.warn}</p>}
                   {resWarn && <p className="st warn">{resWarn}</p>}
                   <MaterialTerms v={v} />
@@ -1289,7 +1330,7 @@ export function VaultsApp({
             ) : lock ? (
               <>
                 <div className="pv">
-                  <Row k="Position">{shown ? amt(p.principal) : HIDDEN}</Row>
+                  <Row k="Position (net of entry fee)">{shown ? amt(p.principal) : HIDDEN}</Row>
                   <Row k="Unlocks">{unlockLabel(p.lastDepositAt + v.lockSeconds, clock)}</Row>
                 </div>
                 <div className="egate" data-testid="preblock">
@@ -1304,7 +1345,7 @@ export function VaultsApp({
             ) : (
               <>
                 <div className="pv" data-testid={step === "review" ? "review" : undefined}>
-                  <Row k="Position">{shown ? amt(p.principal) : HIDDEN}</Row>
+                  <Row k="Position (net of entry fee)">{shown ? amt(p.principal) : HIDDEN}</Row>
                   <Row k="Simulated yield">{xq ? (shown ? amt(xq.yieldDue) : HIDDEN) : "-"}</Row>
                   <Row k="Exit fee">{xq ? (shown ? amt(xq.exitFee) : HIDDEN) : pct(v.exitFeeBps)}</Row>
                   <Row k="You get now">{xq ? (shown ? amt(xq.payout) : HIDDEN) : "-"}</Row>

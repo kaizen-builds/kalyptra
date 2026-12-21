@@ -6,7 +6,7 @@ import { bscTestnet as fheBscTestnet } from "@zama-fhe/sdk/chains";
 import { web } from "@zama-fhe/sdk/web";
 import { isAddress, type Address } from "viem";
 
-// BNB Smart Chain testnet (97) — the only network Kalyptra targets.
+// BNB Smart Chain testnet (97) — the only network Lattice targets.
 // Zama Protocol went live here 15 Dec 2026; BSC mainnet is planned Q1 2027.
 export const CHAIN = bscTestnet;
 export const EXPLORER = "https://testnet.bscscan.com";

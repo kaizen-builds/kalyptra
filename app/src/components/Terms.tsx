@@ -11,13 +11,19 @@ import { fmt, lockLabel, pct, type VaultTerms } from "../lib/vaults";
 
 const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
-export function AuditorName({ v }: { v: VaultTerms }) {
+export function AuditorName({ v, full }: { v: VaultTerms; full?: boolean }) {
   if (!v.auditor) return <>None</>;
   return (
     <>
       {v.auditor.label}{" "}
-      <a href={`${EXPLORER}/address/${v.auditor.address}`} target="_blank" rel="noreferrer">
-        {shortAddr(v.auditor.address)}
+      <a
+        href={`${EXPLORER}/address/${v.auditor.address}`}
+        target="_blank"
+        rel="noreferrer"
+        className={full ? "addr-full" : undefined}
+        data-testid={full ? "auditor-address-full" : undefined}
+      >
+        {full ? v.auditor.address : shortAddr(v.auditor.address)}
       </a>
     </>
   );
@@ -47,7 +53,7 @@ export function MaterialTerms({ v, extra }: { v: VaultTerms; extra?: ReactNode }
       <dd>{v.gated ? "Approved wallets only. The curator keeps the list." : "Open to all"}</dd>
       <dt>Vault auditor</dt>
       <dd>
-        <AuditorName v={v} />
+        <AuditorName v={v} full />
         {v.auditor
           ? ". Can read your position in this vault for as long as it exists. Set by the vault, so it can't be revoked."
           : ". Nobody is named."}

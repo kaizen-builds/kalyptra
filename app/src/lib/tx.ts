@@ -1,4 +1,4 @@
-// Transaction confirmation and error messages for Kalyptra's own contract
+// Transaction confirmation and error messages for Lattice's own contract
 // calls (USDCMock mint and every KalyptraVault write). The Zama SDK hooks
 // (shield, unshield, confidential transfer, operator grant) already check
 // receipts themselves and throw TransactionRevertedError.

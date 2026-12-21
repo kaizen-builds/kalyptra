@@ -31,10 +31,10 @@ test("blocks over the position cap, counting the position already held", () => {
     /position cap/,
   );
 });
-test("warns, without blocking, under the minimum", () => {
+test("blocks under the minimum, so review never promises an addition", () => {
   const g = depositGuard(hestia, u(5), { balance: u(100), position: 0n });
-  assert.equal(g.block, null);
-  assert.match(g.warn ?? "", /Under the 10 cUSDC minimum/);
+  assert.match(g.block ?? "", /Under the 10 cUSDC minimum\. Nothing is added/);
+  assert.equal(g.warn, null);
 });
 test("can't check a hidden balance, so it doesn't block on it", () => {
   assert.deepEqual(
@@ -55,7 +55,7 @@ test("is silent when a year of yield fits the funded reserve", () => {
 test("warns when a year of yield is more than the funded reserve", () => {
   assert.match(
     reserveWarning(hestia, u(999_999), u(500)) ?? "",
-    /47,999.95 cUSDC.*funded 500 cUSDC/,
+    /47,999.95 cUSDC.*initially funded 500 cUSDC.*not a live balance/,
   );
 });
 

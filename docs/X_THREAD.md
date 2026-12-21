@@ -9,7 +9,7 @@ reality — no mainnet or audit language.
 
 **1/** Your salary is nobody's business. 🧵
 
-Kalyptra (κάλυπτρα, "veil") is encrypted USDC on BNB Smart Chain testnet,
+Lattice (formerly Kalyptra) is encrypted USDC on BNB Smart Chain testnet,
 built with Zama FHE for the BNB Privacy Hackathon.
 
 Balances and amounts encrypted. Addresses and timing public. Stated
@@ -30,7 +30,7 @@ browser.
 Payroll breaks if amounts are public. So does a claim link, and so does
 proving you hold ≥ X without showing the number.
 
-Kalyptra computes on ciphertext: salaries, claim escrows and the
+Lattice computes on ciphertext: salaries, claim escrows and the
 proof-of-funds comparison all happen under encryption.
 
 **4/** The hard parts we handled instead of hand-waving:

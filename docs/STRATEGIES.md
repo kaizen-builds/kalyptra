@@ -1,6 +1,6 @@
 # Strategies: what is mock today, and the mainnet route
 
-Every Kalyptra vault strategy is a **mock** on BNB testnet. Nothing is invested. The APY is a fixed, simulated rate in
+Every Lattice vault strategy is a **mock** on BNB testnet. Nothing is invested. The APY is a fixed, simulated rate in
 each vault's on-chain terms, paid from a reserve the curator funds. This page says what a real strategy would use on
 BNB Chain mainnet, and what would stay private and what would not.
 
@@ -54,7 +54,7 @@ These routes are a design, not a promise. Each would need its own integration, a
 
 ## What stays private on mainnet, and what does not
 
-FHE hides amounts inside Kalyptra. It does not make other protocols private. Venus, Lista DAO and PancakeSwap are
+FHE hides amounts inside Lattice. It does not make other protocols private. Venus, Lista DAO and PancakeSwap are
 public contracts that take and return plaintext amounts.
 
 | What | Private? | Why |
@@ -83,7 +83,7 @@ amounts. Even then, these stay public:
 - that a swap happened at all.
 
 A swap through a public AMM such as PancakeSwap is **not** shielded, whatever happens before or after it: the pool sees
-the amount. Kalyptra will not call that private.
+the amount. Lattice will not call that private.
 
 | Step | Status |
 |---|---|

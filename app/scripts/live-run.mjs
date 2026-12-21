@@ -1,4 +1,4 @@
-// The full Kalyptra loop on BSC testnet, with Zama's official SDK in Node:
+// The full Lattice loop on BSC testnet, with Zama's official SDK in Node:
 // deploy the vault, get test USDC, make it private, send privately, fund the
 // vault, run payroll, create and redeem a claim link, prove funds, cash out.
 // It does what the app's buttons do, with the same contract calls.
@@ -285,8 +285,8 @@ await step("unshield", async () => {
 const S = state.steps;
 const date = S.deploy.at.slice(0, 10);
 const record = JSON.parse(fs.readFileSync(RECORD, "utf8"));
-record.contracts.kalyptraVault = VAULT;
-record.kalyptraVaultDeployment = {
+record.contracts.latticeVault = VAULT;
+record.latticeVaultDeployment = {
   address: VAULT,
   deployTx: S.deploy.tx,
   block: S.deploy.block,

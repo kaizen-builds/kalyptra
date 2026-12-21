@@ -39,7 +39,7 @@ const D = JSON.parse(fs.readFileSync(path.join(ROOT, "contracts/deployments/bsc-
 const RPC = process.env.RPC_BSC_TESTNET ?? "https://bsc-testnet.bnbchain.org";
 const pc = createPublicClient({ chain: bscTestnet, transport: http(RPC) });
 
-const VAULT = D.contracts.kalyptraVault;
+const VAULT = D.contracts.latticeVault;
 const CUSDC = D.contracts.cUSDCMock;
 const ACL = D.zamaProtocol.acl;
 const W = D.liveRun.wallets;

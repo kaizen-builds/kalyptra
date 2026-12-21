@@ -6,7 +6,7 @@ const KEY = "kal.intro.v1";
 
 type Slide = { title: string; body: string; art: "profile" | "temple" | "nike" };
 const SLIDES: Slide[] = [
-  { title: "Welcome to Kalyptra", body: "Yield vaults for USDC where the amount is encrypted. The chain sees that you deposited, not how much.", art: "profile" },
+  { title: "Welcome to Lattice", body: "Yield vaults for USDC where the amount is encrypted. The chain sees that you deposited, not how much.", art: "profile" },
   {
     title: "Your amounts stay sealed",
     body: "Deposits and positions are encrypted with Zama FHE. The chain does the maths without seeing the numbers.",
@@ -65,14 +65,15 @@ export function Intro({ onDone }: { onDone: (choice: IntroChoice) => void }) {
     const k = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") setI((n) => Math.min(n + 1, SLIDES.length - 1));
       if (e.key === "ArrowLeft") setI((n) => Math.max(n - 1, 0));
-      if (e.key === "Escape") finish("browse");
+      // Escape deliberately does nothing: onboarding moves only by
+      // Next, Back, Skip or a final choice, so it cannot vanish by accident.
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   });
 
   return (
-    <div className="intro" role="dialog" aria-modal="true" aria-label="Welcome to Kalyptra">
+    <div className="intro" role="dialog" aria-modal="true" aria-label="Welcome to Lattice">
       <div
         className={`intro-art a-${s.art}`}
         style={{ backgroundImage: `url(${import.meta.env.BASE_URL}art/${s.art}.webp)` }}
@@ -88,7 +89,7 @@ export function Intro({ onDone }: { onDone: (choice: IntroChoice) => void }) {
         </div>
         <div className="intro-head">
           <span className="intro-who">
-            <b>Kalyptra</b>
+            <b>Lattice</b>
             <small>
               {i + 1} of {SLIDES.length}
             </small>

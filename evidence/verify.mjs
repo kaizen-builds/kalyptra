@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Re-checks every Kalyptra claim that lives on chain, from a public BSC
+// Re-checks every Lattice claim that lives on chain, from a public BSC
 // testnet RPC. No keys, no wallet, no installs: Node 22+ only.
 //
 //   node evidence/verify.mjs            print each check, exit 1 on any FAIL
@@ -87,8 +87,8 @@ function section(name) {
 }
 
 const C = D.contracts;
-const DEPLOYER = lc(D.kalyptraVaultDeployment.deployer);
-const VAULT = lc(C.kalyptraVault);
+const DEPLOYER = lc(D.latticeVaultDeployment.deployer);
+const VAULT = lc(C.latticeVault);
 const CUSDC = lc(C.cUSDCMock);
 const USDC = lc(C.USDCMock);
 const step = (name) => D.liveRun.steps.find((s) => s.step === name);
@@ -134,10 +134,10 @@ check(lc(wordAddr(word(await call(CUSDC, SEL.underlying), 0))) === USDC, "cUSDCM
 check(lc(wordAddr(word(await call(VAULT, SEL.token), 0))) === CUSDC, "KalyptraVault.token() is cUSDCMock");
 
 {
-  const { r, t } = await load(D.kalyptraVaultDeployment.deployTx);
+  const { r, t } = await load(D.latticeVaultDeployment.deployTx);
   check(r.status === "0x1" && lc(r.contractAddress) === VAULT, "KalyptraVault was created by the recorded deploy tx");
   check(lc(t.from) === DEPLOYER, "deployed by the recorded deployer", DEPLOYER);
-  check(Number(r.blockNumber) === D.kalyptraVaultDeployment.block, "in the recorded block", String(D.kalyptraVaultDeployment.block));
+  check(Number(r.blockNumber) === D.latticeVaultDeployment.block, "in the recorded block", String(D.latticeVaultDeployment.block));
 }
 
 section(`Live run, ${D.liveRun.date}: every transaction succeeded, sent where recorded`);

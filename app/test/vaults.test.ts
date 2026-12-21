@@ -97,10 +97,17 @@ void describe("runDeposit: every check, public ones revert, encrypted ones move 
     assert.equal(r.kept, 0n);
     assert.equal(r.checks.find((c) => c.name.startsWith("At least"))!.pass, false);
   });
-  void it("more than you hold moves 0, which then fails the ticket too", () => {
+  void it("more than you hold moves 0, and only the balance check fails", () => {
     const r = runDeposit(ploutos, { ...base, balance: 1_500n * U }, 2_000n * U);
     assert.equal(r.kept, 0n);
-    assert.equal(r.checks.filter((c) => !c.pass).length, 2);
+    assert.deepEqual(r.checks.filter((c) => !c.pass).map((c) => c.name), ["You hold the amount"]);
+    assert.equal(r.checks.find((c) => c.name.startsWith("At least"))!.pass, true);
+  });
+  void it("checks grade the typed amount: 999,999 passes the minimum, fails the balance", () => {
+    const r = runDeposit(hestia, { ...base, balance: 2_780n * U, position: 1_500n * U }, 999_999n * U);
+    assert.equal(r.kept, 0n);
+    assert.equal(r.checks.find((c) => c.name.startsWith("At least"))!.pass, true);
+    assert.equal(r.checks.find((c) => c.name === "You hold the amount")!.pass, false);
   });
   void it("over the cap requests 0", () => {
     const r = runDeposit(hestia, { ...base, balance: MAX_POSITION * 2n, position: MAX_POSITION }, 20n * U);

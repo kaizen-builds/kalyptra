@@ -10,7 +10,7 @@ export type Risk = "Low" | "Medium" | "High";
 
 export type VaultTerms = {
   id: number;
-  name: string; // Greek, like the rest of Kalyptra
+  name: string; // Greek, like the rest of Lattice
   tagline: string;
   apyBps: number; // simulated
   risk: Risk;
@@ -231,19 +231,22 @@ export function runDeposit(
     if (!s.eligible) return { reverted: gateCheck(v, { exists: true, paused: false, eligible: false }), checks, ...none };
   } else pub("Wallet on the approved list", true, "Not needed: open to anyone.");
 
+  // Each check grades the amount typed, not the amount an earlier failed
+  // check would move. Otherwise 999,999 reads as under a 10 minimum, and a
+  // top-up over balance reads as covered because 0 would move. The kept
+  // amount below still mirrors the contract: any failed encrypted check
+  // keeps 0.
   const underCap = amount <= MAX_POSITION && s.position + amount <= MAX_POSITION;
   enc("Position stays under the cap", underCap, underCap ? "Within 1,000,000 cUSDC." : "Over the cap, so 0 is requested.");
-  const requested = underCap ? amount : 0n;
-  const covered = requested <= s.balance;
+  const covered = amount <= s.balance;
   enc("You hold the amount", covered, covered ? "Your private balance covers it." : "Your private balance is short, so the token moves 0.");
-  const moved = covered ? requested : 0n;
-  const ticket = moved >= v.minTicket;
+  const ticket = amount >= v.minTicket;
   enc(
     "At least the minimum ticket",
     ticket,
-    ticket ? "Meets the minimum." : "Under the minimum, so the whole amount comes straight back.",
+    ticket ? `Meets the ${fmt(v.minTicket)} cUSDC minimum.` : `Under the ${fmt(v.minTicket)} cUSDC minimum, so the whole amount comes straight back.`,
   );
-  const kept = ticket ? moved : 0n;
+  const kept = underCap && covered && ticket ? amount : 0n;
   const entryFee = (kept * BigInt(v.entryFeeBps)) / 10_000n;
   return { reverted: null, checks, kept, entryFee, added: kept - entryFee };
 }
@@ -267,8 +270,8 @@ export const fmt = (v: bigint) => (Number(v) / 1e6).toLocaleString("en-US", { ma
 
 /**
  * What the app says before a deposit is sent. `block` stops the deposit: the
- * contract would take it, move 0, and still restart your lock and cost gas.
- * `warn` lets it through with a plain warning. `balance` is null when the
+ * contract would take it, keep 0, and still restart your lock and cost gas.
+ * `balance` is null when the
  * private balance has not been decrypted yet, so it can't be checked.
  */
 export function depositGuard(
@@ -288,8 +291,8 @@ export function depositGuard(
     };
   if (amount < v.minTicket)
     return {
-      block: null,
-      warn: `Under the ${fmt(v.minTicket)} cUSDC minimum. The whole amount comes straight back, and your lock still restarts.`,
+      block: `Under the ${fmt(v.minTicket)} cUSDC minimum. Nothing is added, the whole amount would come straight back, and your lock would still restart. Enter at least the minimum.`,
+      warn: null,
     };
   return { block: null, warn: null };
 }
@@ -306,5 +309,5 @@ export function reserveWarning(
   const position = amount - (amount * BigInt(v.entryFeeBps)) / 10_000n;
   const yearYield = exitQuote(v, position, YEAR, true).yieldDue;
   if (yearYield <= reserveFunded) return null;
-  return `A year of simulated yield on this amount is ${fmt(yearYield)} cUSDC. The curator funded ${fmt(reserveFunded)} cUSDC of reserve, shared by every depositor. If the reserve can't cover your yield when you exit, you get your position back with 0 yield, minus the exit fee.`;
+  return `A year of simulated yield on this amount is ${fmt(yearYield)} cUSDC. The curator initially funded ${fmt(reserveFunded)} cUSDC of reserve, shared by every depositor. That is the amount funded, not a live balance. Exits paid since reduce it. If the reserve can't cover your yield when you exit, you get your position back with 0 yield, minus the exit fee.`;
 }

@@ -1,7 +1,7 @@
 # Confidentiality design
 
 The one-sentence version: **balances and amounts are encrypted; addresses,
-timing and entry/exit amounts are public.** Kalyptra is amount-privacy, not
+timing and entry/exit amounts are public.** Lattice is amount-privacy, not
 anonymity, and the UI says so wherever it matters.
 
 ## Who can decrypt what
@@ -33,12 +33,12 @@ allowed on none of them, and Zama's relayer refuses the stranger's decryption re
   makes rapid-fire probing expensive but not impossible.
 - **Entry/exit correlation.** Shielding 1,000 and unshielding 999.50 an
   hour later tells a story even though everything between was encrypted.
-  This is inherent to wrapper designs; Kalyptra does not claim otherwise.
+  This is inherent to wrapper designs; Lattice does not claim otherwise.
 - **ACL grants are permanent.** Handles granted to an employee, claimant or
   the public (proof bit) stay decryptable forever. Revocation means moving
   to a fresh handle and not granting it.
 - **Operator windows.** Funding the vault requires an ERC-7984 operator
-  grant: unlimited amount until expiry. Kalyptra requests 10 minutes and
+  grant: unlimited amount until expiry. Lattice requests 10 minutes and
   warns in the UI. During that window, vault-contract compromise = wallet
   risk. Prefer pre-funding over repeated grants.
 - **Claim links are cash.** Bound + ephemeral-signed redemption stops
@@ -48,8 +48,8 @@ allowed on none of them, and Zama's relayer refuses the stranger's decryption re
   coprocessors, and on relayer availability for decryption. No single
   party decrypts alone; a threshold collusion would break amount privacy.
   Testnet relayer is shared and keyless.
-- **Token owner powers.** Kalyptra uses Zama's official cUSDC wrapper,
-  which Kalyptra does not control. In Zama's published source
+- **Token owner powers.** Lattice uses Zama's official cUSDC wrapper,
+  which Lattice does not control. In Zama's published source
   ([`ConfidentialWrapper.sol`](https://github.com/zama-ai/protocol-apps/blob/main/contracts/wrapper/src/wrapper/ConfidentialWrapper.sol))
   the wrapper's owner can upgrade it, pause transfers, block addresses,
   and add **observers** who can decrypt every value the wrapper holds
@@ -60,7 +60,7 @@ allowed on none of them, and Zama's relayer refuses the stranger's decryption re
   can see they were paid in the same run as colleagues, just not how much.
   If roster privacy matters, that is a different product.
 
-## What Kalyptra deliberately does not do
+## What Lattice deliberately does not do
 
 - No backend, no employee-PII database, no analytics on amounts.
 - No API or agent surface — the browser is the only client, plaintext stays

@@ -34,7 +34,8 @@ import { confirmTx, describeError } from "../lib/tx";
 import { addReceipt, mergeActivity, readReceipts, type Receipt } from "../lib/receipts";
 import { DEMO_AUDITOR, VAULTS, depositGuard, fmt, exitQuote, pct, quote, reserveWarning, type VaultTerms } from "../lib/vaults";
 import { unlockLabel, whenTz } from "../lib/time";
-import { MaterialTerms, TermsLine, readersText } from "./Terms";
+import { AuditorName, MaterialTerms, TermsLine, readersText } from "./Terms";
+import { WalletHelp } from "./WalletHelp";
 import { AmountField, I, More } from "./ui";
 
 const ZERO_HANDLE = `0x${"0".repeat(64)}`;
@@ -133,13 +134,15 @@ function ConnectBox({ goSample }: { goSample?: () => void }) {
       <button type="button" className="btn primary" disabled={isPending} onClick={() => connect({ connector: injected() })}>
         {isPending ? "Connecting…" : "Connect wallet"}
       </button>
-      {error && (
-        <p className="status err" role="alert">
-          {/provider not found/i.test(error.message)
-            ? "No browser wallet found. Install one, or open this page in your wallet's browser."
-            : error.message}
-        </p>
-      )}
+      <WalletHelp compact />
+      {error &&
+        (/provider not found/i.test(error.message) ? (
+          <WalletHelp />
+        ) : (
+          <p className="status err" role="alert">
+            {error.message}
+          </p>
+        ))}
       {goSample && (
         <button type="button" className="btn" onClick={goSample}>
           Use the sample account instead
@@ -245,7 +248,7 @@ function WrongNetwork() {
   const { switchChain } = useSwitchChain();
   return (
     <>
-      <p className="st warn">Your wallet is on another network. Kalyptra runs on BNB Chain testnet.</p>
+      <p className="st warn">Your wallet is on another network. Lattice runs on BNB Chain testnet.</p>
       <button type="button" className="btn primary" onClick={() => switchChain({ chainId: CHAIN.id })}>
         Switch to BNB Chain testnet
       </button>
@@ -388,7 +391,7 @@ export function LiveDepositSheet({
           <p className="hint">Decrypting the result…</p>
         ) : ticketDec.value === true || ticketDec.value === 1n ? (
           <p className="yes" data-testid="ticket-ok">
-            It counted. {typeof posDec.value === "bigint" && <>Your position is now {amt(posDec.value)}. </>}
+            It counted. {typeof posDec.value === "bigint" && <>Your position (net of entry fee) is now {amt(posDec.value)}. </>}
             {typeof unlockRead.data === "bigint" && <>Unlocks {unlockLabel(Number(unlockRead.data))}.</>}
           </p>
         ) : (
@@ -506,7 +509,7 @@ export function LiveDepositSheet({
               <span>{q ? amt(q.entryFee) : "-"}</span>
             </div>
             <div>
-              <span>Added to your position</span>
+              <span>Added to your position (net of entry fee)</span>
               <span>{q ? amt(q.position) : "-"}</span>
             </div>
             <div>
@@ -522,6 +525,10 @@ export function LiveDepositSheet({
             <div>
               <span>Can read it</span>
               <span>{readersText(v)}</span>
+            </div>
+            <div>
+              <span>Vault auditor</span>
+              <span>{v.auditor ? <AuditorName v={v} full /> : "None. Nobody is named."}</span>
             </div>
           </div>
           {guard?.warn && <p className="st warn">{guard.warn}</p>}
@@ -552,7 +559,7 @@ export function LiveDepositSheet({
           <ActionStatus a={depA} />
           <More label="What your wallet is being asked to allow">
             Moving money in asks your wallet to let the gate contract move your cUSDC for 10 minutes. The token has no
-            per-amount allowance, so for those 10 minutes the gate could move any amount. Kalyptra only pulls the exact
+            per-amount allowance, so for those 10 minutes the gate could move any amount. Lattice only pulls the exact
             encrypted amount you enter, and the permission ends on its own. The curator can never move or decrypt your
             position, and can never block your exit after the lock.
           </More>
@@ -855,9 +862,9 @@ function ShareAccess({ account }: { account: Address }) {
     <section className="card fcard" aria-label="Share read access">
       <h3 className="ct">Share read access</h3>
       <p className="hint">
-        Let an auditor or compliance provider read your positions in Kalyptra. Access ends on the date you pick, and you
+        Let an auditor or compliance provider read your positions in Lattice. Access ends on the date you pick, and you
         can revoke it sooner. It never lets them move funds. This uses Zama's ACL, so it covers your positions in every
-        Kalyptra vault, including Hermes, which named no auditor.
+        Lattice vault, including Hermes, which named no auditor.
       </p>
       <div className="f">
         <label className="lbl" htmlFor="share-who">
@@ -1060,7 +1067,7 @@ export function LivePortfolio({
     return (
       <div className="wrap stack">
         <section className="card fcard">
-          <p className="st warn">Your wallet is on another network. Kalyptra runs on BNB Chain testnet.</p>
+          <p className="st warn">Your wallet is on another network. Lattice runs on BNB Chain testnet.</p>
           <button type="button" className="btn primary" onClick={() => switchChain({ chainId: CHAIN.id })}>
             Switch to BNB Chain testnet
           </button>

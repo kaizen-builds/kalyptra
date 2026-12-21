@@ -1,21 +1,21 @@
-# Past Winners — Research for Kalyptra Repo Design
+# Past Winners — Research for Lattice Repo Design
 
 > Note (18 Dec): the "Season 6" naming below comes from a Zama post that
 > was not re-verified. The official event is the **BNB Privacy Hackathon**
 > (HackQuest), Zama — Confidential Onchain Finance track.
 
-**Date:** 17 Dec 2026 · **Scope:** Zama Developer Program Mainnet Seasons 1–4 winners, PL Genesis (Protocol Labs) Zama winners, and the current BNB Chain Privacy Hackathon / Zama Season 6 brief. Focus: confidential tokens, payments, payroll, distribution/claims, wallets, proof/attestation — the closest analogues to Kalyptra (encrypted USDC balances/payments on BNB Smart Chain testnet via Zama FHE; private balance, private send, payroll CSV, expiring claim links, yes/no proof-of-funds; no API/agents).
+**Date:** 17 Dec 2026 · **Scope:** Zama Developer Program Mainnet Seasons 1–4 winners, PL Genesis (Protocol Labs) Zama winners, and the current BNB Chain Privacy Hackathon / Zama Season 6 brief. Focus: confidential tokens, payments, payroll, distribution/claims, wallets, proof/attestation — the closest analogues to Lattice (encrypted USDC balances/payments on BNB Smart Chain testnet via Zama FHE; private balance, private send, payroll CSV, expiring claim links, yes/no proof-of-funds; no API/agents).
 
 **Method & honesty notes**
 
 - Sources are Zama's own winner announcements plus the public GitHub repos they link, fetched and read on 17 Dec 2026. Repo facts below (structure, README sections, licences, addresses) are as observed that day; winners keep editing after winning, so a repo today may be better (or deader) than at judging.
-- **There are no past BNB Chain Privacy Hackathon winners to study.** The hackathon running 15 Dec 2026 – 15 Jan 2027 ($65k base prizes, 9 tracks, Zama track = Season 6, 10,000 cUSDT) is the current/first edition in this form. Kalyptra is competing in it, not following it. The transferable evidence is therefore Zama Seasons 1–4 + PL Genesis.
+- **There are no past BNB Chain Privacy Hackathon winners to study.** The hackathon running 15 Dec 2026 – 15 Jan 2027 ($65k base prizes, 9 tracks, Zama track = Season 6, 10,000 cUSDT) is the current/first edition in this form. Lattice is competing in it, not following it. The transferable evidence is therefore Zama Seasons 1–4 + PL Genesis.
 - Prize amounts are only stated where Zama published them (Seasons 2–3, 6). Season 1 and PL Genesis posts name tracks, not amounts.
 - Patterns only — nothing here is a licence to copy code/text. Licences noted per repo; several winners have **no licence file at all**, which legally means all-rights-reserved despite being public.
 
 ---
 
-## 1. The judging frame Kalyptra is actually in (Season 6)
+## 1. The judging frame Lattice is actually in (Season 6)
 
 Source: Zama, "Developer Program Mainnet Season 6: Build Confidential Finance on BNB Chain" (15 Dec 2026) — https://www.zama.org/post/zama-developer-program-mainnet-season-6-build-confidential-finance-on-bnb-chain
 
@@ -29,7 +29,7 @@ Source: Zama, "Developer Program Mainnet Season 6: Build Confidential Finance on
 4. **UX** — does working with encrypted state feel simple?
 5. **Mainnet readiness** — is the code clean, well-tested, and documented?
 
-Suggested directions explicitly include **"confidential stablecoin payments and payroll"** and **"confidential balances in wallets"** — Kalyptra sits dead-centre. Prizes: 3,500 / 2,500 / 2,000 / 1,000 / 1,000 cUSDT (up to 5 winners), plus a 10,000 cUSDT bonus pool for past-season submitters who win any track.
+Suggested directions explicitly include **"confidential stablecoin payments and payroll"** and **"confidential balances in wallets"** — Lattice sits dead-centre. Prizes: 3,500 / 2,500 / 2,000 / 1,000 / 1,000 cUSDT (up to 5 winners), plus a 10,000 cUSDT bonus pool for past-season submitters who win any track.
 
 Every repo decision below should be traceable to one of those five criteria. Criterion 5 is the one a repo alone can win or lose.
 
@@ -57,7 +57,7 @@ Every repo decision below should be traceable to one of those five criteria. Cri
 - **README:** Excellent judge ergonomics, ~590 lines: Problem → Solution → How It Works (ASCII sequence diagram) → Tech stack table → Project structure tree → Smart contracts (function tables + the one key `FHE.add` snippet) → Quickstart (incl. **deployed factory address `0xE7121d656dc7DF514242Ba516AE8a8e061d3336A` on Sepolia, linked to Etherscan**) → User flows (employer/employee numbered steps) → "The FHE Part (for the curious)" with encrypt/add/decrypt code snippets → Design rationale → Hackathon → Completed vs Roadmap checklist. Clone URL placeholder (`your-username/DripPay`) again not fixed.
 - **Proof artefacts:** live app, docs pages inside the app (`/docs`), deployed address, demo video, **interactive no-wallet demo mode (guided 4-step walkthrough)** — a standout judge-proofing feature.
 - **Licence:** none found.
-- **Why it won:** complete loop (create org → add encrypted salaries → deposit → run payroll → employee decrypts → withdraws) with consumer-grade polish; employee auto-discovery (no contract-address sharing); honest completed/roadmap split. Note its roadmap Phase 2 is literally Kalyptra's proof-of-funds idea ("prove salary above $X without revealing it") — Kalyptra shipping that as a working feature is a differentiator, not a copy.
+- **Why it won:** complete loop (create org → add encrypted salaries → deposit → run payroll → employee decrypts → withdraws) with consumer-grade polish; employee auto-discovery (no contract-address sharing); honest completed/roadmap split. Note its roadmap Phase 2 is literally Lattice's proof-of-funds idea ("prove salary above $X without revealing it") — Lattice shipping that as a working feature is a differentiator, not a copy.
 
 ### 2.3 Senza — confidential wallet extension (Season 1, Builder Track) ⭐ closest balance/send analogue
 
@@ -68,24 +68,24 @@ Every repo decision below should be traceable to one of those five criteria. Cri
 - **README:** ~780 lines, TOC-led: Demo video first, then What/Core capabilities/Standards (ERC-7984, EIP-1193/6963/712/191/4361 listed), End-to-end flow, Architecture per layer, **Security model** (AES-256-GCM vault, PBKDF2 310k iterations, explicit "not security-audited" disclaimer), Repo structure, Quick start, Deployment, **Testing with named test files and what each covers**, **Configuration & addresses table** (Sepolia USDC/USDT, cUSDC `0xbd7793f5…`, cUSDT `0xf51fE73B…`, helper contract), Roadmap, **Troubleshooting** (FHE status stuck, decrypt errors, dApp prompt), Current scope.
 - **Proof artefacts:** store listing (real distribution), video, addresses, test coverage description.
 - **Licence:** **MIT** (LICENSE file present).
-- **Why it won:** Zama called it "what consumer-facing confidentiality looks like when built correctly" — familiar wallet UX, standards compliance, decrypt-on-demand as the core interaction. Directly relevant: Kalyptra's private-balance reveal should feel like this.
+- **Why it won:** Zama called it "what consumer-facing confidentiality looks like when built correctly" — familiar wallet UX, standards compliance, decrypt-on-demand as the core interaction. Directly relevant: Lattice's private-balance reveal should feel like this.
 
 ### 2.4 BlindPay — merchant invoice payments (Season 1, Builder Track) ⚠️ cautionary tale
 
 - **What:** Merchants generate invoices, receive FHEVM payments; amounts visible only to parties, settlement verifiable.
 - **Repo:** linked from Zama's Season 1 post as github.com/Jemiiah/BlindPay — **404 when checked 17 Dec 2026**. Demo was blind-pay.vercel.app.
-- **Lesson:** a winner whose repo later vanished. Whatever it scored at judging, it now fails criterion 5 retroactively and can't be studied/reused. For Kalyptra: the repo must stay public, links must be re-checked before submission, and the demo must not depend on a repo that can disappear. (Same failure: Season 2 winner zWallet's repo, github.com/dordunu1/zwallet-newUI, also 404s now.)
+- **Lesson:** a winner whose repo later vanished. Whatever it scored at judging, it now fails criterion 5 retroactively and can't be studied/reused. For Lattice: the repo must stay public, links must be re-checked before submission, and the demo must not depend on a repo that can disappear. (Same failure: Season 2 winner zWallet's repo, github.com/dordunu1/zwallet-newUI, also 404s now.)
 
 ### 2.5 AttestRail — confidential compliance attestations (Season 2, Builder Track) ⭐ closest proof-of-funds analogue
 
-- **What:** Eligibility checks over encrypted compliance attributes; only the final `ebool` is publicly decryptable; transfers gated in encrypted domain via `FHE.select`. This is the same shape as Kalyptra's yes/no proof-of-funds: compute on ciphertext, reveal exactly one bit.
+- **What:** Eligibility checks over encrypted compliance attributes; only the final `ebool` is publicly decryptable; transfers gated in encrypted domain via `FHE.select`. This is the same shape as Lattice's yes/no proof-of-funds: compute on ciphertext, reveal exactly one bit.
 - **Prize/track:** Season 2 Builder Track (7 winners × 1,000 cUSDT per season brief; 234 submissions, 15 winners overall).
 - **Repo:** https://github.com/LevCey/AttestRail · **Demo:** attestrail.com.
 - **Structure:** The most "mainnet-readiness" repo of the set: `contracts/`, `test/`, `app/` + `frontend/`, `attester/`, `docs/` + `docs-site/`, `scripts/`, `tasks/`, **`.github/workflows`** (CI), solhint/solcover/prettier configs, `.env.example`. 45 commits.
 - **README:** Short, dense, evidence-first (~380 lines): winner badge line → **Status** ("5 contracts deployed to Sepolia, 16 passing tests") → **deployment table with 5 Etherscan-linked addresses + role addresses** → **measured latency table** (median ~48s end-to-end, P90, 0% failure, avg gas ~866k) → Architecture flow → Contract table → Encrypted-state summary ("only the ebool becomes readable") → Quick start → **Test coverage table by category** (eligible path, blocked paths, guards, trust layer, selective disclosure — 16 total) → **Disclosure & inference exposure** (what's revealed, inference risk over repeated checks, DoS surface, ACL irreversibility, mock-attester limits, post-MVP mitigations) → **Why FHE, not ZK** → Structure → Licence → Docs links.
 - **Proof artefacts:** addresses, test counts, measured performance, honest threat model. No video embedded in README (announcement/thread links instead).
 - **Licence:** **BSD-3-Clause-Clear** with LICENSE file.
-- **Why it won:** it answers judging criterion 2 (confidentiality design) better than anyone — including the uncomfortable parts. Kalyptra's proof-of-funds needs exactly this treatment: one bit revealed, inference risk of repeated proofs, ACL grants are append-only/irreversible.
+- **Why it won:** it answers judging criterion 2 (confidentiality design) better than anyone — including the uncomfortable parts. Lattice's proof-of-funds needs exactly this treatment: one bit revealed, inference risk of repeated proofs, ACL grants are append-only/irreversible.
 
 ### 2.6 ZamaDrop — encrypted airdrop allocations (Season 2, Special Bounty/OpenBuild) ⭐ closest claim-link analogue
 
@@ -96,14 +96,14 @@ Every repo decision below should be traceable to one of those five criteria. Cri
 - **README:** ~555 lines: TL;DR → Key features → Highlights (versioned changelog: V7 in-browser KMS active-pull, hardening, Sepolia-validated, 26 tests + real-MetaMask E2E) → Problem/Solution with **visibility table (public / encrypted / auditor-only)** → Architecture (Mermaid) + 4 roles → **Live deployment table** (MockToken, campaign contract, campaign params, previous deployments archived) → Contract interface table (function/caller/purpose) → Local dev → **Testing (26 Hardhat fhEVM-mock tests + Playwright/Synpress E2E, incl. forged-amount revert test)** → Structure → Security model → Roadmap → Demo video → Docs → Contributing → Licence.
 - **Proof artefacts:** deployments JSON, archived previous deployments, E2E with real MetaMask, explicit privacy boundary ("recipient membership is public by design").
 - **Licence:** **MIT**.
-- **Why it won:** public accountability + private amounts, invariant checked under encryption, and engineering hardening narrated as versioned progress. For Kalyptra claim links: expiry, single-claim atomicity, and "who/what is public" boundary belong in the README exactly like this.
+- **Why it won:** public accountability + private amounts, invariant checked under encryption, and engineering hardening narrated as versioned progress. For Lattice claim links: expiry, single-claim atomicity, and "who/what is public" boundary belong in the README exactly like this.
 
 ### 2.7 Paayee — consumer private payments (Season 3, Builder Track 4th, 1,000 cUSDT) ⚠️ scope caution
 
 - **What:** Mobile money app (Expo) for NGN + private cUSDC/cUSDT balances, Privy embedded wallets, Supabase, backend worker/indexer.
 - **Repo:** https://github.com/Femtech-web/Paayee · **Demo:** Expo APK artifact link (not a website — would fail Season 6's "working demo deployed on a website" as-is).
 - **Structure:** `app/`, `backend/`, `contracts/`, `indexer/`, `supabase/`, `docs/`. 9 commits. No licence, no addresses, no tests documented.
-- **README:** ~270 lines, conceptually strong — Money Model (two buckets, never auto-convert), Privacy Boundary ("public deposit details are ingress facts; private balance begins after shielding"), Core Flows, Repository Layout — but ends with a **route-status table where most routes are Paused/Disabled** and Production Notes admitting leaked dev secrets to rotate and routes not yet settling end-to-end. It still placed 4th on consumer framing, but this is the anti-pattern for Kalyptra's "narrow, works end to end perfectly": breadth (fiat rails, bank payouts, handles) diluted completion.
+- **README:** ~270 lines, conceptually strong — Money Model (two buckets, never auto-convert), Privacy Boundary ("public deposit details are ingress facts; private balance begins after shielding"), Core Flows, Repository Layout — but ends with a **route-status table where most routes are Paused/Disabled** and Production Notes admitting leaked dev secrets to rotate and routes not yet settling end-to-end. It still placed 4th on consumer framing, but this is the anti-pattern for Lattice's "narrow, works end to end perfectly": breadth (fiat rails, bank payouts, handles) diluted completion.
 - **Licence:** none.
 - **Why it placed / lesson:** emerging-market consumer simplicity is a story Zama likes (same builder as Senza/Circux — repeat winners are a pattern, see §3). But a status table full of "paused" is survivable at 4th place, not 1st.
 
@@ -115,7 +115,7 @@ Every repo decision below should be traceable to one of those five criteria. Cri
 - **README:** ~340 lines, tight: What/Why confidential ("plaintext never leaves the issuer's browser" as a red line) → Features table by instrument → How it works diagram + **layer/guarantee table (on-chain / backend / client-only)** → Tech stack → Getting started (incl. `pnpm test` unit tests for parsing/validation/schedule math) → Project structure → Smart contracts (SDK lifecycle table + **Sepolia addresses table**: airdrop factory, disperse singleton, wrappers registry, cUSDT) → Acknowledgements (names the bounty) → Licence.
 - **Proof artefacts:** live demo, addresses, unit tests, design system described in one line. No video in README.
 - **Licence:** MIT stated in README; no LICENSE file in root listing.
-- **Why it won 1st in its track:** one console, three instruments, claim UX treated as a customer-facing product, confidentiality boundary stated as a guarantee table, and reused audited primitives instead of reinventing. Kalyptra's expiring claim links should borrow the *pattern*: standalone claim page, no app chrome, recipient sees only their figure after decrypt.
+- **Why it won 1st in its track:** one console, three instruments, claim UX treated as a customer-facing product, confidentiality boundary stated as a guarantee table, and reused audited primitives instead of reinventing. Lattice's expiring claim links should borrow the *pattern*: standalone claim page, no app chrome, recipient sees only their figure after decrypt.
 
 ### 2.9 cToken — ERC-7984 wrapper registry interface (Season 3, Bounty Track 1st, 1,500 cUSDT) ⭐ closest shield/unshield plumbing analogue
 
@@ -131,7 +131,7 @@ Every repo decision below should be traceable to one of those five criteria. Cri
 - **Confidential Safe Wallet** (Season 3 Builder 1st, 2,500 cUSDT) — Safe multisig UX + encrypted amounts; won by extending a standard judges already trust. Repo: github.com/00Xchriswilder-fhevm-hub/safe-wallet-monorepo (branch `feat/erc-7984-zama` — branch links are fragile; prefer main).
 - **Ghostlend / Confidential Buybacks / Cifra** (Season 3 Builder 2nd/3rd/5th) — lending, treasury dark pool, invoice factoring: each one sharp "public = broken" use case.
 - **Season 4** (confidential PoolTogether rebuild): SaveTogether, CachePot, confipool — brief explicitly demanded "a working product rather than a proof of concept," deposits/balances/winnings encrypted, draws verifiable. Same three repeat names (Himess__, yanyuan888, realchriswilder).
-- **Season 1 MARC Protocol / Contracks / CipherMint** — agents (out of Kalyptra scope), legal agreements, UBI. Range was the signal Zama praised.
+- **Season 1 MARC Protocol / Contracks / CipherMint** — agents (out of Lattice scope), legal agreements, UBI. Range was the signal Zama praised.
 
 ---
 
@@ -139,9 +139,9 @@ Every repo decision below should be traceable to one of those five criteria. Cri
 
 1. **Confidentiality is load-bearing, stated in one sentence.** Every winner's first paragraph is "X cannot exist / breaks if public" (salaries, allocations, invoice amounts, eligibility). Zama's own write-ups repeat this framing; Season 6 criterion 1 is literally this test.
 2. **A who-can-decrypt-what table.** Paychain (roles), AttestRail (only the ebool), ZamaDrop (public/encrypted/auditor), Veilflow (layer/guarantee). Criterion 2 is answered in a table, not prose. Winners also state what stays public (addresses, timing, membership, totals) — honesty about the boundary reads as competence, and Zama itself stresses addresses/timing remain public on BSC.
-3. **End-to-end loop over feature count.** DripPay, Senza, Veilflow, ZamaDrop each complete one loop flawlessly. Paayee's breadth-with-paused-routes placed lower. This validates Kalyptra's narrow philosophy — but note Kalyptra has *five* features; each must be a closed loop or it reads as Paayee.
+3. **End-to-end loop over feature count.** DripPay, Senza, Veilflow, ZamaDrop each complete one loop flawlessly. Paayee's breadth-with-paused-routes placed lower. This validates Lattice's narrow philosophy — but note Lattice has *five* features; each must be a closed loop or it reads as Paayee.
 4. **Live demo + video + addresses, above the fold.** Badges/links in the first screen (Paychain, DripPay, Senza), deployment tables with explorer links (AttestRail, ZamaDrop, Veilflow, Senza). DripPay's no-wallet guided demo removes the biggest judging friction.
-5. **Reuse standards/primitives, say so.** ERC-7984 + OpenZeppelin Confidential Contracts (Paychain, Senza, cToken), TokenOps SDK (Veilflow), Safe (Confidential Safe). Nobody won by forking crypto. Kalyptra wrapping official cUSDC/mock on BSC testnet is the same move — name it as deliberate.
+5. **Reuse standards/primitives, say so.** ERC-7984 + OpenZeppelin Confidential Contracts (Paychain, Senza, cToken), TokenOps SDK (Veilflow), Safe (Confidential Safe). Nobody won by forking crypto. Lattice wrapping official cUSDC/mock on BSC testnet is the same move — name it as deliberate.
 6. **Tests with counts and categories.** AttestRail (16, by category), ZamaDrop (26 + real-wallet E2E), Senza (named suites + coverage list), Veilflow (unit tests for parsing/math). cToken substitutes a manual checklist. DripPay/Paayee document none — and they're the ones you'd least trust with funds. Criterion 5 says "well-tested" out loud.
 7. **Honest limits section.** AttestRail's inference/DoS/ACL-irreversibility disclosure, ZamaDrop's public-membership boundary, Senza's "not audited", Paayee's status table. Judges reward calibrated honesty; it also pre-empts the hardest questions.
 8. **Repeat winners compound.** Chris Wilder (bootcamp, Safe, cToken, confipool), Femtech-web/DefiPreacher (Senza, Circux, Paayee), YanYuan (SealPad, Veilflow, CachePot), Himess (Ghostlend, SaveTogether). Consistent, legible, finished submissions across seasons beat one-off brilliance — and Season 6's bonus pool literally pays for returning.
@@ -150,14 +150,14 @@ Every repo decision below should be traceable to one of those five criteria. Cri
 
 ---
 
-## 4. Recommended Kalyptra repo blueprint (patterns applied)
+## 4. Recommended Lattice repo blueprint (patterns applied)
 
 ### 4.1 Structure
 
 Keep it boring and complete; mirror the winners' contracts/frontend split with tests and deployments as first-class citizens:
 
 ```
-kalyptra/
+lattice/
 ├── README.md                  # judge-facing, see §4.2
 ├── LICENSE                    # MIT (actual file — Senza/ZamaDrop pattern)
 ├── SECURITY.md                # threat model + unaudited disclaimer + reporting
@@ -166,7 +166,7 @@ kalyptra/
 │   ├── CONFIDENTIALITY.md     # who-can-decrypt table, public boundary, inference risks
 │   └── DEMO.md                # 3-min video script + judge walkthrough (sample account)
 ├── contracts/                 # Hardhat (or Foundry — pick one, document commands)
-│   ├── contracts/             # Kalyptra core: claim links, proof-of-funds, payroll batch
+│   ├── contracts/             # Lattice core: claim links, proof-of-funds, payroll batch
 │   ├── test/                  # fhEVM-mock tests, named by feature
 │   ├── scripts/               # deploy + seed demo data + verify
 │   └── deployments/
@@ -185,9 +185,9 @@ Notes: no backend unless claim links truly need one — if they do, Veilflow's r
 1. **Name + one-line claim** ("Private USDC on BNB Chain. Balances and amounts encrypted; only you can decrypt.") + screenshot of home.
 2. **Badge/link row:** Live demo · 3-min video · BSC testnet contracts (explorer) · Licence MIT · Built with Zama.
 3. **Submission checklist table** (cToken pattern): each Season 6 requirement → where it lives (demo URL, repo paths, docs, video, X thread).
-4. **Try it in 2 minutes:** sample/demo account path, faucet links (tBNB, test USDC), exact clicks. No-wallet or sample-account entry if possible (DripPay pattern; Kalyptra already wins on sample account per prior comparison — surface it here).
+4. **Try it in 2 minutes:** sample/demo account path, faucet links (tBNB, test USDC), exact clicks. No-wallet or sample-account entry if possible (DripPay pattern; Lattice already wins on sample account per prior comparison — surface it here).
 5. **The problem / why public breaks it** — 5 lines max.
-6. **What Kalyptra does** — five features, each one line + status (all working; no Paayee-style paused table).
+6. **What Lattice does** — five features, each one line + status (all working; no Paayee-style paused table).
 7. **Confidentiality design table** — rows: balance, send amount, payroll amounts, claim amount, proof-of-funds result, addresses, timing, claim existence/expiry. Columns: encrypted? who can decrypt? public? Plus ACL irreversibility + repeated-proof inference note (AttestRail pattern).
 8. **How it works** — one diagram + numbered end-to-end flow per feature (shield → balance reveal → private send → payroll CSV → claim link → proof-of-funds yes/no).
 9. **Deployed contracts (BSC testnet)** — table: contract, address (BscScan-linked), purpose; underlying USDC mock + confidential wrapper addresses; deploy tx hashes. Source of truth also in `deployments/bsc-testnet.json`.
@@ -227,7 +227,7 @@ Aim AttestRail/ZamaDrop standard: fhEVM-mock Hardhat suite, count stated in READ
 ### 4.5 What NOT to copy
 
 - Paayee's breadth: fiat rails, bank payouts, handles — anything that ends in a "paused" status table.
-- Paychain's Supabase PII layer complexity for a hackathon repo (GDPR docs won points there because payroll SaaS was the product; Kalyptra's CSV payroll doesn't need stored employee PII — say so explicitly as a privacy choice).
+- Paychain's Supabase PII layer complexity for a hackathon repo (GDPR docs won points there because payroll SaaS was the product; Lattice's CSV payroll doesn't need stored employee PII — say so explicitly as a privacy choice).
 - DripPay's AI chatbot, confetti, PDF payslips — polish after loops close, not before.
 - Anyone's code or README text. Several repos are unlicensed (all rights reserved); even MIT/BSD ones should be pattern references only for this build.
 

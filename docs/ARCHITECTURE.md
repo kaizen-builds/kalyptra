@@ -1,6 +1,6 @@
-# Kalyptra architecture
+# Lattice architecture
 
-Kalyptra is encrypted USDC balances and payments on **BNB Smart Chain
+Lattice is encrypted USDC balances and payments on **BNB Smart Chain
 testnet (97)** using **Zama FHE**. Five features, one narrow loop:
 mint test USDC → shield → private send → recipient decrypts → payroll →
 claim link → proof-of-funds → unshield. No API, no agents, no backend.
@@ -39,12 +39,12 @@ single party decrypts. On-chain values are handles, not ciphertexts.
 ## Contracts vs. reusing cUSDCMock
 
 **Decision: reuse Zama's official cUSDCMock wrapper; deploy one small
-Kalyptra contract.** Private balance and private send are plain ERC-7984
+Lattice contract.** Private balance and private send are plain ERC-7984
 operations on the wrapper (shield/transfer/decrypt/unshield via the SDK)
-and need no Kalyptra contract at all. Deploying our own wrapper would split
+and need no Lattice contract at all. Deploying our own wrapper would split
 liquidity/branding from the official token, and OpenZeppelin
 confidential-contracts 0.5.3 predates FHEVM 0.14 (`FHE.fromExternal` ACL
-semantics changed), so inheriting it needs a compile spike first. Kalyptra
+semantics changed), so inheriting it needs a compile spike first. Lattice
 therefore depends on ERC-7984 **interface-only**
 (`contracts/contracts/interfaces/IERC7984.sol`).
 
@@ -76,7 +76,7 @@ and local 31337 for tests).
    or **0** (`transferred = FHE.select(success, amount, 0)` in
    [`ERC7984Upgradeable._update`](https://github.com/zama-ai/protocol-apps/blob/main/contracts/wrapper/src/wrapper/token/ERC7984Upgradeable.sol)),
    and returns the `transferred` handle. A successful tx does **not** mean
-   payment. Every Kalyptra flow either credits only the returned
+   payment. Every Lattice flow either credits only the returned
    `transferred`/`moved` handle (deposit, claim funding) or guards with
    `FHE.select(FHE.le(amount, balance), amount, 0)` so a shortfall pays
    exactly zero (withdraw, payroll lines) — never a partial salary.
@@ -87,7 +87,7 @@ and local 31337 for tests).
    comments are left unchanged so the source still matches the deployed
    bytecode.
 2. **`setOperator` is unlimited.** There is no encrypted allowance;
-   an operator can move any amount until its timestamp. Kalyptra prefers
+   an operator can move any amount until its timestamp. Lattice prefers
    pre-funding the vault once over standing grants, requests a 10-minute
    operator window for deposit/claim funding, and says so in the UI in
    plain language.
@@ -110,7 +110,7 @@ and local 31337 for tests).
 
 ## Feature design
 
-### Private balance / send (no Kalyptra contract)
+### Private balance / send (no Lattice contract)
 
 Mint USDCMock (public) → `useShield` wraps into cUSDC (entry amount
 public) → `useConfidentialBalance` decrypts via an EIP-712 permit only the
@@ -201,7 +201,7 @@ deployed yet instead of simulating.
 - **Confidentiality rests on the Zama threshold KMS + coprocessors.**
   No single party holds the FHE secret key, but a threshold collusion (or
   a broken TFHE implementation) breaks amount privacy for everyone. This
-  is a committee-key model; Kalyptra states it plainly rather than
+  is a committee-key model; Lattice states it plainly rather than
   claiming trustlessness. Testnet relayer is shared, free, no API key —
   availability is Zama's, and decryption/shielding stall if it is down.
 - **Amount-privacy, not anonymity.** Addresses, timing, payroll roster,
