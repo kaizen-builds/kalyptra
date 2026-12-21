@@ -20,7 +20,7 @@ Two deposits on BSC testnet, a day apart. Open them on BscScan.
 | Amount sent | 100 USDT | 500 cUSDC |
 | What anyone can read | **100 USDT**, in the token transfer and in Venus's `Mint` event | A vault id, an address and encrypted handles. **No 500 anywhere** |
 
-Every lending market and yield vault on a public chain works like the left column. Your balance, your entry, your
+Lending markets and yield vaults on a public chain work like the left column. Your balance, your entry, your
 exit: all public, forever, tied to your address. Kalyptra is the right column.
 
 > **What it means for your money.** You put 500 cUSDC into a vault. Anyone can see that you deposited, which vault
