@@ -280,7 +280,7 @@ export default function App() {
             <a href={`${EXPLORER}/address/${USDC_MOCK}`} target="_blank" rel="noreferrer">
               {USDC_MOCK.slice(0, 10)}…
             </a>{" "}
-            · KalyptraYieldGate{" "}
+            · Vault contract{" "}
             <a href={`${EXPLORER}/address/${GATE_ADDRESS}`} target="_blank" rel="noreferrer">
               {GATE_ADDRESS.slice(0, 10)}…
             </a>{" "}
@@ -291,7 +291,7 @@ export default function App() {
             · <a href="/">Back to site</a>
           </p>
           <p>
-            Lattice. Built with Zama FHE for the BNB Privacy Hackathon, Zama track.{" "}
+            Lattice: confidential vaults on top of BNB Chain markets. Built with Zama FHE for the BNB Privacy Hackathon, Zama track.{" "}
             <span className="build-stamp" data-testid="build-stamp">Build {__BUILD_ID__.slice(0, 12)}</span>
           </p>
         </footer>

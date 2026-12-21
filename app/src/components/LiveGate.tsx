@@ -548,6 +548,10 @@ export function LiveDepositSheet({
               </div>
             )}
             <div>
+              <span>Simulated APY</span>
+              <span>{pct(v.apyBps)}. Nothing is invested</span>
+            </div>
+            <div>
               <span>Can read it</span>
               <span>{readersText(v)}</span>
             </div>
@@ -558,7 +562,9 @@ export function LiveDepositSheet({
           </div>
           {guard?.warn && <p className="st warn">{guard.warn}</p>}
           {resWarn && <p className="st warn">{resWarn}</p>}
-          <MaterialTerms v={v} />
+          <More label="All terms of this vault">
+            <MaterialTerms v={v} />
+          </More>
           <div className="btnrow">
             <button
               type="button"

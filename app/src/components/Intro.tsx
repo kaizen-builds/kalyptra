@@ -6,30 +6,19 @@ const KEY = "kal.intro.v1";
 
 type Slide = { title: string; body: string; art: "profile" | "temple" | "nike" };
 const SLIDES: Slide[] = [
-  { title: "Welcome to Lattice", body: "Yield vaults for USDC where the amount is encrypted. The chain sees that you deposited, not how much.", art: "profile" },
   {
-    title: "Your amounts stay sealed",
-    body: "Deposits and positions are encrypted with Zama FHE. The chain does the maths without seeing the numbers.",
-    art: "temple",
-  },
-  {
-    title: "Checks that don't leak",
-    body: "Every deposit passes five entry checks. If one fails, nothing moves or it all comes back. Only you learn why.",
-    art: "nike",
-  },
-  {
-    title: "You choose who reads",
-    body: "A vault can name an auditor who can always read positions in it. You see who, with the address, before you deposit. You can also give an auditor you pick access that expires, and revoke it. Nobody else can read your position, the curator included.",
+    title: "Earn in the open. Hold in private.",
+    body: "Lattice vaults sit on top of BNB Chain markets. Your amount is encrypted with Zama FHE, so the chain sees that you deposited, never how much.",
     art: "profile",
   },
   {
-    title: "How you get in",
-    body: "With a wallet: add BNB testnet, get free test BNB for gas, mint test USDC, shield it into cUSDC (Zama's confidential USDC), then deposit. The app walks you through each step.",
+    title: "You see every reader first",
+    body: "You can always read your position. A vault's named auditor can too, permanently, and you see who before you deposit. You can also share read access that expires, and revoke it.",
     art: "nike",
   },
   {
-    title: "Live on testnet, honestly labelled",
-    body: "The vaults are live on BNB Chain testnet. Strategies are mocks and the APY is simulated. No wallet? The sample account runs the same checks in your browser.",
+    title: "Testnet, and honest about it",
+    body: "Strategies are mocks and the APY is simulated. With a wallet you add BNB testnet, mint test USDC and shield it into cUSDC. The shield amount is public. No wallet? The sample runs the same checks in your browser.",
     art: "temple",
   },
 ];

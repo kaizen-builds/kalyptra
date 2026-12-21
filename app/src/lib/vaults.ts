@@ -73,7 +73,7 @@ export const VAULTS: VaultTerms[] = [
   {
     id: 1,
     name: "Ploutos",
-    tagline: "Private credit for approved wallets.",
+    tagline: "For approved wallets, with a 30-day lock.",
     apyBps: 950,
     risk: "Medium",
     lockSeconds: 30 * DAY,
@@ -272,7 +272,7 @@ export function runDeposit(
       encryptedNames.forEach((n) => notReached(n, "encrypted"));
       return { reverted: gateCheck(v, { exists: true, paused: false, eligible: false }), checks, ...none };
     }
-  } else pub("Wallet on the approved list", true, "Not needed: open to anyone.");
+  } else pub("Open to all wallets", true, "This vault keeps no approved list.");
 
   // Each check grades the amount typed, not the amount an earlier failed
   // check would move. Otherwise 999,999 reads as under a 10 minimum, and a

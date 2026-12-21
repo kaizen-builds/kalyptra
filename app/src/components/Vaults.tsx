@@ -154,10 +154,9 @@ function Hero({
   children?: ReactNode;
 }) {
   return (
-    <section className={`hero t-${TONE[art]} a-${art}`}>
-      <div className="hero-art" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}art/${art}.webp)` }} aria-hidden="true" />
+    <section className={`phead a-${art}`}>
       <div className="wrap">
-        <div className="hero-top">
+        <div className="phead-top">
           <h1>{title}</h1>
           {right}
         </div>
@@ -403,41 +402,33 @@ function SimChart({ v }: { v: VaultTerms }) {
   );
 }
 
-function VaultCard({ v, inVault, below, depositors, onOpen }: { v: VaultTerms; inVault: boolean; below: boolean; depositors: string; onOpen: () => void }) {
+function VaultCard({ v, inVault, below, onOpen }: { v: VaultTerms; inVault: boolean; below: boolean; depositors?: string; onOpen: () => void }) {
   return (
     <button type="button" className="vc" onClick={onOpen} aria-label={`Open ${v.name}`}>
       <span className="vc-top">
         <span className="vc-name">
           <Mono id={v.id} />
-          <b>{v.name}</b>
-          <span className="chip smp">Mock</span>
-          {inVault && <span className="chip">You're in</span>}
-          {below && <span className="chip warnchip">Below your minimum</span>}
+          <span className="vc-title">
+            <b>{v.name}</b>
+            <small>{v.tagline}</small>
+          </span>
         </span>
         <span className="vc-apy sim">
-          <em>Simulated</em>
-          <b>
-            {pct(v.apyBps)} <small>APY</small>
-          </b>
+          <b>{pct(v.apyBps)}</b>
+          <em>Simulated APY</em>
         </span>
       </span>
-      <span className="vc-strip">
-        <span>
-          <span className="kvp">Risk · <RiskTag risk={v.risk} /></span>
-          <i />
-          <span className="kvp">Lock · <b>{lockLabel(v.lockSeconds)}</b></span>
-          <i />
-          <span className="kvp">Fees in / out · <b>{pct(v.entryFeeBps)} / {pct(v.exitFeeBps)}</b></span>
-          <i />
-          <span className="kvp">Min · <b>{fmt(v.minTicket)} cUSDC</b></span>
-        </span>
-        <span>
-          <span className="kvp">Vault auditor · <b>{v.auditor ? v.auditor.label : "None"}</b></span>
-          <i />
-          <span className="kvp">Depositors (all time) · <b>{depositors}</b></span>
-          <i />
-          <b>{v.gated ? "Approved only" : "Open to all"}</b>
-        </span>
+      <span className="vc-tags">
+        <span className="chip smp">Mock strategy</span>
+        <span className="chip pub">{v.gated ? "Approved wallets only" : "Open to all"}</span>
+        {inVault && <span className="chip">You're in</span>}
+        {below && <span className="chip warnchip">Below your minimum</span>}
+      </span>
+      <span className="vc-facts">
+        <span><small>Lock</small><b>{lockLabel(v.lockSeconds)}</b></span>
+        <span><small>Minimum</small><b>{fmt(v.minTicket)} cUSDC</b></span>
+        <span><small>Risk label</small><b><RiskTag risk={v.risk} /></b></span>
+        <span><small>Vault auditor</small><b>{v.auditor ? `${v.auditor.label}, permanent` : "None"}</b></span>
       </span>
     </button>
   );
@@ -787,14 +778,8 @@ export function VaultsApp({
       <>
         <Hero
           art="profile"
-          title={
-            <>
-              Your positions.
-              <br />
-              Sealed by default.
-            </>
-          }
-          sub="On BNB Chain testnet. Amounts are encrypted and hidden on screen until you reveal them. Who can read them: you, a vault auditor where the vault names one, and anyone you share access with."
+          title="Your positions"
+          sub="Live on BNB Chain testnet. Amounts are encrypted and stay hidden on screen until you reveal them. Readers: you, a vault's named auditor, and anyone you share access with."
         />
         <LivePortfolio go={go} open={open} openExit={(id) => { open(id); setSheet("exit", id); }} goSample={goSample} />
       </>
@@ -810,14 +795,8 @@ export function VaultsApp({
       <>
         <Hero
           art="profile"
-          title={
-            <>
-              Your positions.
-              <br />
-              Sealed by default.
-            </>
-          }
-          sub="Amounts are encrypted and hidden on screen until you reveal them. Who can read them: you, a vault auditor where the vault names one, and anyone you share access with."
+          title="Your positions"
+          sub="Sample account. Amounts stay hidden on screen until you reveal them. Readers: you, a vault's named auditor, and anyone you share access with."
           right={
             !live && (
               <button type="button" className="hbtn" onClick={() => setSummaryShown(!summaryShown)}>
@@ -998,15 +977,9 @@ export function VaultsApp({
       <>
         <Hero
           art="nike"
-          title={
-            <>
-              What is real,
-              <br />
-              and what is not.
-            </>
-          }
-          sub="Tested, mocked or planned. Who can read what. Every refusal, and who learns about it."
-          chips={["Live on BNB testnet", "11 contract tests", "Mock strategies"]}
+          title="What is real, and what is not"
+          sub="Live, mocked or planned. Who can read what. Every refusal, and who learns about it."
+          chips={["Live on BNB testnet", "11 vault contract tests", "Mock strategies", "Unaudited"]}
         />
         <div className="wrap stack">
           <Tabs
@@ -1183,7 +1156,6 @@ export function VaultsApp({
       ["Min. deposit", `${fmt(v.minTicket)} cUSDC`],
       ["Vault auditor", v.auditor ? v.auditor.label : "None"],
       ["Entry", v.gated ? "Approved only" : "Open to all"],
-      ["Depositors, all time", depositorsText(v.id)],
       ["Your position (net of entry fee)", live ? "encrypted" : p ? (detailShown ? amt(p.principal) : HIDDEN) : "None"],
     ];
     return (
@@ -1515,6 +1487,7 @@ export function VaultsApp({
                     <Row k="Added to your position (net of entry fee)">{q ? amt(q.position) : "-"}</Row>
                     <Row k="Unlocks">{unlockLabel(clock + v.lockSeconds, clock)}</Row>
                     {p && <Row k="Your lock">Restarts from this deposit</Row>}
+                    <Row k="Simulated APY">{pct(v.apyBps)}. Nothing is invested</Row>
                     <Row k="Can read it">{readersText(v)}</Row>
                     <Row k="Vault auditor">
                       {v.auditor ? <AuditorName v={v} full /> : "None. Nobody is named."}
@@ -1527,7 +1500,9 @@ export function VaultsApp({
                   )}
                   {guard?.warn && <p className="st warn">{guard.warn}</p>}
                   {resWarn && <p className="st warn">{resWarn}</p>}
-                  <MaterialTerms v={v} />
+                  <More label="All terms of this vault">
+                    <MaterialTerms v={v} />
+                  </More>
                   <div className="btnrow">
                     <button
                       className="btn primary"
@@ -1643,67 +1618,57 @@ export function VaultsApp({
     lock: (a, b) => a.lockSeconds - b.lockSeconds || b.apyBps - a.apyBps,
     min: (a, b) => Number(a.minTicket - b.minTicket) || b.apyBps - a.apyBps,
   };
-  const shownVaults = VAULTS.filter((x) => match(x, filter)).sort(order[sort]);
-  const sortLabel: Record<Sort, string> = { apy: "highest simulated APY first", lock: "shortest lock first", min: "lowest minimum first" };
+  // The low-risk filter was retired; a saved "low" shows all vaults.
+  const fview: Filter = filter === "low" ? "all" : filter;
+  const shownVaults = VAULTS.filter((x) => match(x, fview)).sort(order.apy);
   const filters: { v: Filter; label: string }[] = [
     { v: "all", label: "All" },
     { v: "open", label: "Open to all" },
     { v: "approved", label: "Approved only" },
-    { v: "low", label: "Low risk" },
   ];
   return (
     <>
       <Hero
         art="temple"
-        title={
-          <>
-            Earn on money
-            <br />
-            the chain can't read.
-          </>
-        }
-        sub="Confidential vaults built to sit on top of BNB Chain markets like Venus, Lista and PancakeSwap. Your position is encrypted. You can read it, plus a vault auditor where the vault names one, and anyone you share access with. On testnet: strategies are mock. APY is simulated."
-        chips={["Amount encrypted", "Vault auditor named up front", "Extra access you can revoke", "Exit after lock"]}
+        title="Vaults"
+        sub="Earn on top of BNB Chain markets while your position stays encrypted. On testnet every strategy is a mock and the APY is simulated."
       />
       <div className="wrap">
-        <div className="sec-row">
-          <div className="sec-l">
-            {shownVaults.length} of {VAULTS.length} vaults · {sortLabel[sort]}
+        <div className="vbar">
+          <div className="pills" role="tablist" aria-label="Filter vaults">
+            {filters.map((f) => (
+              <button key={f.v} type="button" role="tab" aria-selected={fview === f.v} onClick={() => setFilter(f.v)}>
+                {f.label} <small>{VAULTS.filter((x) => match(x, f.v)).length}</small>
+              </button>
+            ))}
           </div>
-          <label className="sortsel">
-            <span>Sort</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort vaults">
-              <option value="apy">Highest APY</option>
-              <option value="lock">Shortest lock</option>
-              <option value="min">Lowest minimum</option>
+          <label className="sortsel minsel">
+            <span>Your minimum APY</span>
+            <select
+              value={minApy}
+              onChange={(e) => setMinApy(Number(e.target.value))}
+              aria-label="Your minimum APY"
+              title="Deposits into vaults below it are refused in your browser, before your wallet is asked."
+            >
+              {MIN_APY_CHOICES.map((n) => (
+                <option key={n} value={n}>
+                  {n === 0 ? "None" : pct(n)}
+                </option>
+              ))}
             </select>
           </label>
         </div>
-        <div className="pills" role="tablist" aria-label="Filter vaults">
-          {filters.map((f) => (
-            <button key={f.v} type="button" role="tab" aria-selected={filter === f.v} onClick={() => setFilter(f.v)}>
-              {f.label} <small>{VAULTS.filter((x) => match(x, f.v)).length}</small>
-            </button>
-          ))}
-        </div>
-        <div className="minapy" role="group" aria-label="Your minimum APY">
-          <span>Your minimum APY</span>
-          {MIN_APY_CHOICES.map((n) => (
-            <button key={n} type="button" aria-pressed={minApy === n} onClick={() => setMinApy(n)}>
-              {n === 0 ? "None" : pct(n)}
-            </button>
-          ))}
-          <small>Deposits below it are refused before your wallet is asked.</small>
-        </div>
+        {minApy > 0 && (
+          <p className="hint minnote">Vaults under {pct(minApy)} are marked, and a deposit into one is refused in your browser before your wallet is asked.</p>
+        )}
         <section className="vlist" aria-label="Vaults">
           {shownVaults.map((x) => (
-            <VaultCard key={x.id} v={x} inVault={!live && !!positions[x.id]} below={belowMinApy(x, minApy)} depositors={depositorsText(x.id)} onOpen={() => open(x.id)} />
+            <VaultCard key={x.id} v={x} inVault={!live && !!positions[x.id]} below={belowMinApy(x, minApy)} onOpen={() => open(x.id)} />
           ))}
         </section>
         <p className="hint vnote">
-          Every strategy is a mock. Nothing is invested. The APY is paid from a reserve the curator funds. Amounts and positions
-          are encrypted. That you deposited, and when, is public. Times are shown in your time zone. Exit before the lock ends is refused. Exit after the lock is
-          never blocked.
+          Nothing is invested: the APY is paid from a reserve the curator funds. That you deposited, which vault and when is
+          public. The amount is not.
         </p>
       </div>
     </>
