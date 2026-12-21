@@ -119,6 +119,17 @@ const HIDDEN = "••••••";
 const sealAmounts = (s: string) => s.replace(/[\d,]+(?:\.\d+)?\s*cUSDC/g, `${HIDDEN} cUSDC`);
 /** Fresh amount for a vault sheet. A typed amount never leaks across vaults. */
 const defaultAmount = (id: number | null) => (id === 1 ? "1000" : "500");
+/** Room for the deposit panel beside the vault. Below this it is a sheet. */
+function useWide(): boolean {
+  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1180px)").matches);
+  useEffect(() => {
+    const m = window.matchMedia("(min-width: 1180px)");
+    const on = () => setWide(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
 /** One reveal, one surface. Revealing reseals itself after 30 seconds. */
 function useReveal(): [boolean, (v: boolean) => void] {
   const [shown, setShown] = useState(false);
@@ -519,6 +530,9 @@ export function VaultsApp({
     // back into the entry-checks preview behind the dialog.
     setAmount(defaultAmount(forId ?? openId));
   };
+  const wide = useWide();
+  // On wide screens the panel is always open, on Deposit until told otherwise.
+  const pane = sheet ?? (wide ? "deposit" : null);
   const [ptab, setPtab] = useState<"active" | "past">("active");
   const [etab, setEtab] = useState<"status" | "acl" | "refusals" | "limits">("status");
   // Sample state. Starts with a private balance, as if already shielded.
@@ -1149,205 +1163,21 @@ export function VaultsApp({
     const guard = !live && parsed.ok ? depositGuard(v, parsed.value, { balance: priv, position: p?.principal ?? 0n }) : null;
     const resWarn = parsed.ok && ev ? reserveWarning(v, parsed.value, ev.reserveFunded) : null;
     const stats: [string, ReactNode][] = [
-      ["Simulated APY", <span className="g">{pct(v.apyBps)}</span>],
-      ["Risk", <RiskTag risk={v.risk} />],
+      ["Simulated APY", pct(v.apyBps)],
       ["Lock", lockLabel(v.lockSeconds)],
-      ["Fees in / out", `${pct(v.entryFeeBps)} / ${pct(v.exitFeeBps)}`],
-      ["Min. deposit", `${fmt(v.minTicket)} cUSDC`],
-      ["Vault auditor", v.auditor ? v.auditor.label : "None"],
-      ["Entry", v.gated ? "Approved only" : "Open to all"],
-      ["Your position (net of entry fee)", live ? "encrypted" : p ? (detailShown ? amt(p.principal) : HIDDEN) : "None"],
+      ["Minimum", <>{fmt(v.minTicket)} <em>cUSDC</em></>],
     ];
-    return (
+    const facts: [string, ReactNode][] = [
+      ["Risk label", <RiskTag risk={v.risk} />],
+      ["Who can deposit", v.gated ? "Approved wallets only" : "Open to all"],
+      ["Vault auditor", v.auditor ? `${v.auditor.label}, permanent` : "None"],
+      ["Fees in / out", `${pct(v.entryFeeBps)} / ${pct(v.exitFeeBps)}`],
+      ["Your position (net of entry fee)", live ? "Encrypted. Reveal it in Portfolio" : p ? (detailShown ? amt(p.principal) : HIDDEN) : "None"],
+    ];
+    // The same form fills the side panel (wide) and the sheet (phones).
+    const paneBody = (
       <>
-        <section className="dbar">
-          <div className="wrap">
-            <div className="dbar-top">
-              <button type="button" className="back" aria-label="All vaults" onClick={() => { setOpenId(null); setAmount(defaultAmount(null)); setLast(null); setDetailShown(false); setBalanceShown(false); setExitShown(false); try { history.pushState(null, "", "#/vaults"); } catch { /* file preview */ } }}>
-                ←
-              </button>
-              <span className="vpill">
-                <Mono id={v.id} />
-                <b>{v.name}</b>
-              </span>
-              <span className="chip smp">Mock strategy</span>
-              <LevelSwitch level={level} setLevel={setLevel} />
-            </div>
-            <div className="dstats">
-              {stats.map(([k, val]) => (
-                <div key={k}>
-                  <span>{k}</span>
-                  <b>{val}</b>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-        <div className="wrap stack dpage">
-          <p className="hint">{v.tagline} {live && "Live on BNB testnet. Deposits and exits are real testnet transactions."}</p>
-          {!live && p && (
-            <p className="hint">
-              Position amounts on this page stay sealed until you reveal them here.{" "}
-              <button type="button" className="linkish" onClick={() => setDetailShown(!detailShown)}>
-                {detailShown ? "Hide position" : "Reveal position"}
-              </button>
-            </p>
-          )}
-          <Tabs
-            label="Vault details"
-            value={tab}
-            onChange={setTab}
-            tabs={[
-              { v: "checks", label: "Entry checks" },
-              { v: "strategy", label: "Strategy" },
-              { v: "privacy", label: "Who can read" },
-              { v: "terms", label: "Exit & risks" },
-            ]}
-          />
-          <section className="card fcard">
-            {tab === "checks" && (
-              <>
-                <p className="hint">
-                  Your minimum APY check runs in your browser first and sends nothing. Two checks are public and stop the
-                  transaction. Three run on the encrypted amount. They can't stop it without revealing the amount, so a failed
-                  one moves 0 or sends it straight back. Only you can decrypt their result.
-                </p>
-                {live ? (
-                  <ChecksTable checks={allChecks} pro={false} pending />
-                ) : (
-                  <>
-                    <ChecksTable checks={lastChecks ?? (parsed.ok ? preview : allChecks)} pro={pro} pending={!lastChecks && !parsed.ok} />
-                    <p className="hint" style={{ marginTop: 10 }}>
-                      {lastChecks ? "Result of your last try." : parsed.ok ? `Preview for ${amt(parsed.value)}.` : "Preview resets to the vault minimum until you type a valid amount in the deposit sheet."}
-                    </p>
-                  </>
-                )}
-              </>
-            )}
-            {tab === "strategy" && (
-              <>
-                <ul className="bul">
-                  {v.publicBuckets.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
-                <p className="hint">The buckets are public. The weights are hidden behind a commitment.</p>
-                <h3 className="sub-h">Mainnet route · planned, not live</h3>
-                <p className="hint">
-                  On testnet nothing is invested: the strategy is a mock. On BNB Chain mainnet, each bucket would go here. These
-                  protocols are not connected to Lattice today. Zama plans its BNB Chain mainnet for Q1 2027. Lattice's
-                  mainnet route waits on it. Lattice is not a Zama launch partner.
-                </p>
-                <table className="ptable route">
-                  <tbody>
-                    {v.mainnetRoute.map((m) => (
-                      <tr key={m.bucket}>
-                        <td>{m.bucket}</td>
-                        <td>
-                          {m.route}
-                          {m.route.startsWith("Venus") && (
-                            <span className="hint">
-                              {" "}
-                              Checked on testnet {VENUS_TESTNET.date}: plain test USDT supplied and redeemed in full (
-                              <TxLink hash={VENUS_TESTNET.supplyTx} label="supply" /> ·{" "}
-                              <TxLink hash={VENUS_TESTNET.redeemTx} label="redeem" />
-                              ). The testnet supply rate is 0%. Not connected to this vault.
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="hint">
-                  What would be public on mainnet: the vault's total moving into each protocol, and when. Protocols like Venus
-                  see the amounts they receive. Your own share stays encrypted. The weights stay behind the commitment until a
-                  rebalance moves funds.
-                </p>
-                {pro ? (
-                  <CommitmentCheck v={v} />
-                ) : (
-                  <More label="Check the hidden strategy">
-                    <CommitmentCheck v={v} />
-                  </More>
-                )}
-              </>
-            )}
-            {tab === "privacy" &&
-              (pro ? (
-                <AclTable v={v} />
-              ) : (
-                <>
-                  <p className="hint">
-                    Who can read your position: {readersText(v)}. Everyone else sees that you deposited, which vault and when,
-                    not how much.
-                  </p>
-                  <dl className="kv terms">
-                    <dt>Vault auditor</dt>
-                    <dd>
-                      <AuditorName v={v} />
-                      {v.auditor ? ". Named by the vault before you deposit. Permanent for this vault." : ". This vault names nobody."}
-                    </dd>
-                    <dt>Shared access</dt>
-                    <dd>Only if you grant it, in Portfolio. It ends on the date you pick, and you can revoke it sooner.</dd>
-                  </dl>
-                </>
-              ))}
-            {tab === "terms" && (
-              <>
-                <MaterialTerms v={v} />
-                <p className="hint">
-                  Exit takes your whole position and its simulated yield, minus the {pct(v.exitFeeBps)} exit fee, after the{" "}
-                  {lockLabel(v.lockSeconds)} lock. Exit before the lock ends is refused. Exit after the lock is never blocked. A short
-                  reserve pays principal and 0 yield, never part.
-                </p>
-                <SimChart v={v} />
-                <h3 className="sub-h">How the simulated APY works</h3>
-                <ul className="bul">
-                  <li>Yield = your position × {pct(v.apyBps)} × days since your last deposit ÷ 365, capped at one year.</li>
-                  <li>Nothing is invested. Yield is paid from a reserve the curator funds up front.</li>
-                  <li>If the reserve can't cover your yield, you get your position back with 0 yield, minus the exit fee.</li>
-                  <li>The reserve is encrypted. Only the curator can read it.</li>
-                  <li>
-                    Total deposits (TVL) are not published. Each position is encrypted, so the vault shows only how many wallets
-                    deposited.
-                  </li>
-                </ul>
-                <ul className="bul">
-                  {v.risks.map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </section>
-          <VaultFacts v={v} depositors={depositorsText(v.id)} />
-          {pro && !live && (
-            <More label="Curator controls (sample)">
-              <label className="chk">
-                <input type="checkbox" checked={!!paused[v.id]} onChange={(e) => { setPaused({ ...paused, [v.id]: e.target.checked }); setLast(null); }} />{" "}
-                Pause new deposits
-              </label>
-              <label className="chk">
-                <input type="checkbox" checked={reserveShort} onChange={(e) => { setReserveShort(e.target.checked); setLast(null); }} /> Reserve runs short
-              </label>
-              {clockBar}
-            </More>
-          )}
-        </div>
-
-        <div className="actbar">
-          <button type="button" className="act-in" onClick={() => setSheet("deposit")}>
-            Deposit
-          </button>
-          <button type="button" className="act-out" onClick={() => setSheet("exit")}>
-            Exit
-          </button>
-        </div>
-
-        {sheet && (
-          <Sheet title={`${sheet === "deposit" ? "Deposit into" : "Exit"} ${v.name}`} onClose={() => { setSheet(null); setBalanceShown(false); setExitShown(false); }}>
-            {sheet === "deposit" && belowMinApy(v, minApy) ? (
+            {pane === "deposit" && belowMinApy(v, minApy) ? (
               <div className="egate" data-testid="minapy-refusal">
                 <p>
                   <b>Refused by your minimum APY.</b> You asked for at least {pct(minApy)}. {v.name}'s simulated APY is{" "}
@@ -1372,7 +1202,7 @@ export function VaultsApp({
                 {loggedNote(v)}
               </div>
             ) : live ? (
-              sheet === "deposit" ? (
+              pane === "deposit" ? (
                 <LiveDepositSheet key={`dep-${v.id}`} v={v} goSample={goSample} paused={isPaused(v.id)} reserveFunded={ev?.reserveFunded} onDone={() => setSheet(null)} />
               ) : (
                 <LiveExitSheet key={`exit-${v.id}`} v={v} goSample={goSample} />
@@ -1380,7 +1210,7 @@ export function VaultsApp({
             ) : step === "done" && last && last.vault === v.name ? (
               <ResultCard
                 e={last}
-                unlock={sheet === "deposit" && last.ok ? unlockLabel(clock + v.lockSeconds, clock) : null}
+                unlock={pane === "deposit" && last.ok ? unlockLabel(clock + v.lockSeconds, clock) : null}
                 onClose={() => setSheet(null)}
                 onPortfolio={() => {
                   setSheet(null);
@@ -1388,7 +1218,7 @@ export function VaultsApp({
                 }}
                 checks={last.checks}
               />
-            ) : sheet === "deposit" ? (
+            ) : pane === "deposit" ? (
               isPaused(v.id) ? (
                 <div className="egate" data-testid="preblock">
                   <p>
@@ -1605,6 +1435,225 @@ export function VaultsApp({
                 )}
               </>
             )}
+      </>
+    );
+    return (
+      <>
+        <div className="wrap dcols">
+        <div className="dmain">
+        <section className="dbar">
+          <div>
+            <div className="dbar-top">
+              <button type="button" className="back" aria-label="All vaults" onClick={() => { setOpenId(null); setAmount(defaultAmount(null)); setLast(null); setDetailShown(false); setBalanceShown(false); setExitShown(false); try { history.pushState(null, "", "#/vaults"); } catch { /* file preview */ } }}>
+                ←
+              </button>
+              <span className="vpill">
+                <Mono id={v.id} />
+                <b>{v.name}</b>
+              </span>
+              <LevelSwitch level={level} setLevel={setLevel} />
+            </div>
+            <p className="dtag">{v.tagline}</p>
+            <p className="dnote">
+              Mock strategy on BNB testnet. Nothing is invested, and the APY is simulated.
+              {live && " Deposits and exits are real testnet transactions."}
+            </p>
+            <div className="dbig">
+              {stats.map(([k, val]) => (
+                <div key={k}>
+                  <span>{k}</span>
+                  <b>{val}</b>
+                </div>
+              ))}
+            </div>
+            <dl className="drows">
+              {facts.map(([k, val]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{val}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+        <div className="stack dpage">
+          {!live && p && (
+            <p className="hint">
+              Position amounts on this page stay sealed until you reveal them here.{" "}
+              <button type="button" className="linkish" onClick={() => setDetailShown(!detailShown)}>
+                {detailShown ? "Hide position" : "Reveal position"}
+              </button>
+            </p>
+          )}
+          <Tabs
+            label="Vault details"
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              { v: "checks", label: "Entry checks" },
+              { v: "strategy", label: "Strategy" },
+              { v: "privacy", label: "Who can read" },
+              { v: "terms", label: "Exit & risks" },
+            ]}
+          />
+          <section className="card fcard">
+            {tab === "checks" && (
+              <>
+                <p className="hint">
+                  Your minimum APY check runs in your browser first and sends nothing. Two checks are public and stop the
+                  transaction. Three run on the encrypted amount. They can't stop it without revealing the amount, so a failed
+                  one moves 0 or sends it straight back. Only you can decrypt their result.
+                </p>
+                {live ? (
+                  <ChecksTable checks={allChecks} pro={false} pending />
+                ) : (
+                  <>
+                    <ChecksTable checks={lastChecks ?? (parsed.ok ? preview : allChecks)} pro={pro} pending={!lastChecks && !parsed.ok} />
+                    <p className="hint" style={{ marginTop: 10 }}>
+                      {lastChecks ? "Result of your last try." : parsed.ok ? `Preview for ${amt(parsed.value)}.` : "Preview resets to the vault minimum until you type a valid amount in the deposit sheet."}
+                    </p>
+                  </>
+                )}
+              </>
+            )}
+            {tab === "strategy" && (
+              <>
+                <ul className="bul">
+                  {v.publicBuckets.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </ul>
+                <p className="hint">The buckets are public. The weights are hidden behind a commitment.</p>
+                <h3 className="sub-h">Mainnet route · planned, not live</h3>
+                <p className="hint">
+                  On testnet nothing is invested: the strategy is a mock. On BNB Chain mainnet, each bucket would go here. These
+                  protocols are not connected to Lattice today. Zama plans its BNB Chain mainnet for Q1 2027. Lattice's
+                  mainnet route waits on it. Lattice is not a Zama launch partner.
+                </p>
+                <table className="ptable route">
+                  <tbody>
+                    {v.mainnetRoute.map((m) => (
+                      <tr key={m.bucket}>
+                        <td>{m.bucket}</td>
+                        <td>
+                          {m.route}
+                          {m.route.startsWith("Venus") && (
+                            <span className="hint">
+                              {" "}
+                              Checked on testnet {VENUS_TESTNET.date}: plain test USDT supplied and redeemed in full (
+                              <TxLink hash={VENUS_TESTNET.supplyTx} label="supply" /> ·{" "}
+                              <TxLink hash={VENUS_TESTNET.redeemTx} label="redeem" />
+                              ). The testnet supply rate is 0%. Not connected to this vault.
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="hint">
+                  What would be public on mainnet: the vault's total moving into each protocol, and when. Protocols like Venus
+                  see the amounts they receive. Your own share stays encrypted. The weights stay behind the commitment until a
+                  rebalance moves funds.
+                </p>
+                {pro ? (
+                  <CommitmentCheck v={v} />
+                ) : (
+                  <More label="Check the hidden strategy">
+                    <CommitmentCheck v={v} />
+                  </More>
+                )}
+              </>
+            )}
+            {tab === "privacy" &&
+              (pro ? (
+                <AclTable v={v} />
+              ) : (
+                <>
+                  <p className="hint">
+                    Who can read your position: {readersText(v)}. Everyone else sees that you deposited, which vault and when,
+                    not how much.
+                  </p>
+                  <dl className="kv terms">
+                    <dt>Vault auditor</dt>
+                    <dd>
+                      <AuditorName v={v} />
+                      {v.auditor ? ". Named by the vault before you deposit. Permanent for this vault." : ". This vault names nobody."}
+                    </dd>
+                    <dt>Shared access</dt>
+                    <dd>Only if you grant it, in Portfolio. It ends on the date you pick, and you can revoke it sooner.</dd>
+                  </dl>
+                </>
+              ))}
+            {tab === "terms" && (
+              <>
+                <MaterialTerms v={v} />
+                <p className="hint">
+                  Exit takes your whole position and its simulated yield, minus the {pct(v.exitFeeBps)} exit fee, after the{" "}
+                  {lockLabel(v.lockSeconds)} lock. Exit before the lock ends is refused. Exit after the lock is never blocked. A short
+                  reserve pays principal and 0 yield, never part.
+                </p>
+                <SimChart v={v} />
+                <h3 className="sub-h">How the simulated APY works</h3>
+                <ul className="bul">
+                  <li>Yield = your position × {pct(v.apyBps)} × days since your last deposit ÷ 365, capped at one year.</li>
+                  <li>Nothing is invested. Yield is paid from a reserve the curator funds up front.</li>
+                  <li>If the reserve can't cover your yield, you get your position back with 0 yield, minus the exit fee.</li>
+                  <li>The reserve is encrypted. Only the curator can read it.</li>
+                  <li>
+                    Total deposits (TVL) are not published. Each position is encrypted, so the vault shows only how many wallets
+                    deposited.
+                  </li>
+                </ul>
+                <ul className="bul">
+                  {v.risks.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+          <VaultFacts v={v} depositors={depositorsText(v.id)} />
+          {pro && !live && (
+            <More label="Curator controls (sample)">
+              <label className="chk">
+                <input type="checkbox" checked={!!paused[v.id]} onChange={(e) => { setPaused({ ...paused, [v.id]: e.target.checked }); setLast(null); }} />{" "}
+                Pause new deposits
+              </label>
+              <label className="chk">
+                <input type="checkbox" checked={reserveShort} onChange={(e) => { setReserveShort(e.target.checked); setLast(null); }} /> Reserve runs short
+              </label>
+              {clockBar}
+            </More>
+          )}
+        </div>
+
+        </div>
+        {wide && (
+          <aside className="panel" aria-label={`Deposit into or exit ${v.name}`}>
+            <div className="seg ptabs" role="group" aria-label="Action">
+              <button type="button" aria-pressed={pane === "deposit"} onClick={() => setSheet("deposit")}>Deposit</button>
+              <button type="button" aria-pressed={pane === "exit"} onClick={() => setSheet("exit")}>Exit</button>
+            </div>
+            {paneBody}
+            <p className="pfoot">Your deposit amount is encrypted in this browser. Shielding USDC into cUSDC is public.</p>
+          </aside>
+        )}
+        </div>
+
+        {!wide && (
+          <div className="actbar">
+            <button type="button" className="act-in" onClick={() => setSheet("deposit")}>
+              Deposit
+            </button>
+            <button type="button" className="act-out" onClick={() => setSheet("exit")}>
+              Exit
+            </button>
+          </div>
+        )}
+        {!wide && sheet && (
+          <Sheet title={`${sheet === "deposit" ? "Deposit into" : "Exit"} ${v.name}`} onClose={() => { setSheet(null); setBalanceShown(false); setExitShown(false); }}>
+            {paneBody}
           </Sheet>
         )}
       </>

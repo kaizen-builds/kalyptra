@@ -1272,3 +1272,46 @@ body { background: var(--bg); font-feature-settings: normal; }
   .drow .l { display: none; }
   .mk-t { min-height: 0; }
 }
+
+/* vault page: details left, deposit panel right */
+.dcols { padding-top: 26px; }
+.dmain { min-width: 0; }
+.dbar { padding: 0; }
+.dbar-top { padding: 0; }
+.vpill b { font: 800 clamp(30px, 3.4vw, 40px)/1 var(--sans); letter-spacing: -0.035em; }
+.vpill .mono-g { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--deep); color: #fff; box-shadow: none; font: 700 16px/1 var(--sans); }
+.dtag { margin: 14px 0 0; font-size: 16px; color: var(--text); }
+.dnote { margin: 16px 0 0; padding: 13px 16px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--line) inset; font-size: 13.5px; line-height: 1.5; color: var(--mute); }
+.dbig { display: flex; flex-wrap: wrap; gap: 18px 44px; margin: 28px 0 24px; }
+.dbig > div { display: grid; gap: 8px; }
+.dbig span { font-size: 13px; font-weight: 600; color: var(--mute); }
+.dbig b { font: 800 38px/1 var(--sans); letter-spacing: -0.04em; color: var(--ink); }
+.dbig em { font: 600 15px/1 var(--sans); letter-spacing: 0; color: var(--mute); }
+.drows { margin: 0 0 26px; border-top: 1px solid var(--line2); }
+.drows > div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line2); font-size: 14.5px; }
+.drows dt { color: var(--mute); }
+.drows dd { margin: 0; font-weight: 700; color: var(--ink); text-align: right; }
+
+@media (min-width: 1000px) { .amain .wrap { max-width: 1180px; } }
+@media (min-width: 1180px) { .dcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 380px); gap: 32px; align-items: start; } }
+.panel { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; display: grid; gap: 16px; padding: 18px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px var(--line), var(--glass-shadow); }
+.panel .ptabs { padding: 4px; border-radius: 12px; }
+.panel .ptabs button { height: 42px; border-radius: 9px; font: 700 14.5px/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.panel .btn.primary { width: 100%; height: 50px; justify-content: center; border-radius: 12px; font-size: 15px; }
+.panel .btnrow .btn.primary { flex: 1 0 100%; }
+.panel .f { padding: 0; border: 0; }
+.panel .pv { box-shadow: 0 0 0 1px var(--line); }
+.panel .pv > div { flex-direction: column; align-items: flex-start; gap: 2px; }
+.panel .pv > div > span:first-child { flex: initial; font-size: 12.5px; }
+.panel .pv > div > :last-child { text-align: left; }
+.panel p { margin: 0; }
+.pfoot { font-size: 12.5px; text-align: center; color: var(--mute); }
+@media (max-width: 560px) {
+  .dbig { gap: 16px 28px; }
+  .dbig b { font-size: 30px; }
+}
+.actbar { background: #fff; }
+.acct { gap: 0; }
+.acct > span[aria-hidden] { margin-left: 7px; }
+.acct .lg { white-space: pre; }
+.amain .foot-note { border-top: 0; }

@@ -16,7 +16,8 @@ function Lock() {
 export function Dashboard({ sample, goSample }: { sample: boolean; goSample: () => void }) {
   const vaults = useGateVaults();
   const loaded = vaults.every((x) => x !== null);
-  const positions = vaults.reduce((n, x) => n + (x?.depositors ?? 0), 0);
+  // The contract counts a wallet once per vault and never counts down on exit.
+  const joined = vaults.reduce((n, x) => n + (x?.depositors ?? 0), 0);
   return (
     <div className="wrap dash">
       <section className="phead">
@@ -41,9 +42,9 @@ export function Dashboard({ sample, goSample }: { sample: boolean; goSample: () 
           </small>
         </div>
         <div className="card stat">
-          <span className="k">Open positions</span>
-          <b data-testid="positions">{loaded ? positions : "…"}</b>
-          <small>{loaded ? "Live count from the contract. The amounts are not in it." : "Reading the contract"}</small>
+          <span className="k">Wallets joined, all time</span>
+          <b data-testid="joined">{loaded ? joined : "…"}</b>
+          <small>{loaded ? "Read live from the contract, once per vault. It never shows amounts." : "Reading the contract"}</small>
         </div>
         <div className="card stat">
           <span className="k">Contract</span>

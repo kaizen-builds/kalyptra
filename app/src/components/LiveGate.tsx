@@ -438,7 +438,9 @@ export function LiveDepositSheet({
               {publicBalance.data !== undefined ? `${fromBaseUnits(publicBalance.data as bigint)} USDC` : "…"}.
             </li>
             <li>
-              <b>Shield it into cUSDC.</b> cUSDC is Zama's confidential USDC on BNB testnet. The shield amount is public; what
+              <b>Shield it into cUSDC.</b>{" "}
+              <span>
+              cUSDC is Zama's confidential USDC on BNB testnet. The shield amount is public; what
               you do with it after is not. Private balance:{" "}
               {permit.data ? (privBal !== null ? amt(privBal) : "decrypting…") : "hidden"}.{" "}
               {!permit.data && (
@@ -454,6 +456,7 @@ export function LiveDepositSheet({
                 </button>
               )}{" "}
               Reveal it, with a permit your wallet signs and no transaction, so the app can check your amount is covered.
+              </span>
             </li>
             <li>
               <b>Deposit.</b> Already have cUSDC? Start here.

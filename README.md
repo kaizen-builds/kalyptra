@@ -48,9 +48,9 @@ curator funds. The app says so wherever a rate appears.
 <p align="center">
   <img src="docs/img/landing.webp" alt="Lattice landing page: Confidential Yield Vaults, with the three testnet vaults" width="100%">
   <br><br>
-  <img src="docs/img/app.webp" alt="Lattice app: three vaults, each with a simulated APY, lock, minimum, risk label and named auditor" width="74%">
+  <img src="docs/img/app.webp" alt="Lattice dashboard: side menu, hidden total, wallets joined, and how to start" width="74%">
   &nbsp;
-  <img src="docs/img/app-mobile.webp" alt="Lattice vaults on a phone" width="22%">
+  <img src="docs/img/app-mobile.webp" alt="Lattice dashboard on a phone" width="22%">
 </p>
 
 ### What only Lattice does
