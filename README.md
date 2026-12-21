@@ -404,7 +404,7 @@ HTTPS proxy, add `NODE_USE_ENV_PROXY=1`. No key or secret belongs in this reposi
 
 ## Limits
 
-Not proven yet, and listed on the [judge page](https://lattice-vaults.vercel.app/judge/) too: real yield, an exit from Hestia in the
+Not proven yet, and listed on the [judge page](https://lattice-vaults.vercel.app/judge/) too: real yield outside Aphrodite, an exit from Hestia in the
 app after its 1-day lock, a recorded run with MetaMask or WalletConnect, and a Hestia deposit on the redesigned pages (Aphrodite has one).
 
 Testnet only, unaudited, test tokens with no value. Every vault strategy except Aphrodite's is a mock, where nothing is invested: the
