@@ -3,7 +3,7 @@
 Draft for the BNB Privacy Hackathon submission thread (Zama track). Fill in the bracketed links,
 attach the demo video to post 1, tag @zama and @BNBCHAIN, and use
 #ZamaDeveloperProgram. Keep every claim exactly as strong as the testnet
-reality — no mainnet or audit language.
+reality, no mainnet or audit language.
 
 ---
 
@@ -35,9 +35,8 @@ proof-of-funds comparison all happen under encryption.
 
 **4/** The hard parts we handled instead of hand-waving:
 
-• ERC-7984 transfers never revert on a short balance, they silently move 0 —
-payroll lines pay in full or exactly zero, never a partial salary.
-• Claim secrets are visible in the mempool — redemption is signed for the
+• ERC-7984 transfers never revert on a short balance, they silently move 0, payroll lines pay in full or exactly zero, never a partial salary.
+• Claim secrets are visible in the mempool, redemption is signed for the
 claimant, so a copied secret is useless.
 • Proof-of-funds locks the funds, so the yes can't be gamed a block later.
 
@@ -46,7 +45,7 @@ claimant, so a copied secret is useless.
 • Your balance: only you
 • A salary: employer + that employee
 • A claim amount: funder, then claimant
-• Proof-of-funds: everyone sees one bit — yes or no
+• Proof-of-funds: everyone sees one bit, yes or no
 • Shield/unshield amounts, addresses, timing: public
 
 Amount-privacy, not anonymity. We say so in the app.
@@ -55,7 +54,7 @@ Amount-privacy, not anonymity. We say so in the app.
 vault contract for payroll/claims/proofs. 18 FHEVM tests, CSV validation
 tests, CI, architecture + confidentiality docs in the repo.
 
-Testnet only, unaudited — mainnet when Zama lands on BSC mainnet.
+Testnet only, unaudited, mainnet when Zama lands on BSC mainnet.
 
 Try the sample account (no wallet): [demo URL]
 

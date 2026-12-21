@@ -8,7 +8,7 @@
     "viem": "2.58.4",
     "wagmi": "3.7.1"
   },
-  "description": "Lattice \u2014 encrypted USDC balances and payments on BNB Smart Chain testnet with Zama FHE",
+  "description": "Lattice: confidential vaults on top of BNB Chain markets, with positions encrypted by Zama FHE (BNB Chain testnet)",
   "devDependencies": {
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

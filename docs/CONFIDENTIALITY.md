@@ -56,14 +56,14 @@ allowed on none of them, and Zama's relayer refuses the stranger's decryption re
   access to (wallet balances and transfer amounts). We have not verified
   whether the deployed testnet token has any observers configured. Values
   only the vault holds access to (vault balances) are outside that reach.
-- **Metadata.** Payroll roster and timing are public by design — employees
+- **Metadata.** Payroll roster and timing are public by design, employees
   can see they were paid in the same run as colleagues, just not how much.
   If roster privacy matters, that is a different product.
 
 ## What Lattice deliberately does not do
 
 - No backend, no employee-PII database, no analytics on amounts.
-- No API or agent surface — the browser is the only client, plaintext stays
+- No API or agent surface, the browser is the only client, plaintext stays
   there.
-- No delegated decryption of exact balances as a "proof" — that reveals
+- No delegated decryption of exact balances as a "proof", that reveals
   the number, which is the thing proof-of-funds exists to avoid.

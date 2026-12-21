@@ -13,7 +13,7 @@ fhevmTemp/
 contracts/ignition/deployments/
 *.tsbuildinfo
 
-# env / secrets — examples are committed, real values never are
+# env / secrets, examples are committed, real values never are
 .env
 .env.*
 !.env.example

@@ -1,7 +1,7 @@
 # Zama FHE docs research for Lattice
 
 Date: 17 Dec 2026. Scope: encrypted USDC balances/payments on BNB Smart Chain
-testnet (chain 97) using Zama FHE — private balance/send, payroll, claim links,
+testnet (chain 97) using Zama FHE, private balance/send, payroll, claim links,
 yes/no proof-of-funds.
 
 > Naming note: docs have moved. `docs.zama.ai` redirects into
@@ -19,7 +19,7 @@ testnet group / `bnb_smart_chain_testnet`, fetched 17 Dec 2026; token/registry
 addresses from the official Zama launch post's BscScan links
 (https://www.zama.org/post/zama-is-now-multichain-bringing-confidentiality-to-the-bnb-chain-ecosystem).
 BscScan itself returned 403 to the fetcher, so token contracts were not
-independently read on-explorer in this pass — verify `rate()`, `decimals()`,
+independently read on-explorer in this pass, verify `rate()`, `decimals()`,
 `underlying()` on-chain before building on them.
 
 | Contract | Address |
@@ -31,17 +31,17 @@ independently read on-explorer in this pass — verify `rate()`, `decimals()`,
 | ProtocolConfig | `0xC320dd3d4e15D8E4c20dff42fE09Aa936A88b3ED` |
 | Decryption (Gateway verifying contract) | `0x5D8BD78e2ea6bbE41f26dFe9fdaEAa349e077478` |
 | InputVerification (Gateway verifying contract) | `0x483b9dE06E4E4C7D35CCf5837A1668487406D955` |
-| KMSGeneration | none on BSC (zero address — only the canonical testnet chain, Sepolia, holds it) |
+| KMSGeneration | none on BSC (zero address, only the canonical testnet chain, Sepolia, holds it) |
 | Confidential token registry | `0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43` |
 | USDCMock (underlying, wrap/unwrap testing) | `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC` |
 | cUSDCMock (ERC-7984 wrapper) | `0xbD875FBC6048461f703691793049Da082CeF9e78` |
-| Relayer URL (testnet group) | `https://relayer.testnet.zama.org` — **no API key needed** |
+| Relayer URL (testnet group) | `https://relayer.testnet.zama.org`, **no API key needed** |
 | Chain ID | `97` |
 
 The two mock-token addresses match the ones supplied in the task exactly
 (USDCMock case-insensitively). The decryption/input-verification addresses are
 shared across the whole testnet group (same values listed for Sepolia and
-Polygon Amoy) — they are Gateway-side verifying contracts, not BSC contracts.
+Polygon Amoy), they are Gateway-side verifying contracts, not BSC contracts.
 
 Warnings:
 
@@ -54,7 +54,7 @@ Warnings:
   pre-deployed/unlaunched; Lattice targets 97 only.
 - `zama-ai/protocol-registry` on GitHub is described as "the public source of
   truth for Zama Protocol on-chain contract addresses across mainnet and
-  testnet" — re-check addresses there at build time; this stack is moving fast.
+  testnet", re-check addresses there at build time; this stack is moving fast.
 
 ## 2. Stack and package versions (read this before pinning anything)
 
@@ -62,7 +62,7 @@ The stack churned hard in late 2026. Two generations coexist in the wild:
 
 **Current (Dec 2026, BSC-capable):**
 
-- Solidity: `@fhevm/solidity` — must be a version that contains
+- Solidity: `@fhevm/solidity`, must be a version that contains
   `ZamaBscConfig` (BSC support landed with FHEVM v0.14, Nov 2026). Inherit:
   ```solidity
   import { FHE, euint64, externalEuint64 } from "@fhevm/solidity/lib/FHE.sol";
@@ -82,7 +82,7 @@ The stack churned hard in late 2026. Two generations coexist in the wild:
   locally). Foundry alternative: `@fhevm/forge` + `zama-ai/forge-fhevm`
   template, `getFhevmChain("testnet", "bnb_smart_chain_testnet")` for forks.
 - ERC-7984 base contracts: `@openzeppelin/confidential-contracts`
-  (0.4.0 widely referenced; v0.5.3 seen in repo tags Dec 2026) — `ERC7984`,
+  (0.4.0 widely referenced; v0.5.3 seen in repo tags Dec 2026), `ERC7984`,
   `ERC7984ERC20Wrapper`, extensions incl. `ERC7984ObserverAccess`,
   `ERC7984Freezable`, `ERC7984Restricted`, `ERC7984Rwa`, `ERC7984Votes`,
   `ERC7984Hooked`, `ERC7984Omnibus`.
@@ -92,8 +92,7 @@ The stack churned hard in late 2026. Two generations coexist in the wild:
 - `@fhevm/solidity@^0.11.1`, `@fhevm/hardhat-plugin@^0.4.2`,
   `@fhevm/mock-utils@0.4.2`, `@zama-fhe/relayer-sdk@0.4.1` (exact pin, peer of
   the plugin), Hardhat **2** (`^2.28.4`), Solidity 0.8.27, `evmVersion: cancun`.
-  This pin set was registry-verified May 2026 and does **not** know BSC —
-  `ZamaEthereumConfig`/`SepoliaConfig` only. Do not start Lattice from these
+  This pin set was registry-verified May 2026 and does **not** know BSC, `ZamaEthereumConfig`/`SepoliaConfig` only. Do not start Lattice from these
   pins or from a stale clone of the template; clone the template fresh and
   check its `package.json` contains BSC-aware versions, then pin exact.
 - Deprecated outright: `fhevmjs` (→ relayer-sdk), root `fhevm` package / `TFHE`
@@ -105,14 +104,14 @@ The stack churned hard in late 2026. Two generations coexist in the wild:
 ## 3. FHEVM model in one paragraph
 
 Host chain (BSC testnet) runs your contracts; FHE operations are **symbolic**
-on-chain — `FHE.add(a,b)` calls the FHEVMExecutor, checks ACL, derives a new
+on-chain, `FHE.add(a,b)` calls the FHEVMExecutor, checks ACL, derives a new
 `bytes32` handle, emits an event; off-chain coprocessors do the real TFHE
 computation. The FHE secret key is threshold-shared across the KMS (MPC nodes);
 no single party decrypts. A Gateway chain (Arbitrum rollup, protocol-only)
 coordinates decryption/input verification; the relayer is the HTTP front door
 the SDK talks to. Encrypted values on-chain are handles, not ciphertexts.
 Addresses, token contract and timing are public; only balances/amounts are
-encrypted. This is amount-privacy, not anonymity — say so in the UI.
+encrypted. This is amount-privacy, not anonymity, say so in the UI.
 
 ## 4. ERC-7984 confidential token + ERC-20 wrapper
 
@@ -138,12 +137,12 @@ event OperatorSet(address indexed holder, address indexed operator, uint48 until
 Semantics that bite:
 
 - **No revert on insufficient balance.** *(Correction, 18 Dec: this moves
-  the full amount or 0, not `min(requested, balance)` — see
+  the full amount or 0, not `min(requested, balance)`, see
   docs/ARCHITECTURE.md.)* Transfer moves
   `min(requested, balance)` via `FHE.select(success, amount, 0)` and returns
   the actual `transferred` euint64 (transient ACL to caller). A transfer from
   an empty balance "succeeds" and moves zero. Any Lattice flow that must know
-  it paid (payroll, claim) cannot trust tx success — see §8.
+  it paid (payroll, claim) cannot trust tx success, see §8.
 - **Operator replaces allowance.** No encrypted approve amount exists;
   `setOperator(op, until)` lets `op` move **any** amount until the timestamp.
   Short expiries only, and prefer pre-funding a Lattice contract over asking
@@ -171,7 +170,7 @@ event UnwrapFinalized(address indexed receiver, bytes32 indexed unwrapRequestId,
   refunded on the ERC-1363 `onTransferReceived` path). For USDCMock (6 dec) →
   cUSDCMock (6 dec) the rate is **1:1** (same as the Sepolia mock pair listed
   in registries: 6→6, rate 1). Verify `rate()==1`, `decimals()==6` on BSC
-  before relying on it. An 18-decimal underlying would be rate 10^12 — dust
+  before relying on it. An 18-decimal underlying would be rate 10^12, dust
   below 10^12 base units cannot be shielded.
 - **Wrap amount is public** (ERC-20 transfer + cleartext in event); **unwrap
   amount becomes public** at finalize (`cleartextAmount`). Privacy exists only
@@ -230,7 +229,7 @@ const { handles, inputProof } = await input.encrypt();
 await contract.confidentialTransfer(to, handles[0], inputProof);
 ```
 
-Encrypted inputs are **bound to one target contract and one user** — a
+Encrypted inputs are **bound to one target contract and one user**, a
 ciphertext+proof made for the token cannot be replayed into the payroll
 contract or by another sender. Payroll/claim designs must encrypt per
 destination contract.
@@ -245,13 +244,13 @@ ACL on-chain, return the value re-encrypted to the ephemeral key, SDK decrypts
 locally. Preconditions: contract must have `FHE.allow(handle, user)` on the
 **current** handle (every op mints a new handle; ACL on yesterday's balance
 handle does not carry over). One request capped at ~2048 total ciphertext bits
-across handles (secondary-source figure — batch accordingly). In the new SDK
+across handles (secondary-source figure, batch accordingly). In the new SDK
 this is hidden behind permits: `useGrantPermit`/`useHasPermit`, cached
 decryption, one signature per permit window. In Hardhat tests:
 `fhevm.userDecryptEuint(FhevmType.euint64, handle, contractAddress, signer)`.
 
 **Delegated decryption:** holder grants a delegate (auditor/verifier) a
-time-boxed permit to decrypt their handles — read-only, no spend rights,
+time-boxed permit to decrypt their handles, read-only, no spend rights,
 expirable/revocable at the permit layer. This is the "selective disclosure"
 Zama markets. Note it reveals the **exact** balance to the delegate, not a
 yes/no.
@@ -262,7 +261,7 @@ handle); anyone fetches cleartext + KMS signatures off-chain
 (`instance.publicDecrypt([handle])` / SDK `decryptValues`); a follow-up tx
 submits them and the contract verifies with
 `FHE.checkSignatures(handles, abi.encode(cleartext), proof)`. Nobody is
-obliged to complete the round trip — Lattice's own frontend/keeper must.
+obliged to complete the round trip, Lattice's own frontend/keeper must.
 This is the unwrap-finalize and proof-of-funds-reveal mechanism.
 
 ## 7. ACL rules (Solidity)
@@ -288,20 +287,20 @@ FHE.asEuint64(uint64) // trivial encryption of a plaintext (public value!)
 
 - Types: `ebool`, `euint8…euint256`, `eaddress` (+ `external*` input variants),
   all `bytes32` handles underneath. Token amounts: **euint64** (max
-  2^64−1 ≈ 1.84×10^19 base units ≈ 18.4 trillion USDC at 6 dec — overflow is
+  2^64−1 ≈ 1.84×10^19 base units ≈ 18.4 trillion USDC at 6 dec, overflow is
   not a practical concern, but arithmetic **wraps silently**, no revert).
 - Ops on euint8–128: `add sub mul min max neg`, `div`/`rem` **plaintext RHS
   only** (no encrypted divisor), bitwise `and or xor not shl shr rotl rotr`,
   comparisons `eq ne ge gt le lt` → `ebool`, `select(ebool, a, b)` (the only
   branching), `randEuint64()` etc. euint256 has no arithmetic/ordered
-  comparisons. No `if (ebool)`, no `require(ebool)` — guard with
+  comparisons. No `if (ebool)`, no `require(ebool)`, guard with
   `FHE.select(ok, amount, zero)` (silent-failure pattern, as ERC-7984 does).
 - Scalar (plaintext operand) ops are much cheaper than ciphertext-ciphertext.
 - HCU budget (secondary docs, verify against current HCULimit): ~20M HCU per
   tx, ~5M depth. euint64 non-scalar `add/sub` ≈162k HCU, `mul` ≈596k,
   `select` ≈55k, trivial encrypt/cast ≈32. A confidential transfer internally
   does several ops (compare + select + add + sub + ACL writes), so payroll
-  batches will hit HCU/gas long before BSC block gas in theory — measure with
+  batches will hit HCU/gas long before BSC block gas in theory, measure with
   the mock and chunk batches (start assuming low tens of recipients per tx,
   then benchmark; do not promise a number in the UI).
 - FHE txs are heavy and decryption is async (relayer round trips): UX needs
@@ -323,18 +322,17 @@ confidentialTransfer), then per-employee payouts are
 overload. Salary amounts are encrypted inputs bound to the payroll contract +
 employer, stored as handles with `allowThis` (+ `allow(employee)` if employee
 should verify their own scheduled amount). No operator grant over the
-employer's whole balance — safer story.
+employer's whole balance, safer story.
 (b) *Operator pull:* employer `setOperator(payroll, until)`; contract calls
 `confidentialTransferFrom`. Simpler, but operator = unlimited spend until
 expiry; if used, expiry in hours, one run, explicit scary copy.
-Either way: silent-cap transfers mean payroll must verify actual paid amount —
-decrypt the returned `transferred` handle as the contract/employer (allow it
+Either way: silent-cap transfers mean payroll must verify actual paid amount, decrypt the returned `transferred` handle as the contract/employer (allow it
 to employer for user-decryption; do **not** makePubliclyDecryptable, that
 leaks salary). Batch size bounded by HCU (§8). Employee list + timing are
-public on-chain; only amounts hidden — payroll privacy claim must be scoped
+public on-chain; only amounts hidden, payroll privacy claim must be scoped
 to amounts.
 
-**Claim links:** escrow shape — creator funds a claim (confidentialTransfer
+**Claim links:** escrow shape, creator funds a claim (confidentialTransfer
 into Lattice contract, amount handle stored, `allowThis`), link carries a
 secret whose hash is on-chain with expiry; claimant redeems →
 `confidentialTransfer(claimant, amount)`. Hazards: secret in calldata is
@@ -345,33 +343,31 @@ on-chain). Expiry refund path back to creator. Claim amount stays encrypted
 end-to-end if never publicly decrypted; recipient can user-decrypt their new
 balance. One claim = one stored handle; don't reuse handles across claims.
 
-**Proof-of-funds (yes/no):** the hard one — there is no native "prove
+**Proof-of-funds (yes/no):** the hard one, there is no native "prove
 balance ≥ X" primitive, and the token contract owns the balance handle's ACL
 (holder + token). Options, honest ranking:
-1. *Delegated decryption to verifier* — works today, but reveals exact
+1. *Delegated decryption to verifier*, works today, but reveals exact
    balance to that verifier (not yes/no, not public). Fine for "show my
    accountant", wrong for a public badge.
 2. *Custom proof contract computing `ebool ok = FHE.ge(balance, threshold)`,
-   then `makePubliclyDecryptable(ok)` + publicDecrypt + checkSignatures* —
-   true yes/no, publicly verifiable. Blocker: proof contract needs ACL access
+   then `makePubliclyDecryptable(ok)` + publicDecrypt + checkSignatures*, true yes/no, publicly verifiable. Blocker: proof contract needs ACL access
    to the holder's current balance handle, which only the token/holder can
    grant; whether cUSDCMock exposes observer-access (`ERC7984ObserverAccess`)
    or the holder EOA can grant via the ACL contract directly must be verified
-   against the deployed wrapper — do not promise this flow until checked.
+   against the deployed wrapper, do not promise this flow until checked.
    Snapshot semantics also apply: proof is about the handle at proof time;
    funds can move a block later. Timestamp + expiry on every proof.
 3. *Escrow/lock proof:* holder confidential-transfers ≥ threshold into a
    Lattice vault for a lock period; vault (which now owns the amount handle)
    can do the ge+public-decrypt yes/no trustlessly. Strongest semantics
    ("funds locked until T"), extra UX step.
-4. *User-decrypt + signed statement* — weakest, self-attested; label as such
+4. *User-decrypt + signed statement*, weakest, self-attested; label as such
    or skip.
 
 **Trust disclosure (judges will ask):** confidentiality rests on threshold
 KMS + coprocessors + relayer availability; testnet relayer is shared/free/no
 key; BSC mainnet not live until Q1 2027; ERC-7984 is a draft; amounts hidden,
-graph public. Gloam-style attacks on committee-key models apply in kind —
-state the model plainly rather than overclaiming.
+graph public. Gloam-style attacks on committee-key models apply in kind, state the model plainly rather than overclaiming.
 
 ## 10. Sources
 
@@ -392,8 +388,7 @@ state the model plainly rather than overclaiming.
 - OZ ERC7984 source v0.5.3: https://github.com/OpenZeppelin/openzeppelin-confidential-contracts/blob/v0.5.3/contracts/token/ERC7984/ERC7984.sol
 - OZ FHEVM security guide (ACL, public decryption pattern):
   https://www.openzeppelin.com/news/a-developers-guide-to-fhevm-security
-- Secondary (version pins May 2026, HCU figures, user-decrypt details —
-  cross-check before use): https://skillmd.com/skills/himess/fhevm ,
+- Secondary (version pins May 2026, HCU figures, user-decrypt details, cross-check before use): https://skillmd.com/skills/himess/fhevm ,
   https://github.com/0xe1337/fhevm-skill/blob/HEAD/skills/fhevm/SKILL.md ,
   https://funnelslayer.com/skills/s/zama-cremaud/skills/zama-typescript
 

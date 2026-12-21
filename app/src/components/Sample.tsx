@@ -217,11 +217,11 @@ function SampleSend({ priv, setPriv, shown }: S) {
         <div className="pv">
           <div>
             <span>You send</span>
-            <b>{amt.ok ? `${fromBaseUnits(amt.value)} cUSDC` : "—"}</b>
+            <b>{amt.ok ? `${fromBaseUnits(amt.value)} cUSDC` : "-"}</b>
           </div>
           <div>
             <span>To</span>
-            <span className="mono">{okTo ? short(to) : "—"}</span>
+            <span className="mono">{okTo ? short(to) : "-"}</span>
           </div>
           <div>
             <span>The explorer shows</span>
@@ -393,7 +393,7 @@ function SamplePayroll(s: S) {
       <aside className="card sum">
         <h3>This run</h3>
         <div className="num sm">
-          {parsed.errors.length === 0 ? fromBaseUnits(total) : "—"}
+          {parsed.errors.length === 0 ? fromBaseUnits(total) : "-"}
           <small>cUSDC</small>
         </div>
         <div className="pv">
@@ -702,10 +702,10 @@ function SampleProve(s: S) {
         <h3>What they'll see</h3>
         <div className="res">
           <span className="lbl">
-            Holds at least {current ? fromBaseUnits(current.threshold) : amt.ok ? fromBaseUnits(amt.value) : "—"} cUSDC?
+            Holds at least {current ? fromBaseUnits(current.threshold) : amt.ok ? fromBaseUnits(amt.value) : "-"} cUSDC?
           </span>
           <span className={`serif${current && current.answer !== null ? (current.answer ? " yes" : " no") : ""}`}>
-            {current ? (current.answer === null ? "Not revealed" : current.answer ? "Yes" : "No") : "—"}
+            {current ? (current.answer === null ? "Not revealed" : current.answer ? "Yes" : "No") : "-"}
           </span>
           <span className="hint">
             {current

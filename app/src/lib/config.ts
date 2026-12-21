@@ -6,7 +6,7 @@ import { bscTestnet as fheBscTestnet } from "@zama-fhe/sdk/chains";
 import { web } from "@zama-fhe/sdk/web";
 import { isAddress, type Address } from "viem";
 
-// BNB Smart Chain testnet (97) — the only network Lattice targets.
+// BNB Smart Chain testnet (97), the only network Lattice targets.
 // Zama Protocol went live here 15 Dec 2026; BSC mainnet is planned Q1 2027.
 export const CHAIN = bscTestnet;
 export const EXPLORER = "https://testnet.bscscan.com";
@@ -19,7 +19,7 @@ export const USDC_MOCK: Address = "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC";
 export const CUSDC_MOCK: Address = "0xbD875FBC6048461f703691793049Da082CeF9e78";
 
 // KalyptraVault deployment. Unset until contracts/ is deployed to BSC
-// testnet — payroll/claim/prove panels say so honestly instead of faking it.
+// testnet, payroll/claim/prove panels say so honestly instead of faking it.
 // Set VITE_KALYPTRA_VAULT_ADDRESS in app/.env (see app/.env.example).
 const vaultEnv = import.meta.env.VITE_KALYPTRA_VAULT_ADDRESS as string | undefined;
 export const VAULT_ADDRESS: Address | null =

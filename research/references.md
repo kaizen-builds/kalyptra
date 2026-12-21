@@ -1,4 +1,4 @@
-# Lattice — Reference Implementations Research
+# Lattice, Reference Implementations Research
 
 Date: 17 Dec 2026. Scope: encrypted USDC on BSC testnet (chain 97), Zama FHE,
 private balance/send/payroll/claim links/proof-of-funds, React frontend.
@@ -24,12 +24,11 @@ Build a monorepo from two official bases, do **not** fork a community payroll re
    `fhevm-react-template` (deprecated Dec 2026) and **not**
    `@zama-fhe/relayer-sdk` (deprecated, unmaintained from 6 Nov 2026).
 3. **Token:** prefer Zama's official BSC-testnet `cUSDCMock` ERC-7984 wrapper
-   (reported `0xbD875FBC6048461f703691793049Da082CeF9e78` — **re-verify in
+   (reported `0xbD875FBC6048461f703691793049Da082CeF9e78`, **re-verify in
    `zama-ai/protocol-registry` / docs before hardcoding**) + `USDCMock`
    underlying for wrap/unwrap. Lattice contracts talk to it via `IERC7984`.
    Only deploy your own `ERC7984ERC20Wrapper` subclass if you need
-   proof-of-funds over the *wallet* balance (see §6) or branded cUSDC —
-   and only after a compile spike against FHEVM 0.14 (OZ lag risk, §3).
+   proof-of-funds over the *wallet* balance (see §6) or branded cUSDC, and only after a compile spike against FHEVM 0.14 (OZ lag risk, §3).
 4. **App contracts (custom, small):** `LatticePayroll`/`ClaimEscrow` +
    `ProofOfFunds` over escrowed balances, using the sealed-escrow pattern
    (§5): `confidentialTransferFrom` in, check actual `moved` handle with
@@ -39,11 +38,11 @@ Build a monorepo from two official bases, do **not** fork a community payroll re
 
 ## 1. Official Zama repos
 
-### 1.1 `zama-ai/fhevm` — core protocol
+### 1.1 `zama-ai/fhevm`, core protocol
 - URL: https://github.com/zama-ai/fhevm
 - Licence: **BSD-3-Clause-Clear** (free for dev/research/prototyping;
   commercial use of Zama libraries outside the protocol may need a patent
-  licence — confirm with Zama before commercial launch; not legal advice).
+  licence, confirm with Zama before commercial launch; not legal advice).
 - Contents: FHEVM host contracts (ACL, FHEVMExecutor/coprocessor interface,
   InputVerifier, KMSVerifier), `@fhevm/solidity` library (`FHE.sol`,
   encrypted types `euint64`/`ebool`/`externalEuint64`, `ZamaConfig.sol`),
@@ -51,23 +50,22 @@ Build a monorepo from two official bases, do **not** fork a community payroll re
   (`ERC7984Example.sol` + test, placed into the Hardhat template).
 - Key Solidity API (0.14 line):
   - `import {FHE, euint64, externalEuint64, ebool} from "@fhevm/solidity/lib/FHE.sol";`
-  - `import {ZamaBscConfig} from "@fhevm/solidity/config/ZamaConfig.sol";`
-    — also `ZamaEthereumConfig`, `ZamaPolygonConfig`,
+  - `import {ZamaBscConfig} from "@fhevm/solidity/config/ZamaConfig.sol";`, also `ZamaEthereumConfig`, `ZamaPolygonConfig`,
     `ZamaMultiChainConfig` (picks by `block.chainid`, incl. local 31337;
     unsupported chain reverts `ZamaProtocolUnsupported()`).
-  - `FHE.fromExternal(externalEuint64, inputProof)` — import user ciphertext.
+  - `FHE.fromExternal(externalEuint64, inputProof)`, import user ciphertext.
     ⚠️ From v0.14 this no longer grants the caller temporary ACL access.
   - `FHE.asEuint64(uint64)` plaintext→encrypted; `FHE.add/sub/mul`,
     comparisons `FHE.ge/gt/le/lt/eq/ne` → `ebool`, `FHE.select(ebool,a,b)`.
     No `FHE.div` on encrypted divisor, no `require(ebool)`, no `FHE.decrypt()`.
   - ACL: `FHE.allowThis(handle)`, `FHE.allow(handle, addr)`,
-    `FHE.allowTransient(handle, addr)` (one tx — use before passing a handle
+    `FHE.allowTransient(handle, addr)` (one tx, use before passing a handle
     into the token contract), `FHE.isAllowed(handle, addr)`,
     `FHE.makePubliclyDecryptable(handle)` + off-chain `publicDecrypt` +
     on-chain `FHE.checkSignatures(handles, cleartexts, proof)`.
-- BSC: yes — v0.14 adds BSC; `ZamaBscConfig` covers BNB Chain + testnet.
+- BSC: yes, v0.14 adds BSC; `ZamaBscConfig` covers BNB Chain + testnet.
 
-### 1.2 `zama-ai/fhevm-hardhat-template` — **recommended contracts base**
+### 1.2 `zama-ai/fhevm-hardhat-template`, **recommended contracts base**
 - URL: https://github.com/zama-ai/fhevm-hardhat-template (public template,
   BSD-3-Clause-Clear, commit checked 17 Dec 2026)
 - Stack: **Hardhat 3**, Viem, `node:test`, Hardhat Ignition,
@@ -84,13 +82,13 @@ Build a monorepo from two official bases, do **not** fork a community payroll re
   user/public decryption, diagnostics. Real coprocessor only on live networks.
   Older Hardhat-2 plugin API (`fhevm.createEncryptedInput(addr,user).add64(n).encrypt()`,
   `fhevm.userDecryptEuint(FhevmType.euint64, handle, contract, signer)`,
-  `fhevm.isMock` gate) is the pattern to expect in spirit — **read the
+  `fhevm.isMock` gate) is the pattern to expect in spirit, **read the
   template's actual `test/` + plugin-v3 docs at clone time; API may differ.**
 - BSC: add network entry (chain 97, RPC, keystore private key) and deploy via
   Ignition `--network bscTestnet`; contract unchanged if it inherits
   `ZamaMultiChainConfig`/`ZamaBscConfig`.
 
-### 1.3 `zama-ai/sdk` — **recommended frontend base** (`@zama-fhe/sdk` + `@zama-fhe/react-sdk`)
+### 1.3 `zama-ai/sdk`, **recommended frontend base** (`@zama-fhe/sdk` + `@zama-fhe/react-sdk`)
 - URL: https://github.com/zama-ai/sdk (BSD-3-Clause-Clear)
 - Versions: 3.x line current; `@zama-fhe/sdk@3.9.2` seen on npm (early Dec
   2026). 3.9.x changelog: "BNB Smart Chain testnet on the real protocol",
@@ -129,14 +127,14 @@ Build a monorepo from two official bases, do **not** fork a community payroll re
   - Custom contracts (payroll/claim/proof): `useEncrypt` / `useDecryptValues`
     (encrypt input bound to target contract → `{encryptedValues, inputProof}`
     hex ready for ABI), permit hooks (`useGrantPermit`/`useHasPermit`).
-    Ciphertexts are bound to `(contractAddress, user)` — encrypt for the
+    Ciphertexts are bound to `(contractAddress, user)`, encrypt for the
     contract that will call `FHE.fromExternal`.
   - Non-React: `new ZamaSDK(createConfig({chains, relayers, storage}))`,
     `sdk.createToken(addr)` / `sdk.createWrappedToken(addr)`
     (`shield`/`unshield`/`allowance` on WrappedToken).
 - BSC: yes, first-class preset since 3.9.x. This is the only sane frontend path.
 
-### 1.4 Deprecated — do not build on
+### 1.4 Deprecated, do not build on
 - `zama-ai/relayer-sdk` (`@zama-fhe/relayer-sdk`, BSD-3-Clause-Clear):
   **deprecated, unmaintained from 6 Nov 2026.** Legacy API
   `createInstance(SepoliaConfig)`, `createEncryptedInput`, `userDecrypt`,
@@ -156,7 +154,7 @@ Build a monorepo from two official bases, do **not** fork a community payroll re
 - `protocol-apps`: official confidential-wrapper contracts
   (`contracts/confidential-wrapper/contracts/ConfidentialWrapper.sol`),
   wrappers registry. Reference for how Zama's own ERC-7984 wrapper does
-  ACL/observer/disclosure — read before subclassing OZ wrapper.
+  ACL/observer/disclosure, read before subclassing OZ wrapper.
 - Zama announcement (15 Dec 2026): BSC testnet live, registry + `cUSDCMock`
   (confidential transfers) + `USDCMock` (wrap/unwrap) deployed, SDK preset +
   tutorials for shield/transfer; addresses/timing/token contract remain
@@ -166,14 +164,13 @@ Build a monorepo from two official bases, do **not** fork a community payroll re
 - `zama-ai/forge-fhevm` / `@fhevm/forge` (0.14.2 seen): `TestFhevm` base
   deploys cleartext host stack (ACL, executor, input/KMS verifiers) in
   `forge test`; solc 0.8.24+, Cancun. Viable if team prefers Foundry, but
-  Lattice is TS/React — Hardhat 3 template (§1.2) keeps one toolchain.
+  Lattice is TS/React, Hardhat 3 template (§1.2) keeps one toolchain.
 
 ---
 
 ## 2. OpenZeppelin Confidential Contracts (ERC-7984)
 
-- Repo: https://github.com/OpenZeppelin/openzeppelin-confidential-contracts
-  — **MIT**, experimental library, audited releases (v0.5 diff audit May 2026).
+- Repo: https://github.com/OpenZeppelin/openzeppelin-confidential-contracts, **MIT**, experimental library, audited releases (v0.5 diff audit May 2026).
 - Package: `@openzeppelin/confidential-contracts`, latest **0.5.3**
   (10 Aug 2026). Solidity `^0.8.27`. Install: `npm i @openzeppelin/confidential-contracts`.
 - ⚠️ **Version-lag risk:** 0.5.3 predates FHEVM v0.14/BSC (its line was built
@@ -181,7 +178,7 @@ Build a monorepo from two official bases, do **not** fork a community payroll re
   `FHE.fromExternal` ACL semantics changed in 0.14. **Spike first:** add OZ
   0.5.3 to the Hardhat template, compile + run mock tests for wrap/transfer/
   unwrap before committing. If it breaks, use official `cUSDCMock` via
-  `IERC7984` interface only (no OZ inheritance) — interface is stable.
+  `IERC7984` interface only (no OZ inheritance), interface is stable.
 - Structure: `contracts/token/ERC7984/` (`ERC7984.sol`,
   `extensions/`, `utils/ERC7984Utils.sol`, `utils/FHESafeMath.sol`),
   `contracts/interfaces/` (`IERC7984.sol`, `IERC7984ERC20Wrapper.sol`),
@@ -190,35 +187,34 @@ Build a monorepo from two official bases, do **not** fork a community payroll re
 ### Key contracts/functions
 `ERC7984` (abstract, `contracts/token/ERC7984/ERC7984.sol`):
 - `constructor(string name_, string symbol_, string contractURI_)`
-  (older examples show 2-arg — check installed version).
+  (older examples show 2-arg, check installed version).
 - Balances: `mapping(address => euint64) _balances`;
   `confidentialBalanceOf(account) → euint64 handle`,
   `confidentialTotalSupply() → euint64`.
 - `confidentialTransfer(to, externalEuint64, inputProof) → euint64 transferred`
   and `confidentialTransfer(to, euint64) → euint64` (contract-to-contract;
   caller must `FHE.allowTransient(amount, token)` first).
-- `confidentialTransferFrom(from, to, …)` — same two forms.
+- `confidentialTransferFrom(from, to, …)`, same two forms.
 - **Operator pattern replaces approve/allowance:**
   `setOperator(address operator, uint48 until)`, `isOperator(holder, spender)`.
   ⚠️ No per-amount cap: operator can move *any* amount until expiry.
   Use short windows; prefer funding an escrow once over standing operators.
-- Transfers **do not revert on insufficient balance** — they move
+- Transfers **do not revert on insufficient balance**, they move
   `min(requested, balance)` and return the actual `transferred` handle.
   *(Correction, 18 Dec: the official wrapper moves the full amount or 0;
   see docs/ARCHITECTURE.md.)*
   Every integrator must check it (`FHE.eq(transferred, requested)` +
   `FHE.select`), or payroll/claims silently underpay.
-- `requestDiscloseEncryptedAmount(euint64)` / `AmountDisclosed` event —
-  deliberate public disclosure path (relevant to proof-of-funds, §6).
+- `requestDiscloseEncryptedAmount(euint64)` / `AmountDisclosed` event, deliberate public disclosure path (relevant to proof-of-funds, §6).
 - Internal `_update(from,to,amount) → transferred`, `_mint`, `_burn` handle
-  ACL re-grants (`allowThis` + `allow` to holder) — don't reimplement.
+  ACL re-grants (`allowThis` + `allow` to holder), don't reimplement.
 - Extensions: `ERC7984ERC20Wrapper`, `ERC7984ObserverAccess` (per-account
   auditor/observer), `ERC7984Freezable`, `ERC7984Restricted`,
   `ERC7984Omnibus`, `ERC7984Rwa`, `ERC7984Votes`, `ERC7984Hooked`.
 
 `ERC7984ERC20Wrapper` (`extensions/ERC7984ERC20Wrapper.sol`, abstract):
 - `constructor(IERC20 underlying_)`; subclass + inherit `ZamaBscConfig`.
-- `wrap(to, uint256 amount) → euint64` — pulls underlying via
+- `wrap(to, uint256 amount) → euint64`, pulls underlying via
   `SafeERC20.safeTransferFrom`, mints confidential at fixed `rate()`
   (6-decimal USDC → rate 1; amounts are `euint64`, max ~1.8e19 base units).
   Fee-on-transfer underlyings unsupported.
@@ -236,7 +232,7 @@ Finance primitives (payroll-adjacent):
   releasable math via `FHE.ge`/`FHE.select`, payout via
   `allowTransient` + `confidentialTransfer`. Good pattern reference for
   scheduled payroll; factory = batch-fund many wallets (clones need
-  `FHE.setCoprocessor` in initializer — constructors don't run).
+  `FHE.setCoprocessor` in initializer, constructors don't run).
 - `finance/BatcherConfidential.sol`: aggregates confidential deposits,
   routes via plaintext leg between two wrappers. Not needed for Lattice v1.
 
@@ -261,9 +257,9 @@ contract LatticeUSDC is ZamaBscConfig, ERC7984ERC20Wrapper {
 | `@fhevm/hardhat-plugin-v3` | `0.14.1` (exact, as in template lockfile) | cleartext mock for tests |
 | `@fhevm/solidity` | template's 0.14.x (exact from lockfile) | BSC config lives here; don't downgrade to 0.11 |
 | Solidity | `0.8.27`, Cancun | OZ + Zama examples |
-| `@openzeppelin/confidential-contracts` | `0.5.3` exact — **only after 0.14 compile spike** | MIT; else interface-only |
+| `@openzeppelin/confidential-contracts` | `0.5.3` exact, **only after 0.14 compile spike** | MIT; else interface-only |
 | `@zama-fhe/sdk` + `@zama-fhe/react-sdk` | same `3.9.x` patch, exact | BSC preset in 3.9; wagmi/viem + `@tanstack/react-query` peers |
-| ❌ `@zama-fhe/relayer-sdk`, `fhevmjs`, Hardhat 2 pins | — | deprecated / pre-BSC |
+| ❌ `@zama-fhe/relayer-sdk`, `fhevmjs`, Hardhat 2 pins |, | deprecated / pre-BSC |
 
 Rule: exact pins + committed lockfiles everywhere; FHE stack breaks across
 minor versions (input proofs, ACL semantics). Re-verify every address in
@@ -282,15 +278,13 @@ minor versions (input proofs, ACL semantics). Re-verify every address in
   interrupted unshields.
 - **Send:** `useConfidentialTransfer` (encrypts amount for token contract,
   calls `confidentialTransfer(to, externalEuint64, inputProof)`).
-  UI must warn: success tx ≠ full amount moved if balance insufficient —
-  decrypt returned `transferred` handle / re-read balance to confirm.
+  UI must warn: success tx ≠ full amount moved if balance insufficient, decrypt returned `transferred` handle / re-read balance to confirm.
 - **Payroll:** employer encrypts each salary with `useEncrypt` bound to
   `LatticePayroll` contract; one `setOperator(payroll, until)` (short
   window) or pre-fund escrow; contract pulls via `confidentialTransferFrom`.
 - **Claim link:** secret generated client-side, only `keccak256(secret)`
   (+ expiry, optional bound recipient) on-chain; link carries secret in URL
-  **fragment** (`#…`, never sent to server/logs). Claim page encrypts nothing
-  — calls `claim(secret)`; recipient decrypts new balance via balance hook.
+  **fragment** (`#…`, never sent to server/logs). Claim page encrypts nothing, calls `claim(secret)`; recipient decrypts new balance via balance hook.
 - **Proof-of-funds:** see §6; frontend `publicDecrypt` via SDK decrypt hooks,
   verifier checks on-chain `FHE.checkSignatures` result / disclosed event.
 - Local dev: `cleartext()` relayer + Hardhat node (31337); BSC testnet:
@@ -302,12 +296,12 @@ minor versions (input proofs, ACL semantics). Re-verify every address in
 
 No official Zama payroll/claim reference exists. Best pattern sources:
 
-### 5.1 Sealed Escrow (BNB hackathon, MIT) — closest to Lattice
+### 5.1 Sealed Escrow (BNB hackathon, MIT), closest to Lattice
 - Code: https://github.com/DesignMaster-Solutions/sealed-escrow
   (write-up: dev.to "Sealed Escrow… Zama FHE on BNB Chain", 16 Dec 2026)
 - Targets official `cUSDCMock` on chain 97 via `IERC7984`; Hardhat + FHEVM
   mock tests; deploy script checks ACL/coprocessor/KMSVerifier liveness.
-- Pattern to copy (not code wholesale — unaudited hackathon code):
+- Pattern to copy (not code wholesale, unaudited hackathon code):
   1. Client deposits encrypted total + split via `confidentialTransferFrom`
      (after `setOperator`); contract reads actual `moved` handle,
      `funded = FHE.eq(moved,total) ∧ no-overflow`, zeroes lines with
@@ -325,7 +319,7 @@ No official Zama payroll/claim reference exists. Best pattern sources:
 - Private Payroll demo (Sepolia): `ConfidentialPayroll.fundPayroll` per note,
   backend-generated claim links, `claim(secret)` bound to recipient wallet,
   funds in escrow until claimed. Validates claim-link UX; backend custody of
-  secrets is a trust smell — Lattice should generate secrets client-side.
+  secrets is a trust smell, Lattice should generate secrets client-side.
 - StreamVeil (Sepolia): streaming payroll on OZ ERC-7984, books exact
   `transferred` amount, opt-in auditor. Confirms "book what actually moved".
 - HashPay Confidential: encrypted salary + FHE decision (`FHE.ge` etc.),
@@ -360,11 +354,11 @@ pre-funded escrow balance, each salary its own handle + ACL to employee.
 
 ---
 
-## 6. Proof-of-funds (threshold) pattern — key constraint
+## 6. Proof-of-funds (threshold) pattern, key constraint
 
 **ACL constraint:** `confidentialBalanceOf(user)` returns a handle only the
 token contract + user may use/decrypt. A separate `ProofOfFunds` contract
-**cannot** compute `FHE.ge(balanceHandle, threshold)` — it lacks ACL access,
+**cannot** compute `FHE.ge(balanceHandle, threshold)`, it lacks ACL access,
 and users cannot grant compute access from the frontend (delegated
 *decryption* ≠ delegated computation). Options:
 
@@ -386,7 +380,7 @@ and users cannot grant compute access from the frontend (delegated
 
 Same `ebool` + public-decrypt + `checkSignatures` flow is Zama's documented
 self-relaying public-decryption pattern; OZ `requestDiscloseEncryptedAmount`
-is the amount-disclosure variant (reveals amount — avoid for threshold proof).
+is the amount-disclosure variant (reveals amount, avoid for threshold proof).
 
 ---
 
@@ -403,7 +397,7 @@ is the amount-disclosure variant (reveals amount — avoid for threshold proof).
   deploy to **BSC testnet (97)** against official `cUSDCMock`/`USDCMock`,
   run shield→send→payroll→claim→proof→unshield from the real React app
   with `bscTestnet` preset. Plugin encrypt/decrypt helpers do **not** work
-  on live networks — use SDK for live checks.
+  on live networks, use SDK for live checks.
 - Foundry alternative: `@fhevm/forge` `TestFhevm` cleartext host stack.
 
 ## 8. BSC testnet support summary
@@ -415,9 +409,9 @@ is the amount-disclosure variant (reveals amount — avoid for threshold proof).
 | Hardhat template | ✅ add network entry; plugin mock is local-only |
 | `@zama-fhe/sdk`/`react-sdk` | ✅ `bscTestnet` preset + `web()`, no API key (3.9.x) |
 | Official tokens | ✅ registry, `cUSDCMock`, `USDCMock` (verify addresses in registry) |
-| OZ confidential contracts | ⚠️ chain-agnostic Solidity, but 0.5.3 predates 0.14 — spike |
+| OZ confidential contracts | ⚠️ chain-agnostic Solidity, but 0.5.3 predates 0.14, spike |
 | Legacy relayer-sdk / react-template | ❌ deprecated, Sepolia-era |
-| BSC mainnet | ❌ planned Q1 2027 — testnet only, say so in UI/README |
+| BSC mainnet | ❌ planned Q1 2027, testnet only, say so in UI/README |
 
 ## Sources (selected)
 - https://github.com/zama-ai/fhevm-hardhat-template

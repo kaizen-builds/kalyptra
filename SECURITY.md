@@ -11,7 +11,7 @@ Amount confidentiality rests on Zama's threshold KMS and coprocessors (no
 single party holds the FHE secret key; a threshold collusion breaks it)
 and on relayer availability for decryption. Addresses, timing, payroll
 roster, claim existence and shield/unshield amounts are public. ERC-7984
-operator grants are unlimited-amount until expiry — Lattice requests
+operator grants are unlimited-amount until expiry, Lattice requests
 10-minute windows, but during a window a compromised vault could move a
 wallet's full cUSDC balance. Claim links are bearer instruments unless
 bound. ACL grants and publicly-decryptable proof bits are permanent.

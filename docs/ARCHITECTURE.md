@@ -33,7 +33,7 @@ Plaintext amounts exist only in the user's browser and wallet.
 
 FHE operations on-chain are symbolic: `FHE.add(a, b)` checks ACL, derives a
 new `bytes32` handle and emits an event; off-chain coprocessors do the real
-TFHE computation. The secret key is threshold-shared across the KMS — no
+TFHE computation. The secret key is threshold-shared across the KMS, no
 single party decrypts. On-chain values are handles, not ciphertexts.
 
 ## Contracts vs. reusing cUSDCMock
@@ -79,7 +79,7 @@ and local 31337 for tests).
    payment. Every Lattice flow either credits only the returned
    `transferred`/`moved` handle (deposit, claim funding) or guards with
    `FHE.select(FHE.le(amount, balance), amount, 0)` so a shortfall pays
-   exactly zero (withdraw, payroll lines) — never a partial salary.
+   exactly zero (withdraw, payroll lines), never a partial salary.
 
    Earlier versions of these docs, the contract comments and the test mock
    assumed a partial `min(requested, balance)` transfer. That is wrong for
@@ -134,7 +134,7 @@ can take money back out with `withdraw` ("Take out"), except while a proof
 of funds locks the vault. Salary handles are
 ACL-granted to employer and that employee, so both can verify the line.
 Roster and timing are public; amounts are not. The CSV is parsed in the
-browser and never uploaded — there is no employee-PII store to breach.
+browser and never uploaded, there is no employee-PII store to breach.
 
 Alternative considered: operator-pull payroll (contract pulls each salary
 from the employer's wallet). Rejected: it needs an unlimited operator grant
@@ -183,13 +183,12 @@ cannot be gamed by moving money out a block later. Anyone fetches the
 KMS-signed decryption off-chain and calls `revealProof`; the contract
 verifies it with `FHE.checkSignatures` before recording yes/no. The app
 does the round trip immediately. Threshold, holder and timing are public.
-Repeated proofs at different thresholds can binary-search a balance —
-verifiers should ask once (see `docs/CONFIDENTIALITY.md`).
+Repeated proofs at different thresholds can binary-search a balance, verifiers should ask once (see `docs/CONFIDENTIALITY.md`).
 
 ### Frontend flow
 
 Sample mode (default) is a labelled local simulation for a two-minute
-judge walkthrough — no wallet, no fake tx hashes. Live mode connects an
+judge walkthrough, no wallet, no fake tx hashes. Live mode connects an
 injected wallet, forces chain 97, and wires: mint → shield → permit +
 decrypt → send → vault deposit → payroll CSV → claim create/redeem (link
 fragment auto-detected) → proof create/reveal → unshield. If
@@ -202,13 +201,12 @@ deployed yet instead of simulating.
   No single party holds the FHE secret key, but a threshold collusion (or
   a broken TFHE implementation) breaks amount privacy for everyone. This
   is a committee-key model; Lattice states it plainly rather than
-  claiming trustlessness. Testnet relayer is shared, free, no API key —
-  availability is Zama's, and decryption/shielding stall if it is down.
+  claiming trustlessness. Testnet relayer is shared, free, no API key, availability is Zama's, and decryption/shielding stall if it is down.
 - **Amount-privacy, not anonymity.** Addresses, timing, payroll roster,
   claim existence/expiry, proof threshold/holder, and shield/unshield
   amounts are public. Graph analysis can still correlate people.
 - **Operator grants are the sharpest footgun** (unlimited until expiry).
-  Mitigated by 10-minute windows, pre-funding, and explicit UI copy — not
+  Mitigated by 10-minute windows, pre-funding, and explicit UI copy, not
   eliminated. A compromised vault contract during a live operator window
   could drain a wallet; the vault is unaudited testnet code.
 - **Claim links are bearer instruments** unless bound. Anyone holding the
@@ -242,13 +240,13 @@ USDCMock/cUSDCMock were verified on-chain via BSC testnet RPC on
 17 Dec 2026 (both exist, both 6 decimals). An earlier marketing-site footer
 listed a contract address with no code on chain 97; it was not a real
 deployment and appears nowhere in this repo. Re-verify all addresses in
-`zama-ai/protocol-registry` at deploy time — the stack moves fast.
+`zama-ai/protocol-registry` at deploy time, the stack moves fast.
 
 ## End-to-end test plan
 
 Automated (in repo, run in CI):
 
-- `contracts/`: 18 cleartext/mock-FHEVM tests — mock-token transfer
+- `contracts/`: 18 cleartext/mock-FHEVM tests, mock-token transfer
   semantics (the mock moves partial amounts; the official token moves all
   or 0), deposit crediting actual `moved`, operator expiry,
   all-or-nothing withdraw, ACL denial for third parties, payroll happy
@@ -258,7 +256,7 @@ Automated (in repo, run in CI):
 - `app/`: CSV parser/validation and base-unit conversion unit tests;
   typecheck + production build.
 
-Manual live gate (BSC testnet, real protocol — mock ≠ real). Record tx
+Manual live gate (BSC testnet, real protocol, mock ≠ real). Record tx
 hashes and dates in `contracts/deployments/bsc-testnet.json` as each step
 passes; do not claim a step works until its hash exists:
 

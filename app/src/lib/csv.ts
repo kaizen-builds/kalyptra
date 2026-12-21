@@ -3,7 +3,7 @@
 //
 // Format: one recipient per line, `address,amount[,label]`. A header row
 // (`address,amount`) is optional. Amounts are decimal USDC (6 decimals).
-// The file is parsed in the browser only — salaries never leave the
+// The file is parsed in the browser only, salaries never leave the
 // employer's machine in plaintext; each amount is FHE-encrypted before
 // any transaction is sent.
 
@@ -61,7 +61,7 @@ export function parsePayrollCsv(text: string): CsvResult {
     }
     const key = address.toLowerCase();
     if (seen.has(key)) {
-      errors.push(`${where}: duplicate recipient ${address} — combine the lines first`);
+      errors.push(`${where}: duplicate recipient ${address}, combine the lines first`);
       return;
     }
     seen.add(key);
@@ -70,7 +70,7 @@ export function parsePayrollCsv(text: string): CsvResult {
 
   if (lines.length > MAX_PAYROLL_BATCH) {
     errors.push(
-      `${lines.length} recipients exceeds the on-chain batch cap of ${MAX_PAYROLL_BATCH} — split the run (each run needs its own id)`,
+      `${lines.length} recipients exceeds the on-chain batch cap of ${MAX_PAYROLL_BATCH}, split the run (each run needs its own id)`,
     );
   }
   if (lines.length === 0 && errors.length === 0) {

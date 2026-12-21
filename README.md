@@ -7,12 +7,13 @@
 [![On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml)
 [![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e)
 [![checks](https://img.shields.io/badge/on--chain%20checks-60%20passing-1d4f35)](#measured)
-[![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2083%20app-1d4f35)](#run-it-yourself)
+[![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2087%20app-1d4f35)](#run-it-yourself)
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
 [![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://kalyptra-app.vercel.app/app/)
 
-**Earn on BNB Chain without showing anyone how much you have. Lattice is a confidential vault: every deposit and
-position is encrypted with Zama FHE, and only you, plus an auditor you say yes to, can read the number.**
+**Confidential vaults on top of the BNB Chain markets you already use.** Lending and yield protocols keep their
+liquidity where it is. Each depositor's position is encrypted with Zama FHE: only the depositor, the vault's named
+auditor (shown before anyone deposits) and anyone the depositor shares access with can read the number. Lattice is not a new lending market and not a credit product.
 
 Two deposits on BSC testnet, a day apart. Open them on BscScan.
 
@@ -167,7 +168,7 @@ On-chain checks by `node evidence/verify-gate.mjs`: **60 passed, 0 failed** (202
 | **Use case:** what becomes possible when financial data stays confidential | Yield vaults where the size of each position is private, with a named auditor and entry rules that work on encrypted amounts. On a public chain every vault position is a public number. [How it works](#how-it-works) |
 | **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), findings 2 to 4 above, and [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (key trust, inference risks, the token owner's powers) |
 | **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml) workflow. The [app](https://kalyptra-app.vercel.app/app/) deposits and exits on testnet with a browser wallet |
-| **User experience:** encrypted state made simple | Three pages: Vaults, Portfolio, Evidence. Each vault card shows risk, lock and who may enter, with the APY marked Simulated. Simple and Pro views on each vault. A short intro, with Skip. The sample account needs no wallet |
+| **User experience:** encrypted state made simple | Three pages: Vaults, Portfolio, Evidence, one main action on each screen. Each vault card shows lock, minimum, risk label and the named auditor, with the APY marked Simulated. Simple and Pro views on each vault. A three-screen intro, with Skip. The sample account needs no wallet |
 | **Mainnet readiness:** clean, tested, documented code and a path to production | Verified on Sourcify, 29 contract tests and 87 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
 
 ### How it runs

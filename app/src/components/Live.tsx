@@ -313,7 +313,7 @@ function BalancePanel({ account, goTab }: { account: Address; goTab: (t: Tab) =>
             <span className="chip pub">Public</span>
           </div>
           <div className="num">
-            {publicBalance !== undefined ? fromBaseUnits(publicBalance) : "—"}
+            {publicBalance !== undefined ? fromBaseUnits(publicBalance) : "-"}
             <small>USDC</small>
           </div>
           <p className="note">Anyone can see this on the explorer. Add it to your private balance to hide it.</p>
@@ -395,7 +395,7 @@ function BalancePanel({ account, goTab }: { account: Address; goTab: (t: Tab) =>
           </p>
           <AmountField id="shield-amt" label="Amount" value={shieldAmount} onChange={setShieldAmount} token="USDC">
             <p className="hint">
-              In your wallet: {publicBalance !== undefined ? fromBaseUnits(publicBalance) : "—"} USDC
+              In your wallet: {publicBalance !== undefined ? fromBaseUnits(publicBalance) : "-"} USDC
             </p>
             <FieldError check={shieldAmt} />
           </AmountField>
@@ -511,11 +511,11 @@ function SendPanel({ account }: { account: Address }) {
         <div className="pv">
           <div>
             <span>You send</span>
-            <b>{amt.ok ? `${fromBaseUnits(amt.value)} cUSDC` : "—"}</b>
+            <b>{amt.ok ? `${fromBaseUnits(amt.value)} cUSDC` : "-"}</b>
           </div>
           <div>
             <span>To</span>
-            <span className="mono">{isAddress(to) ? short(to) : "—"}</span>
+            <span className="mono">{isAddress(to) ? short(to) : "-"}</span>
           </div>
           <div>
             <span>The explorer shows</span>
@@ -591,7 +591,7 @@ function useVaultFunding(account: Address) {
 
   async function ensureOperator() {
     if (isOperator.data) return;
-    // ERC-7984 operators can move ANY amount until expiry — request the
+    // ERC-7984 operators can move ANY amount until expiry, request the
     // shortest practical window (10 minutes) and say so in the UI copy.
     await setOperator.mutateAsync({
       operator: vault,
@@ -866,7 +866,7 @@ function PayrollPanel({ account }: { account: Address }) {
       <aside className="card sum">
         <h3>This run</h3>
         <div className="num sm">
-          {parsed.errors.length === 0 ? fromBaseUnits(total) : "—"}
+          {parsed.errors.length === 0 ? fromBaseUnits(total) : "-"}
           <small>cUSDC</small>
         </div>
         <div className="pv">
@@ -1069,11 +1069,11 @@ function ClaimsPanel({ account }: { account: Address }) {
           <div className="pv">
             <div>
               <span>Amount</span>
-              <b>{amt.ok ? `${fromBaseUnits(amt.value)} cUSDC` : "—"}</b>
+              <b>{amt.ok ? `${fromBaseUnits(amt.value)} cUSDC` : "-"}</b>
             </div>
             <div>
               <span>Who can claim</span>
-              <span>{who === "anyone" ? "Anyone with the link" : isAddress(boundInput) ? short(boundInput) : "—"}</span>
+              <span>{who === "anyone" ? "Anyone with the link" : isAddress(boundInput) ? short(boundInput) : "-"}</span>
             </div>
             <div>
               <span>Expires in</span>
@@ -1263,7 +1263,7 @@ function ProvePanel({ account }: { account: Address }) {
   });
   const found = !!proof && proof[0] !== zeroAddress;
   const canReveal = proofId !== "" && !!proof && !proof[5];
-  const shownThreshold = found ? fromBaseUnits(proof[1]) : thresholdAmt.ok ? fromBaseUnits(thresholdAmt.value) : "—";
+  const shownThreshold = found ? fromBaseUnits(proof[1]) : thresholdAmt.ok ? fromBaseUnits(thresholdAmt.value) : "-";
 
   return (
     <div className="two">
@@ -1295,7 +1295,7 @@ function ProvePanel({ account }: { account: Address }) {
         <div className="res">
           <span className="lbl">Holds at least {shownThreshold} cUSDC?</span>
           <span className={`serif${found && proof[5] ? (proof[6] ? " yes" : " no") : ""}`}>
-            {found ? (proof[5] ? (proof[6] ? "Yes" : "No") : "Not revealed") : "—"}
+            {found ? (proof[5] ? (proof[6] ? "Yes" : "No") : "Not revealed") : "-"}
           </span>
           <span className="hint">
             {found
