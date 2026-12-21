@@ -81,3 +81,10 @@ export function preferredConnector() {
   const hasInjected = typeof window !== "undefined" && "ethereum" in window && Boolean((window as { ethereum?: unknown }).ethereum);
   return hasInjected ? injected() : (reownQr() ?? injected());
 }
+
+/** Opens Reown's relay connection ahead of a click, so the QR appears in a second rather than after a blank box. */
+export function warmReown() {
+  const c = reownQr();
+  if (!c || typeof window === "undefined" || "ethereum" in window) return;
+  void c.getProvider().catch(() => undefined);
+}

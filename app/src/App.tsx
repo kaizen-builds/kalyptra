@@ -5,7 +5,7 @@ import { LiveApp, type Tab } from "./components/Live";
 import { SampleApp } from "./components/Sample";
 import { VaultsApp, type VaultView } from "./components/Vaults";
 import { Intro, shouldShowIntro } from "./components/Intro";
-import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK, preferredConnector } from "./lib/config";
+import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK, preferredConnector, warmReown } from "./lib/config";
 import { WalletHelp } from "./components/WalletHelp";
 import { MODE_KEY, initialMode, modeSearch, type AppMode } from "./lib/mode";
 
@@ -116,6 +116,9 @@ function Account({ mode, setMode, helpNonce }: { mode: Mode; setMode: (m: Mode) 
   useEffect(() => {
     if (helpNonce > 0) setShowHelp(true);
   }, [helpNonce]);
+  useEffect(() => {
+    if (mode === "live") warmReown();
+  }, [mode]);
   useEffect(() => {
     if (!showHelp) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShowHelp(false);
