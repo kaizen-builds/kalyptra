@@ -8,8 +8,9 @@ Every claim on this page has a label and a way to check it.
 - **MOCK**: Sample mode in the app. Local numbers, nothing on chain. Labelled in the app.
 - **PLANNED**: not built or not measured yet. Said plainly.
 
-Why the confidentiality is necessary: a stablecoin payroll on a public chain publishes every salary to every
-reader, for good, so the job can't be done at all unless the amounts are encrypted.
+Why the confidentiality is necessary: a deposit into a lending market or vault on a public chain publishes the
+amount to every reader, for good, tied to the depositor's address. Earning without that exposure can't be done
+unless the amounts are encrypted. Every hash below is also listed in one place in [PROOF.md](PROOF.md).
 
 ## What is live, mocked or planned
 

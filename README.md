@@ -9,6 +9,8 @@
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
 [![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://kalyptra-app.vercel.app/app/)
 
+**[Live demo](https://kalyptra-app.vercel.app/) · [Try it without a wallet](https://kalyptra-app.vercel.app/app/?sample=1) · [Proof on chain](docs/PROOF.md) · [Demo walkthrough](docs/video/lattice-walkthrough.mp4)**
+
 **Lending and yield protocols: let depositors earn through confidential vaults on top of your existing markets.**
 Your liquidity stays where it is, and users' positions stay confidential. Each depositor's position is encrypted with
 Zama FHE: only the depositor, the vault's named auditor (shown before anyone deposits) and anyone the depositor shares

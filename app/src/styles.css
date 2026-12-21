@@ -1152,3 +1152,12 @@ body { background: var(--bg); font-feature-settings: normal; }
 /* Refusals and partial results never share the success green */
 .result.r-refused { background: #fdecea; }
 .result.r-partial { background: #fdf5dc; }
+
+/* Review sheets on phones: label above value, so long labels and the full
+   auditor address do not squeeze the value into a thin column */
+.addr-full { font-family: var(--sans); font-variant-numeric: tabular-nums; word-break: break-all; }
+@media (max-width: 600px) {
+  .pv > div { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .pv > div > span:first-child { flex: initial; font-size: 12.5px; }
+  .pv > div > :last-child { text-align: left; }
+}

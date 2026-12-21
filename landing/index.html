@@ -56,6 +56,15 @@ h1 em{font-style:normal;color:var(--g)}
 @media(max-width:900px){.hero{grid-template-columns:1fr;min-height:0;padding:56px 0 64px;gap:40px}.hero::before{display:none}}
 @media(max-width:560px){.acts .btn{flex:1 1 100%}}
 
+.pain{display:grid;gap:8px;max-width:540px;margin-bottom:30px;padding:14px 16px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--line),0 10px 24px -18px #16181d55}
+.pain-h{font:700 11.5px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.pain-r{display:flex;align-items:center;gap:10px;font:500 14.5px/1.35 var(--font);color:#3d4453}
+.pain-r i{width:8px;height:8px;border-radius:50%;flex:none}
+.pain-r.pub i{background:#dc2626}.pain-r.enc i{background:var(--g)}
+.pain-r b{font-weight:800;color:var(--ink)}
+.pain-r.pub b{color:#b91c1c}
+.pain-r a{margin-left:auto;flex:none;font:600 12.5px/1 var(--font);color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){.pain-r{flex-wrap:wrap}.pain-r a{margin-left:18px}}
 .live{background:#fff;border-radius:14px;padding:28px;box-shadow:0 1px 2px #16181d0f,0 24px 50px -24px #16181d40}
 .lv-h{display:flex;justify-content:space-between;align-items:center;font:700 12.5px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:#3d4453;margin-bottom:20px}
 .act{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;background:var(--mint);color:var(--gd);font:700 12px/1 var(--font);letter-spacing:.02em;text-transform:none}
@@ -81,6 +90,17 @@ h1 em{font-style:normal;color:var(--g)}
 .card p{margin-top:16px;font-size:16.5px;line-height:1.65;color:var(--mute)}
 @media(max-width:900px){.cards{grid-template-columns:1fr}.band{padding:64px 0}}
 
+.proof{padding:96px 0 0}
+.proof h2{margin-top:18px;font:800 clamp(34px,4.4vw,54px)/1.08 var(--font);letter-spacing:-.03em;color:var(--ink)}
+.proof>p{margin-top:20px;font-size:17.5px;color:var(--mute);max-width:640px}
+.ptab{margin-top:36px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.prow{display:grid;grid-template-columns:1.1fr 1.6fr auto;gap:20px;align-items:center;padding:16px 22px;border-top:1px solid var(--line);font-size:15px;color:var(--text)}
+.prow:first-child{border-top:0}
+.prow b{font-weight:700;color:var(--ink)}
+.prow a{font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--gd);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.pcmd{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:15px;color:var(--mute)}
+.pcmd code{padding:10px 14px;border-radius:8px;background:#16181d;color:#d8f5e8;font:500 14px/1 ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(max-width:760px){.prow{grid-template-columns:1fr;gap:6px}}
 .cta{margin:96px auto;padding:72px 40px;border-radius:24px;text-align:center;color:#fff;background:linear-gradient(110deg,#047857,#10b981);box-shadow:0 30px 70px -34px #047857cc}
 .cta h2{font:800 clamp(34px,4.6vw,56px)/1.1 var(--font);letter-spacing:-.03em}
 .cta p{margin:20px auto 0;max-width:560px;font-size:18px;color:#d8f5e8}
@@ -114,7 +134,7 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
 <header>
  <div class="wrap bar">
   <a class="logo" href="#top" aria-label="Lattice home"><svg class="mark"><use href="#m"/></svg>Lattice</a>
-  <nav aria-label="Main"><a href="/app/">Vaults</a><a href="/app/#/portfolio">Portfolio</a><a href="/app/#/evidence">Evidence</a><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub</a></nav>
+  <nav aria-label="Main"><a href="/app/">Vaults</a><a href="/app/#/portfolio">Portfolio</a><a href="#proof">Proof</a><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub</a></nav>
   <a class="yel" href="/app/">Open app</a>
  </div>
 </header>
@@ -123,6 +143,11 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
  <div class="wrap">
   <section class="hero" aria-label="Lattice">
    <div>
+    <div class="pain" aria-label="Two real deposits on BNB Chain testnet">
+     <span class="pain-h">Two real deposits on BscScan</span>
+     <span class="pain-r pub"><i aria-hidden="true"></i><span>Venus supply: anyone sees <b>100 USDT</b></span><a href="https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4" target="_blank" rel="noreferrer">tx</a></span>
+     <span class="pain-r enc"><i aria-hidden="true"></i><span>Lattice deposit: anyone sees <b>an encrypted handle</b></span><a href="https://testnet.bscscan.com/tx/0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450" target="_blank" rel="noreferrer">tx</a></span>
+    </div>
     <h1>Confidential<br><em>Yield</em><br>Vaults.</h1>
     <p class="sub">Confidential vaults on top of the BNB Chain markets you already use. Your liquidity stays where it is, and your position stays encrypted with Zama FHE. Nobody sees how much you hold.</p>
     <div class="acts"><a class="btn pri" href="/app/">Explore vaults</a><a class="btn sec" href="/app/?sample=1">Try without a wallet</a></div>
@@ -159,6 +184,21 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
    <li><b>A named auditor per vault</b><span>Shown with its address before you deposit. It can read positions in that vault and can never move funds.</span></li>
    <li><b>Access you give and take back</b><span>Share read access with a compliance team for a set time, and revoke it sooner if you choose.</span></li>
   </ul>
+ </section>
+
+ <section class="wrap proof" id="proof" aria-label="Proof on BNB Chain testnet">
+  <p class="eyebrow">Proof on chain</p>
+  <h2>Built on Zama FHE.<br>Checkable today.</h2>
+  <p>Every step below is a real BNB Chain testnet transaction from the 20 and 21 Dec 2026 runs, made with Zama's official SDK and relayer. Open any of them on BscScan and look for the amount.</p>
+  <div class="ptab">
+   <div class="prow"><b>Encrypted deposit</b><span>500 cUSDC into Hestia. The amount is a Zama FHE ciphertext, encrypted in the browser.</span><a href="https://testnet.bscscan.com/tx/0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450" target="_blank" rel="noreferrer">0xee85…8450</a></div>
+   <div class="prow"><b>Under the minimum, no leak</b><span>5 cUSDC into a 10 minimum. No revert, the vault keeps 0 and returns it. Only the depositor can decrypt why.</span><a href="https://testnet.bscscan.com/tx/0x0b8f2092b7453c1e3d03120814362c0a0d6f3dcb6eb646f9669d69ab4d3e5a6c" target="_blank" rel="noreferrer">0x0b8f…5a6c</a></div>
+   <div class="prow"><b>Approved wallets only</b><span>A stranger tries the gated Ploutos vault and the contract refuses with NotEligible.</span><a href="https://testnet.bscscan.com/tx/0xbe51adac03ac03ef4a524d3e6e3aedcb25bec681116bbd16f94a42f325c5dc00" target="_blank" rel="noreferrer">0xbe51…dc00</a></div>
+   <div class="prow"><b>Read access granted</b><span>A holder gives an auditor read access through Zama's ACL. The auditor decrypts 170 cUSDC.</span><a href="https://testnet.bscscan.com/tx/0x47a04c5f1a451107616b000b0734002223762fa10472266680c65d1c725a51b0" target="_blank" rel="noreferrer">0x47a0…51b0</a></div>
+   <div class="prow"><b>Read access revoked</b><span>The holder revokes. The auditor's next read is refused.</span><a href="https://testnet.bscscan.com/tx/0xf214e93b73356d842b2ca7e5d41c9ef28be909491efa60440d421e781e443c7d" target="_blank" rel="noreferrer">0xf214…3c7d</a></div>
+   <div class="prow"><b>Contract source</b><span>The vault contract is an exact match on Sourcify, so the code on chain is the code in the repo.</span><a href="https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e" target="_blank" rel="noreferrer">Sourcify</a></div>
+  </div>
+  <p class="pcmd">Re-check all of it with no keys and no gas: <code>node evidence/verify-gate.mjs</code> <a href="https://github.com/kaizen-builds/lattice/blob/main/docs/PROOF.md">How to replay</a></p>
  </section>
  <div class="wrap">
   <section class="cta" aria-label="Get started">

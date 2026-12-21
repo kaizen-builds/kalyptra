@@ -143,7 +143,7 @@ export function LiveApp({ tab, goTab, goSample }: { tab: Tab; goTab: (t: Tab) =>
           Live mode makes real transactions on BNB Chain testnet. Everything is free test money.
         </p>
         <ol className="how">
-          <li>Use a browser wallet like MetaMask, Rabby or Trust Wallet. WalletConnect QR is not enabled in this build.</li>
+          <li>Use a browser wallet like MetaMask, Rabby or Trust Wallet. On a phone, open Lattice inside MetaMask or Trust Wallet. WalletConnect QR is not enabled in this build.</li>
           <li>
             Get free test BNB for fees from the{" "}
             <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noreferrer">
