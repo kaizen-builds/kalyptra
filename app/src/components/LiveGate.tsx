@@ -32,7 +32,7 @@ import { GATE_ABI, USDC_MOCK_ABI } from "../lib/abi";
 import { fromBaseUnits, parseUsdcAmount, requireAmount } from "../lib/csv";
 import { confirmTx, describeError } from "../lib/tx";
 import { addReceipt, mergeActivity, readReceipts, type Receipt } from "../lib/receipts";
-import { DEMO_AUDITOR, VAULTS, depositGuard, fmt, exitQuote, pct, quote, reserveWarning, type VaultTerms } from "../lib/vaults";
+import { DEMO_AUDITOR, VAULTS, depositGuard, fmt, exitBreakdown, exitQuote, pct, quote, reserveWarning, type VaultTerms } from "../lib/vaults";
 import { unlockLabel, whenTz } from "../lib/time";
 import { AuditorName, MaterialTerms, TermsLine, readersText } from "./Terms";
 import { WalletHelp } from "./WalletHelp";
@@ -627,7 +627,8 @@ export function LiveExitSheet({ v, goSample }: { v: VaultTerms; goSample?: () =>
   const now = Math.floor(Date.now() / 1000);
   const locked = hasPosition && unlockAt > now;
   const pos = typeof posDec.value === "bigint" ? posDec.value : null;
-  const xq = pos !== null && since ? exitQuote(v, pos, now - since, true) : null;
+  const xq = pos !== null && since ? exitBreakdown(v, pos, now - since, true) : null;
+  const xqShort = pos !== null && since ? exitBreakdown(v, pos, now - since, false) : null;
 
   if (!isConnected || !address) return <ConnectBox goSample={goSample} />;
   if (chainId !== CHAIN.id) return <WrongNetwork />;
@@ -650,16 +651,32 @@ export function LiveExitSheet({ v, goSample }: { v: VaultTerms; goSample?: () =>
           <span>{hasPosition ? (locked ? unlockLabel(unlockAt) : `Unlocked since ${whenTz(unlockAt)}`) : "-"}</span>
         </div>
         <div>
-          <span>Simulated yield, if the reserve covers it</span>
+          <span>Principal (net of entry fee)</span>
+          <span>{pos !== null ? amt(pos) : "encrypted"}</span>
+        </div>
+        <div>
+          <span>Simulated yield due</span>
           <span>{xq ? amt(xq.yieldDue) : "encrypted"}</span>
         </div>
         <div>
-          <span>Exit fee</span>
-          <span>{xq ? amt(xq.exitFee) : pct(v.exitFeeBps)}</span>
+          <span>If reserve covers: yield paid / forfeited</span>
+          <span>{xq ? `${amt(xq.yieldPaid)} / ${amt(xq.yieldForfeited)}` : "encrypted"}</span>
         </div>
         <div>
-          <span>You get, about</span>
-          <span>{xq ? amt(xq.payout) : "encrypted"}</span>
+          <span>If reserve is short: yield paid / forfeited</span>
+          <span>{xqShort ? `${amt(xqShort.yieldPaid)} / ${amt(xqShort.yieldForfeited)}` : "encrypted"}</span>
+        </div>
+        <div>
+          <span>Exit fee, reserve covers / short</span>
+          <span>{xq && xqShort ? `${amt(xq.exitFee)} / ${amt(xqShort.exitFee)}` : pct(v.exitFeeBps)}</span>
+        </div>
+        <div>
+          <span>Payout, reserve covers / short</span>
+          <span>{xq && xqShort ? `${amt(xq.payout)} / ${amt(xqShort.payout)}` : "encrypted"}</span>
+        </div>
+        <div>
+          <span>Reserve balance</span>
+          <span>Encrypted. Only the curator can read it, so both payouts are shown.</span>
         </div>
       </div>
       {hasPosition && !posDec.permit && (

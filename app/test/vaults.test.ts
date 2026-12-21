@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { keccak256, stringToHex } from "viem";
 
-import { MAX_POSITION, VAULTS, YEAR, exitCheck, exitQuote, gateCheck, lockLabel, pct, quote, runDeposit, strategyCommitment } from "../src/lib/vaults.ts";
+import { MAX_POSITION, VAULTS, YEAR, exitBreakdown, exitCheck, exitQuote, gateCheck, lockLabel, pct, quote, runDeposit, strategyCommitment } from "../src/lib/vaults.ts";
 
 const U = 1_000_000n;
 
@@ -63,6 +63,20 @@ void describe("quote: same maths as KalyptraYieldGate", () => {
     const r = exitQuote({ apyBps: 2_000, exitFeeBps: 0 }, 1_000n * U, YEAR, false);
     assert.equal(r.yieldDue, 0n);
     assert.equal(r.payout, 1_000n * U);
+  });
+
+  void it("exit breakdown separates yield due, paid and forfeited", () => {
+    const short = exitBreakdown({ apyBps: 1_000, exitFeeBps: 100 }, 1_000n * U, YEAR, false);
+    assert.equal(short.principal, 1_000n * U);
+    assert.equal(short.yieldDue, 100n * U);
+    assert.equal(short.yieldPaid, 0n);
+    assert.equal(short.yieldForfeited, 100n * U);
+    assert.equal(short.exitFee, 10n * U);
+    assert.equal(short.payout, 990n * U);
+    const covered = exitBreakdown({ apyBps: 1_000, exitFeeBps: 100 }, 1_000n * U, YEAR, true);
+    assert.equal(covered.yieldPaid, 100n * U);
+    assert.equal(covered.yieldForfeited, 0n);
+    assert.equal(covered.payout, 1_089n * U);
   });
 });
 

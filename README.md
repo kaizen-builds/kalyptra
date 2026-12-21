@@ -168,7 +168,7 @@ On-chain checks by `node evidence/verify-gate.mjs`: **60 passed, 0 failed** (202
 | **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), findings 2 to 4 above, and [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (key trust, inference risks, the token owner's powers) |
 | **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml) workflow. The [app](https://kalyptra-app.vercel.app/app/) deposits and exits on testnet with a browser wallet |
 | **User experience:** encrypted state made simple | Three pages: Vaults, Portfolio, Evidence. Each vault card shows risk, lock and who may enter, with the APY marked Simulated. Simple and Pro views on each vault. A short intro, with Skip. The sample account needs no wallet |
-| **Mainnet readiness:** clean, tested, documented code and a path to production | Verified on Sourcify, 29 contract tests and 83 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
+| **Mainnet readiness:** clean, tested, documented code and a path to production | Verified on Sourcify, 29 contract tests and 87 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
 
 ### How it runs
 

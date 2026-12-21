@@ -169,6 +169,36 @@ export function exitQuote(
   return { yieldDue, exitFee, payout: gross - exitFee };
 }
 
+export type ExitBreakdown = {
+  principal: bigint;
+  yieldDue: bigint;
+  yieldPaid: bigint;
+  yieldForfeited: bigint;
+  exitFee: bigint;
+  payout: bigint;
+  reserveCovers: boolean;
+};
+
+/** Full exit evidence: what was due, what the reserve paid, fee and payout. */
+export function exitBreakdown(
+  v: Pick<VaultTerms, "apyBps" | "exitFeeBps">,
+  position: bigint,
+  heldSeconds: number,
+  reserveCovers: boolean,
+): ExitBreakdown {
+  const covered = exitQuote(v, position, heldSeconds, true);
+  const actual = exitQuote(v, position, heldSeconds, reserveCovers);
+  return {
+    principal: position,
+    yieldDue: covered.yieldDue,
+    yieldPaid: actual.yieldDue,
+    yieldForfeited: covered.yieldDue - actual.yieldDue,
+    exitFee: actual.exitFee,
+    payout: actual.payout,
+    reserveCovers,
+  };
+}
+
 export type GateRefusal = { error: string; plain: string };
 
 /** The public checks deposit() runs, in the same order. Null means it passes. */

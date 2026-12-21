@@ -65,8 +65,7 @@ export function Intro({ onDone }: { onDone: (choice: IntroChoice) => void }) {
     const k = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") setI((n) => Math.min(n + 1, SLIDES.length - 1));
       if (e.key === "ArrowLeft") setI((n) => Math.max(n - 1, 0));
-      // Escape deliberately does nothing: onboarding moves only by
-      // Next, Back, Skip or a final choice, so it cannot vanish by accident.
+      if (e.key === "Escape") finish("browse");
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);

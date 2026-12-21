@@ -18,6 +18,7 @@ import {
   quote,
   YEAR,
   runDeposit,
+  exitBreakdown,
   strategyCommitment,
   type Check,
   type VaultTerms, MIN_APY_CHOICES, belowMinApy, minApyCheck, readMinApy, depositGuard, reserveWarning, fmt } from "../lib/vaults";
@@ -90,7 +91,16 @@ function vaultFromHash(): number | null {
   return v ? v.id : null;
 }
 type Position = { principal: bigint; lastDepositAt: number };
-type Event = { at: number; vault: string; what: string; result: string; ok: boolean; checks?: Check[] };
+type Event = {
+  at: number; // sample clock, seconds
+  loggedAt?: number; // real time the attempt was made, milliseconds
+  mode?: "sample";
+  vault: string;
+  what: string;
+  result: string;
+  ok: boolean;
+  checks?: Check[];
+};
 
 const DAY = 86_400;
 /** Greek monograms, in place of token icons. */
@@ -99,6 +109,11 @@ const MONO: Record<number, string> = { 0: "Εσ", 1: "Πλ", 2: "Ερ" };
 const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
 const amt = (v: bigint) => `${fromBaseUnits(v)} cUSDC`;
 const date = (s: number) => new Date(s * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const stamp = (s: number) =>
+  new Date(s * 1000).toLocaleString(undefined, {
+    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short",
+  });
+const realStamp = (ms?: number) => (ms ? stamp(Math.floor(ms / 1000)) : "Before timestamps were added");
 const HIDDEN = "••••••";
 /** Activity text with every amount sealed until Reveal. */
 const sealAmounts = (s: string) => s.replace(/[\d,]+(?:\.\d+)?\s*cUSDC/g, `${HIDDEN} cUSDC`);
@@ -508,6 +523,7 @@ export function VaultsApp({
     setSheetState(x);
     setStep("form");
     setLast(null);
+    setRefusalReceipt(null);
     // Never carry a typed amount into another vault, a reopened sheet, or
     // back into the entry-checks preview behind the dialog.
     setAmount(defaultAmount(forId ?? openId));
@@ -546,18 +562,37 @@ export function VaultsApp({
   }, [priv, positions, depositors, eligible, clock, log]);
   // Each reveal is scoped to its surface and reseals after 30 seconds:
   // portfolio amounts, the deposit balance, the exit figures, the detail stat.
-  const [shown, setShown] = useReveal();
+  const [summaryShown, setSummaryShown] = useReveal();
+  const [activityShown, setActivityShown] = useReveal();
+  const [pastShown, setPastShown] = useReveal();
+  const [rowShownIds, setRowShownIds] = useState<ReadonlySet<number>>(new Set());
+  const rowTimer = useRef<number | undefined>(undefined);
+  const toggleRowShown = (id: number) => {
+    window.clearTimeout(rowTimer.current);
+    setRowShownIds((old) => {
+      const next = new Set(old);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      if (next.size) rowTimer.current = window.setTimeout(() => setRowShownIds(new Set()), 30_000);
+      return next;
+    });
+  };
+  useEffect(() => () => window.clearTimeout(rowTimer.current), []);
   const [balanceShown, setBalanceShown] = useReveal();
   const [exitShown, setExitShown] = useReveal();
   const [detailShown, setDetailShown] = useReveal();
   const [amount, setAmount] = useState(() => defaultAmount(vaultFromHash()));
   const [last, setLast] = useState<Event | null>(null);
+  const [refusalReceipt, setRefusalReceipt] = useState<{
+    vault: string; what: string; result: string; at: number; logged: boolean; checks?: Check[];
+  } | null>(null);
   const parsed = parseUsdcAmount(amount);
   const pro = level === "pro";
   const firstMinApy = useRef(true);
   useEffect(() => {
     if (firstMinApy.current) { firstMinApy.current = false; return; }
     setLast(null);
+    setRefusalReceipt(null);
   }, [minApy]);
   const gateVaults = useGateVaults();
   // Manual hash edits and Back/Forward re-render without a reload.
@@ -567,6 +602,7 @@ export function VaultsApp({
       setOpenId(id);
       setAmount(defaultAmount(id));
       setLast(null);
+      setRefusalReceipt(null);
       setSheetState(null);
       setStep("form");
       setBalanceShown(false);
@@ -614,12 +650,14 @@ export function VaultsApp({
   const isPaused = (id: number) => (live ? !!gateVaults[id]?.paused : !!paused[id]);
 
   const add = (e: Event) => {
-    setLog((l) => [e, ...l].slice(0, 30));
-    setLast(e);
+    const stamped = { ...e, mode: "sample" as const, loggedAt: e.loggedAt ?? Date.now() };
+    setLog((l) => [stamped, ...l].slice(0, 30));
+    setLast(stamped);
   };
   const open = (id: number) => {
     setOpenId(id);
     setLast(null);
+    setRefusalReceipt(null);
     setBalanceShown(false);
     setExitShown(false);
     setDetailShown(false);
@@ -641,11 +679,35 @@ export function VaultsApp({
   // A refusal is logged only when the user actually tries: a Try button on a
   // preblocked sheet, Review on a blocked amount, or Confirm. Opening a
   // sheet, typing, or changing a setting logs nothing.
-  const logRefusal = (v: VaultTerms, what: string, result: string, checks?: Check[]) =>
-    add({ at: clock, vault: v.name, what, result, ok: false, checks });
+  const logRefusal = (v: VaultTerms, what: string, result: string, checks?: Check[]) => {
+    const at = Date.now();
+    if (live) {
+      // A disconnected or live browser-rule refusal is not sample activity.
+      // Show the receipt here; do not write it into the sample log.
+      setRefusalReceipt({ vault: v.name, what, result, at, logged: false, checks });
+      return;
+    }
+    add({ at: clock, loggedAt: at, vault: v.name, what, result, ok: false, checks });
+    setRefusalReceipt({ vault: v.name, what, result, at, logged: true, checks });
+  };
   const loggedNote = (v: VaultTerms) =>
-    last && !last.ok && last.vault === v.name && last.result.startsWith("Refused") ? (
-      <p className="hint" role="status">Logged in Activity. Nothing was sent.</p>
+    refusalReceipt && refusalReceipt.vault === v.name ? (
+      <div className="result" role="status" data-testid="refusal-receipt">
+        <b>{refusalReceipt.what} refused</b>
+        <p>{refusalReceipt.result}</p>
+        {refusalReceipt.checks && (
+          <ul className="bul">
+            {refusalReceipt.checks.map((c) => (
+              <li key={c.name}>{c.reached === false ? "Not reached" : c.pass ? "Pass" : "Fail"} · {c.name}</li>
+            ))}
+          </ul>
+        )}
+        <p className="hint">
+          {refusalReceipt.logged
+            ? `Logged in Sample Activity at ${realStamp(refusalReceipt.at)}. Nothing was sent.`
+            : `Shown here only at ${realStamp(refusalReceipt.at)}. It was not added to Sample Activity, and nothing was sent.`}
+        </p>
+      </div>
     ) : null;
 
   function deposit(v: VaultTerms) {
@@ -690,7 +752,7 @@ export function VaultsApp({
     if (!p) return add({ at: clock, vault: v.name, what: "Exit", result: "Refused: NoPosition. You are not in this vault.", ok: false });
     const lock = exitCheck(p.lastDepositAt, v.lockSeconds, clock);
     if (lock) return add({ at: clock, vault: v.name, what: "Exit", result: `Refused: ${lock.error}. ${lock.plain}`, ok: false });
-    const q = exitQuote(v, p.principal, clock - p.lastDepositAt, !reserveShort);
+    const q = exitBreakdown(v, p.principal, clock - p.lastDepositAt, !reserveShort);
     const next = { ...positions };
     delete next[v.id];
     const nextDepositors = { ...depositors, [v.id]: Math.max(0, (depositors[v.id] ?? 1) - 1) };
@@ -703,7 +765,7 @@ export function VaultsApp({
       vault: v.name,
       what: "Exit",
       ok: true,
-      result: `Out. ${amt(q.payout)} back to your private balance. Yield ${amt(q.yieldDue)}, exit fee ${amt(q.exitFee)}.`,
+      result: `Out. ${amt(q.payout)} back to your private balance. Breakdown: principal ${amt(q.principal)} + yield paid ${amt(q.yieldPaid)} - exit fee ${amt(q.exitFee)} = ${amt(q.payout)}. Yield due ${amt(q.yieldDue)}; yield forfeited ${amt(q.yieldForfeited)}${q.reserveCovers ? "." : " because the reserve was short."}`,
     });
   }
 
@@ -742,7 +804,7 @@ export function VaultsApp({
     const rows = live ? [] : Object.entries(positions).map(([id, p]) => ({ v: VAULTS[Number(id)], p }));
     const total = rows.reduce((s, r) => s + r.p.principal, 0n);
     const worth = rows.reduce((s, r) => s + exitQuote(r.v, r.p.principal, clock - r.p.lastDepositAt, !reserveShort).payout, 0n);
-    const show = (x: bigint) => (live ? "-" : shown ? amt(x) : HIDDEN);
+    const show = (x: bigint) => (live ? "-" : summaryShown ? amt(x) : HIDDEN);
     const past = log.filter((e) => e.what === "Exit" && e.ok);
     return (
       <>
@@ -758,9 +820,9 @@ export function VaultsApp({
           sub="Amounts are encrypted and hidden on screen until you reveal them. Who can read them: you, a vault auditor where the vault names one, and anyone you share access with."
           right={
             !live && (
-              <button type="button" className="hbtn" onClick={() => setShown(!shown)}>
+              <button type="button" className="hbtn" onClick={() => setSummaryShown(!summaryShown)}>
                 <I n="eye" />
-                {shown ? "Hide" : "Reveal"}
+                {summaryShown ? "Hide summary" : "Reveal summary"}
               </button>
             )
           }
@@ -822,18 +884,21 @@ export function VaultsApp({
                         </span>
                         <span className="vc-apy">
                           <small>Worth now</small>
-                          <b data-testid="worth">{shown ? amt(q.payout) : HIDDEN}</b>
+                          <b data-testid="worth">{rowShownIds.has(v.id) ? amt(q.payout) : HIDDEN}</b>
                         </span>
                       </span>
                       <span className="vc-strip">
                         <span>
-                          <span className="kvp">Position (net of entry fee) · <b data-testid="position">{shown ? amt(p.principal) : HIDDEN}</b></span>
+                          <span className="kvp">Position (net of entry fee) · <b data-testid="position">{rowShownIds.has(v.id) ? amt(p.principal) : HIDDEN}</b></span>
                           <i />
                           <span className="kvp">Unlocks · <b>{lock ? unlockLabel(p.lastDepositAt + v.lockSeconds, clock) : "Now"}</b></span>
                           <i />
                           <span className="kvp">Vault auditor · <b>{v.auditor ? `${v.auditor.label}, permanent` : "None"}</b></span>
                         </span>
                         <span>
+                          <button type="button" className="btn sm" onClick={() => toggleRowShown(v.id)}>
+                            {rowShownIds.has(v.id) ? "Hide" : "Reveal"}
+                          </button>{" "}
                           <button type="button" className="btn sm" onClick={() => { open(v.id); setSheet("exit", v.id); }}>
                             Exit
                           </button>
@@ -851,21 +916,27 @@ export function VaultsApp({
             </section>
           ) : (
             <section className="vlist">
+              <p className="hint">
+                Past amounts stay sealed until you reveal them here.{" "}
+                <button type="button" className="linkish" onClick={() => setPastShown(!pastShown)}>
+                  {pastShown ? "Hide past amounts" : "Reveal past amounts"}
+                </button>
+              </p>
               {past.map((e, i) => (
                 <div key={i} className="card pastrow">
-                  <b>{e.vault}</b> <span>{date(e.at)}</span>
-                  <p className="yes">{shown ? e.result : sealAmounts(e.result)}</p>
+                  <b>{e.vault}</b> <span>Sample time {stamp(e.at)} · logged {realStamp(e.loggedAt)}</span>
+                  <p className="yes">{pastShown ? e.result : sealAmounts(e.result)}</p>
                 </div>
               ))}
             </section>
           )}
           {!live && (
             <section className="card fcard" aria-label="Activity">
-              <h3 className="ct">Activity and refusals</h3>
+              <h3 className="ct">Sample activity and refusals</h3>
               <p className="hint">
-                Amounts stay sealed here until you reveal them.{" "}
-                <button type="button" className="linkish" onClick={() => setShown(!shown)}>
-                  {shown ? "Hide amounts" : "Reveal amounts"}
+                Sample only. Live and disconnected attempts are not written here. Amounts stay sealed until you reveal them here.{" "}
+                <button type="button" className="linkish" onClick={() => setActivityShown(!activityShown)}>
+                  {activityShown ? "Hide activity amounts" : "Reveal activity amounts"}
                 </button>
               </p>
               {log.length === 0 ? (
@@ -875,7 +946,9 @@ export function VaultsApp({
                   <table className="ptable">
                     <thead>
                       <tr>
-                        <th>Date</th>
+                        <th>Sample time</th>
+                        <th>Logged</th>
+                        <th>Mode</th>
                         <th>Vault</th>
                         <th>Tried</th>
                         <th>Result</th>
@@ -884,10 +957,12 @@ export function VaultsApp({
                     <tbody>
                       {log.map((e, i) => (
                         <tr key={log.length - i}>
-                          <td>{date(e.at)}</td>
+                          <td>{stamp(e.at)}</td>
+                          <td>{realStamp(e.loggedAt)}</td>
+                          <td>Sample</td>
                           <td>{e.vault}</td>
                           <td>{e.what}</td>
-                          <td className={e.ok ? "yes" : "no"}>{shown ? e.result : sealAmounts(e.result)}</td>
+                          <td className={e.ok ? "yes" : "no"}>{activityShown ? e.result : sealAmounts(e.result)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1039,6 +1114,13 @@ export function VaultsApp({
                 <p className="hint" style={{ marginTop: 12 }}>
                   The checks on the amount can't revert: a revert would tell everyone the amount was too small or too big.
                 </p>
+                <h3 className="sub-h">Exit payout breakdown</h3>
+                <p className="hint">
+                  Payout = principal (net of entry fee) + yield paid - exit fee. Yield due is position x simulated APY x days
+                  since the last deposit / 365, capped at one year. If the encrypted reserve cannot cover all yield due, yield
+                  paid is 0 and the full yield due is forfeited. The exit sheet and Sample Activity show principal, yield due,
+                  yield paid, yield forfeited, reserve status, exit fee and payout before and after exit.
+                </p>
                 <h3 className="sub-h">Proved on chain, 20 Dec 2026</h3>
                 <ul className="bul">
                   {GATE_EVIDENCE.proof.map((x) => (
@@ -1089,7 +1171,7 @@ export function VaultsApp({
     const allChecks = [minApyCheck(v, minApy), ...runDeposit(v, { paused: false, eligible: true, balance: MAX_POSITION, position: 0n }, v.minTicket).checks];
     const q = parsed.ok ? quote(v, parsed.value, 0) : null;
     const lock = p ? exitCheck(p.lastDepositAt, v.lockSeconds, clock) : null;
-    const xq = p ? exitQuote(v, p.principal, clock - p.lastDepositAt, !reserveShort) : null;
+    const xq = p ? exitBreakdown(v, p.principal, clock - p.lastDepositAt, !reserveShort) : null;
     const ev = GATE_EVIDENCE.vaults.find((x) => x.name === v.name);
     const guard = !live && parsed.ok ? depositGuard(v, parsed.value, { balance: priv, position: p?.principal ?? 0n }) : null;
     const resWarn = parsed.ok && ev ? reserveWarning(v, parsed.value, ev.reserveFunded) : null;
@@ -1304,11 +1386,12 @@ export function VaultsApp({
                   <button
                     type="button"
                     className="btn sm"
+                    disabled={refusalReceipt?.vault === v.name}
                     onClick={() =>
                       logRefusal(v, "Deposit", `Refused by your minimum APY. You asked for at least ${pct(minApy)}; ${v.name} simulates ${pct(v.apyBps)}. Nothing was sent.`, preview)
                     }
                   >
-                    Try deposit anyway
+                    {refusalReceipt?.vault === v.name ? "Refusal receipt below" : "Try deposit anyway"}
                   </button>
                   <button type="button" className="btn sm" onClick={() => setMinApy(0)}>
                     Remove my minimum
@@ -1343,9 +1426,10 @@ export function VaultsApp({
                   <button
                     type="button"
                     className="btn sm"
+                    disabled={refusalReceipt?.vault === v.name}
                     onClick={() => logRefusal(v, "Deposit", "Refused: VaultPaused. Deposits are paused. Exits stay open. Nothing was sent.", preview)}
                   >
-                    Try deposit anyway
+                    {refusalReceipt?.vault === v.name ? "Refusal receipt below" : "Try deposit anyway"}
                   </button>
                   {loggedNote(v)}
                 </div>
@@ -1359,9 +1443,10 @@ export function VaultsApp({
                     <button
                       type="button"
                       className="btn sm"
+                      disabled={refusalReceipt?.vault === v.name}
                       onClick={() => logRefusal(v, "Deposit", "Refused: NotEligible. Approved wallets only. Nothing was sent.", preview)}
                     >
-                      Try deposit anyway
+                      {refusalReceipt?.vault === v.name ? "Refusal receipt below" : "Try deposit anyway"}
                     </button>
                     <button
                       type="button"
@@ -1412,15 +1497,14 @@ export function VaultsApp({
                   <TermsLine v={v} />
                   <button
                     className="btn primary"
-                    onClick={() => {
-                      if (!parsed.ok) logRefusal(v, "Deposit", `Refused: ${parsed.error} Nothing was sent.`, preview);
-                      else if (guard?.block) logRefusal(v, "Deposit", `Refused before sending: ${guard.block}`, preview);
-                      else setStep("review");
-                    }}
+                    disabled={!parsed.ok || !!guard?.block}
+                    onClick={() => setStep("review")}
                   >
                     Review deposit
                   </button>
-                  {loggedNote(v)}
+                  {(!parsed.ok || guard?.block) && (
+                    <p className="hint">Fix the amount above to continue. This is validation, not a refusal, so nothing is logged.</p>
+                  )}
                 </>
               ) : (
                 <>
@@ -1468,9 +1552,10 @@ export function VaultsApp({
                 <button
                   type="button"
                   className="btn sm"
+                  disabled={refusalReceipt?.vault === v.name}
                   onClick={() => logRefusal(v, "Exit", "Refused: NoPosition. You are not in this vault. Nothing was sent.")}
                 >
-                  Try exit anyway
+                  {refusalReceipt?.vault === v.name ? "Refusal receipt below" : "Try exit anyway"}
                 </button>
                 {loggedNote(v)}
               </div>
@@ -1489,11 +1574,12 @@ export function VaultsApp({
                   <button
                     type="button"
                     className="btn sm"
+                    disabled={refusalReceipt?.vault === v.name}
                     onClick={() =>
                       logRefusal(v, "Exit", `Refused: Locked. Exit opens ${unlockLabel(p.lastDepositAt + v.lockSeconds, clock)}. Nothing was sent.`)
                     }
                   >
-                    Try exit anyway
+                    {refusalReceipt?.vault === v.name ? "Refusal receipt below" : "Try exit anyway"}
                   </button>
                   {loggedNote(v)}
                   {clockBar}
@@ -1502,10 +1588,13 @@ export function VaultsApp({
             ) : (
               <>
                 <div className="pv" data-testid={step === "review" ? "review" : undefined}>
-                  <Row k="Position (net of entry fee)">{exitShown ? amt(p.principal) : HIDDEN}</Row>
-                  <Row k="Simulated yield">{xq ? (exitShown ? amt(xq.yieldDue) : HIDDEN) : "-"}</Row>
+                  <Row k="Principal (net of entry fee)">{exitShown ? amt(p.principal) : HIDDEN}</Row>
+                  <Row k="Simulated yield due">{xq ? (exitShown ? amt(xq.yieldDue) : HIDDEN) : "-"}</Row>
+                  <Row k="Yield paid">{xq ? (exitShown ? amt(xq.yieldPaid) : HIDDEN) : "-"}</Row>
+                  <Row k="Yield forfeited">{xq ? (exitShown ? amt(xq.yieldForfeited) : HIDDEN) : "-"}</Row>
+                  <Row k="Reserve">{reserveShort ? "Short in this sample: yield is not paid" : "Covers yield in this sample"}</Row>
                   <Row k="Exit fee">{xq ? (exitShown ? amt(xq.exitFee) : HIDDEN) : pct(v.exitFeeBps)}</Row>
-                  <Row k="You get now">{xq ? (exitShown ? amt(xq.payout) : HIDDEN) : "-"}</Row>
+                  <Row k="Payout = principal + yield paid - exit fee">{xq ? (exitShown ? amt(xq.payout) : HIDDEN) : "-"}</Row>
                   <Row k="Unlocked">Since {whenTz(p.lastDepositAt + v.lockSeconds)}</Row>
                 </div>
                 {reserveShort && <p className="st warn">The reserve is short: you get your position back with 0 yield, minus the exit fee.</p>}

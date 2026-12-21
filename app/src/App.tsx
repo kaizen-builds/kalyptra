@@ -8,6 +8,7 @@ import { VaultsApp, type VaultView } from "./components/Vaults";
 import { Intro, shouldShowIntro } from "./components/Intro";
 import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK } from "./lib/config";
 import { WalletHelp } from "./components/WalletHelp";
+import { MODE_KEY, initialMode, modeSearch, type AppMode } from "./lib/mode";
 
 type Meta = { id: Tab; label: string; short: string; title: string; blurb: string };
 
@@ -105,14 +106,23 @@ function Lockup() {
   );
 }
 
-type Mode = "sample" | "live";
+type Mode = AppMode;
 
 /** Wallet chip in the top bar. One wagmi connection drives the whole page. */
-function Account({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
+function Account({ mode, setMode, helpNonce }: { mode: Mode; setMode: (m: Mode) => void; helpNonce: number }) {
   const { address, chainId, isConnected } = useConnection();
   const { connect, isPending, error } = useConnect();
   const { disconnect } = useDisconnect();
   const [showHelp, setShowHelp] = useState(false);
+  useEffect(() => {
+    if (helpNonce > 0) setShowHelp(true);
+  }, [helpNonce]);
+  useEffect(() => {
+    if (!showHelp) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShowHelp(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showHelp]);
   if (mode === "sample")
     return (
       <button type="button" className="acct" title="Leave the sample account" onClick={() => setMode("live")}>
@@ -160,13 +170,25 @@ function Account({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) 
 export default function App() {
   const hash = typeof window !== "undefined" ? window.location.hash : "";
   // A sample claim link (#/claim?sample=1) opens Sample mode; a real one opens Live.
-  const sampleClaim = hash.startsWith("#/claim") && hash.includes("sample=1");
   const claimLink = hash.startsWith("#/claim");
-  // The site's "Sample account" button opens /app/?sample=1; "Open app" opens Live.
-  const wantsSample =
-    sampleClaim ||
-    (!claimLink && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("sample"));
-  const [mode, setMode] = useState<Mode>(wantsSample ? "sample" : "live");
+  // Sample survives a reload in this tab. The URL carries it too, so a copied
+  // sample link does not silently become a disconnected live page.
+  const storedMode = (() => {
+    try { return window.sessionStorage.getItem(MODE_KEY); } catch { return null; }
+  })();
+  const [mode, setModeState] = useState<Mode>(() =>
+    initialMode(window.location.search, hash, storedMode),
+  );
+  const [walletHelpNonce, setWalletHelpNonce] = useState(0);
+  const setMode = (next: Mode) => {
+    setModeState(next);
+    try {
+      if (next === "sample") window.sessionStorage.setItem(MODE_KEY, "sample");
+      else window.sessionStorage.removeItem(MODE_KEY);
+      const url = `${window.location.pathname}${modeSearch(window.location.search, next)}${window.location.hash}`;
+      history.replaceState(null, "", url);
+    } catch { /* private mode: mode still changes for this page */ }
+  };
   // Deep links: #/portfolio, #/evidence, #/vault/hestia (the vault itself opens in VaultsApp).
   const [tab, setTab] = useState<Tab>(
     claimLink ? "claims" : hash.startsWith("#/portfolio") ? "portfolio" : hash.startsWith("#/evidence") ? "evidence" : "vaults",
@@ -208,7 +230,7 @@ export default function App() {
             if (choice === "sample") setMode("sample");
             if (choice === "wallet") {
               setMode("live");
-              connect({ connector: injected() });
+              connect({ connector: injected() }, { onError: () => setWalletHelpNonce((n) => n + 1) });
             }
           }}
         />
@@ -221,7 +243,7 @@ export default function App() {
               <i aria-hidden="true" />
               BNB testnet
             </span>
-            <Account mode={mode} setMode={setMode} />
+            <Account mode={mode} setMode={setMode} helpNonce={walletHelpNonce} />
           </div>
         </div>
       </header>
