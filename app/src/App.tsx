@@ -155,9 +155,19 @@ function Account({ mode, setMode, helpNonce }: { mode: Mode; setMode: (m: Mode) 
               ? window.setTimeout(() => {
                   if (gotUri) return;
                   setQrError(
-                    "Reown's relay sent no pairing link to this browser within 20 seconds, so no QR can be drawn. An ad blocker or a network that blocks relay.walletconnect.org is the usual cause. Open the app inside MetaMask's own browser instead.",
+                    `Reown sent no pairing link to this page within 20 seconds, so no QR can be drawn. Usual causes: ${window.location.host} is not on the Reown project's allowed domains, an ad blocker, or a network that blocks relay.walletconnect.org. You can still open this page inside your wallet app's browser.`,
                   );
                   setShowHelp(true);
+                  // Close Reown's window so the button leaves "Connecting…".
+                  void connector
+                    .getProvider()
+                    .then((p) => {
+                      const m = (p as { modal?: { closeModal?: () => void; close?: () => void } }).modal;
+                      m?.closeModal?.();
+                      m?.close?.();
+                    })
+                    .catch(() => undefined);
+                  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
                   void connector.disconnect().catch(() => undefined);
                 }, 20_000)
               : 0;
