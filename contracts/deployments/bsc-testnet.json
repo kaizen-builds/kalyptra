@@ -4,7 +4,7 @@
     "USDCMock": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
     "cUSDCMock": "0xbD875FBC6048461f703691793049Da082CeF9e78",
     "confidentialTokenRegistry": "0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43",
-    "latticeVault": "0x2f1456db5efacefbd4977c031dd919df8b0e0e27"
+    "latticeVault": "0x2ac578858e69881ed4114cfbb68521295ac91230"
   },
   "explorer": "https://testnet.bscscan.com",
   "network": "BNB Smart Chain testnet",
@@ -14,7 +14,7 @@
     "Zama Protocol went live on BSC testnet 15 Dec 2026 (FHEVM v0.14). BSC mainnet is planned Q1 2027; Kalyptra targets testnet only.",
     "An earlier KalyptraVault, 0x8df6ddfa1e0556f15d52c55e8ecef056597d7060 (17 Dec 2026), is retired. The app and this record use the vault above, deployed and exercised on 18 Dec 2026 by app/scripts/live-run.mjs from fresh test wallets."
   ],
-  "status": "KalyptraVault deployed and live end-to-end run completed on BSC testnet 2026-12-18. All tx hashes below are real chain-97 transactions.",
+  "status": "LatticePayments deployed and live end-to-end run completed on BSC testnet 2026-12-21. All tx hashes below are real chain-97 transactions.",
   "zamaProtocol": {
     "acl": "0x9Adac873Ae2f737AF011f0778305Cff0B220ac36",
     "fhevmExecutor": "0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08",
@@ -24,63 +24,63 @@
     "relayerUrl": "https://relayer.testnet.zama.org"
   },
   "latticeVaultDeployment": {
-    "address": "0x2f1456db5efacefbd4977c031dd919df8b0e0e27",
-    "deployTx": "0x30aa31066e417b1c613a0544432982b43084753e784560248c04526532940c9e",
-    "block": 149243512,
-    "deployer": "0x830B33460dFBa6105A1753a5B7B8bD5DF39216a6",
+    "address": "0x2ac578858e69881ed4114cfbb68521295ac91230",
+    "deployTx": "0x9cc031c846422d4f79707ecac6aa4deeb1397c512ac4c481819f830fb9323c6f",
+    "block": 149799464,
+    "deployer": "0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A",
     "token": "0xbD875FBC6048461f703691793049Da082CeF9e78"
   },
   "liveRun": {
-    "date": "2026-12-18",
+    "date": "2026-12-21",
     "how": "app/scripts/live-run.mjs: Zama's official SDK (@zama-fhe/sdk, Node relayer) and the app's contract calls",
     "wallets": {
-      "employer": "0x830B33460dFBa6105A1753a5B7B8bD5DF39216a6",
-      "employeeB": "0xe742EAbadcC8F343644a1a8253BDE0dad916e20E",
-      "employeeC": "0x5c97F8bAB14276D7a4291212664a0AbaE5842c3e"
+      "employer": "0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A",
+      "employeeB": "0xB654dE433Cb176293A9c0bFA5D2A7Cb61959eE05",
+      "employeeC": "0xeCc6e39f32cbCaAAF5B69fee7087a6fe49063f2E"
     },
     "steps": [
       {
         "step": "mint",
-        "tx": "0xf7952f33a0ec56593d9684297aa9256f3f5e6f3e9cd2312bb64e33aa55802dca",
+        "tx": "0xef61b4dd182d18c894a08e46d0c11d9b4b0cbe91021302c6739d0e53e7340b42",
         "amount": "1000 USDC",
         "publicBalance": "1000000000"
       },
       {
         "step": "approve",
-        "tx": "0xc74de8ca7035bc89dd164b6b66b540f21c53598192ca4a20b744ee30787bef2a",
+        "tx": "0x169cd88af4aec992f415e4a16b701a3d981cd128fd2e321c5b7e6b5b5808919e",
         "spender": "0xbD875FBC6048461f703691793049Da082CeF9e78",
         "amount": "1000 USDC"
       },
       {
         "step": "shield",
-        "tx": "0x11acb50365c7f7b3b89126f1c8b3f10a77afca33e6f9eb23eafd7366b24717e0",
+        "tx": "0xacc19b9bfccdd6835aa672c4e24190fddf85b8674defef36d945e303332f32d5",
         "amount": "1000 cUSDC"
       },
       {
         "step": "decrypt-balance",
-        "decrypted": "1000000000",
-        "human": "1000 cUSDC"
+        "decrypted": "6115000000",
+        "human": "6115 cUSDC"
       },
       {
         "step": "private-send",
-        "tx": "0x466d745696aa649f89d497874762178f0173901100a5d388ca4923472299cabd",
-        "to": "0xe742EAbadcC8F343644a1a8253BDE0dad916e20E",
+        "tx": "0xd6b2b4fbd54e6a488d53f775132479da94905194156650fefa3cd3536ae6f9f1",
+        "to": "0xB654dE433Cb176293A9c0bFA5D2A7Cb61959eE05",
         "amount": "25 cUSDC (encrypted on-chain)"
       },
       {
         "step": "recipient-decrypt",
-        "decrypted": "25000000",
-        "human": "25 cUSDC"
+        "decrypted": "3024800000",
+        "human": "3024.8 cUSDC"
       },
       {
         "step": "operator-grant",
-        "tx": "0x99156d87c35ad02604abce70ea6a270e68a7f6e4085d064b4df70f185d0b7473",
-        "operator": "0x2f1456db5efacefbd4977c031dd919df8b0e0e27",
-        "until": 1797620063
+        "tx": "0x1419de7c02cb96295b9647406d00ae65197096f6d300005866a03d076a01ae93",
+        "operator": "0x2ac578858e69881ed4114cfbb68521295ac91230",
+        "until": 1797870716
       },
       {
         "step": "vault-deposit",
-        "tx": "0x18e71f373e67d91a398b691d887aebc4bd73b9e66314154cc94c33393ffd2cc5",
+        "tx": "0x1f80caa6b718bf68ef002978021fcc4672fc524082f090db29b119be5daae606",
         "amount": "600 cUSDC (encrypted)"
       },
       {
@@ -90,50 +90,50 @@
       },
       {
         "step": "payroll",
-        "tx": "0x9d2dc8efa3b501d9e374ec8149f6a372cf3bd8b7ce22eb412b24d05d62ea9e17",
-        "runId": "0xfc42b6cca9a7171f72779217723b9af7b8fc92a9de55328439e18771e3ed70bf",
+        "tx": "0xc5bc188c2570c6cba5cd5b0bb43dd26c7e3e6f16a6ca83d93bb205a827ede3d7",
+        "runId": "0x4372c7fe2ac04fbcf21ad10a4dccae351d8abf9d71a2926aec388b6971357ce4",
         "recipients": [
-          "0xe742EAbadcC8F343644a1a8253BDE0dad916e20E",
-          "0x5c97F8bAB14276D7a4291212664a0AbaE5842c3e"
+          "0xB654dE433Cb176293A9c0bFA5D2A7Cb61959eE05",
+          "0xeCc6e39f32cbCaAAF5B69fee7087a6fe49063f2E"
         ],
         "amounts": "100 + 150 cUSDC (encrypted)"
       },
       {
         "step": "payroll-verify",
-        "bDecrypted": "125 cUSDC (25 send + 100 payroll)",
+        "bDecrypted": "3124.8 cUSDC (25 send + 100 payroll)",
         "cDecrypted": "150 cUSDC"
       },
       {
         "step": "claim-create",
-        "tx": "0x057cf07662eeeaa9cbb5a3f6265679f3e7f3de4cbfabe4629ea528c254a6429d",
-        "claimId": "0x6e1d743e2ebf1cf7c8043509575f78dd581a80e77696a415fb836868996893de",
-        "boundTo": "0xe742EAbadcC8F343644a1a8253BDE0dad916e20E",
+        "tx": "0x89031d30ea22528cb1d109f8ef84dc03d5d1e77b5ed3cf7c6a08ec860bfaab90",
+        "claimId": "0xf8126c0ffdfa784075d20b6d41e63f9610d261f7013f92f7717a08b3e6c0de74",
+        "boundTo": "0xB654dE433Cb176293A9c0bFA5D2A7Cb61959eE05",
         "amount": "50 cUSDC (encrypted)"
       },
       {
         "step": "claim-redeem",
-        "tx": "0x58de468dcc1612d07a33c50c558a20c1510e2511fd695b0fa52d2a7e4c60a393",
-        "claimant": "0xe742EAbadcC8F343644a1a8253BDE0dad916e20E",
-        "bDecryptedAfter": "175 cUSDC (125 + 50 claim)"
+        "tx": "0xb4354f1f2892e5596d340f5c42b81ae4a0d570f9713bb3952d044eb67f80c063",
+        "claimant": "0xB654dE433Cb176293A9c0bFA5D2A7Cb61959eE05",
+        "bDecryptedAfter": "3174.8 cUSDC (125 + 50 claim)"
       },
       {
         "step": "proof-create",
-        "tx": "0x47aaf2172d7ae86dc1955850cfcb2f7d4d690effc63cac55879c62a2680a1a80",
+        "tx": "0xb860fc77ede1b4d9bff225b947d71ff05a2dafa3992fb8fb453dac5d442cefc2",
         "proofId": "0",
         "threshold": "300 cUSDC",
         "vaultBalance": "350 cUSDC"
       },
       {
         "step": "proof-reveal",
-        "tx": "0x467df6a8b4dd4656f2d9d5345574acde2f152cc669dd2fdd21be59780e5aa653",
+        "tx": "0xed9f146756721ed1046c2315823ac4564486e006cefc41043d6789ac95f56629",
         "outcome": "YES",
         "revealedOnChain": true,
         "outcomeOnChain": true
       },
       {
         "step": "unshield",
-        "tx": "0xc7cb7275cbf5279b109a7901ac8a5c9acc37b41353f908fcb563bbcedd4e1497",
-        "unwrapTx": "0xdd85982659b481de42179d963838bcaa24bb70c2b9fbd0b36c54acc606311713",
+        "tx": "0x5ce122843e9217a06bc85453132d32694779c0594c79257aef3d3f43f4fcb2c6",
+        "unwrapTx": "0xd3e9fb6637da8df32fa32d0c1336552170eb753411ff0ced7fea4e8ee6251a09",
         "amount": "10 cUSDC -> 10 USDC public"
       }
     ]
