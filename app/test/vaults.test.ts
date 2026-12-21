@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { keccak256, stringToHex } from "viem";
 
-import { MAX_POSITION, VAULTS, YEAR, exitCheck, exitQuote, gateCheck, lockLabel, pct, quote, runDeposit, strategyCommitment } from "../src/lib/vaults.ts";
+import { MAX_POSITION, VAULTS, YEAR, exitCheck, exitQuote, gateCheck, lockLabel, minApyCheck, pct, quote, runDeposit, strategyCommitment } from "../src/lib/vaults.ts";
 
 const U = 1_000_000n;
 
@@ -97,10 +97,23 @@ void describe("runDeposit: every check, public ones revert, encrypted ones move 
     assert.equal(r.kept, 0n);
     assert.equal(r.checks.find((c) => c.name.startsWith("At least"))!.pass, false);
   });
-  void it("more than you hold moves 0, which then fails the ticket too", () => {
+  void it("more than you hold moves 0 and does not also fail the minimum ticket", () => {
     const r = runDeposit(ploutos, { ...base, balance: 1_500n * U }, 2_000n * U);
     assert.equal(r.kept, 0n);
-    assert.equal(r.checks.filter((c) => !c.pass).length, 2);
+    assert.equal(r.checks.find((c) => c.name.startsWith("At least"))!.pass, true);
+    assert.equal(r.checks.find((c) => c.name.startsWith("You hold"))!.pass, false);
+    assert.equal(r.checks.length, 5);
+  });
+  void it("999,999 passes the minimum, fails balance, all five checks shown even when paused", () => {
+    const r = runDeposit(hestia, { ...base, paused: true }, 999_999n * U);
+    assert.equal(r.checks.length, 5);
+    assert.equal(r.checks.find((c) => c.name.startsWith("At least"))!.pass, true);
+    assert.equal(r.checks.find((c) => c.name.startsWith("You hold"))!.pass, false);
+    assert.match(r.reverted!.error, /VaultPaused/);
+  });
+  void it("minimum APY intent refuses below the user minimum", () => {
+    assert.equal(minApyCheck(950, 900), null);
+    assert.match(minApyCheck(480, 500)!.error, /BelowMinimumApy/);
   });
   void it("over the cap requests 0", () => {
     const r = runDeposit(hestia, { ...base, balance: MAX_POSITION * 2n, position: MAX_POSITION }, 20n * U);

@@ -25,7 +25,7 @@ const TABS: Meta[] = [
     label: "Portfolio",
     short: "Portfolio",
     title: "Portfolio",
-    blurb: "Your positions. Only you, and a vault's named auditor, can read the amounts.",
+    blurb: "Your positions. Only you, and a vault's named auditor where one is set, can read the amounts. Auditor access cannot be taken back.",
   },
   {
     id: "evidence",
@@ -144,12 +144,14 @@ export default function App() {
     sampleClaim ||
     (!claimLink && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("sample"));
   const [mode, setMode] = useState<Mode>(wantsSample ? "sample" : "live");
-  const [tab, setTab] = useState<Tab>(claimLink ? "claims" : "vaults");
+  const [tab, setTab] = useState<Tab>(claimLink ? "claims" : hash === "#/portfolio" ? "portfolio" : hash === "#/evidence" ? "evidence" : "vaults");
   const [intro, setIntro] = useState(shouldShowIntro);
   const active = [...TABS, ...HIDDEN].find((t) => t.id === tab) ?? TABS[0];
 
   const go = (t: Tab) => {
     setTab(t);
+    if (t === "portfolio" || t === "evidence") window.location.hash = `#/${t}`;
+    else if (t === "vaults" && !/^#\/vault\/\d+$/.test(window.location.hash)) window.location.hash = "#/vaults";
     window.scrollTo({ top: 0 });
   };
 

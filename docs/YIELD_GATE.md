@@ -80,11 +80,7 @@ A one-person vault still hides the amount, but timing links your shield to your 
 - Exit Hestia before the 1-day lock reverts `Locked`. Exit Hermes with no
   position reverts `NoPosition`.
 - Dokime proof vault: 100 cUSDC in, exit after the 2-minute lock, position
-  decrypts 0. The payout was the principal minus the 0.10% fee: the yield
-  rate is counted in whole parts per million, so two minutes at 14% rounds
-  to 0 ([SLITHER.md](SLITHER.md)).
-
-Re-check all of it, no keys: `node evidence/verify-gate.mjs`.
+  decrypts 0.
 
 Reserves funded: Hestia 500, Ploutos 1,000, Hermes 1,000, Dokime 100 cUSDC.
 The auditor is a testnet demo wallet; its key is held outside the repo so

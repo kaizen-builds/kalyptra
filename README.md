@@ -3,282 +3,61 @@
 [![track](https://img.shields.io/badge/BNB%20Privacy%20Hackathon-Zama%20track-ffd208)](#for-the-judges)
 [![CI](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml)
 [![On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml)
-[![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e)
-[![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2068%20app-1d4f35)](#run-it-yourself)
+[![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27)
+[![tests](https://img.shields.io/badge/tests-59%20app%20%C2%B7%2011%20gate-1d4f35)](#run-it-yourself)
+[![coverage](https://img.shields.io/badge/vault%20line%20coverage-93%25-1d4f35)](docs/SLITHER.md#coverage)
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
 [![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://kalyptra-app.vercel.app/app/)
 
-**Yield vaults for USDC on BNB Chain where nobody else can see how much you put in. Kalyptra encrypts every
-deposit and position with Zama FHE. Only you, and a vault's named auditor, can read the number.**
+**Pay people in USDC on BNB Chain without publishing how much. Kalyptra encrypts balances and amounts with Zama
+FHE, so only the wallets you choose can read the numbers.**
 
-On a public chain, a vault deposit is a public number. Anyone can see who is in which vault, with how much, and
-when they leave. Kalyptra keeps the vault and hides the amounts.
+Every USDC payment on BNB Chain writes its amount into a public log. A company that pays its team in stablecoins
+publishes every salary, to anyone, for good. Kalyptra keeps the payment and hides the number.
 
-> **What it means for your money.** You put 500 cUSDC into a vault. On the explorer anyone can see that you
-> deposited, and when. Nobody can see how much. If your deposit is under the vault's minimum, the whole amount comes
-> straight back and only you can see why. You can leave once your lock ends, and nothing can block that exit.
+> **What it means for your money.** You pay three people from one wallet. On the explorer anyone can see that you
+> paid them and when. Nobody can see how much, and each person can open only their own amount. If your balance
+> can't cover someone, they get exactly zero, never part of their pay.
 
-**Proven on chain.** On 20 Dec 2026 a fresh wallet ran the vaults on BSC testnet against the real Zama Protocol:
-deposits, three refusals, an auditor read and a full exit. Then one script re-checked every one of those
-transactions, with no keys. **The deposit amounts are not on chain.** [What the evidence shows](#what-the-evidence-shows).
+**Proven on chain.** On 18 Dec 2026 the whole loop ran on BSC testnet against the real Zama Protocol: a private
+send, a two-person payroll, a claim link and a proof of funds. Then one script searched every one of those
+transactions for the amounts. **The hidden amounts are not on chain.** The amounts that are public by design are,
+exactly where they should be. [What the evidence shows](#what-the-evidence-shows).
 
-**Honest labels.** The strategies are mocks: nothing is invested. The APY is simulated and paid from reserves the
-curator funds. The app and this README say so wherever a rate appears.
+**Why it has to be confidential:** a stablecoin payroll on a public chain publishes every salary to every reader,
+for good, so the job can't be done at all unless the amounts are encrypted.
 
 | | |
 |---|---|
-| **Demo** | [App](https://kalyptra-app.vercel.app/app/) (BNB testnet, needs a browser wallet) · [Sample account](https://kalyptra-app.vercel.app/app/?sample=1) (no wallet, labelled "Sample · nothing on-chain") · video: to record |
-| **Repo** | You are here. `node evidence/verify-gate.mjs` re-checks the vaults on chain with no keys and no installs |
-| **Proof** | The gate's deploy, 4 vaults and 8 run transactions from a fresh wallet and a stranger, plus a Venus testnet supply and redeem: 53 on-chain checks, no keys. Two refusals replayed today and refused again. [contracts/deployments/yield-gate.json](contracts/deployments/yield-gate.json) |
-| **Status** | LIVE on testnet: 3 vaults with funded reserves, deposit, entry checks, exit after lock, auditor read. MOCK: strategies, APY, Sample mode. PLANNED: mainnet, audit, real strategies on Venus, Lista DAO and PancakeSwap ([what that would and would not hide](docs/STRATEGIES.md)) |
-| **Limits** | Testnet only, unaudited, test tokens. Who deposited, where and when is public; how much is not. [Limits](#limits) |
+| **Demo** | [App](https://kalyptra-app.vercel.app/app/) (Live, BSC testnet) · [No wallet](https://kalyptra-app.vercel.app/app/?sample=1) (Sample, labelled, nothing on chain) · video: to record |
+| **Repo** | You are here. `node evidence/verify.mjs` re-checks the chain with no keys and no installs |
+| **Proof** | 12 testnet transactions, 55 on-chain checks. A stranger wallet is allowed to decrypt **0 of 9** amounts, and **10 of 10** replayed or unauthorised calls are refused. [docs/EVIDENCE.md](docs/EVIDENCE.md) |
+| **Status** | LIVE on testnet: send, payroll, claim links, proof of funds. MOCK: Sample mode. PLANNED: mainnet, audit, 20-person payroll measured. [The full table](docs/EVIDENCE.md#what-is-live-mocked-or-planned) |
+| **Limits** | Testnet only, unaudited, test tokens. Addresses and timing are public; amounts are not. [Limits](#limits) |
 
-[Site](https://kalyptra-app.vercel.app) · [How the vaults work](docs/YIELD_GATE.md) · [Strategies and the mainnet route](docs/STRATEGIES.md) · [Check every number](docs/verify.md) · [Path to production](docs/PRODUCTION.md)
+**Yield vaults, live on testnet:** the app is vaults only. Kalyptra is a confidential vault layer on top of existing
+Venus and Lista style markets: liquidity stays where it is, positions stay confidential. It is not a new lending market
+and not credit based. `KalyptraYieldGate` ([`0x4da3608311408e4662ad9843364a87bca9411b7e`](https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e))
+holds three catalogue vaults, Hestia, Ploutos and Hermes, with funded reserves, plus Dokime, a 2-minute-lock proof vault
+that is not in the catalogue. Mock strategies, simulated APY, entry checks on encrypted amounts, and a user minimum APY
+intent rule that refuses before signing when the vault rate is below it. Hestia and Ploutos name an auditor whose access
+was set at vault creation and cannot be taken back. It does not expire. The auditor address is shown before deposit.
+Shield and unshield amounts are public, so shielding exactly your deposit amount can reveal it by inference. Shield a
+different amount, or shield earlier. Venus BSC testnet markets vUSDC, vslisBNB and vlisUSD were verified live on
+21 Dec 2026 (listed, underlying matches, mint not paused) and are read live in Evidence. Kalyptra does not supply to
+them yet, so no live yield is claimed. Lista Earn has zero vaults on BSC testnet, so Lista exposure on testnet is only
+through Venus. A fresh-wallet proof run covers deposits, refusals, the auditor read and a full exit.
+[docs/YIELD_GATE.md](docs/YIELD_GATE.md) · [deployment record](contracts/deployments/yield-gate.json)
+
+[Site](https://kalyptra-app.vercel.app) · [Evidence](docs/EVIDENCE.md) · [Check every number](docs/verify.md) · [Path to production](docs/PRODUCTION.md)
 
 <p align="center">
-  <img src="docs/img/app.webp" alt="Kalyptra app: three vaults, each with a simulated APY, risk, lock and who may enter" width="74%">
+  <img src="docs/img/app.webp" alt="Kalyptra app: private balance, wallet balance and four actions" width="74%">
   &nbsp;
-  <img src="docs/img/app-mobile.webp" alt="Kalyptra vaults on a phone" width="22%">
+  <img src="docs/img/app-mobile.webp" alt="Kalyptra app on a phone" width="22%">
 </p>
 
-### What only Kalyptra does
-
-- **Your position is encrypted, and you choose the one other reader.** Each vault names its auditor on chain. Your
-  position is readable by you and that auditor. Nobody else, the curator included.
-- **Entry checks that can't leak.** A minimum deposit on an encrypted amount can't revert without telling everyone
-  the amount was small. So under the minimum, the vault sends the whole amount back and keeps 0. Whether it counted
-  is stored for you alone to decrypt.
-- **Refusals that are public are the ones that leak nothing.** Not on a vault's allowlist, still in your lock, or
-  no position: these revert with a named reason, because none of them reveals an amount.
-- **Exit is never paused.** A curator can pause new deposits. Nothing can stop an exit once the lock ends.
-- **The strategy is committed, not shown.** Each vault stores a hash of its strategy. The public sees buckets, the
-  curator and auditor hold the detail. Here every strategy is a labelled mock.
-- **Every on-chain number below is re-checked** by one script, with no keys and nothing to install.
-
-### What the evidence shows
-
-Each finding links to its transaction, and `node evidence/verify-gate.mjs` re-reads all of them.
-
-1. **The gate is live and is this repository's code.** `KalyptraYieldGate` at
-   [`0x4da3…1b7e`](https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e) is an exact
-   Sourcify match, creation and runtime ([Sourcify](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e)).
-   Its four vaults' terms, read from chain, equal the record. A test checks the app's catalogue equals the record too.
-2. **Deposit amounts are not on chain.** The script searches every deposit's and exit's calldata, log topics and log
-   data for the plaintext amount. 5, 100, 500 and 1,000 cUSDC and the 997.5 position are not there. As a control,
-   the same search finds Ploutos's public 1,000 minimum in its `createVault`.
-   One detail, found and stated: Zama's executor logs the vault's public minimum when it compares your deposit
-   with it. The Ploutos deposit happened to equal that minimum, so the script skips that one public word and says so.
-3. **A stranger is refused before any money moves.** A wallet not on Ploutos's allowlist tried to deposit:
-   [reverted `NotEligible`](https://testnet.bscscan.com/tx/0xbe51adac03ac03ef4a524d3e6e3aedcb25bec681116bbd16f94a42f325c5dc00).
-   Replayed today, the same call still fails with `NotEligible`.
-4. **Under the minimum, all of it comes back.** 5 cUSDC into Hestia (minimum 10):
-   [the deposit](https://testnet.bscscan.com/tx/0x0b8f2092b7453c1e3d03120814362c0a0d6f3dcb6eb646f9669d69ab4d3e5a6c)
-   succeeded, refunded in full, and the wallet decrypted "did not count" and a position of 0.
-5. **Locks hold, and end.** Exit from Hestia a minute after depositing:
-   [reverted `Locked`](https://testnet.bscscan.com/tx/0x36743de789288d473ba8bb2bddc1f385840df1c0b2166277aacd9b4c698b9584).
-   Exit from Hermes with no position: [reverted `NoPosition`](https://testnet.bscscan.com/tx/0xaa80dbce708810f43cc612077fd8c15667f5565360e11a50e290ee49d56ad9ad).
-   Exit from Dokime, a proof vault with a 2-minute lock, 126 seconds after depositing:
-   [paid out](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de),
-   and the position decrypted to 0. Two minutes of simulated yield rounds down to 0, which Slither flags and
-   [docs/SLITHER.md](docs/SLITHER.md#kalyptrayieldgate-21-dec-2026-0-high-16-medium-2-low) explains.
-6. **Fees and readers work as written.** 500 into Hestia decrypted to a position of 500. 1,000 into Ploutos
-   decrypted to 997.5, after its 0.25% entry fee. Hestia's named auditor decrypted that wallet's position, 500, and
-   the curator decrypted Hestia's reserve, 500. These decrypted values are recorded, not re-checkable without those
-   wallets' keys. The rules behind them are in the contract tests.
-
-### Every Zama feature it uses
-
-| Zama feature | What the vaults do with it | Where |
-|---|---|---|
-| **Zama Protocol on BSC testnet** (`ZamaBscConfig`) | The gate reads the ACL, executor and KMS verifier for chain 97 from Zama's own config | [`KalyptraYieldGate.sol`](contracts/contracts/KalyptraYieldGate.sol) |
-| **Encrypted inputs** (`externalEuint64`, `FHE.fromExternal`) | Deposits and reserve funding arrive encrypted in the browser for this gate and this wallet | `deposit`, `fundReserve` |
-| **Encrypted arithmetic** (`FHE.add`, `sub`, `mul`, `div`) | Positions, entry and exit fees, and simulated yield are all computed on encrypted amounts | `deposit`, `_quote` |
-| **Encrypted comparisons and branching** (`FHE.ge`, `le`, `eq`, `select`) | The minimum check, the position cap, and "pay yield only if the reserve covers it". No revert on a secret | `_ticketCheck`, `deposit`, `_quote`, `_settleExit` |
-| **Access control** (`FHE.allow`, `allowThis`, `allowTransient`) | A position is readable by its owner and the vault's named auditor. A reserve by its curator. The token gets one-transaction access | `_setPosition`, `_setReserve` |
-| **ERC-7984 confidential token** (Zama's official cUSDC wrapper) | Deposits move with `confidentialTransferFrom` under a 10-minute operator. Exits and refunds with `confidentialTransfer` | the gate and [`LiveGate.tsx`](app/src/components/LiveGate.tsx) |
-| **Browser encryption** (`useEncrypt`) | The deposit amount is encrypted before the transaction is built | `LiveDepositSheet` |
-| **User decryption** (`useGrantPermit`, `useDecryptValues`) | You decrypt your own position with a permit only your wallet can sign. A vault's auditor decrypts positions in that vault | Portfolio, the auditor view |
-
-### Measured
-
-Gas for each step of the 20 Dec run, read from the receipts.
-
-<!-- gate-measured:start (written by evidence/verify-gate.mjs --readme; do not edit by hand) -->
-| Action | Result | Gas used | Transaction |
-|---|---|---:|---|
-| Deploy the gate | succeeded | 4,020,993 | [0x56e64d5b…](https://testnet.bscscan.com/tx/0x56e64d5b56812f966557af1a3060ba8268ff2296ecfa87867bc885e29a42956a) |
-| Create a vault (Ploutos) | succeeded | 328,239 | [0x0de48869…](https://testnet.bscscan.com/tx/0x0de488697f0167ee020bbaa3273a6d4b8802b4fa5d83db111a4403aa06978b46) |
-| Fund a reserve (Ploutos) | succeeded | 668,173 | [0xf0344cae…](https://testnet.bscscan.com/tx/0xf0344caef5caa5d7e645e4172c0a49bae0b98b4429eecdd91aeb19cbbcb07ff7) |
-| Deposit, encrypted (Hestia, 500) | succeeded | 1,400,478 | [0xee858804…](https://testnet.bscscan.com/tx/0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450) |
-| Deposit with entry fee (Ploutos, 1,000) | succeeded | 1,465,975 | [0xd8387ca9…](https://testnet.bscscan.com/tx/0xd8387ca9646cca89482c13d303a4cb10ed268824f95881171840f45fa71714d7) |
-| Deposit under the minimum: sent back | succeeded | 1,463,693 | [0x0b8f2092…](https://testnet.bscscan.com/tx/0x0b8f2092b7453c1e3d03120814362c0a0d6f3dcb6eb646f9669d69ab4d3e5a6c) |
-| Refused: not on the approved list | reverted | 35,859 | [0xbe51adac…](https://testnet.bscscan.com/tx/0xbe51adac03ac03ef4a524d3e6e3aedcb25bec681116bbd16f94a42f325c5dc00) |
-| Refused: exit before the lock | reverted | 31,349 | [0x36743de7…](https://testnet.bscscan.com/tx/0x36743de789288d473ba8bb2bddc1f385840df1c0b2166277aacd9b4c698b9584) |
-| Exit after the lock (Dokime) | succeeded | 913,597 | [0xc2270c65…](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de) |
-
-On-chain checks by `node evidence/verify-gate.mjs`: **53 passed, 0 failed** (2026-12-21).
-<!-- gate-measured:end -->
-
-### Check it yourself in 90 seconds
-
-1. Open the app with the **[sample account](https://kalyptra-app.vercel.app/app/?sample=1)**. It runs every check
-   and all the maths of the gate in your browser, with no wallet, and is labelled "Sample · nothing on-chain".
-2. Open the **[500 cUSDC deposit](https://testnet.bscscan.com/tx/0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450#eventlog)**
-   on BscScan and read it: a vault id, an address and encrypted handles. No 500 anywhere.
-3. Run the checks. You need Node 22, no keys and no installs:
-
-   ```bash
-   git clone https://github.com/kaizen-builds/kalyptra && cd kalyptra
-   node evidence/verify-gate.mjs
-   ```
-
-   It prints each check and ends with `N passed, 0 failed`, or prints each `FAIL` and exits 1. What every part
-   checks: [docs/verify.md](docs/verify.md).
-
-### For the judges
-
-| Judged on | Where to see it |
-|---|---|
-| **Use case:** what becomes possible when financial data stays confidential | Yield vaults where the size of each position is private, with a named auditor and entry rules that work on encrypted amounts. On a public chain every vault position is a public number. [How it works](#how-it-works) |
-| **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), findings 2 to 4 above, and [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (key trust, inference risks, the token owner's powers) |
-| **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml) workflow. The [app](https://kalyptra-app.vercel.app/app/) deposits and exits on testnet with a browser wallet |
-| **User experience:** encrypted state made simple | Three pages: Vaults, Portfolio, Evidence. Each vault card shows risk, lock and who may enter, with the APY marked Simulated. Simple and Pro views on each vault. A short intro, with Skip. The sample account needs no wallet |
-| **Mainnet readiness:** clean, tested, documented code and a path to production | Both contracts verified on Sourcify, 29 contract tests and 68 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
-
-### How it runs
-
-Your browser talks to the contracts directly, with no Kalyptra server in between. Amounts are encrypted in the
-browser with Zama's SDK. The contracts compute on them while encrypted. Zama's coprocessors and threshold KMS run
-the FHE work off chain, and Zama's relayer carries decryption requests. No single party can decrypt alone.
-
-```
-browser (React + wagmi + @zama-fhe/react-sdk)
-  │  amounts leave only as encrypted handles
-  ▼
-BSC testnet:  USDCMock ──shield──▶ cUSDCMock (ERC-7984, Zama's official wrapper)
-                                       ▲
-                     KalyptraYieldGate (vaults · entry checks · simulated yield · exit)
-                     KalyptraVault     (private payments, the first contract)
-  Zama Protocol: ACL · FHEVMExecutor · InputVerifier · KMSVerifier
-  off chain: coprocessors + threshold KMS, through relayer.testnet.zama.org
-```
-
-## Live on BSC testnet
-
-| Contract | Address | What it is |
-|---|---|---|
-| USDCMock | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) | Public test USDC (Zama's, 6 decimals) |
-| cUSDCMock | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | Zama's official ERC-7984 wrapper for it ([Sourcify](https://sourcify.dev/server/v2/contract/97/0xbD875FBC6048461f703691793049Da082CeF9e78)) |
-| KalyptraYieldGate | [`0x4da3608311408e4662ad9843364a87bca9411b7e`](https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e) | The vaults, from this repository ([Sourcify](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e), exact match) |
-| KalyptraVault | [`0x2f1456db5efacefbd4977c031dd919df8b0e0e27`](https://testnet.bscscan.com/address/0x2f1456db5efacefbd4977c031dd919df8b0e0e27) | Private payments, the first contract ([Sourcify](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27), exact match) |
-
-The vaults on chain. Terms are public; amounts are not.
-
-| Vault | Risk | Lock | Simulated APY | Fees in / out | Minimum | Entry | Auditor |
-|---|---|---|---:|---|---:|---|---|
-| Hestia (0) | Low | 1 day | 4.80% | 0% / 0.10% | 10 | Open to all | Demo auditor |
-| Ploutos (1) | Medium | 30 days | 9.50% | 0.25% / 0.50% | 1,000 | Approved only | Demo auditor |
-| Hermes (2) | High | 7 days | 14% | 0.10% / 0.30% | 250 | Approved only | None |
-| Dokime (3) | Low | 2 minutes | 14% | 0% / 0.10% | 10 | Open to all | Demo auditor |
-
-Dokime is a proof vault, there so an exit after the lock could be shown in minutes. It is not in the app. The demo
-auditor is a testnet wallet whose key is held outside this repository.
-
-The only source of truth for addresses and hashes is
-[`contracts/deployments/yield-gate.json`](contracts/deployments/yield-gate.json) for the vaults and
-[`contracts/deployments/bsc-testnet.json`](contracts/deployments/bsc-testnet.json) for payments. Trust no other
-Kalyptra address.
-
-### The vault run, 20 Dec 2026
-
-Run with [`app/scripts/gate-live-run.mjs`](app/scripts/gate-live-run.mjs): Zama's official SDK and the same calls
-as the app's buttons, from a fresh wallet
-[`0xB654…eE05`](https://testnet.bscscan.com/address/0xB654dE433Cb176293A9c0bFA5D2A7Cb61959eE05) and a stranger
-[`0xeCc6…3f2E`](https://testnet.bscscan.com/address/0xeCc6e39f32cbCaAAF5B69fee7087a6fe49063f2E).
-
-| Step | Result | Transaction |
-|---|---|---|
-| Stranger deposits into gated Ploutos | reverts `NotEligible` | [`0xbe51…dc00`](https://testnet.bscscan.com/tx/0xbe51adac03ac03ef4a524d3e6e3aedcb25bec681116bbd16f94a42f325c5dc00) |
-| 5 into Hestia, minimum 10 | refunded in full; wallet decrypted "did not count", position **0** | [`0x0b8f…5a6c`](https://testnet.bscscan.com/tx/0x0b8f2092b7453c1e3d03120814362c0a0d6f3dcb6eb646f9669d69ab4d3e5a6c) |
-| 500 into Hestia | position decrypted **500** | [`0xee85…8450`](https://testnet.bscscan.com/tx/0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450) |
-| 1,000 into Ploutos | position decrypted **997.5**, after the 0.25% entry fee | [`0xd838…14d7`](https://testnet.bscscan.com/tx/0xd8387ca9646cca89482c13d303a4cb10ed268824f95881171840f45fa71714d7) |
-| Hestia's auditor reads that position | decrypted **500** | off chain, with the auditor's permit |
-| Curator reads Hestia's reserve | decrypted **500** | off chain, with the curator's permit |
-| Exit Hestia inside the 1-day lock | reverts `Locked` | [`0x3674…9584`](https://testnet.bscscan.com/tx/0x36743de789288d473ba8bb2bddc1f385840df1c0b2166277aacd9b4c698b9584) |
-| Exit Hermes with no position | reverts `NoPosition` | [`0xaa80…d9ad`](https://testnet.bscscan.com/tx/0xaa80dbce708810f43cc612077fd8c15667f5565360e11a50e290ee49d56ad9ad) |
-| 100 into Dokime, 2-minute lock | deposited | [`0x64be…f8f6`](https://testnet.bscscan.com/tx/0x64be6b8e6ffdc3c5388645d12e8e17bcaafe4cf29efd060459bc1b7a4e68f8f6) |
-| Exit Dokime after the lock | principal back, minus 0.10%. Two minutes of simulated yield rounds to 0 ([why](docs/SLITHER.md#kalyptrayieldgate-21-dec-2026-0-high-16-medium-2-low)). Position decrypted **0** | [`0xc227…2de`](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de) |
-
-### The planned route, checked: Venus on testnet, 21 Dec 2026
-
-A test wallet supplied 100 plain test USDT to Venus's vUSDT market on BSC testnet and redeemed it in full
-([supply](https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4) ·
-[redeem](https://testnet.bscscan.com/tx/0xe90045ebb7f78fca64b2c831d41622541e97a8330e89e33933201135a30abea5)).
-The testnet supply rate was 0%, and the gate is **not** connected to Venus: it cannot send encrypted cUSDC to a public
-market. Addresses from Venus's own repository; re-checked by `verify-gate.mjs`. [docs/STRATEGIES.md](docs/STRATEGIES.md)
-
-### In the app, with a browser wallet, 21 Dec 2026
-
-The app itself, run in Chromium against BSC testnet, on desktop (1280 px) and on a phone-sized screen (390 px), each
-with a fresh wallet. The wallet is a test harness: an injected browser wallet that signs in Node with a key kept outside
-this repository. The app sees an ordinary browser wallet. It is not MetaMask itself.
-
-| Step, in the app | Desktop wallet [`0xF0e2…72Ae`](https://testnet.bscscan.com/address/0xF0e2EBE14b7e8F8b74C6f5A982D647BA6fD072Ae) | Phone wallet [`0x6259…CC1B`](https://testnet.bscscan.com/address/0x625908eAF1df8873346D0E81cdB77dD41f58CC1B) |
-|---|---|---|
-| Get test USDC | [`0x4281…154e`](https://testnet.bscscan.com/tx/0x4281224e09ca5eaede46511e1fc3decb7c13fbc5396c303e9e6a08bec9c2154e) | [`0x3a26…7b70`](https://testnet.bscscan.com/tx/0x3a26cc2353423e44e485e2993b08e0fed121e4929090872a1949a3859fdc7b70) |
-| Deposit into gated Ploutos | refused `NotEligible`, shown in plain words | refused `NotEligible`, no transaction, no gas |
-| Shield into private cUSDC | [approve](https://testnet.bscscan.com/tx/0xcb6592a2482c61ae411f5db8d6393da42451fff9e9f3bdb4659d7bc971db70f8) · [shield](https://testnet.bscscan.com/tx/0x5fc474267fd24bc8e810406478e02a1302ea2be2b1da23b08da4d1da4c053731) | [approve](https://testnet.bscscan.com/tx/0x3484e5fdb9c8e0bf078a660b67dd80e8c3601a01231b26386ab2bf08c3b2fd05) · [shield](https://testnet.bscscan.com/tx/0xc6bc8a94d128471ee09d40499cb13ccb2310891aaf4b9d1cdc65d12391ca2f46) |
-| Allow the gate for 10 minutes | [`0x137e…92ab`](https://testnet.bscscan.com/tx/0x137ed01d7ff5562309ebfae9e5f216bdeae154acaac9743df0137f6a320e92ab), and again after it expired: [`0x0e36…4c4c`](https://testnet.bscscan.com/tx/0x0e3685cc3ccdb399a266a0095e938515e295b837b669f4017fb7209509d24c4c) | [`0x9dda…764a`](https://testnet.bscscan.com/tx/0x9ddaeea8ee81450266250ea318968b32fbaeffec94016cf0d4cab0bf9734764a) |
-| Encrypted deposit into Hestia | 100: [`0x8841…545d`](https://testnet.bscscan.com/tx/0x88417aaedcf78af1ce806d723472187095169ba54daa3fb5a3c1afbe6252545d), then 50: [`0x8636…7d3`](https://testnet.bscscan.com/tx/0x86368c6462ef3e46c897dc4265f81b5a37ca0c715898cbea27bec10a47ad27d3), then 20: [`0x7eb8…3e4c`](https://testnet.bscscan.com/tx/0x7eb8de05244a70faf5c264c2bca31e20645dd888d2ab16fba44097b299643e4c) | 25: [`0x7249…26d5`](https://testnet.bscscan.com/tx/0x7249697cc84375d4ce001c2a294994b19122577ab413ac36a448e6f6dc9326d5) |
-| The amount in the deposit's calldata | not found | not found |
-| Exit inside the lock | refused `Locked`, no gas | refused `Locked`, no gas |
-| Portfolio, after a permit | position decrypted **170** (100 + 50 + 20) | position decrypted **25** |
-| Portfolio activity, when the public RPC refuses event reads | the deposit listed from this browser, with its BscScan link | |
-
-What this run found, and what was fixed before this preview: refusals showed raw revert hex, a refused deposit asked
-for an operator approval first (that is the desktop approval above, sent before the fix), and the activity list could
-hang on public RPCs. Exit after the 1-day lock and the auditor view are **not** yet run in the app: the lock has not
-ended, and the demo auditor's key is not on this machine.
-
-## Who can read what
-
-| What | Encrypted? | Who can read it |
-|---|---|---|
-| Your position in a vault | Yes | You, and the vault's named auditor if it has one |
-| Whether your last deposit counted | Yes | Only you |
-| A vault's reserve | Yes | Its curator |
-| A vault's total deposits | Not published | Nobody: the gate keeps no public total |
-| Vault terms: rate, lock, fees, minimum, allowlist rule, auditor | No | Everyone, before you deposit |
-| That you deposited or exited, which vault, when; the depositor count | No | Everyone: amounts are hidden, not who |
-| Adding funds to cUSDC and cashing out | No | Everyone: privacy lives between the two |
-
-**Can't someone work out the amount anyway?** Sometimes, and Kalyptra says where. If you shield exactly 1,000 and
-deposit a minute later, those two public facts tell a story. A depositor count that moves after your deposit says
-you are in, not how much. [All the inference risks, stated](docs/CONFIDENTIALITY.md#inference-and-disclosure-risks-stated-not-hidden).
-
-## How it works
-
-**KalyptraYieldGate** ([`contracts/contracts/KalyptraYieldGate.sol`](contracts/contracts/KalyptraYieldGate.sol))
-holds many vaults. A curator creates each one with public terms and a hash of its strategy, then funds its reserve
-with an encrypted amount.
-
-- **Deposit.** The amount arrives encrypted. The gate moves it with a time-limited operator, checks it against the
-  minimum under encryption, sends it all back if it is short, takes the entry fee, and adds the rest to your
-  encrypted position. Every deposit restarts your lock.
-- **Exit.** After the lock, you leave with your whole position, plus simulated yield at the vault's rate for the
-  time held, capped at a year, minus the exit fee. Yield is paid only if the reserve covers it, else 0. Exit has no
-  pause switch.
-- **Refusals.** Gated vault and you are not on the list: `NotEligible`. Inside the lock: `Locked`. Nothing to exit:
-  `NoPosition`. Paused for deposits: `VaultPaused`. None of these reveals an amount.
-
-Every rule and number: [docs/YIELD_GATE.md](docs/YIELD_GATE.md).
-
-## Private payments, the first contract
-
-Before the vaults, Kalyptra was built as private payments: send, payroll, claim links and proof of funds, on
-`KalyptraVault`. That contract is still live and re-checked daily. The app now shows the vaults only.
-
-### What the payments contract does
+### What Kalyptra does differently
 
 - **It hides amounts, and says plainly what it does not hide.** Addresses, timing, and the amounts you add or cash
   out are public. Every screen and every doc says so. [Who can read what](#who-can-read-what)
@@ -292,13 +71,13 @@ Before the vaults, Kalyptra was built as private payments: send, payroll, claim 
   leaves the browser at all.
 - **Every on-chain number below is re-checked** by one script, with no keys and nothing to install.
 
-### What the payments evidence shows
+### What the evidence shows
 
 Each finding links to its transaction or to the check that re-reads it.
 
 1. **The full loop works on the real Zama Protocol.** The vault's deploy and 12 transactions on BSC testnet, from
    minting test USDC to cashing out, all succeeded and did what the record says, read from their own logs.
-   [The full loop](#the-full-loop-18-dec-2026)
+   [Live on BSC testnet](#live-on-bsc-testnet)
 2. **Hidden amounts are not on chain.** The script searches each private transaction's calldata, every log topic and
    every log's data for the plaintext amount. 25, 600, 100, 150 and 50 USDC are not there. As a control, the same
    search finds 1,000 USDC in the mint and the shield, 10 USDC in the cash out and the 300 USDC proof threshold,
@@ -327,7 +106,7 @@ Each finding links to its transaction or to the check that re-reads it.
    Each medium finding is explained, and the two worth changing are written up for a reviewed v2.
    [docs/SLITHER.md](docs/SLITHER.md)
 
-### Every Zama feature the payments contract uses
+### Every Zama feature it uses
 
 | Zama feature | What Kalyptra does with it | Where |
 |---|---|---|
@@ -344,7 +123,7 @@ Each finding links to its transaction or to the check that re-reads it.
 | **Add funds and cash out** (`useShield`, `useUnshield`) | Wraps USDC into cUSDC, and back. Cashing out includes Zama's public decryption of the amount | Home |
 | **Confidential token registry** | cUSDCMock is the registry's token for USDCMock. The script checks its `underlying()` on chain | [`evidence/verify.mjs`](evidence/verify.mjs) |
 
-### Measured, payments
+### Measured
 
 Gas for each step of the 18 Dec live run, read from the receipts. The full loop, from minting to cashing out, took
 2 min 3 s of chain time.
@@ -366,6 +145,71 @@ Gas for each step of the 18 Dec live run, read from the receipts. The full loop,
 
 On-chain checks by `node evidence/verify.mjs`: **55 passed, 0 failed** (2026-12-18).
 <!-- measured:end -->
+
+### Check it yourself in 90 seconds
+
+1. Open the app with **[no wallet](https://kalyptra-app.vercel.app/app/?sample=1)**. Sample mode walks the whole loop
+   with local numbers, and it is labelled "Sample · nothing on-chain".
+2. Open the **[private send](https://testnet.bscscan.com/tx/0x466d745696aa649f89d497874762178f0173901100a5d388ca4923472299cabd#eventlog)**
+   on BscScan and read its logs: two addresses and an encrypted handle. Then open the
+   **[mint](https://testnet.bscscan.com/tx/0xf7952f33a0ec56593d9684297aa9256f3f5e6f3e9cd2312bb64e33aa55802dca#eventlog)**.
+   The amount is right there.
+3. Run the checks. You need Node 22, no keys and no installs:
+
+   ```bash
+   git clone https://github.com/kaizen-builds/kalyptra && cd kalyptra
+   node evidence/verify.mjs
+   ```
+
+   It prints each check and ends with `N checks passed, 0 failed`, or prints each `FAIL` and exits 1. What every
+   part checks: [docs/verify.md](docs/verify.md).
+
+### For the judges
+
+| Judged on | Where to see it |
+|---|---|
+| **Use case:** what becomes possible when financial data stays confidential | Payroll without publishing salaries, payments without publishing amounts, claim links for people with no wallet yet, and proof of funds without showing a balance. Each one fails if amounts are public. [How it works](#how-it-works) |
+| **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), the [ACL matrix read from chain](docs/EVIDENCE.md#who-can-decrypt-each-amount-live) (a stranger: 0 of 9), the [refusal log](docs/EVIDENCE.md#refusal-log), the [side-channel check](docs/EVIDENCE.md#no-plaintext-side-channels), [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (inference risks, key trust, the token owner's powers), and finding 2: the hidden amounts are not on chain |
+| **Functionality:** the full application on BNB Smart Chain testnet | [Live on BSC testnet](#live-on-bsc-testnet): 12 transactions re-checked by `node evidence/verify.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml) workflow. The [app](https://kalyptra-app.vercel.app/app/) runs every step in Live mode |
+| **User experience:** encrypted state made simple | One page per job: Home (two balances, four actions), Send, Payroll, Claim links, Prove. Plain words, with the technical detail behind "How this works". Sample mode needs no wallet |
+| **Mainnet readiness:** clean, tested, documented code and a path to production | Source verified on Sourcify, 18 contract and 43 app tests, 93% vault line coverage, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md): what is ready, what blocks mainnet, and four changes written up for independent review, and [mainnet readiness](docs/EVIDENCE.md#mainnet-readiness): deploy, verification, gas, HCU, pause and escape, KMS and relayer trust |
+
+### How it runs
+
+Your browser talks to the contracts directly, with no Kalyptra server in between. Amounts are encrypted in the
+browser with Zama's SDK. The contracts compute on them while encrypted. Zama's coprocessors and threshold KMS run
+the FHE work off chain, and Zama's relayer carries decryption requests. No single party can decrypt alone.
+
+```
+browser (React + wagmi + @zama-fhe/react-sdk)
+  │  amounts leave only as encrypted handles
+  ▼
+BSC testnet:  USDCMock ──add funds──▶ cUSDCMock (ERC-7984, Zama's official wrapper)
+                                          ▲
+                              KalyptraVault (payroll · claim links · proofs)
+  Zama Protocol: ACL · FHEVMExecutor · InputVerifier · KMSVerifier
+  off chain: coprocessors + threshold KMS, through relayer.testnet.zama.org
+```
+
+### Can't someone work out the amount anyway?
+
+Sometimes, and Kalyptra says where. If you add exactly 1,000 and cash out 999.50 an hour later, those two public
+amounts tell a story. Asking for many proofs at different thresholds can narrow a balance down, one bit at a time,
+though each proof locks the money for its whole life. Who was paid, and when, is always public. Everything between
+adding funds and cashing out stays encrypted.
+[All the inference risks, stated](docs/CONFIDENTIALITY.md#inference-and-disclosure-risks-stated-not-hidden).
+
+## Live on BSC testnet
+
+| Contract | Address | What it is |
+|---|---|---|
+| USDCMock | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) | Public test USDC (Zama's, 6 decimals) |
+| cUSDCMock | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | Zama's official ERC-7984 wrapper for it ([Sourcify](https://sourcify.dev/server/v2/contract/97/0xbD875FBC6048461f703691793049Da082CeF9e78)) |
+| KalyptraVault | [`0x2f1456db5efacefbd4977c031dd919df8b0e0e27`](https://testnet.bscscan.com/address/0x2f1456db5efacefbd4977c031dd919df8b0e0e27) | Payroll, claim links and proofs, from this repository ([Sourcify](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27), exact match) |
+
+The only source of truth for addresses and hashes is
+[`contracts/deployments/bsc-testnet.json`](contracts/deployments/bsc-testnet.json). Trust no other Kalyptra address.
+An earlier vault from 17 Dec (`0x8df6…7060`) is retired: the app and this record no longer use it.
 
 ### The full loop, 18 Dec 2026
 
@@ -389,7 +233,21 @@ the vault and paid), employee B [`0xe742…e20E`](https://testnet.bscscan.com/ad
 | Proof: at least 300, over a vault of 350 | **YES** on chain; the balance never shown | [create](https://testnet.bscscan.com/tx/0x47aaf2172d7ae86dc1955850cfcb2f7d4d690effc63cac55879c62a2680a1a80) · [reveal](https://testnet.bscscan.com/tx/0x467df6a8b4dd4656f2d9d5345574acde2f152cc669dd2fdd21be59780e5aa653) |
 | Cash out 10 | back to public USDC, amount public | [`0xc7cb…1497`](https://testnet.bscscan.com/tx/0xc7cb7275cbf5279b109a7901ac8a5c9acc37b41353f908fcb563bbcedd4e1497) |
 
-### How payments work
+## Who can read what
+
+| What | Encrypted? | Who can read it |
+|---|---|---|
+| Your private balance | Yes | Only you |
+| What you send, pay or put in a link | Yes | You and the person who gets it, each their own |
+| A proof of funds | One bit made public | Everyone, but only yes or no |
+| Addresses, times, the payroll list, that a link exists | No | Everyone: amounts are hidden, not who |
+| Adding funds and cashing out | No | Everyone: privacy lives between the two |
+
+Measured on chain, per amount and per wallet, with a stranger included:
+[the ACL matrix](docs/EVIDENCE.md#who-can-decrypt-each-amount-live). The full model, with key trust, the token
+owner's powers and every inference risk: [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md).
+
+## How it works
 
 **Private balance and send** use no Kalyptra contract. You add USDC to Zama's cUSDC wrapper (the amount added is
 public), decrypt your balance with a permit only your wallet can sign, and send with the amount encrypted. The
@@ -418,17 +276,15 @@ Design decisions, FHE constraints and the threat model: [docs/ARCHITECTURE.md](d
 Node ≥ 22.23.4, npm ≥ 10.
 
 ```bash
-node evidence/verify-gate.mjs            # every vault claim above, re-checked (no keys, no install)
-node evidence/verify-gate.mjs --readme   # ...and rewrite the vaults' Measured table from the receipts
-node evidence/verify.mjs                 # the same for private payments
-node evidence/verify.mjs --readme        # ...and rewrite the payments' Measured table
+node evidence/verify.mjs                 # every on-chain claim above, re-checked (no keys, no install)
+node evidence/verify.mjs --readme        # ...and rewrite the Measured table from the receipts
 cd app && npm install && node scripts/probe.mjs   # ACL matrix and 10 refusals, live (no keys, no gas)
 
 cd app && npm install && npm run dev     # the app; Sample mode needs nothing else
-cd app && npm test                       # 68 unit tests: vault maths, terms and strategy hashes against the deployment record, receipts, errors, script constants
+cd app && npm test                       # 43 unit tests: amounts, CSV, run and claim ids, receipts, errors, script constants
 
-cd contracts && npm install && npm test  # 29 tests on the cleartext FHEVM: 11 for the gate, 18 for payments
-cd contracts && npm run test:coverage    # coverage (93% of KalyptraVault's lines)
+cd contracts && npm install && npm test  # 18 vault tests on the cleartext FHEVM
+cd contracts && npm run test:coverage    # coverage (93% of the vault's lines)
 
 bash scripts/build-site.sh               # the whole website as Vercel builds it, into site-dist/
 ```
@@ -462,9 +318,7 @@ The official token moves all or nothing. The vault is correct under both, and al
 
 ## Limits
 
-Testnet only, unaudited, test tokens with no value. Every vault strategy is a mock and nothing is invested: the
-APY is simulated and paid from reserves the curator funds. The demo auditor's key is held by the team, so the
-auditor read could be shown; a real auditor holds their own. Privacy rests on Zama's threshold KMS and coprocessors, and on
+Testnet only, unaudited, test tokens with no value. Privacy rests on Zama's threshold KMS and coprocessors, and on
 the relayer being up. ERC-7984 is a draft standard, and its operators can move any amount until they expire, so
 the app asks for 10 minutes and says so. What stands between Kalyptra and mainnet, and four changes that need an
 independent review first: [docs/PRODUCTION.md](docs/PRODUCTION.md).
@@ -484,14 +338,14 @@ BNB Privacy Hackathon, Zama track. Deadline **15 Jan 2027, 23:59 UTC** on HackQu
 
 | Path | What is there |
 |---|---|
-| `contracts/` | `KalyptraYieldGate.sol` (vaults) and `KalyptraVault.sol` (payments), their tests (`test/`), deploy modules and the deployment records (`deployments/yield-gate.json`, `deployments/bsc-testnet.json`) |
-| `app/` | The app: React, Vite, wagmi and Zama's React SDK; Vaults, Portfolio, Evidence; a sample account and testnet. `scripts/gate-live-run.mjs` and `scripts/live-run.mjs` do the recorded runs on chain |
-| `evidence/` | `verify-gate.mjs` and `verify.mjs`, which re-check every on-chain claim in this README; `probe.json`, the last ACL and refusal run; `sidechannels.mjs`, the browser leak check |
+| `contracts/` | `KalyptraVault.sol`, its tests (`test/`), the deploy module and the deployment record (`deployments/bsc-testnet.json`) |
+| `app/` | The app: React, Vite, wagmi and Zama's React SDK; Sample and Live modes. `scripts/live-run.mjs` does the whole run on chain |
+| `evidence/` | `verify.mjs`, which re-checks every on-chain claim in this README; `probe.json`, the last ACL and refusal run; `sidechannels.mjs`, the browser leak check |
 | `landing/` | The site served at `/` |
 | `scripts/` | `build-site.sh`: the site at `/`, the app at `/app/` |
 | `docs/` | Evidence (status, ACL matrix, refusals, side channels, mainnet readiness), architecture, confidentiality, path to production, Slither triage, the checks, video script, X thread |
 | `research/` | Notes from before the build |
-| `.github/` | CI: tests, build and Slither on both contracts on every push; both on-chain checks on `main` and daily |
+| `.github/` | CI: tests, build and Slither on every push; the on-chain proof on `main` and daily |
 
 ## License
 

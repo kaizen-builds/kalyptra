@@ -6,7 +6,7 @@ const KEY = "kal.intro.v1";
 
 type Slide = { title: string; body: string; art: "profile" | "temple" | "nike" };
 const SLIDES: Slide[] = [
-  { title: "Welcome to Kalyptra", body: "Yield vaults for USDC that nobody else can read.", art: "profile" },
+  { title: "Welcome to Kalyptra", body: "Confidential vaults on top of existing markets. Liquidity stays where it is. Your position stays encrypted.", art: "profile" },
   {
     title: "Your amounts stay sealed",
     body: "Deposits and positions are encrypted with Zama FHE. The chain does the maths without seeing the numbers.",
@@ -19,7 +19,7 @@ const SLIDES: Slide[] = [
   },
   {
     title: "You choose who reads",
-    body: "Some vaults name one auditor who can read positions. You see who before you deposit. Nobody else can.",
+    body: "Some vaults name one auditor who can read positions. That access is set when the vault is created and cannot be taken back. You see the auditor address before you deposit. Shielding exactly your deposit amount can reveal it, so shield a different amount or shield earlier.",
     art: "profile",
   },
   {
@@ -28,7 +28,7 @@ const SLIDES: Slide[] = [
     art: "temple",
   },
 ];
-const DWELL = 5000;
+// Manual only. No auto-advance: slides move when the user taps Next or Back.
 
 export function shouldShowIntro(): boolean {
   if (typeof window === "undefined") return false;
@@ -56,12 +56,6 @@ export function Intro({ onDone }: { onDone: (useSample: boolean) => void }) {
   };
 
   useEffect(() => {
-    if (last) return;
-    const t = window.setTimeout(() => setI((n) => Math.min(n + 1, SLIDES.length - 1)), DWELL);
-    return () => window.clearTimeout(t);
-  }, [i, last]);
-
-  useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") setI((n) => Math.min(n + 1, SLIDES.length - 1));
       if (e.key === "ArrowLeft") setI((n) => Math.max(n - 1, 0));
@@ -82,7 +76,7 @@ export function Intro({ onDone }: { onDone: (useSample: boolean) => void }) {
         <div className="intro-bars" aria-hidden="true">
           {SLIDES.map((_, n) => (
             <span key={n} className={n < i ? "done" : n === i ? "now" : ""}>
-              <i key={n === i ? `on-${i}` : "off"} style={n === i && !last ? { animationDuration: `${DWELL}ms` } : undefined} />
+              <i key={n === i ? `on-${i}` : "off"}  />
             </span>
           ))}
         </div>

@@ -24,11 +24,8 @@ export type VaultTerms = {
   /** The hidden composition. In production only the curator and the auditor hold it. */
   composition: string;
   risks: string[];
-  /**
-   * PLANNED: where each bucket would go on BNB Chain mainnet. Not live, not on
-   * testnet, and not part of the on-chain strategy commitment.
-   */
-  mainnetRoute: { bucket: string; route: string }[];
+  /** Reserve seeded at creation, in base units. On chain it is encrypted and only the curator reads the live value. */
+  reserveSeeded: bigint;
 };
 
 const DAY = 86_400;
@@ -53,15 +50,12 @@ export const VAULTS: VaultTerms[] = [
     entryFeeBps: 0,
     exitFeeBps: 10,
     minTicket: 10n * 1_000_000n,
+    reserveSeeded: 500n * 1_000_000n,
     gated: false,
     auditor: { label: "Demo auditor", address: DEMO_AUDITOR },
     publicBuckets: ["Short-dated government bills (mock)", "Cash buffer (mock)"],
     composition:
       "Hestia v1 | MOCK, nothing is invested | 72% short-dated government bills, 28% cash buffer | rebalance weekly | salt 7f3a91",
-    mainnetRoute: [
-      { bucket: "Cash buffer", route: "Venus Core Pool, USDT or USDC supply market (vTokens)" },
-      { bucket: "Short-dated government bills", route: "A tokenized treasury fund issued on BNB Chain, held by the vault" },
-    ],
     risks: [
       "Mock strategy: the yield is simulated and paid from a reserve the curator funds.",
       "If the reserve runs short, you get your money back with 0 yield, never part.",
@@ -78,20 +72,17 @@ export const VAULTS: VaultTerms[] = [
     entryFeeBps: 25,
     exitFeeBps: 50,
     minTicket: 1_000n * 1_000_000n,
+    reserveSeeded: 1_000n * 1_000_000n,
     gated: true,
     auditor: { label: "Demo auditor", address: DEMO_AUDITOR },
     publicBuckets: ["Trade receivables (mock)", "Senior secured loans (mock)", "Cash buffer (mock)"],
     composition:
       "Ploutos v1 | MOCK, nothing is invested | 55% trade receivables, 35% senior secured loans, 10% cash buffer | max single obligor 8% | salt c41e02",
-    mainnetRoute: [
-      { bucket: "Trade receivables, senior secured loans", route: "Off-chain credit through a regulated originator. Not a BSC DeFi protocol" },
-      { bucket: "Cash buffer", route: "Venus Core Pool, stablecoin supply market" },
-    ],
     risks: [
       "Mock strategy: the yield is simulated and paid from a reserve the curator funds.",
       "Approved wallets only. The curator keeps the list and can pause new deposits, not exits.",
       "30-day lock from your last deposit.",
-      "The named auditor can read your position. You see this before you deposit.",
+      "The named auditor can read your position. Access is set at vault creation and cannot be taken back. You see the address before you deposit.",
     ],
   },
   {
@@ -104,15 +95,12 @@ export const VAULTS: VaultTerms[] = [
     entryFeeBps: 10,
     exitFeeBps: 30,
     minTicket: 250n * 1_000_000n,
+    reserveSeeded: 1_000n * 1_000_000n,
     gated: true,
     auditor: null,
     publicBuckets: ["Funding-rate carry (mock)", "Hedged spot (mock)"],
     composition:
       "Hermes v1 | MOCK, nothing is invested | 60% funding-rate carry, 40% hedged spot | max leverage 2x | salt 9be7d5",
-    mainnetRoute: [
-      { bucket: "Hedged spot", route: "slisBNB from Lista DAO liquid staking, with the BNB price exposure hedged" },
-      { bucket: "Funding-rate carry", route: "Short perpetuals against the spot leg. Rebalancing swaps on PancakeSwap" },
-    ],
     risks: [
       "Mock strategy: the yield is simulated and paid from a reserve the curator funds.",
       "High risk label: a real carry strategy can lose money. This mock cannot, and says so.",
@@ -138,6 +126,8 @@ export type Quote = {
   entryFee: bigint;
   position: bigint;
   yieldDue: bigint;
+  yieldEarned: bigint;
+  forfeitedYield: bigint;
   exitFee: bigint;
   payout: bigint;
 };
@@ -157,14 +147,25 @@ export function exitQuote(
   position: bigint,
   heldSeconds: number,
   reserveCovers: boolean,
-): { yieldDue: bigint; exitFee: bigint; payout: bigint } {
+): { yieldDue: bigint; yieldEarned: bigint; forfeitedYield: bigint; exitFee: bigint; payout: bigint } {
   const elapsed = BigInt(Math.min(Math.max(0, Math.floor(heldSeconds)), YEAR));
   const ratePpm = (BigInt(v.apyBps) * 100n * elapsed) / BigInt(YEAR);
   const due = (position * ratePpm) / 1_000_000n;
   const yieldDue = reserveCovers ? due : 0n;
   const gross = position + yieldDue;
   const exitFee = (gross * BigInt(v.exitFeeBps)) / 10_000n;
-  return { yieldDue, exitFee, payout: gross - exitFee };
+  return { yieldDue, yieldEarned: due, forfeitedYield: due - yieldDue, exitFee, payout: gross - exitFee };
+}
+
+/** The user's minimum APY intent. App-level guardrail checked before signing, with a named refusal. */
+export function minApyCheck(vaultApyBps: number, userMinBps: number): GateRefusal | null {
+  if (!Number.isFinite(userMinBps) || userMinBps <= 0) return null;
+  if (vaultApyBps < userMinBps)
+    return {
+      error: `BelowMinimumApy(${vaultApyBps},${userMinBps})`,
+      plain: `Refused by your minimum APY rule. This vault pays a simulated ${(vaultApyBps / 100).toFixed(2)}%, below your ${(userMinBps / 100).toFixed(2)}% minimum. Nothing was deposited.`,
+    };
+  return null;
 }
 
 export type GateRefusal = { error: string; plain: string };
@@ -184,7 +185,7 @@ export function gateCheck(
 /** Exit is refused until the lock from the last deposit has passed. */
 export function exitCheck(lastDepositAt: number, lockSeconds: number, now: number): GateRefusal | null {
   const until = lastDepositAt + lockSeconds;
-  if (now < until) return { error: `Locked(${until})`, plain: `Locked until ${new Date(until * 1000).toLocaleString()}.` };
+  if (now < until) return { error: `Locked(${until})`, plain: `Locked until ${new Date(until * 1000).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })}.` };
   return null;
 }
 
@@ -223,11 +224,10 @@ export function runDeposit(
   const none = { kept: 0n, entryFee: 0n, added: 0n };
 
   pub("Vault open for deposits", !s.paused, s.paused ? "Paused by the curator. Exits stay open." : "Not paused.");
-  if (s.paused) return { reverted: gateCheck(v, { exists: true, paused: true, eligible: s.eligible }), checks, ...none };
   if (v.gated) {
     pub("Wallet on the approved list", s.eligible, s.eligible ? "Approved by the curator." : "Not on the list. Ask the curator for access.");
-    if (!s.eligible) return { reverted: gateCheck(v, { exists: true, paused: false, eligible: false }), checks, ...none };
   } else pub("Wallet on the approved list", true, "Not needed: open to anyone.");
+  const reverted = gateCheck(v, { exists: true, paused: s.paused, eligible: s.eligible });
 
   const underCap = amount <= MAX_POSITION && s.position + amount <= MAX_POSITION;
   enc("Position stays under the cap", underCap, underCap ? "Within 1,000,000 cUSDC." : "Over the cap, so 0 is requested.");
@@ -235,13 +235,15 @@ export function runDeposit(
   const covered = requested <= s.balance;
   enc("You hold the amount", covered, covered ? "Your private balance covers it." : "Your private balance is short, so the token moves 0.");
   const moved = covered ? requested : 0n;
-  const ticket = moved >= v.minTicket;
+  // Ticket is judged on the amount asked for, so an over-balance amount does
+  // not also misleadingly fail the minimum. On chain a 0 move still keeps 0.
+  const ticket = amount >= v.minTicket;
   enc(
     "At least the minimum ticket",
     ticket,
     ticket ? "Meets the minimum." : "Under the minimum, so the whole amount comes straight back.",
   );
-  const kept = ticket ? moved : 0n;
+  const kept = reverted ? 0n : ticket ? moved : 0n;
   const entryFee = (kept * BigInt(v.entryFeeBps)) / 10_000n;
-  return { reverted: null, checks, kept, entryFee, added: kept - entryFee };
+  return { reverted, checks, kept, entryFee, added: kept - entryFee };
 }

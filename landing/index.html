@@ -14,10 +14,10 @@
 <meta name="claude:search" content="A landing page for Kalyptra, private yield vaults for encrypted USDC on BNB Chain testnet powered by Zama FHE. A full-bleed dark hero with a halftone Greek statue head in profile, a thin sans headline Yield, veiled, a white Launch app pill and mono stat labels. Below: the vault contract code, a sample deposit shown as the public sees it and as you see it, six features, and honest notes that strategies are mocks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f1ef;--ink:#10231a;--text:#000;--mute:#797576;--line:#e2dfdc;--g:#2c774f;--night:#14291e;--yellow:#f3c124;--zama:#ffd208;
---serif:'Geist',system-ui,sans-serif;--sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace;--ease:cubic-bezier(.2,.7,.2,1)}
+--serif:'Fraunces',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--mono:ui-monospace,Menlo,monospace;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font:300 16px/30px var(--sans);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -201,13 +201,13 @@ footer .zby{margin-top:22px;color:#bdb7b9;border:0;padding:0}
  <div class="hero-bg" role="img" aria-label="A Greek statue head in profile, printed in halftone"></div>
  <div class="wrap hero-in">
   <h1>Yield,<br>veiled.</h1>
-  <p>Vaults that earn on USDC nobody else can read. Your deposit and your position stay encrypted on BNB Chain. Only you hold the key, plus an auditor if you say yes.</p>
+  <p>Confidential vaults on top of existing markets. Liquidity stays where it is. Your position stays encrypted. Some vaults name an auditor who can read positions, and that access cannot be taken back. You see the auditor before you deposit.</p>
   <div class="acts"><a class="pill" href="/app">Launch app <i aria-hidden="true">↗</i></a><a class="ghost" href="#chain">See what the public sees</a></div>
  </div>
  <div class="wrap hstats">
-  <div>Vaults<b>3, mock</b></div>
+  <div>Network<b>BNB testnet</b></div>
   <div>Entry checks<b>5 per deposit</b></div>
-  <div>Contract tests<b>29 passing</b></div>
+  <div>Catalogue vaults<b>3, mock</b></div>
  </div>
  <p class="wrap hnote">Live on BNB Chain testnet. Strategies are mocks and the APY is simulated.</p>
 </section>
@@ -260,7 +260,7 @@ footer .zby{margin-top:22px;color:#bdb7b9;border:0;padding:0}
    <div class="lg-top"><span>Ploutos · sample</span><div class="sw" role="group" aria-label="View as"><button aria-pressed="true" data-v="pub">The public</button><button aria-pressed="false" data-v="me">You</button></div></div>
    <div id="rows"></div>
   </div>
-  <p class="note">Moving USDC in and out of cUSDC is public, like any wallet. So are your address and the time you deposit. The amounts after that are sealed.</p>
+  <p class="note">Moving USDC in and out of cUSDC is public, like any wallet. So are your address and the time you deposit. Shielding exactly your deposit amount can reveal it by inference. Shield a different amount, or shield earlier.</p>
   <a class="btn b-ol rv" href="/app?sample=1">Try it</a>
  </div>
 </section>
