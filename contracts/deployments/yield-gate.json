@@ -145,7 +145,7 @@
       {
         "step": "exit-dokime",
         "tx": "0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de",
-        "detail": "exit after lock: principal plus simulated yield minus 0.10% exit fee, position decrypts 0"
+        "detail": "exit after lock: principal minus 0.10% exit fee (2 minutes of simulated yield rounds to 0 ppm), position decrypts 0"
       }
     ]
   },

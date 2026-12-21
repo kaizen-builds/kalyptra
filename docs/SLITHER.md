@@ -1,6 +1,6 @@
 # Static analysis (Slither) and coverage
 
-CI runs [Slither](https://github.com/crytic/slither) 0.11.6 on `KalyptraVault.sol` on every push and fails on
+CI runs [Slither](https://github.com/crytic/slither) 0.11.6 on `KalyptraVault.sol` and `KalyptraYieldGate.sol` on every push and fails on
 any **high**-impact finding. There are none. Every medium and low finding is triaged below. The deployed vault
 cannot change (its source is verified as an exact match on
 [Sourcify](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27)), so
@@ -27,6 +27,18 @@ slither contracts/KalyptraVault.sol \
 | `reentrancy-events`, `reentrancy-benign` | 7 | **Benign.** Events are emitted after calls to Zama's protocol contracts or the token. |
 | `calls-loop` in `runPayroll` | 1 | **Accepted.** The loop is capped at 20 people (`MAX_PAYROLL_BATCH`) and each transfer is all-or-nothing. |
 | `timestamp` | 5 | **Intended.** Claim expiry and proof locks are measured in hours to days. A validator can shift a timestamp by seconds. |
+
+## KalyptraYieldGate (21 Dec 2026): 0 high, 16 medium, 2 low
+
+Same command, with `contracts/KalyptraYieldGate.sol`. The deployed gate is an exact match on
+[Sourcify](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e).
+
+| Finding | Count | Verdict |
+|---|---:|---|
+| `unused-return` on `FHE.allow`, `allowThis`, `allowTransient` | 14 | **Benign.** As above: these return the same handle for chaining. |
+| `unused-return` on `token.confidentialTransfer` in the minimum-check refund | 1 | **Accepted.** The gate sends back exactly what it just received in the same transaction, so it holds the amount. |
+| `divide-before-multiply` in `_quote` | 1 | **Known, stated.** The yield rate for the time held is computed in whole parts per million, rounded down. Over very short holds it rounds to 0: at 14%, any hold under about 225 seconds earns no yield. That is why the 2-minute Dokime exit paid back the principal minus the fee, with no yield. Over a day at 4.80% the rate is 131 ppm, not 131.5. Rounding always favours the reserve, never the depositor's principal. A v2 could scale by the second. |
+| `timestamp` in `exit` and `_quote` | 2 | **Intended.** Locks are minutes to days and yield is per second. A validator can shift a timestamp by seconds. |
 
 ## Coverage
 

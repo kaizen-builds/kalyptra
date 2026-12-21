@@ -144,7 +144,8 @@ function useGateWrite(account: Address) {
   const publicClient = usePublicClient();
 
   async function ensureOperator() {
-    if (isOperator.data) return;
+    // Operator rights expire after 10 minutes: re-read, never trust the cache.
+    if ((await isOperator.refetch()).data) return;
     // ERC-7984 operators can move any amount until expiry: shortest window.
     await setOperator.mutateAsync({ operator: GATE_ADDRESS, until: Math.floor(Date.now() / 1000) + 600 });
     await isOperator.refetch();
@@ -569,10 +570,12 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
   const publicClient = usePublicClient();
   const [activity, setActivity] = useState<Activity[] | null>(null);
   const [ptab, setPtab] = useState<"active" | "past">("active");
+  const [actErr, setActErr] = useState(false);
 
   useEffect(() => {
     if (!address || !publicClient) return;
     let live = true;
+    setActErr(false);
     (async () => {
       try {
         const [deps, exits] = await Promise.all([
@@ -597,7 +600,11 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
         ].sort((a, b) => Number(b.block - a.block));
         if (live) setActivity(rows);
       } catch {
-        if (live) setActivity([]);
+        // Public BSC testnet RPCs often refuse event reads. Say so, never "nothing yet".
+        if (live) {
+          setActErr(true);
+          setActivity([]);
+        }
       }
     })();
     return () => {
@@ -658,6 +665,13 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
           </section>
           <AuditorRead account={address} />
         </>
+      ) : actErr ? (
+        <section className="card empty">
+          <h3>Couldn't read past positions</h3>
+          <p>
+            The public RPC refused the event read. Your history is on BscScan: <AddrLink address={address} />
+          </p>
+        </section>
       ) : past.length === 0 ? (
         <section className="card empty">
           <h3>No past positions</h3>
@@ -679,6 +693,10 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
         <h3 className="ct">On-chain activity</h3>
         {activity === null ? (
           <p className="hint">Reading events…</p>
+        ) : actErr ? (
+          <p className="hint">
+            Couldn't read events: the public RPC refused. See this wallet on BscScan: <AddrLink address={address} />
+          </p>
         ) : activity.length === 0 ? (
           <p className="hint">Nothing yet for this wallet. Deposits and exits show here with BscScan links.</p>
         ) : (

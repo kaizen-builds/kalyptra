@@ -15,6 +15,11 @@ reader, for good, so the job can't be done at all unless the amounts are encrypt
 
 | Part | Status | How to check |
 |---|---|---|
+| Yield gate: deployed, 4 vaults, terms equal the record | **LIVE** | `node evidence/verify-gate.mjs` (45 checks) |
+| Yield gate: deposits, refusals (`NotEligible`, `Locked`, `NoPosition`), exit after the lock | **LIVE** (2 refusals replayed today), **RECORDED** (20 Dec run) | verify-gate.mjs; [README](../README.md#the-vault-run-20-dec-2026) |
+| Yield gate: decrypted position, auditor read, curator reserve read | **RECORDED**, **TEST** | the README run table; `cd contracts && npm test` |
+| Yield gate: strategies and APY | **MOCK** | Nothing is invested; APY is simulated and paid from curator reserves |
+| A deposit and exit with a browser wallet, in the app | **PLANNED** (not browser-tested here) | The app's calls match `gate-live-run.mjs`, which is RECORDED |
 | Private balance, private send, add funds, cash out | **LIVE** | `node evidence/verify.mjs` (55 checks) |
 | Vault: move in, take out | **LIVE** (move in), **TEST** (take out) | verify.mjs; `cd contracts && npm test` |
 | Payroll, one run per pay period | **LIVE** | verify.mjs; the refusal log below |
