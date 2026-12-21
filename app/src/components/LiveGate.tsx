@@ -150,7 +150,28 @@ function useGateWrite(account: Address) {
     await setOperator.mutateAsync({ operator: GATE_ADDRESS, until: Math.floor(Date.now() / 1000) + 600 });
     await isOperator.refetch();
   }
+  /**
+   * The gate's public checks (vault exists, not paused, wallet approved) run
+   * before it touches the encrypted amount. Simulate the call with an empty
+   * input: if one of those refuses, say so now, before any wallet prompt or
+   * gas. Any other revert is the empty input itself, so the real call goes on.
+   */
+  async function publicChecks(vaultId: number) {
+    if (!publicClient) return;
+    try {
+      await publicClient.simulateContract({
+        address: GATE_ADDRESS,
+        abi: GATE_ABI,
+        functionName: "deposit",
+        args: [BigInt(vaultId), `0x${"00".repeat(32)}`, "0x"],
+        account,
+      });
+    } catch (e) {
+      if (/NotEligible|VaultPaused|UnknownVault/.test(describeError(e))) throw e;
+    }
+  }
   async function deposit(vaultId: number, value: bigint) {
+    await publicChecks(vaultId);
     await ensureOperator();
     const enc = await encrypt.mutateAsync({
       values: [{ value, type: "euint64" }],
@@ -262,7 +283,7 @@ export function LiveDepositSheet({ v, goSample }: { v: VaultTerms; goSample?: ()
       {notEligible && (
         <div className="egate">
           <p>Approved wallets only. Yours ({shortAddr(address)}) is not on the list, so the contract will refuse this deposit.</p>
-          <p className="hint">You can still try: the refusal is the proof. It reverts with NotEligible and nothing moves.</p>
+          <p className="hint">You can still try: the contract's own check refuses it with NotEligible, before your wallet is asked for anything. Nothing moves.</p>
         </div>
       )}
       {v.auditor && (
@@ -564,6 +585,11 @@ function AuditorRead({ account }: { account: Address }) {
   );
 }
 
+/** Dokime (vault 3) is the 2-minute proof vault from the recorded run, not in the catalogue. */
+function vaultLabel(id: number): string {
+  return VAULTS[id]?.name ?? (id === 3 ? "Dokime (proof vault)" : `Vault ${id}`);
+}
+
 export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => void; open: (id: number) => void; goSample?: () => void }) {
   const { address, chainId, isConnected } = useConnection();
   const { switchChain } = useSwitchChain();
@@ -578,7 +604,9 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
     setActErr(false);
     (async () => {
       try {
-        const [deps, exits] = await Promise.all([
+        // Public BSC testnet RPCs often refuse or stall on event reads: give up after 20 s.
+        const stall = new Promise<never>((_, no) => setTimeout(() => no(new Error("event read timed out")), 20_000));
+        const [deps, exits] = await Promise.race([stall, Promise.all([
           publicClient.getLogs({
             address: GATE_ADDRESS,
             event: parseAbiItem("event Deposited(uint256 indexed vaultId, address indexed account)"),
@@ -593,7 +621,7 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
             fromBlock: GATE_DEPLOY_BLOCK,
             toBlock: "latest",
           }),
-        ]);
+        ])]);
         const rows: Activity[] = [
           ...deps.map((l) => ({ vaultId: Number(l.args.vaultId), what: "Deposit" as const, tx: l.transactionHash, block: l.blockNumber })),
           ...exits.map((l) => ({ vaultId: Number(l.args.vaultId), what: "Exit" as const, tx: l.transactionHash, block: l.blockNumber })),
@@ -681,7 +709,7 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
         <section className="vlist">
           {past.map((a) => (
             <div key={a.tx} className="card pastrow">
-              <b>{VAULTS[a.vaultId]?.name ?? `Vault ${a.vaultId}`}</b> <span>block {String(a.block)}</span>
+              <b>{vaultLabel(a.vaultId)}</b> <span>block {String(a.block)}</span>
               <p className="yes">
                 Exited. <TxLink hash={a.tx} />
               </p>
@@ -712,7 +740,7 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
               <tbody>
                 {activity.map((a) => (
                   <tr key={a.tx}>
-                    <td>{VAULTS[a.vaultId]?.name ?? `Vault ${a.vaultId}`}</td>
+                    <td>{vaultLabel(a.vaultId)}</td>
                     <td>{a.what}</td>
                     <td>
                       <TxLink hash={a.tx} label={`${a.tx.slice(0, 10)}…`} />

@@ -7,8 +7,60 @@ import {
   BaseError,
   ContractFunctionRevertedError,
   UserRejectedRequestError,
+  decodeErrorResult,
+  parseAbi,
   type Hash,
 } from "viem";
+
+/** Custom errors of both contracts. app/test/tx.test.ts checks this list equals abi.ts. */
+export const ERROR_ABI = parseAbi([
+  "error ZeroAddress()",
+  "error VaultLocked(uint64 lockedUntil)",
+  "error EmptyBatch()",
+  "error BatchTooLarge(uint256 size)",
+  "error LengthMismatch()",
+  "error PayrollRunAlreadyUsed(bytes32 runId)",
+  "error ClaimAlreadyExists(bytes32 claimId)",
+  "error ClaimNotFound(bytes32 claimId)",
+  "error ClaimAlreadySettled(bytes32 claimId)",
+  "error ClaimExpired(bytes32 claimId)",
+  "error ClaimNotExpired(bytes32 claimId)",
+  "error ClaimBoundToOther(address boundTo)",
+  "error BadClaimSignature()",
+  "error NotClaimFunder()",
+  "error ExpiryInPast()",
+  "error ExpiryTooFar()",
+  "error BadProofLock()",
+  "error ProofNotFound(uint256 proofId)",
+  "error ProofAlreadyRevealed(uint256 proofId)",
+  "error UnknownVault(uint256 vaultId)",
+  "error NotCurator()",
+  "error BadTerms()",
+  "error VaultPaused(uint256 vaultId)",
+  "error NotEligible(uint256 vaultId, address account)",
+  "error Locked(uint64 until)",
+  "error NoPosition()",
+]);
+
+/**
+ * Some wallets put the revert data inside the message text ("reverted with
+ * reason: 0x6fc842cf…") instead of the error's data field. Find it and name it.
+ */
+function errorNameIn(text: string | undefined): string | null {
+  for (const hex of text?.match(/0x[0-9a-fA-F]{8,}/g) ?? []) {
+    try {
+      return decodeErrorResult({ abi: ERROR_ABI, data: hex as `0x${string}` }).errorName;
+    } catch {
+      /* not a known error: keep looking */
+    }
+  }
+  return null;
+}
+
+function rejected(name: string): string {
+  const hint = VAULT_ERROR_HINTS[name];
+  return `The contract rejected this (${name})${hint ? `: ${hint}` : ""}.`;
+}
 
 /** How long to wait for a receipt before reporting "outcome unknown". */
 export const RECEIPT_TIMEOUT_MS = 120_000;
@@ -89,14 +141,14 @@ export function describeError(e: unknown): string {
     }
     const revert = e.walk((x) => x instanceof ContractFunctionRevertedError);
     if (revert instanceof ContractFunctionRevertedError) {
-      const name = revert.data?.errorName;
-      if (name) {
-        const hint = VAULT_ERROR_HINTS[name];
-        return `The contract rejected this (${name})${hint ? `: ${hint}` : ""}.`;
-      }
+      const name = revert.data?.errorName ?? errorNameIn(revert.reason);
+      if (name) return rejected(name);
       if (revert.reason) return `The contract rejected this: ${revert.reason}`;
     }
-    return e.shortMessage;
+    const found = errorNameIn(`${e.shortMessage} ${e.details ?? ""} ${e.message}`);
+    return found ? rejected(found) : e.shortMessage;
   }
-  return e instanceof Error ? e.message : String(e);
+  const msg = e instanceof Error ? e.message : String(e);
+  const found = errorNameIn(msg);
+  return found ? rejected(found) : msg;
 }

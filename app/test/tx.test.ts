@@ -10,8 +10,8 @@ import {
   type Hash,
 } from "viem";
 
-import { VAULT_ABI } from "../src/lib/abi.ts";
-import { confirmTx, describeError } from "../src/lib/tx.ts";
+import { GATE_ABI, VAULT_ABI } from "../src/lib/abi.ts";
+import { ERROR_ABI, confirmTx, describeError } from "../src/lib/tx.ts";
 
 const HASH = `0x${"ab".repeat(32)}` as Hash;
 const client = (result: () => Promise<{ status: "success" | "reverted" }>) => ({
@@ -76,5 +76,30 @@ void describe("VAULT_ABI errors", () => {
       .sort();
     assert.equal(fromSol.length, 19);
     assert.deepEqual(fromAbi, fromSol);
+  });
+});
+
+void describe("describeError, revert data inside the wallet's message", () => {
+  void it("names NotEligible when the wallet only gives the hex in its text", () => {
+    const msg =
+      "Execution reverted with reason: 0x6fc842cf0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000f0e2ebe14b7e8f8b74c6f5a982d647ba6fd072ae.";
+    assert.match(describeError(new Error(msg)), /NotEligible\): this vault is for approved wallets only/);
+  });
+  void it("names Locked from a ContractFunctionRevertedError whose reason is raw hex", () => {
+    const err = new ContractFunctionRevertedError({
+      abi: [],
+      functionName: "exit",
+      message: "Execution reverted with reason: 0xeada2658000000000000000000000000000000000000000000000000000000006b29d7ec.",
+    });
+    assert.match(describeError(err), /\(Locked\): your lock has not ended/);
+  });
+});
+
+void describe("ERROR_ABI", () => {
+  void it("holds exactly the custom errors of both contracts' ABIs", () => {
+    const sig = (x: { name: string; inputs: readonly { type: string }[] }) => `${x.name}(${x.inputs.map((i) => i.type).join(",")})`;
+    const want = new Set([...GATE_ABI, ...VAULT_ABI].filter((x) => x.type === "error").map(sig));
+    const have = new Set(ERROR_ABI.map(sig));
+    assert.deepEqual([...have].sort(), [...want].sort());
   });
 });

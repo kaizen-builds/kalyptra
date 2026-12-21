@@ -5,7 +5,7 @@
 // Sample mode runs every check and all the maths of KalyptraYieldGate in the
 // browser (lib/vaults.ts, tested against the contract's numbers). Live mode
 // talks to the deployed gate on BSC testnet (components/LiveGate.tsx).
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { fromBaseUnits, parseUsdcAmount } from "../lib/csv";
 import {
@@ -25,6 +25,29 @@ import { AmountField, I, More, Sheet } from "./ui";
 import { AddrLink, LiveDepositSheet, LiveExitSheet, LivePortfolio, TxLink, useGateVaults } from "./LiveGate";
 import { GATE_ADDRESS } from "../lib/config";
 import { GATE_EVIDENCE } from "../lib/gate-evidence";
+
+const SAMPLE_KEY = "kal.sample.v1";
+type SavedSample = {
+  priv: string;
+  positions: Record<string, { principal: string; lastDepositAt: number }>;
+  depositors: Record<number, number>;
+  eligible: Record<number, boolean>;
+  clock: number;
+};
+function loadSample(): SavedSample | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(SAMPLE_KEY) ?? "null");
+  } catch {
+    return null;
+  }
+}
+function saveSample(x: SavedSample) {
+  try {
+    sessionStorage.setItem(SAMPLE_KEY, JSON.stringify(x));
+  } catch {
+    /* private mode: the sample just won't survive a reload */
+  }
+}
 
 export type VaultView = "vaults" | "portfolio" | "evidence";
 type Level = "simple" | "pro";
@@ -289,13 +312,33 @@ export function VaultsApp({
   const [ptab, setPtab] = useState<"active" | "past">("active");
   const [etab, setEtab] = useState<"status" | "acl" | "refusals" | "limits">("status");
   // Sample state. Starts with a private balance, as if already shielded.
-  const [priv, setPriv] = useState(4_280_000_000n);
-  const [positions, setPositions] = useState<Record<number, Position>>({});
-  const [depositors, setDepositors] = useState<Record<number, number>>({ 0: 14, 1: 6, 2: 3 });
-  const [eligible, setEligible] = useState<Record<number, boolean>>({});
+  // Kept in sessionStorage so a reload keeps the sample, and mirrored in a ref
+  // so two fast clicks each see the other's result.
+  const [saved] = useState(loadSample);
+  const [priv, setPriv] = useState(() => (saved ? BigInt(saved.priv) : 4_280_000_000n));
+  const [positions, setPositions] = useState<Record<number, Position>>(() =>
+    saved
+      ? Object.fromEntries(Object.entries(saved.positions).map(([k, p]) => [k, { principal: BigInt(p.principal), lastDepositAt: p.lastDepositAt }]))
+      : {},
+  );
+  const [depositors, setDepositors] = useState<Record<number, number>>(() => saved?.depositors ?? { 0: 14, 1: 6, 2: 3 });
+  const [eligible, setEligible] = useState<Record<number, boolean>>(() => saved?.eligible ?? {});
   const [paused, setPaused] = useState<Record<number, boolean>>({});
   const [reserveShort, setReserveShort] = useState(false);
-  const [clock, setClock] = useState(() => Math.floor(Date.now() / 1000));
+  const [clock, setClock] = useState(() => saved?.clock ?? Math.floor(Date.now() / 1000));
+  const cur = useRef({ priv, positions, depositors });
+  cur.current = { priv, positions, depositors };
+  useEffect(() => {
+    saveSample({
+      priv: String(priv),
+      positions: Object.fromEntries(
+        Object.entries(positions).map(([k, p]) => [k, { principal: String(p.principal), lastDepositAt: p.lastDepositAt }]),
+      ),
+      depositors,
+      eligible,
+      clock,
+    });
+  }, [priv, positions, depositors, eligible, clock]);
   const [shown, setShown] = useState(false);
   const [log, setLog] = useState<Event[]>([]);
   const [amount, setAmount] = useState("500");
@@ -324,15 +367,26 @@ export function VaultsApp({
 
   function deposit(v: VaultTerms) {
     if (!parsed.ok) return;
+    const { priv, positions, depositors } = cur.current;
     const pos = positions[v.id];
-    const r = runDeposit(v, state(v), parsed.value);
+    const r = runDeposit(
+      v,
+      { paused: !!paused[v.id], eligible: !!eligible[v.id], balance: priv, position: pos?.principal ?? 0n },
+      parsed.value,
+    );
     if (r.reverted) {
       return add({ at: clock, vault: v.name, what: "Deposit", result: `Refused: ${r.reverted.error}. ${r.reverted.plain}`, ok: false, checks: r.checks });
     }
     // The transaction went through: the depositor count moves and the lock restarts, pass or fail.
-    if (!pos) setDepositors({ ...depositors, [v.id]: (depositors[v.id] ?? 0) + 1 });
-    setPriv(priv - r.kept);
-    setPositions({ ...positions, [v.id]: { principal: (pos?.principal ?? 0n) + r.added, lastDepositAt: clock } });
+    const next = {
+      priv: priv - r.kept,
+      positions: { ...positions, [v.id]: { principal: (pos?.principal ?? 0n) + r.added, lastDepositAt: clock } },
+      depositors: pos ? depositors : { ...depositors, [v.id]: (depositors[v.id] ?? 0) + 1 },
+    };
+    cur.current = next;
+    setPriv(next.priv);
+    setPositions(next.positions);
+    setDepositors(next.depositors);
     const failed = r.checks.filter((c) => !c.pass);
     add({
       at: clock,
@@ -348,14 +402,16 @@ export function VaultsApp({
   }
 
   function exit(v: VaultTerms) {
+    const { priv, positions } = cur.current;
     const p = positions[v.id];
     if (!p) return add({ at: clock, vault: v.name, what: "Exit", result: "Refused: NoPosition. You are not in this vault.", ok: false });
     const lock = exitCheck(p.lastDepositAt, v.lockSeconds, clock);
     if (lock) return add({ at: clock, vault: v.name, what: "Exit", result: `Refused: ${lock.error}. ${lock.plain}`, ok: false });
     const q = exitQuote(v, p.principal, clock - p.lastDepositAt, !reserveShort);
-    setPriv(priv + q.payout);
     const next = { ...positions };
     delete next[v.id];
+    cur.current = { ...cur.current, priv: priv + q.payout, positions: next };
+    setPriv(priv + q.payout);
     setPositions(next);
     add({
       at: clock,
@@ -620,9 +676,10 @@ export function VaultsApp({
                       </td>
                     </tr>
                     <tr>
-                      <td>Vaults Hestia, Ploutos, Hermes</td>
+                      <td>Vaults Hestia, Ploutos, Hermes, and Dokime</td>
                       <td>
-                        LIVE: created and reserves funded on chain.{" "}
+                        LIVE: created and reserves funded on chain. Dokime is a proof vault with a 2-minute lock, so an
+                        exit after the lock could be shown in minutes. It is not in the catalogue.{" "}
                         {GATE_EVIDENCE.vaults.map((x) => (
                           <span key={x.name}>
                             {x.name} <TxLink hash={x.createTx} label="create" /> / <TxLink hash={x.reserveTx} label="reserve" />.{" "}

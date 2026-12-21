@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { GATE_EVIDENCE } from "../src/lib/gate-evidence.ts";
-import { DEMO_AUDITOR, VAULTS } from "../src/lib/vaults.ts";
+import { DEMO_AUDITOR, VAULTS, strategyCommitment } from "../src/lib/vaults.ts";
 
 const rec = JSON.parse(readFileSync(new URL("../../contracts/deployments/yield-gate.json", import.meta.url), "utf8"));
 const cfg = readFileSync(new URL("../src/lib/config.ts", import.meta.url), "utf8");
@@ -31,6 +31,7 @@ describe("app matches the yield-gate deployment record", () => {
       assert.equal(t.gated, v.gated, `${v.name} gated`);
       assert.equal(BigInt(t.minTicket), v.minTicket, `${v.name} min`);
       const zero = "0x0000000000000000000000000000000000000000";
+      assert.equal(strategyCommitment(v.composition), t.strategyCommitment, `${v.name} strategy hash`);
       assert.equal((v.auditor?.address ?? zero).toLowerCase(), t.auditor.toLowerCase(), `${v.name} auditor`);
     }
   });
