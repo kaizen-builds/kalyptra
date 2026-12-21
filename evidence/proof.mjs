@@ -102,7 +102,14 @@ for (const s of D.steps) {
   const res = s.value ? `auditor decrypts ${Number(s.value) / 1e6} cUSDC` : s.ok === false ? "read refused, no active access" : s.expires ? `expires ${s.expires}` : s.step === "revoke" ? "access removed" : "";
   L.push(row([`\`${s.step}\``, res, s.tx ? tx(s.tx) : "off chain read"]));
 }
-for (const r of D.inApp ?? []) L.push(row([`in the app, ${r.viewport}`, r.auditorRead, `${tx(r.grant)} grant, ${tx(r.revoke)} revoke`]));
+if (D.earlierGateInApp) {
+  L.push("");
+  L.push("The same flow also ran in the app, on the earlier gate before the redeploy:");
+  L.push("");
+  L.push(row(["Run", "Result", "Transactions"]));
+  L.push(row(["---", "---", "---"]));
+  for (const r of D.earlierGateInApp.runs) L.push(row([`in the app, ${r.viewport}`, r.auditorRead, `${tx(r.grant)} grant, ${tx(r.revoke)} revoke`]));
+}
 L.push("");
 L.push("## Real wallet in the app");
 L.push("");

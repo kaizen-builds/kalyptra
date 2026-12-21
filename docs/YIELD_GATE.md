@@ -7,7 +7,7 @@ Earn simulated yield on encrypted cUSDC. Pick a vault, check its terms, deposit 
 | Part | Status |
 | --- | --- |
 | Contract `LatticeYieldGate.sol` | TEST. 11 Hardhat tests pass against the fhevm mock. |
-| Deployed on BSC testnet | LIVE. Gate [`0x4da3608311408e4662ad9843364a87bca9411b7e`](https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e), deployed 20 Dec 2026. Hestia, Ploutos and Hermes created with funded reserves, plus Dokime, a 2-minute-lock proof vault. Record: `contracts/deployments/yield-gate.json`. |
+| Deployed on BSC testnet | LIVE. Gate [`0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a`](https://testnet.bscscan.com/address/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a), deployed 21 Dec 2026. Hestia, Ploutos and Hermes created with funded reserves, plus Dokime, a 2-minute-lock proof vault. Record: `contracts/deployments/yield-gate.json`. |
 | App (Vaults, Portfolio, Evidence), Live mode | LIVE. Real deposits, refusals, exits, portfolio and auditor read against the gate. |
 | App, Sample mode | MOCK. Runs the same checks and maths as the contract, in the browser. |
 | Strategies (Hestia, Ploutos, Hermes) | MOCK. Nothing is invested. APY is simulated and paid from a reserve the curator funds. |
@@ -65,7 +65,7 @@ Zama's design batches deposits and decrypts only the batch total, so a deposit i
 This contract keeps each position encrypted, but deposit and exit times and depositor addresses are public, and there is no batching.
 A one-person vault still hides the amount, but timing links your shield to your deposit.
 
-## Live proof run, 20 Dec 2026
+## Live proof run, 21 Dec 2026
 
 `app/scripts/gate-live-run.mjs`, fresh wallets, real chain-97 transactions
 (full hashes in `contracts/deployments/yield-gate.json`):

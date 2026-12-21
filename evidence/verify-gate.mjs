@@ -189,7 +189,7 @@ for (const v of G.vaults) {
   check(rr.status === "0x1" && funded, `${v.id} ${v.name}: reserve funded (ReserveFunded event)`, v.reserveTx);
 }
 
-section("The fresh-wallet run, 20 Dec 2026");
+section("The fresh-wallet run, 21 Dec 2026");
 const FRESH = lc(G.liveRun.wallets.fresh);
 const STRANGER = lc(G.liveRun.wallets.stranger);
 const vid = (name) => BigInt(vaultByName(name).id);
@@ -356,7 +356,6 @@ check(blob(vaultByName("Ploutos").createTx).includes(u64(1_000_000_000n)), "cont
     const REVOKE = "0x669e6316"; // revokeDelegationForUserDecryption(address,address)
     const pairs = [
       { tag: "script", grant: DL.steps.find((x) => x.step === "grant").tx, revoke: DL.steps.find((x) => x.step === "revoke").tx },
-      ...DL.inApp.map((x) => ({ tag: `app, ${x.viewport}`, grant: x.grant, revoke: x.revoke })),
     ];
     for (const pr of pairs) {
       for (const [kind, sel] of [["grant", GRANT], ["revoke", REVOKE]]) {

@@ -1,27 +1,27 @@
 // Real BSC testnet proof for the vault contract, generated from
 // contracts/deployments/yield-gate.json (app/scripts/gate-live-run.mjs,
-// fresh wallets, 20 Dec 2026). Every hash is a chain-97 transaction.
+// fresh wallets, 21 Dec 2026). Every hash is a chain-97 transaction.
 export const GATE_EVIDENCE = {
-  date: "20 Dec 2026",
+  date: "21 Dec 2026",
   curator: "0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A",
-  deployTx: "0x56e64d5b56812f966557af1a3060ba8268ff2296ecfa87867bc885e29a42956a",
+  deployTx: "0x2b75d0634b9bad89708d64a499563bce2f9ab1eac3d57554020500a3b72c2467",
   vaults: [
-    { name: "Hestia", createTx: "0xd5adc8b47046085796683a436b3f2e6236b294234fc31a9d46bc19a1688cdd82", reserveTx: "0x56e58008f6d879cf8b8aed15563df91cde7e9f1be72d1292903718db4c7ab292", reserveFunded: 500000000n },
-    { name: "Ploutos", createTx: "0x0de488697f0167ee020bbaa3273a6d4b8802b4fa5d83db111a4403aa06978b46", reserveTx: "0xf0344caef5caa5d7e645e4172c0a49bae0b98b4429eecdd91aeb19cbbcb07ff7", reserveFunded: 1000000000n },
-    { name: "Hermes", createTx: "0xa7e3149b8ebb8e7093378c96503cba8effe50b481473cc499d363ade82aa1f75", reserveTx: "0xf03fef9b758ba3393c2e3bfc87562ca7b3f46997a5055ab29d960ee7965ba970", reserveFunded: 1000000000n },
-    { name: "Dokime", createTx: "0x2e86f92c188733bebd5a9b2c57fac10c3cbef01c0fc055b2f71756630b65d534", reserveTx: "0x3ee6a5928959450dc6960d4068bba58c8c450c78add1513366c77cf410425f3b", reserveFunded: 100000000n },
+    { name: "Hestia", createTx: "0x419cd7c403b531bc921c645024c8c75b5b85df7566da669383821c894c7fc98e", reserveTx: "0x33577f85cdfa1d38e6576e66e518e7d740294a87d185dbee5c3849c9adf8dcf9", reserveFunded: 500000000n },
+    { name: "Ploutos", createTx: "0xf202c8efa52430e639df3f2cfe809cc7ea11894e9787c4b45875a08c2a984f56", reserveTx: "0x1863e9f2f8faa204270bd46a9589a1a93dfd2c3c14d7c7b4ad6de1bbfc1761f2", reserveFunded: 1000000000n },
+    { name: "Hermes", createTx: "0xfbbb0fb16b22fb3256c2a4402c45b247440067f88fdc28b549a05944716f3563", reserveTx: "0x4ee804a92b258fa5f10f2cc00e26c04a5be5cc595e049fd6c411ec2cbbf2ddf0", reserveFunded: 1000000000n },
+    { name: "Dokime", createTx: "0x69c49766a437a47ca7f5b8c1026cddc3c1310bf2f7db55995a8a3d6101513083", reserveTx: "0x2ca486b9986bce9596af33d690a4cdeb1c0005656de99cb44d43818d3ef9bcbe", reserveFunded: 100000000n },
   ],
   proof: [
-    { step: "refusal-not-eligible", detail: "Stranger deposits into gated Ploutos: reverts NotEligible.", tx: "0xbe51adac03ac03ef4a524d3e6e3aedcb25bec681116bbd16f94a42f325c5dc00" },
-    { step: "deposit-under-minimum", detail: "5 cUSDC into Hestia (min 10): refunded in full, lastTicketOk decrypts false, position 0.", tx: "0x0b8f2092b7453c1e3d03120814362c0a0d6f3dcb6eb646f9669d69ab4d3e5a6c" },
-    { step: "deposit-hestia", detail: "500 cUSDC into Hestia: position decrypts 500, lastTicketOk true.", tx: "0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450" },
-    { step: "deposit-ploutos", detail: "1,000 cUSDC into Ploutos: position decrypts 997.5 after the 0.25% entry fee.", tx: "0xd8387ca9646cca89482c13d303a4cb10ed268824f95881171840f45fa71714d7" },
+    { step: "refusal-not-eligible", detail: "Stranger deposits into gated Ploutos: reverts NotEligible.", tx: "0x595b882330a364d2c5764cbc275cdadb1f5974c5ffb253246e553215144dfeb6" },
+    { step: "deposit-under-minimum", detail: "5 cUSDC into Hestia (min 10): refunded in full, lastTicketOk decrypts false, position 0.", tx: "0x309371d0745b50307a569b67a1b0c753d3e5b157b2abd41b816c3e3173945e33" },
+    { step: "deposit-hestia", detail: "500 cUSDC into Hestia: position decrypts 500, lastTicketOk true.", tx: "0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e" },
+    { step: "deposit-ploutos", detail: "1,000 cUSDC into Ploutos: position decrypts 997.5 after the 0.25% entry fee.", tx: "0x77e49cb0a987da497367c13302ae3a13f91f54f11a569be99d4596d0a5bf11ee" },
     { step: "auditor-reads-hestia", detail: "Named auditor decrypts the fresh wallet's Hestia position: 500 cUSDC.", tx: "" },
     { step: "curator-reads-reserve", detail: "Curator decrypts the Hestia reserve: 500 cUSDC.", tx: "" },
-    { step: "refusal-locked-exit", detail: "Exit Hestia before the 1-day lock: reverts Locked.", tx: "0x36743de789288d473ba8bb2bddc1f385840df1c0b2166277aacd9b4c698b9584" },
-    { step: "refusal-no-position", detail: "Exit Hermes with no position: reverts NoPosition.", tx: "0xaa80dbce708810f43cc612077fd8c15667f5565360e11a50e290ee49d56ad9ad" },
-    { step: "deposit-dokime", detail: "100 cUSDC into Dokime, the 2-minute-lock proof vault.", tx: "0x64be6b8e6ffdc3c5388645d12e8e17bcaafe4cf29efd060459bc1b7a4e68f8f6" },
-    { step: "exit-dokime", detail: "Exit Dokime after the lock: principal back minus the 0.10% fee (2 minutes of simulated yield rounds to 0), position decrypts 0.", tx: "0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de" },
+    { step: "refusal-locked-exit", detail: "Exit Hestia before the 1-day lock: reverts Locked.", tx: "0x0c0bce858d80930f6640cdbcca4b8119bfd75e45a1176dd3197ff0c454d04825" },
+    { step: "refusal-no-position", detail: "Exit Hermes with no position: reverts NoPosition.", tx: "0x37e34474dfd25593547749711e25886bfb7135efff96e036f249476ee9217932" },
+    { step: "deposit-dokime", detail: "100 cUSDC into Dokime, the 2-minute-lock proof vault.", tx: "0xe56c1cb55762c786dd4d2f40b3959627494bce3021c3de167fab2a5cdde360d1" },
+    { step: "exit-dokime", detail: "Exit Dokime after the lock: principal back with its simulated yield, minus the 0.10% fee; position decrypts 0.", tx: "0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77" },
   ],
 } as const;
 
@@ -35,8 +35,8 @@ export const VENUS_TESTNET = {
 } as const;
 
 // Shared access through Zama's ACL, script run 21 Dec 2026: grant, auditor
-// reads 170 cUSDC, revoke, next read refused. contracts/deployments/delegation-testnet.json
+// reads 500 cUSDC, revoke, next read refused. contracts/deployments/delegation-testnet.json
 export const DELEGATION = {
-  grantTx: "0x47a04c5f1a451107616b000b0734002223762fa10472266680c65d1c725a51b0",
-  revokeTx: "0xf214e93b73356d842b2ca7e5d41c9ef28be909491efa60440d421e781e443c7d",
+  grantTx: "0x57105b65c5780523b1e3a4ab75888f4a2c32e0376a7b08ffa63eb7e378c79bdf",
+  revokeTx: "0xc4d3b5957fa7a4507a13e2e6e203aa69c365cf2166fc6ab186598fa5ed2e3d04",
 } as const;

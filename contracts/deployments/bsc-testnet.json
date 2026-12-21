@@ -10,9 +10,9 @@
   "network": "BNB Smart Chain testnet",
   "notes": [
     "USDCMock and cUSDCMock verified on-chain via BSC testnet RPC on 17 Dec 2026: both exist, both 6 decimals.",
-    "An earlier marketing-site footer listed a contract address with no code on chain 97; it was not a real deployment and has been removed from all Kalyptra material.",
-    "Zama Protocol went live on BSC testnet 15 Dec 2026 (FHEVM v0.14). BSC mainnet is planned Q1 2027; Kalyptra targets testnet only.",
-    "An earlier KalyptraVault, 0x8df6ddfa1e0556f15d52c55e8ecef056597d7060 (17 Dec 2026), is retired. The app and this record use the vault above, deployed and exercised on 18 Dec 2026 by app/scripts/live-run.mjs from fresh test wallets."
+    "Zama Protocol went live on BSC testnet 15 Dec 2026 (FHEVM v0.14). BSC mainnet is planned Q1 2027; Lattice targets testnet only.",
+    "LatticePayments above was deployed and exercised on 21 Dec 2026 by app/scripts/live-run.mjs. Earlier vault contracts are retired.",
+    "Employee B's wallet held cUSDC from earlier runs, so its decrypted balances include that starting amount (3,024.8 before this run's payroll)."
   ],
   "status": "LatticePayments deployed and live end-to-end run completed on BSC testnet 2026-12-21. All tx hashes below are real chain-97 transactions.",
   "zamaProtocol": {
@@ -100,7 +100,7 @@
       },
       {
         "step": "payroll-verify",
-        "bDecrypted": "3124.8 cUSDC (25 send + 100 payroll)",
+        "bDecrypted": "3124.8 cUSDC (3024.8 before, + 100 payroll)",
         "cDecrypted": "150 cUSDC"
       },
       {
@@ -114,7 +114,7 @@
         "step": "claim-redeem",
         "tx": "0xb4354f1f2892e5596d340f5c42b81ae4a0d570f9713bb3952d044eb67f80c063",
         "claimant": "0xB654dE433Cb176293A9c0bFA5D2A7Cb61959eE05",
-        "bDecryptedAfter": "3174.8 cUSDC (125 + 50 claim)"
+        "bDecryptedAfter": "3174.8 cUSDC (3124.8 + 50 claim)"
       },
       {
         "step": "proof-create",
@@ -137,5 +137,10 @@
         "amount": "10 cUSDC -> 10 USDC public"
       }
     ]
+  },
+  "sourceVerification": {
+    "sourcify": "exact_match",
+    "verifiedAt": "2026-12-21T16:34:27Z",
+    "url": "https://sourcify.dev/server/v2/contract/97/0x2ac578858e69881ed4114cfbb68521295ac91230"
   }
 }

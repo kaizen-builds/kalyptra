@@ -17,7 +17,7 @@ unless the amounts are encrypted. Every hash below is also listed in one place i
 | Part | Status | How to check |
 |---|---|---|
 | Yield gate: deployed, 4 vaults, terms equal the record | **LIVE** | `node evidence/verify-gate.mjs` (53 checks, Venus included) |
-| Yield gate: deposits, refusals (`NotEligible`, `Locked`, `NoPosition`), exit after the lock | **LIVE** (2 refusals replayed today), **RECORDED** (20 Dec run) | verify-gate.mjs; [README](../README.md#the-vault-run-20-dec-2026) |
+| Yield gate: deposits, refusals (`NotEligible`, `Locked`, `NoPosition`), exit after the lock | **LIVE** (2 refusals replayed today), **RECORDED** (21 Dec run) | verify-gate.mjs; [README](../README.md#the-vault-run-20-dec-2026) |
 | Yield gate: decrypted position, auditor read, curator reserve read | **RECORDED**, **TEST** | the README run table; `cd contracts && npm test` |
 | Venus vUSDT on testnet: supply and redeem of plain USDT (planned route, not connected) | **RECORDED** 21 Dec, re-checked **LIVE** | verify-gate.mjs; [STRATEGIES.md](STRATEGIES.md#venus-on-testnet-checked) |
 | Yield gate: strategies and APY | **MOCK** | Nothing is invested; APY is simulated and paid from curator reserves |
@@ -40,29 +40,29 @@ unless the amounts are encrypted. Every hash below is also listed in one place i
 | Demo walkthrough, Sample mode, silent with captions, 61 s | **RECORDED** 21 Dec 2026 | [video/lattice-walkthrough.mp4](video/lattice-walkthrough.mp4) |
 | Narrated demo video with a real wallet, X thread | **PLANNED** | Drafts: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md), [X_THREAD.md](X_THREAD.md) |
 
-## Payroll, on chain (RECORDED 18 Dec 2026, re-checked LIVE)
+## Payroll, on chain (RECORDED 21 Dec 2026)
 
 One run paid two people from the employer's vault. Anyone can see who was paid and when. Nobody can see how much.
 
 | | Value | Who can see it |
 |---|---|---|
-| Transaction | [`0x9d2d…9e17`](https://testnet.bscscan.com/tx/0x9d2dc8efa3b501d9e374ec8149f6a372cf3bd8b7ce22eb412b24d05d62ea9e17) | Everyone |
-| Employer | [`0x830B…16a6`](https://testnet.bscscan.com/address/0x830B33460dFBa6105A1753a5B7B8bD5DF39216a6) | Everyone |
-| Recipients | [`0xe742…e20E`](https://testnet.bscscan.com/address/0xe742EAbadcC8F343644a1a8253BDE0dad916e20E), [`0x5c97…2c3e`](https://testnet.bscscan.com/address/0x5c97F8bAB14276D7a4291212664a0AbaE5842c3e) | Everyone |
-| Run id | `0xfc42…70bf`, accepted once | Everyone |
+| Transaction | [`0xc5bc…e3d7`](https://testnet.bscscan.com/tx/0xc5bc188c2570c6cba5cd5b0bb43dd26c7e3e6f16a6ca83d93bb205a827ede3d7) | Everyone |
+| Employer | [`0xcF5B…EF9A`](https://testnet.bscscan.com/address/0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A) | Everyone |
+| Recipients | [`0xB654…eE05`](https://testnet.bscscan.com/address/0xB654dE433Cb176293A9c0bFA5D2A7Cb61959eE05), [`0xeCc6…3f2E`](https://testnet.bscscan.com/address/0xeCc6e39f32cbCaAAF5B69fee7087a6fe49063f2E) | Everyone |
+| Run id | `0x4372…7ce4`, accepted once | Everyone |
 | Amounts | 100 and 150 cUSDC | Each recipient their own line. Not in the calldata or logs: verify.mjs searches for them |
-| Funded from | 600 cUSDC moved into the vault ([`0x18e7…2cc5`](https://testnet.bscscan.com/tx/0x18e71f373e67d91a398b691d887aebc4bd73b9e66314154cc94c33393ffd2cc5)) | The employer only |
-| Gas | 1,483,230 | Everyone |
+| Funded from | 600 cUSDC moved into the vault ([`0x1f80…e606`](https://testnet.bscscan.com/tx/0x1f80caa6b718bf68ef002978021fcc4672fc524082f090db29b119be5daae606)) | The employer only |
 | Same run sent again | Refused: `PayrollRunAlreadyUsed` | probe.mjs, below |
 
-Each recipient decrypted their own balance with their own wallet's permit: B read 125 (25 from a send plus 100 of
-pay), C read 150.
+Each recipient decrypted their own balance with their own wallet's permit: B read 3,124.8 (3,024.8 it already held,
+plus 100 of pay), C read 150.
 
 ## Who can decrypt each amount (LIVE)
 
 `app/scripts/probe.mjs` reads Zama's ACL contract
 ([`0x9Ada…ac36`](https://testnet.bscscan.com/address/0x9Adac873Ae2f737AF011f0778305Cff0B220ac36)) for every
-encrypted amount from the 18 Dec run. "Stranger" is a new random wallet made by the script each time.
+encrypted amount from the 18 Dec run, on the earlier payments contract (retired 21 Dec; this probe is not yet rerun
+against the new one). "Stranger" is a new random wallet made by the script each time.
 
 <!-- probe:start (from evidence/probe.json, 2026-12-20) -->
 | Encrypted amount | Employer | B | C | Stranger | Vault | cUSDC | Public |
@@ -149,21 +149,21 @@ which browsers never send to a server. The app has no analytics and no backend.
 
 ## Fresh wallet flow, under 3 minutes
 
-**RECORDED:** three wallets with no history ran the whole loop on 18 Dec with
-[`app/scripts/live-run.mjs`](../app/scripts/live-run.mjs). From the first mint to cash out took **2 min 3 s** of
-chain time (`verify.mjs` measures it from block timestamps).
+**RECORDED:** the whole loop ran on 21 Dec with [`app/scripts/live-run.mjs`](../app/scripts/live-run.mjs).
+`verify.mjs` measures the chain time from block timestamps and the gas from the receipts
+([PAYMENTS.md, measured](PAYMENTS.md)).
 
-| # | Step | Transaction | Gas |
-|---|---|---|---:|
-| 1 | Get 1,000 test USDC | [`0xf795…2dca`](https://testnet.bscscan.com/tx/0xf7952f33a0ec56593d9684297aa9256f3f5e6f3e9cd2312bb64e33aa55802dca) | 52,575 |
-| 2 | Add to private balance | [`0x11ac…17e0`](https://testnet.bscscan.com/tx/0x11acb50365c7f7b3b89126f1c8b3f10a77afca33e6f9eb23eafd7366b24717e0) | 374,961 |
-| 3 | Private send of 25 | [`0x466d…cabd`](https://testnet.bscscan.com/tx/0x466d745696aa649f89d497874762178f0173901100a5d388ca4923472299cabd) | 581,914 |
-| 4 | Allow the vault for 10 minutes | [`0x9915…7473`](https://testnet.bscscan.com/tx/0x99156d87c35ad02604abce70ea6a270e68a7f6e4085d064b4df70f185d0b7473) | 51,210 |
-| 5 | Move 600 into the vault | [`0x18e7…2cc5`](https://testnet.bscscan.com/tx/0x18e71f373e67d91a398b691d887aebc4bd73b9e66314154cc94c33393ffd2cc5) | 690,471 |
-| 6 | Payroll, 2 people | [`0x9d2d…9e17`](https://testnet.bscscan.com/tx/0x9d2dc8efa3b501d9e374ec8149f6a372cf3bd8b7ce22eb412b24d05d62ea9e17) | 1,483,230 |
-| 7 | Claim link of 50, then claimed | [`0x057c…429d`](https://testnet.bscscan.com/tx/0x057cf07662eeeaa9cbb5a3f6265679f3e7f3de4cbfabe4629ea528c254a6429d) · [`0x58de…a393`](https://testnet.bscscan.com/tx/0x58de468dcc1612d07a33c50c558a20c1510e2511fd695b0fa52d2a7e4c60a393) | 1,091,020 · 459,133 |
-| 8 | Proof of at least 300, revealed YES | [`0x47aa…1a80`](https://testnet.bscscan.com/tx/0x47aaf2172d7ae86dc1955850cfcb2f7d4d690effc63cac55879c62a2680a1a80) · [`0x467d…a5e6`](https://testnet.bscscan.com/tx/0x467df6a8b4dd4656f2d9d5345574acde2f152cc669dd2fdd21be59780e5aa653) | 297,913 · 391,345 |
-| 9 | Cash out 10 | [`0xc7cb…1497`](https://testnet.bscscan.com/tx/0xc7cb7275cbf5279b109a7901ac8a5c9acc37b41353f908fcb563bbcedd4e1497) | 415,594 |
+| # | Step | Transaction |
+|---|---|---|
+| 1 | Get 1,000 test USDC | [`0xef61…0b42`](https://testnet.bscscan.com/tx/0xef61b4dd182d18c894a08e46d0c11d9b4b0cbe91021302c6739d0e53e7340b42) |
+| 2 | Add to private balance | [`0xacc1…32d5`](https://testnet.bscscan.com/tx/0xacc19b9bfccdd6835aa672c4e24190fddf85b8674defef36d945e303332f32d5) |
+| 3 | Private send of 25 | [`0xd6b2…f9f1`](https://testnet.bscscan.com/tx/0xd6b2b4fbd54e6a488d53f775132479da94905194156650fefa3cd3536ae6f9f1) |
+| 4 | Allow the vault for 10 minutes | [`0x1419…ae93`](https://testnet.bscscan.com/tx/0x1419de7c02cb96295b9647406d00ae65197096f6d300005866a03d076a01ae93) |
+| 5 | Move 600 into the vault | [`0x1f80…e606`](https://testnet.bscscan.com/tx/0x1f80caa6b718bf68ef002978021fcc4672fc524082f090db29b119be5daae606) |
+| 6 | Payroll, 2 people | [`0xc5bc…e3d7`](https://testnet.bscscan.com/tx/0xc5bc188c2570c6cba5cd5b0bb43dd26c7e3e6f16a6ca83d93bb205a827ede3d7) |
+| 7 | Claim link of 50, then claimed | [`0x8903…ab90`](https://testnet.bscscan.com/tx/0x89031d30ea22528cb1d109f8ef84dc03d5d1e77b5ed3cf7c6a08ec860bfaab90) · [`0xb435…c063`](https://testnet.bscscan.com/tx/0xb4354f1f2892e5596d340f5c42b81ae4a0d570f9713bb3952d044eb67f80c063) |
+| 8 | Proof of at least 300, revealed YES | [`0xb860…efc2`](https://testnet.bscscan.com/tx/0xb860fc77ede1b4d9bff225b947d71ff05a2dafa3992fb8fb453dac5d442cefc2) · [`0xed9f…6629`](https://testnet.bscscan.com/tx/0xed9f146756721ed1046c2315823ac4564486e006cefc41043d6789ac95f56629) |
+| 9 | Cash out 10 | [`0x5ce1…b2c6`](https://testnet.bscscan.com/tx/0x5ce122843e9217a06bc85453132d32694779c0594c79257aef3d3f43f4fcb2c6) |
 
 **For a judge with a new wallet in the browser** (**PLANNED** to time on video; the steps are the app's buttons):
 
@@ -181,7 +181,7 @@ No step needs a Lattice account, an API key or a server.
 | Item | State | Where |
 |---|---|---|
 | Deploy script | Hardhat Ignition module; `live-run.mjs` deploys a fresh vault and runs the loop | `contracts/ignition/modules/LatticePayments.ts` |
-| Verified source | Sourcify exact match, creation and runtime (**LIVE**). BscScan verification not done | [Sourcify](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27) |
+| Verified source | Sourcify exact match, creation and runtime (**LIVE**). BscScan verification not done | [Sourcify](https://sourcify.dev/server/v2/contract/97/0x2ac578858e69881ed4114cfbb68521295ac91230) |
 | Tests | 18 contract tests, 43 app tests, 93% vault line coverage, Slither in CI | [SLITHER.md](SLITHER.md) |
 | Gas | Every step measured on testnet (table above). 2-person payroll: 1,483,230 | verify.mjs |
 | HCU (Zama's per-transaction FHE budget) | **Not measured.** The payroll cap of 20 lines is not yet checked against it | [PRODUCTION.md](PRODUCTION.md) item 6 |

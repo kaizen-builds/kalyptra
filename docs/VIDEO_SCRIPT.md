@@ -19,14 +19,14 @@ auditor is permanent, the shield amount is public.
 | 1:10 to 1:40 | Hestia: Deposit, review sheet, wallet confirm, done. BscScan for the deposit | "Now the deposit. The amount is encrypted in my browser. The review shows the fee, the unlock time and exactly who can read it. On BscScan: my address, the vault, the time. The amount is a ciphertext." |
 | 1:40 to 2:00 | Entry checks tab, then a deposit of 5 into Hestia in the sample account | "Entry rules on an encrypted amount can't revert, because a revert would tell everyone the amount was small. So under the minimum, the vault sends the whole amount straight back and keeps zero. Only I can decrypt why." |
 | 2:00 to 2:20 | Portfolio: Reveal position | "My position stays sealed on screen until I reveal it. Decryption is a signed request to Zama's network, and only allowed readers get the number. The curator can't." |
-| 2:20 to 2:40 | Portfolio: share read access with an auditor, then revoke; Evidence page grant and revoke transactions | "I can also give an auditor I pick read access that expires, and revoke it sooner. We ran this on testnet: the auditor read 170 cUSDC, the holder revoked, and the auditor's next read was refused." |
+| 2:20 to 2:40 | Portfolio: share read access with an auditor, then revoke; Evidence page grant and revoke transactions | "I can also give an auditor I pick read access that expires, and revoke it sooner. We ran this on testnet: the auditor read 500 cUSDC, the holder revoked, and the auditor's next read was refused." |
 | 2:40 to 2:55 | Evidence page, Status tab | "Everything here is re-checkable. The contract is an exact Sourcify match, and one script re-reads every transaction with no keys. It is unaudited, and testnet only." |
 | 2:55 to 3:00 | Landing, closing card | "Lattice. Confidential vaults on top of BNB Chain markets, built with Zama FHE." |
 
 ## Before recording
 
 - [ ] Wallet on BSC testnet holds test BNB and some cUSDC. Hestia is open to all, so no approval is needed
-- [ ] BscScan tabs open: the Venus supply tx `0xf2e4…2bb4`, the Lattice deposit tx `0xee85…8450`, the vault contract
+- [ ] BscScan tabs open: the Venus supply tx `0xf2e4…2bb4`, the Lattice deposit tx `0x4b69…ea2e`, the vault contract
 - [ ] Sample account open in a second tab for the under-minimum refusal
 - [ ] No seed phrases, keys, emails or personal tabs on screen
 - [ ] Final cut 3:00 or less, with captions

@@ -12,7 +12,7 @@ BNB Chain mainnet, and what would stay private and what would not.
 | Strategy commitment: a hash of the full strategy, weights included | **LIVE** on chain | The app's Strategy tab recomputes it. `app/test/gate-record.test.ts` checks every vault's text hashes to its on-chain commitment |
 | Public buckets, such as "Cash buffer" | **MOCK** labels | Shown on each vault, marked "(mock)" |
 | Weights inside each bucket | **MOCK**, hidden behind the commitment | Only the curator and auditor hold the text |
-| APY | **SIMULATED** | A fixed rate set at `createVault`, 20 Dec 2026. Not a market rate |
+| APY | **SIMULATED** | A fixed rate set at `createVault`, 21 Dec 2026. Not a market rate |
 | Reserve | **LIVE**, encrypted | Funded with `fundReserve`. Only the curator can decrypt it |
 | Venus vUSDT market on BSC testnet | **RECORDED** 21 Dec 2026, re-checked **LIVE** | A test wallet supplied 100 plain test USDT and redeemed it in full. Not connected to the gate |
 | Lista DAO, PancakeSwap | **PLANNED**, not checked on testnet | Nothing calls them |

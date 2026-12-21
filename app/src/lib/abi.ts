@@ -50,7 +50,7 @@ export const USDC_MOCK_ABI = parseAbi([
 ]);
 
 // the vault contract (contracts/contracts/LatticeYieldGate.sol), deployed
-// on BSC testnet 20 Dec 2026. Encrypted types are bytes32 handles.
+// on BSC testnet 21 Dec 2026. Encrypted types are bytes32 handles.
 export const GATE_ABI = parseAbi([
   "function token() view returns (address)",
   "function vaultCount() view returns (uint256)",

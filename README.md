@@ -3,7 +3,7 @@
 [![track](https://img.shields.io/badge/BNB%20Privacy%20Hackathon-Zama%20track-ffd208)](#for-the-judges)
 [![CI](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml)
 [![On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml)
-[![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e)
+[![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a)
 [![checks](https://img.shields.io/badge/on--chain%20checks-60%20passing-1d4f35)](#measured)
 [![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2087%20app-1d4f35)](#run-it-yourself)
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
@@ -21,7 +21,7 @@ Two deposits on BSC testnet, a day apart. Open them on BscScan.
 
 | | Supply to a public market | Deposit into Lattice |
 |---|---|---|
-| Transaction | Venus vUSDT, [`0xf2e4…2bb4`](https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4#eventlog) | Hestia vault, [`0xee85…8450`](https://testnet.bscscan.com/tx/0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450#eventlog) |
+| Transaction | Venus vUSDT, [`0xf2e4…2bb4`](https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4#eventlog) | Hestia vault, [`0x4b69…ea2e`](https://testnet.bscscan.com/tx/0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e#eventlog) |
 | Amount sent | 100 USDT | 500 cUSDC |
 | What anyone can read | **100 USDT**, in the token transfer and in Venus's `Mint` event | A vault id, an address and encrypted handles. **No 500 anywhere** |
 
@@ -38,8 +38,8 @@ deposits, three refusals, an auditor read and a full exit. **None of the deposit
 [What the evidence shows](#what-the-evidence-shows).
 
 **Auditor access you can take back.** A holder granted an auditor read access, the auditor decrypted the position
-(170 cUSDC), the holder revoked, and the auditor's next read was refused. Done from a script and in the app, on desktop
-and on a phone. [Auditor access that expires](#auditor-access-that-expires-and-can-be-revoked-21-dec-2026).
+(500 cUSDC), the holder revoked, and the auditor's next read was refused. Done from a script on the current gate, and
+in the app on desktop and on a phone on the earlier gate. [Auditor access that expires](#auditor-access-that-expires-and-can-be-revoked-21-dec-2026).
 
 **Honest labels.** The strategies are mocks: nothing is invested. The APY is simulated and paid from reserves the
 curator funds. The app says so wherever a rate appears.
@@ -92,8 +92,8 @@ Each finding links to its transaction. `node evidence/verify-gate.mjs` re-reads 
 a recorded browser run.
 
 1. **The gate is live and is this repository's code.** The vault contract at
-   [`0x4da3…1b7e`](https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e) is an exact
-   Sourcify match, creation and runtime ([Sourcify](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e)).
+   [`0xb6ca…352a`](https://testnet.bscscan.com/address/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a) is an exact
+   Sourcify match, creation and runtime ([Sourcify](https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a)).
    Its four vaults' terms, read from chain, equal the record. A test checks the app's catalogue equals the record too.
 2. **Deposit amounts are not on chain.** The script searches every deposit's and exit's calldata, log topics and log
    data for the plaintext amount. 5, 100, 500 and 1,000 cUSDC and the 997.5 position are not there. As a control,
@@ -101,16 +101,16 @@ a recorded browser run.
    One detail, found and stated: Zama's executor logs the vault's public minimum when it compares your deposit
    with it. The Ploutos deposit happened to equal that minimum, so the script skips that one public word and says so.
 3. **A stranger is refused before any money moves.** A wallet not on Ploutos's allowlist tried to deposit:
-   [reverted `NotEligible`](https://testnet.bscscan.com/tx/0xbe51adac03ac03ef4a524d3e6e3aedcb25bec681116bbd16f94a42f325c5dc00).
+   [reverted `NotEligible`](https://testnet.bscscan.com/tx/0x595b882330a364d2c5764cbc275cdadb1f5974c5ffb253246e553215144dfeb6).
    Replayed today, the same call still fails with `NotEligible`.
 4. **Under the minimum, all of it comes back.** 5 cUSDC into Hestia (minimum 10):
-   [the deposit](https://testnet.bscscan.com/tx/0x0b8f2092b7453c1e3d03120814362c0a0d6f3dcb6eb646f9669d69ab4d3e5a6c)
+   [the deposit](https://testnet.bscscan.com/tx/0x309371d0745b50307a569b67a1b0c753d3e5b157b2abd41b816c3e3173945e33)
    succeeded, refunded in full, and the wallet decrypted "did not count" and a position of 0.
 5. **Locks hold, and end.** Exit from Hestia a minute after depositing:
-   [reverted `Locked`](https://testnet.bscscan.com/tx/0x36743de789288d473ba8bb2bddc1f385840df1c0b2166277aacd9b4c698b9584).
-   Exit from Hermes with no position: [reverted `NoPosition`](https://testnet.bscscan.com/tx/0xaa80dbce708810f43cc612077fd8c15667f5565360e11a50e290ee49d56ad9ad).
+   [reverted `Locked`](https://testnet.bscscan.com/tx/0x0c0bce858d80930f6640cdbcca4b8119bfd75e45a1176dd3197ff0c454d04825).
+   Exit from Hermes with no position: [reverted `NoPosition`](https://testnet.bscscan.com/tx/0x37e34474dfd25593547749711e25886bfb7135efff96e036f249476ee9217932).
    Exit from Dokime, a proof vault with a 2-minute lock, 126 seconds after depositing:
-   [paid out](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de),
+   [paid out](https://testnet.bscscan.com/tx/0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77),
    and the position decrypted to 0. Two minutes of simulated yield rounds down to 0, which Slither flags and
    [docs/SLITHER.md](docs/SLITHER.md#vault-contract-21-dec-2026-0-high-16-medium-2-low) explains.
 6. **Fees and readers work as written.** 500 into Hestia decrypted to a position of 500. 1,000 into Ploutos
@@ -118,8 +118,8 @@ a recorded browser run.
    the curator decrypted Hestia's reserve, 500. These decrypted values are recorded, not re-checkable without those
    wallets' keys. The rules behind them are in the contract tests.
 7. **Access you share can be taken back.** Through Zama's ACL, a holder gave an auditor read access to their
-   positions ([grant](https://testnet.bscscan.com/tx/0x47a04c5f1a451107616b000b0734002223762fa10472266680c65d1c725a51b0)),
-   the auditor decrypted 170, the holder [revoked](https://testnet.bscscan.com/tx/0xf214e93b73356d842b2ca7e5d41c9ef28be909491efa60440d421e781e443c7d),
+   positions ([grant](https://testnet.bscscan.com/tx/0x57105b65c5780523b1e3a4ab75888f4a2c32e0376a7b08ffa63eb7e378c79bdf)),
+   the auditor decrypted 170, the holder [revoked](https://testnet.bscscan.com/tx/0xc4d3b5957fa7a4507a13e2e6e203aa69c365cf2166fc6ab186598fa5ed2e3d04),
    and the auditor's next read was refused. The script checks all six grant and revoke transactions, from the app and
    from the script. The gate contract did not change.
 8. **The app does it with a browser wallet.** On desktop and on a 390 px phone screen, fresh wallets got test USDC,
@@ -145,22 +145,23 @@ a recorded browser run.
 
 ### Measured
 
-Gas for each step of the 20 Dec run, read from the receipts.
+Gas for each step of the 21 Dec run, read from the receipts.
 
 <!-- gate-measured:start (written by evidence/verify-gate.mjs --readme; do not edit by hand) -->
 | Action | Result | Gas used | Transaction |
 |---|---|---:|---|
-| Deploy the gate | succeeded | 4,020,993 | [0x56e64d5b…](https://testnet.bscscan.com/tx/0x56e64d5b56812f966557af1a3060ba8268ff2296ecfa87867bc885e29a42956a) |
-| Create a vault (Ploutos) | succeeded | 328,239 | [0x0de48869…](https://testnet.bscscan.com/tx/0x0de488697f0167ee020bbaa3273a6d4b8802b4fa5d83db111a4403aa06978b46) |
-| Fund a reserve (Ploutos) | succeeded | 668,173 | [0xf0344cae…](https://testnet.bscscan.com/tx/0xf0344caef5caa5d7e645e4172c0a49bae0b98b4429eecdd91aeb19cbbcb07ff7) |
-| Deposit, encrypted (Hestia, 500) | succeeded | 1,400,478 | [0xee858804…](https://testnet.bscscan.com/tx/0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450) |
-| Deposit with entry fee (Ploutos, 1,000) | succeeded | 1,465,975 | [0xd8387ca9…](https://testnet.bscscan.com/tx/0xd8387ca9646cca89482c13d303a4cb10ed268824f95881171840f45fa71714d7) |
-| Deposit under the minimum: sent back | succeeded | 1,463,693 | [0x0b8f2092…](https://testnet.bscscan.com/tx/0x0b8f2092b7453c1e3d03120814362c0a0d6f3dcb6eb646f9669d69ab4d3e5a6c) |
-| Refused: not on the approved list | reverted | 35,859 | [0xbe51adac…](https://testnet.bscscan.com/tx/0xbe51adac03ac03ef4a524d3e6e3aedcb25bec681116bbd16f94a42f325c5dc00) |
-| Refused: exit before the lock | reverted | 31,349 | [0x36743de7…](https://testnet.bscscan.com/tx/0x36743de789288d473ba8bb2bddc1f385840df1c0b2166277aacd9b4c698b9584) |
-| Exit after the lock (Dokime) | succeeded | 913,597 | [0xc2270c65…](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de) |
+| Deploy the gate | succeeded | to measure | [0x2b75d063…](https://testnet.bscscan.com/tx/0x2b75d0634b9bad89708d64a499563bce2f9ab1eac3d57554020500a3b72c2467) |
+| Create a vault (Ploutos) | succeeded | to measure | [0xf202c8ef…](https://testnet.bscscan.com/tx/0xf202c8efa52430e639df3f2cfe809cc7ea11894e9787c4b45875a08c2a984f56) |
+| Fund a reserve (Ploutos) | succeeded | to measure | [0x1863e9f2…](https://testnet.bscscan.com/tx/0x1863e9f2f8faa204270bd46a9589a1a93dfd2c3c14d7c7b4ad6de1bbfc1761f2) |
+| Deposit, encrypted (Hestia, 500) | succeeded | to measure | [0x4b697e1d…](https://testnet.bscscan.com/tx/0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e) |
+| Deposit with entry fee (Ploutos, 1,000) | succeeded | to measure | [0x77e49cb0…](https://testnet.bscscan.com/tx/0x77e49cb0a987da497367c13302ae3a13f91f54f11a569be99d4596d0a5bf11ee) |
+| Deposit under the minimum: sent back | succeeded | to measure | [0x309371d0…](https://testnet.bscscan.com/tx/0x309371d0745b50307a569b67a1b0c753d3e5b157b2abd41b816c3e3173945e33) |
+| Refused: not on the approved list | reverted | to measure | [0x595b8823…](https://testnet.bscscan.com/tx/0x595b882330a364d2c5764cbc275cdadb1f5974c5ffb253246e553215144dfeb6) |
+| Refused: exit before the lock | reverted | to measure | [0x0c0bce85…](https://testnet.bscscan.com/tx/0x0c0bce858d80930f6640cdbcca4b8119bfd75e45a1176dd3197ff0c454d04825) |
+| Exit after the lock (Dokime) | succeeded | to measure | [0x469d37ae…](https://testnet.bscscan.com/tx/0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77) |
 
-On-chain checks by `node evidence/verify-gate.mjs`: **60 passed, 0 failed** (2026-12-21).
+Gas and the check count are rewritten from the receipts by `node evidence/verify-gate.mjs --readme`, not yet run
+against the 21 Dec redeploy.
 <!-- gate-measured:end -->
 
 ### Check it yourself in 90 seconds
@@ -211,7 +212,7 @@ BSC testnet:  USDCMock ──shield──▶ cUSDCMock (ERC-7984, Zama's officia
 |---|---|---|
 | USDCMock | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) | Public test USDC (Zama's, 6 decimals) |
 | cUSDCMock | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | Zama's official ERC-7984 wrapper for it ([Sourcify](https://sourcify.dev/server/v2/contract/97/0xbD875FBC6048461f703691793049Da082CeF9e78)) |
-| Lattice vaults | [`0x4da3608311408e4662ad9843364a87bca9411b7e`](https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e) | The vaults, from this repository ([Sourcify](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e), exact match) |
+| Lattice vaults | [`0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a`](https://testnet.bscscan.com/address/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a) | The vaults, from this repository ([Sourcify](https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a), exact match) |
 
 The vaults on chain. Terms are public; amounts are not.
 
@@ -228,7 +229,7 @@ auditor is a testnet wallet whose key is held outside this repository.
 The only source of truth for addresses and hashes is
 [`contracts/deployments/yield-gate.json`](contracts/deployments/yield-gate.json). Trust no other Lattice address.
 
-### The vault run, 20 Dec 2026
+### The vault run, 21 Dec 2026
 
 Run with [`app/scripts/gate-live-run.mjs`](app/scripts/gate-live-run.mjs): Zama's official SDK and the same calls
 as the app's buttons, from a fresh wallet
@@ -237,16 +238,16 @@ as the app's buttons, from a fresh wallet
 
 | Step | Result | Transaction |
 |---|---|---|
-| Stranger deposits into gated Ploutos | reverts `NotEligible` | [`0xbe51…dc00`](https://testnet.bscscan.com/tx/0xbe51adac03ac03ef4a524d3e6e3aedcb25bec681116bbd16f94a42f325c5dc00) |
-| 5 into Hestia, minimum 10 | refunded in full; wallet decrypted "did not count", position **0** | [`0x0b8f…5a6c`](https://testnet.bscscan.com/tx/0x0b8f2092b7453c1e3d03120814362c0a0d6f3dcb6eb646f9669d69ab4d3e5a6c) |
-| 500 into Hestia | position decrypted **500** | [`0xee85…8450`](https://testnet.bscscan.com/tx/0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450) |
-| 1,000 into Ploutos | position decrypted **997.5**, after the 0.25% entry fee | [`0xd838…14d7`](https://testnet.bscscan.com/tx/0xd8387ca9646cca89482c13d303a4cb10ed268824f95881171840f45fa71714d7) |
+| Stranger deposits into gated Ploutos | reverts `NotEligible` | [`0x595b…feb6`](https://testnet.bscscan.com/tx/0x595b882330a364d2c5764cbc275cdadb1f5974c5ffb253246e553215144dfeb6) |
+| 5 into Hestia, minimum 10 | refunded in full; wallet decrypted "did not count", position **0** | [`0x3093…5e33`](https://testnet.bscscan.com/tx/0x309371d0745b50307a569b67a1b0c753d3e5b157b2abd41b816c3e3173945e33) |
+| 500 into Hestia | position decrypted **500** | [`0x4b69…ea2e`](https://testnet.bscscan.com/tx/0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e) |
+| 1,000 into Ploutos | position decrypted **997.5**, after the 0.25% entry fee | [`0x77e4…11ee`](https://testnet.bscscan.com/tx/0x77e49cb0a987da497367c13302ae3a13f91f54f11a569be99d4596d0a5bf11ee) |
 | Hestia's auditor reads that position | decrypted **500** | off chain, with the auditor's permit |
 | Curator reads Hestia's reserve | decrypted **500** | off chain, with the curator's permit |
-| Exit Hestia inside the 1-day lock | reverts `Locked` | [`0x3674…9584`](https://testnet.bscscan.com/tx/0x36743de789288d473ba8bb2bddc1f385840df1c0b2166277aacd9b4c698b9584) |
-| Exit Hermes with no position | reverts `NoPosition` | [`0xaa80…d9ad`](https://testnet.bscscan.com/tx/0xaa80dbce708810f43cc612077fd8c15667f5565360e11a50e290ee49d56ad9ad) |
-| 100 into Dokime, 2-minute lock | deposited | [`0x64be…f8f6`](https://testnet.bscscan.com/tx/0x64be6b8e6ffdc3c5388645d12e8e17bcaafe4cf29efd060459bc1b7a4e68f8f6) |
-| Exit Dokime after the lock | principal back, minus 0.10%. Two minutes of simulated yield rounds to 0 ([why](docs/SLITHER.md#vault-contract-21-dec-2026-0-high-16-medium-2-low)). Position decrypted **0** | [`0xc227…2de`](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de) |
+| Exit Hestia inside the 1-day lock | reverts `Locked` | [`0x0c0b…4825`](https://testnet.bscscan.com/tx/0x0c0bce858d80930f6640cdbcca4b8119bfd75e45a1176dd3197ff0c454d04825) |
+| Exit Hermes with no position | reverts `NoPosition` | [`0x37e3…7932`](https://testnet.bscscan.com/tx/0x37e34474dfd25593547749711e25886bfb7135efff96e036f249476ee9217932) |
+| 100 into Dokime, 2-minute lock | deposited | [`0xe56c…60d1`](https://testnet.bscscan.com/tx/0xe56c1cb55762c786dd4d2f40b3959627494bce3021c3de167fab2a5cdde360d1) |
+| Exit Dokime after the lock | principal back with its simulated yield, minus the 0.10% exit fee. Position decrypted **0** | [`0x469d…3f77`](https://testnet.bscscan.com/tx/0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77) |
 
 ### The planned route, checked: Venus on testnet, 21 Dec 2026
 
@@ -256,9 +257,11 @@ A test wallet supplied 100 plain test USDT to Venus's vUSDT market on BSC testne
 The testnet supply rate was 0%, and the gate is **not** connected to Venus: it cannot send encrypted cUSDC to a public
 market. Addresses from Venus's own repository; re-checked by `verify-gate.mjs`. [docs/STRATEGIES.md](docs/STRATEGIES.md)
 
-### In the app, with a browser wallet, 21 Dec 2026
+### In the app, with a browser wallet, 21 Dec 2026 (earlier gate)
 
-The app itself, run in Chromium against BSC testnet, on desktop (1280 px) and on a phone-sized screen (390 px), each
+This run used the earlier gate, [`0x4da3…1b7e`](https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e),
+before the contracts were renamed and redeployed later the same day. The app now points at the gate above; the
+hashes below stay on BscScan as they were. The app itself, run in Chromium against BSC testnet, on desktop (1280 px) and on a phone-sized screen (390 px), each
 with a fresh wallet. The wallet is a test harness: an injected browser wallet that signs in Node with a key kept outside
 this repository. The app sees an ordinary browser wallet. It is not MetaMask itself.
 
@@ -282,15 +285,16 @@ were under Hestia's 10 minimum: the gate sent them back and the position stayed 
 
 ### Auditor access that expires and can be revoked, 21 Dec 2026
 
-The desktop wallet shared read access to its positions with the phone wallet, acting as an auditor, through Zama's
-ACL. The gate contract is unchanged. The same flow ran from a script and in the app on both screen sizes.
+A holder shared read access to its Hestia position with the demo auditor through Zama's ACL. The gate contract is
+unchanged. The script ran against the current gate, from the fresh wallet above. The app runs used the earlier gate,
+with the desktop wallet as holder and the phone wallet as auditor.
 
-| Step | Script | App, desktop | App, phone |
+| Step | Script, current gate | App, desktop, earlier gate | App, phone, earlier gate |
 |---|---|---|---|
 | Auditor reads before any grant | refused | refused | refused |
-| Holder grants access (2 hours by script, 1 day in the app) | [`0x47a0…51b0`](https://testnet.bscscan.com/tx/0x47a04c5f1a451107616b000b0734002223762fa10472266680c65d1c725a51b0) | [`0x41e0…a217`](https://testnet.bscscan.com/tx/0x41e02d81fc6ae4ee680757cd3e85c3960a5b2cd9f7b75dda88d26b256a92a217) | [`0x4f99…098e`](https://testnet.bscscan.com/tx/0x4f9917a670277ec3584fc8dc3f3d537566f7f9c6468282d982b54c7cd2c4098e) |
-| Auditor decrypts the holder's Hestia position | **170** | **170** | **170** |
-| Holder revokes | [`0xf214…c37d`](https://testnet.bscscan.com/tx/0xf214e93b73356d842b2ca7e5d41c9ef28be909491efa60440d421e781e443c7d) | [`0xec9c…ad6c`](https://testnet.bscscan.com/tx/0xec9cfaa9cb80059fcf888e4caad67b7ddb58a2aecfaa528574540298698dad6c) | [`0xc82a…b1d1`](https://testnet.bscscan.com/tx/0xc82acb64c8c006de2d600cbc71026f1436d3c7252965d16cd6303233c945b1d1) |
+| Holder grants access (2 hours by script, 1 day in the app) | [`0x5710…9bdf`](https://testnet.bscscan.com/tx/0x57105b65c5780523b1e3a4ab75888f4a2c32e0376a7b08ffa63eb7e378c79bdf) | [`0x41e0…a217`](https://testnet.bscscan.com/tx/0x41e02d81fc6ae4ee680757cd3e85c3960a5b2cd9f7b75dda88d26b256a92a217) | [`0x4f99…098e`](https://testnet.bscscan.com/tx/0x4f9917a670277ec3584fc8dc3f3d537566f7f9c6468282d982b54c7cd2c4098e) |
+| Auditor decrypts the holder's Hestia position | **500** | **170** | **170** |
+| Holder revokes | [`0xc4d3…3d04`](https://testnet.bscscan.com/tx/0xc4d3b5957fa7a4507a13e2e6e203aa69c365cf2166fc6ab186598fa5ed2e3d04) | [`0xec9c…ad6c`](https://testnet.bscscan.com/tx/0xec9cfaa9cb80059fcf888e4caad67b7ddb58a2aecfaa528574540298698dad6c) | [`0xc82a…b1d1`](https://testnet.bscscan.com/tx/0xc82acb64c8c006de2d600cbc71026f1436d3c7252965d16cd6303233c945b1d1) |
 | Auditor reads after revoke | refused | refused | refused |
 
 Not tested: an access that runs out on its own. The shortest expiry Zama allows is one hour, and no run waited for

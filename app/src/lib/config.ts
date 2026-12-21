@@ -26,13 +26,13 @@ const vaultEnv = import.meta.env.VITE_LATTICE_VAULT_ADDRESS as string | undefine
 export const VAULT_ADDRESS: Address | null =
   vaultEnv && isAddress(vaultEnv) ? vaultEnv : null;
 
-// the vault contract, deployed on BSC testnet 20 Dec 2026
+// the vault contract, deployed on BSC testnet 21 Dec 2026
 // (contracts/deployments/yield-gate.json). Public address, safe to ship;
 // VITE_LATTICE_YIELD_GATE_ADDRESS overrides it for preview builds.
 const gateEnv = import.meta.env.VITE_LATTICE_YIELD_GATE_ADDRESS as string | undefined;
 export const GATE_ADDRESS: Address =
-  gateEnv && isAddress(gateEnv) ? gateEnv : "0x4da3608311408e4662ad9843364a87bca9411b7e";
-export const GATE_DEPLOY_BLOCK = 149651284n;
+  gateEnv && isAddress(gateEnv) ? gateEnv : "0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a";
+export const GATE_DEPLOY_BLOCK = 149798530n;
 
 // Reown (formerly WalletConnect) QR connect. The project id is public and
 // ships in the bundle; without one the app offers browser wallets and the

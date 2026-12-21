@@ -45,11 +45,11 @@ is simulated from a reserve the curator funds. The code is unaudited.
 
 ## What is live, and how to check it
 
-- Vault contract at `0x4da3608311408e4662ad9843364a87bca9411b7e` on
+- Vault contract at `0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a` on
   BSC testnet, an exact Sourcify match.
 - A fresh-wallet run: deposits, three refusals, an auditor read and a full exit. `node evidence/verify-gate.mjs`
   re-reads every transaction with no keys.
-- Shared access: an auditor read 170 cUSDC, the holder revoked, and the next read was refused.
+- Shared access: an auditor read 500 cUSDC, the holder revoked, and the next read was refused.
 - The planned route: a plain USDT supply and redeem on Venus testnet, checked and not connected.
 - 29 contract tests (11 for the vault contract), 87 app tests and Slither run in CI.
 

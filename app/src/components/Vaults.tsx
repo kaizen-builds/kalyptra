@@ -1036,7 +1036,7 @@ export function VaultsApp({
                     <tr>
                       <td>Shared access (expires, revocable)</td>
                       <td>
-                        LIVE through Zama's ACL, gate unchanged. A holder granted an auditor access, the auditor read 170
+                        LIVE through Zama's ACL, gate unchanged. A holder granted an auditor access, the auditor read 500
                         cUSDC, the holder revoked, the next read was refused:{" "}
                         <TxLink hash={DELEGATION.grantTx} label="grant" /> · <TxLink hash={DELEGATION.revokeTx} label="revoke" /> ·{" "}
                         <a href={`${REPO}/contracts/deployments/delegation-testnet.json`} target="_blank" rel="noreferrer">record</a>
@@ -1094,7 +1094,7 @@ export function VaultsApp({
                   paid is 0 and the full yield due is forfeited. The exit sheet and Sample Activity show principal, yield due,
                   yield paid, yield forfeited, reserve status, exit fee and payout before and after exit.
                 </p>
-                <h3 className="sub-h">Proved on chain, 20 Dec 2026</h3>
+                <h3 className="sub-h">Proved on chain, 21 Dec 2026</h3>
                 <ul className="bul">
                   {GATE_EVIDENCE.proof.map((x) => (
                     <li key={x.step}>

@@ -9,7 +9,7 @@ what the app still lacks. Notes for the earlier payments contract are in [PAYMEN
 |---|---|
 | The vaults run on BSC testnet against the real Zama Protocol: create, fund the reserve, deposit, refusals, auditor read, exit | A fresh-wallet run, re-checked with no keys by `node evidence/verify-gate.mjs` |
 | Deposit amounts are not on chain | The same script searches each deposit's and exit's calldata and logs for the plaintext amount |
-| The deployed gate is this repo's source | [Sourcify exact match](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e), creation and runtime |
+| The deployed gate is this repo's source | [Sourcify exact match](https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a), creation and runtime |
 | Contract behaviour | 11 Hardhat tests for `LatticeYieldGate.sol` on the FHEVM mock (29 in the repo, with the payments contract) |
 | Static analysis | Slither in CI, 0 high, the rest triaged in [SLITHER.md](SLITHER.md) |
 | App | 87 unit tests (vault maths and terms against the deployment record, entry checks, minimum APY, guards, amounts, receipts); type-checked and built in CI |

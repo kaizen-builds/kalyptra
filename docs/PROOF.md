@@ -21,57 +21,62 @@ Behind a proxy, add `NODE_USE_ENV_PROXY=1`. To use your own node, set `RPC_BSC_T
 | Deposit | What anyone sees on BscScan | Transaction |
 | --- | --- | --- |
 | Venus vUSDT supply, plain USDT | 100 USDT, in the transfer and the Mint event | [`0xf2e4…2bb4`](https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4) |
-| Lattice deposit into Hestia | The wallet, the vault and the time. The amount is a Zama FHE ciphertext | [`0xee85…8450`](https://testnet.bscscan.com/tx/0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450) |
+| Lattice deposit into Hestia | The wallet, the vault and the time. The amount is a Zama FHE ciphertext | [`0x4b69…ea2e`](https://testnet.bscscan.com/tx/0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e) |
 
 ## Contracts
 
 | Contract | Address | Deployed |
 | --- | --- | --- |
-| Vault contract | [`0x4da3…1b7e`](https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e) | [`0x56e6…956a`](https://testnet.bscscan.com/tx/0x56e64d5b56812f966557af1a3060ba8268ff2296ecfa87867bc885e29a42956a), block 149651284 |
+| Vault contract | [`0xb6ca…352a`](https://testnet.bscscan.com/address/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a) | [`0x2b75…2467`](https://testnet.bscscan.com/tx/0x2b75d0634b9bad89708d64a499563bce2f9ab1eac3d57554020500a3b72c2467), block 149798530 |
 | cUSDC (Zama ERC-7984 wrapper) | [`0xbD87…9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |  |
 | USDCMock | [`0xF468…24DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) |  |
 | Curator | [`0xcF5B…EF9A`](https://testnet.bscscan.com/address/0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A) |  |
 | Demo auditor | [`0x9558…5501`](https://testnet.bscscan.com/address/0x9558A770BE5013A702B4086112d7Cf8776655501) |  |
 
-Source: Sourcify **exact match**, https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e
+Source: Sourcify **exact match**, https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a
 
 ## Vaults
 
 | Vault | Simulated APY | Lock | Entry | Created | Reserve funded |
 | --- | ---: | --- | --- | --- | --- |
-| Hestia | 4.80% | 1 day | Open to all | [`0xd5ad…dd82`](https://testnet.bscscan.com/tx/0xd5adc8b47046085796683a436b3f2e6236b294234fc31a9d46bc19a1688cdd82) | [`0x56e5…b292`](https://testnet.bscscan.com/tx/0x56e58008f6d879cf8b8aed15563df91cde7e9f1be72d1292903718db4c7ab292) |
-| Ploutos | 9.50% | 30 days | Approved only | [`0x0de4…8b46`](https://testnet.bscscan.com/tx/0x0de488697f0167ee020bbaa3273a6d4b8802b4fa5d83db111a4403aa06978b46) | [`0xf034…7ff7`](https://testnet.bscscan.com/tx/0xf0344caef5caa5d7e645e4172c0a49bae0b98b4429eecdd91aeb19cbbcb07ff7) |
-| Hermes | 14.00% | 7 days | Approved only | [`0xa7e3…1f75`](https://testnet.bscscan.com/tx/0xa7e3149b8ebb8e7093378c96503cba8effe50b481473cc499d363ade82aa1f75) | [`0xf03f…a970`](https://testnet.bscscan.com/tx/0xf03fef9b758ba3393c2e3bfc87562ca7b3f46997a5055ab29d960ee7965ba970) |
-| Dokime | 14.00% | 2 minutes | Open to all | [`0x2e86…d534`](https://testnet.bscscan.com/tx/0x2e86f92c188733bebd5a9b2c57fac10c3cbef01c0fc055b2f71756630b65d534) | [`0x3ee6…5f3b`](https://testnet.bscscan.com/tx/0x3ee6a5928959450dc6960d4068bba58c8c450c78add1513366c77cf410425f3b) |
+| Hestia | 4.80% | 1 day | Open to all | [`0x419c…c98e`](https://testnet.bscscan.com/tx/0x419cd7c403b531bc921c645024c8c75b5b85df7566da669383821c894c7fc98e) | [`0x3357…dcf9`](https://testnet.bscscan.com/tx/0x33577f85cdfa1d38e6576e66e518e7d740294a87d185dbee5c3849c9adf8dcf9) |
+| Ploutos | 9.50% | 30 days | Approved only | [`0xf202…4f56`](https://testnet.bscscan.com/tx/0xf202c8efa52430e639df3f2cfe809cc7ea11894e9787c4b45875a08c2a984f56) | [`0x1863…61f2`](https://testnet.bscscan.com/tx/0x1863e9f2f8faa204270bd46a9589a1a93dfd2c3c14d7c7b4ad6de1bbfc1761f2) |
+| Hermes | 14.00% | 7 days | Approved only | [`0xfbbb…3563`](https://testnet.bscscan.com/tx/0xfbbb0fb16b22fb3256c2a4402c45b247440067f88fdc28b549a05944716f3563) | [`0x4ee8…ddf0`](https://testnet.bscscan.com/tx/0x4ee804a92b258fa5f10f2cc00e26c04a5be5cc595e049fd6c411ec2cbbf2ddf0) |
+| Dokime | 14.00% | 2 minutes | Open to all | [`0x69c4…3083`](https://testnet.bscscan.com/tx/0x69c49766a437a47ca7f5b8c1026cddc3c1310bf2f7db55995a8a3d6101513083) | [`0x2ca4…bcbe`](https://testnet.bscscan.com/tx/0x2ca486b9986bce9596af33d690a4cdeb1c0005656de99cb44d43818d3ef9bcbe) |
 
-## Fresh-wallet run, 2026-12-20
+## Fresh-wallet run, 2026-12-21
 
 app/scripts/gate-live-run.mjs with Zama's official SDK (@zama-fhe/sdk, Node relayer), fresh wallets.
 
 | Step | What it shows | Transaction |
 | --- | --- | --- |
-| `refusal-not-eligible` | stranger deposits into gated Ploutos, reverts NotEligible | [`0xbe51…dc00`](https://testnet.bscscan.com/tx/0xbe51adac03ac03ef4a524d3e6e3aedcb25bec681116bbd16f94a42f325c5dc00) |
-| `deposit-under-minimum` | 5 cUSDC into Hestia (min 10): refunded in full, lastTicketOk decrypts false, position 0 | [`0x0b8f…5a6c`](https://testnet.bscscan.com/tx/0x0b8f2092b7453c1e3d03120814362c0a0d6f3dcb6eb646f9669d69ab4d3e5a6c) |
-| `deposit-hestia` | 500 cUSDC encrypted, position decrypts 500, lastTicketOk true | [`0xee85…8450`](https://testnet.bscscan.com/tx/0xee85880484fdeec13278dcba2177794e512869bb589d77001f57925925328450) |
-| `deposit-ploutos` | 1000 cUSDC encrypted, position decrypts 997.5 after 0.25% entry fee | [`0xd838…14d7`](https://testnet.bscscan.com/tx/0xd8387ca9646cca89482c13d303a4cb10ed268824f95881171840f45fa71714d7) |
+| `refusal-not-eligible` | stranger deposits into gated Ploutos, reverts NotEligible | [`0x595b…feb6`](https://testnet.bscscan.com/tx/0x595b882330a364d2c5764cbc275cdadb1f5974c5ffb253246e553215144dfeb6) |
+| `deposit-under-minimum` | 5 cUSDC into Hestia (min 10): refunded in full, lastTicketOk decrypts false, position 0 | [`0x3093…5e33`](https://testnet.bscscan.com/tx/0x309371d0745b50307a569b67a1b0c753d3e5b157b2abd41b816c3e3173945e33) |
+| `deposit-hestia` | 500 cUSDC encrypted, position decrypts 500, lastTicketOk true | [`0x4b69…ea2e`](https://testnet.bscscan.com/tx/0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e) |
+| `deposit-ploutos` | 1000 cUSDC encrypted, position decrypts 997.5 after 0.25% entry fee | [`0x77e4…11ee`](https://testnet.bscscan.com/tx/0x77e49cb0a987da497367c13302ae3a13f91f54f11a569be99d4596d0a5bf11ee) |
 | `auditor-reads-hestia` | named auditor decrypts the fresh wallet's Hestia position: 500000000 base units | read off chain, no transaction |
 | `curator-reads-reserve` | curator decrypts Hestia reserve: 500000000 base units | read off chain, no transaction |
-| `refusal-locked-exit` | exit Hestia before 1-day lock, reverts Locked | [`0x3674…9584`](https://testnet.bscscan.com/tx/0x36743de789288d473ba8bb2bddc1f385840df1c0b2166277aacd9b4c698b9584) |
-| `refusal-no-position` | exit Hermes with no position, reverts NoPosition | [`0xaa80…d9ad`](https://testnet.bscscan.com/tx/0xaa80dbce708810f43cc612077fd8c15667f5565360e11a50e290ee49d56ad9ad) |
-| `deposit-dokime` | 100 cUSDC into Dokime proof vault (2-minute lock) | [`0x64be…f8f6`](https://testnet.bscscan.com/tx/0x64be6b8e6ffdc3c5388645d12e8e17bcaafe4cf29efd060459bc1b7a4e68f8f6) |
-| `exit-dokime` | exit after lock: principal minus 0.10% exit fee (2 minutes of simulated yield rounds to 0 ppm), position decrypts 0 | [`0xc227…72de`](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de) |
+| `refusal-locked-exit` | exit Hestia before 1-day lock, reverts Locked | [`0x0c0b…4825`](https://testnet.bscscan.com/tx/0x0c0bce858d80930f6640cdbcca4b8119bfd75e45a1176dd3197ff0c454d04825) |
+| `refusal-no-position` | exit Hermes with no position, reverts NoPosition | [`0x37e3…7932`](https://testnet.bscscan.com/tx/0x37e34474dfd25593547749711e25886bfb7135efff96e036f249476ee9217932) |
+| `deposit-dokime` | 100 cUSDC into Dokime proof vault (2-minute lock) | [`0xe56c…60d1`](https://testnet.bscscan.com/tx/0xe56c1cb55762c786dd4d2f40b3959627494bce3021c3de167fab2a5cdde360d1) |
+| `exit-dokime` | exit after lock: principal plus simulated yield minus 0.10% exit fee, position decrypts 0 | [`0x469d…3f77`](https://testnet.bscscan.com/tx/0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77) |
 
 ## Read access you give and take back, 2026-12-21
 
-Through Zama's ACL at [`0x9Ada…ac36`](https://testnet.bscscan.com/address/0x9Adac873Ae2f737AF011f0778305Cff0B220ac36). The holder [`0xF0e2…72Ae`](https://testnet.bscscan.com/address/0xF0e2EBE14b7e8F8b74C6f5A982D647BA6fD072Ae) grants [`0x6259…CC1B`](https://testnet.bscscan.com/address/0x625908eAF1df8873346D0E81cdB77dD41f58CC1B) read access, then revokes it.
+Through Zama's ACL at [`0x9Ada…ac36`](https://testnet.bscscan.com/address/0x9Adac873Ae2f737AF011f0778305Cff0B220ac36). The holder [`0xB654…eE05`](https://testnet.bscscan.com/address/0xB654dE433Cb176293A9c0bFA5D2A7Cb61959eE05) grants [`0x9558…5501`](https://testnet.bscscan.com/address/0x9558A770BE5013A702B4086112d7Cf8776655501) read access, then revokes it.
 
 | Step | Result | Transaction |
 | --- | --- | --- |
 | `before-grant` | read refused, no active access | off chain read |
-| `grant` | expires 2026-12-21T04:49:19.209Z | [`0x47a0…51b0`](https://testnet.bscscan.com/tx/0x47a04c5f1a451107616b000b0734002223762fa10472266680c65d1c725a51b0) |
-| `auditor-reads` | auditor decrypts 170 cUSDC | off chain read |
-| `revoke` | access removed | [`0xf214…3c7d`](https://testnet.bscscan.com/tx/0xf214e93b73356d842b2ca7e5d41c9ef28be909491efa60440d421e781e443c7d) |
+| `grant` | expires 2026-12-21T18:20:29.025Z | [`0x5710…9bdf`](https://testnet.bscscan.com/tx/0x57105b65c5780523b1e3a4ab75888f4a2c32e0376a7b08ffa63eb7e378c79bdf) |
+| `auditor-reads` | auditor decrypts 500 cUSDC | off chain read |
+| `revoke` | access removed | [`0xc4d3…3d04`](https://testnet.bscscan.com/tx/0xc4d3b5957fa7a4507a13e2e6e203aa69c365cf2166fc6ab186598fa5ed2e3d04) |
 | `after-revoke` | read refused, no active access | off chain read |
+
+The same flow also ran in the app, on the earlier gate before the redeploy:
+
+| Run | Result | Transactions |
+| --- | --- | --- |
 | in the app, desktop 1280 | 170.00 cUSDC while active; refused after revoke | [`0x41e0…a217`](https://testnet.bscscan.com/tx/0x41e02d81fc6ae4ee680757cd3e85c3960a5b2cd9f7b75dda88d26b256a92a217) grant, [`0xec9c…ad6c`](https://testnet.bscscan.com/tx/0xec9cfaa9cb80059fcf888e4caad67b7ddb58a2aecfaa528574540298698dad6c) revoke |
 | in the app, mobile 390 | 170.00 cUSDC while active; refused after revoke | [`0x4f99…098e`](https://testnet.bscscan.com/tx/0x4f9917a670277ec3584fc8dc3f3d537566f7f9c6468282d982b54c7cd2c4098e) grant, [`0xc82a…b1d1`](https://testnet.bscscan.com/tx/0xc82acb64c8c006de2d600cbc71026f1436d3c7252965d16cd6303233c945b1d1) revoke |
 

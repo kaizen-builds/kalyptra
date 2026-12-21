@@ -30,5 +30,23 @@
       "ok": false,
       "error": "DelegationNotFoundError: No active delegation from 0xB654dE433Cb176293A9c0bFA5D2A7Cb61959eE05 to 0x9558A770BE5013A702B4086112d7Cf8776655501 for 0xb6ca49E675D29bE4a44d6AFC1Ee47E8D8342352"
     }
-  ]
+  ],
+  "acl": "0x9Adac873Ae2f737AF011f0778305Cff0B220ac36",
+  "earlierGateInApp": {
+    "note": "In-app runs on the earlier gate 0x4da3608311408e4662ad9843364a87bca9411b7e, before the redeploy. Holder 0xF0e2EBE14b7e8F8b74C6f5A982D647BA6fD072Ae, auditor 0x625908eAF1df8873346D0E81cdB77dD41f58CC1B.",
+    "runs": [
+      {
+        "viewport": "desktop 1280",
+        "grant": "0x41e02d81fc6ae4ee680757cd3e85c3960a5b2cd9f7b75dda88d26b256a92a217",
+        "revoke": "0xec9cfaa9cb80059fcf888e4caad67b7ddb58a2aecfaa528574540298698dad6c",
+        "auditorRead": "170.00 cUSDC while active; refused after revoke"
+      },
+      {
+        "viewport": "mobile 390",
+        "grant": "0x4f9917a670277ec3584fc8dc3f3d537566f7f9c6468282d982b54c7cd2c4098e",
+        "revoke": "0xc82acb64c8c006de2d600cbc71026f1436d3c7252965d16cd6303233c945b1d1",
+        "auditorRead": "170.00 cUSDC while active; refused after revoke"
+      }
+    ]
+  }
 }

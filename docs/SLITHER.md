@@ -3,7 +3,7 @@
 CI runs [Slither](https://github.com/crytic/slither) 0.11.6 on `LatticePayments.sol` and `LatticeYieldGate.sol` on every push and fails on
 any **high**-impact finding. There are none. Every medium and low finding is triaged below. The deployed vault
 cannot change (its source is verified as an exact match on
-[Sourcify](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27)), so
+[Sourcify](https://sourcify.dev/server/v2/contract/97/0x2ac578858e69881ed4114cfbb68521295ac91230)), so
 anything worth fixing is listed for a reviewed v2 in [PRODUCTION.md](PRODUCTION.md).
 
 Run it yourself:
@@ -31,7 +31,7 @@ slither contracts/LatticePayments.sol \
 ## Vault contract (21 Dec 2026): 0 high, 16 medium, 2 low
 
 Same command, with `contracts/LatticeYieldGate.sol`. The deployed gate is an exact match on
-[Sourcify](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e).
+[Sourcify](https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a).
 
 | Finding | Count | Verdict |
 |---|---:|---|

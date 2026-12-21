@@ -21,7 +21,7 @@ anonymity, and the UI says so wherever it matters.
 | Unshield amount | No | Everyone | Revealed at finalize step |
 | Addresses, tx timing, gas payer | No | Everyone | Graph is public |
 
-The same table, measured on chain for every amount from the 18 Dec run, with a stranger wallet added:
+The same table, measured on chain for every amount from the 18 Dec run on the earlier payments contract, with a stranger wallet added:
 [EVIDENCE.md, who can decrypt each amount](EVIDENCE.md#who-can-decrypt-each-amount-live). The stranger is
 allowed on none of them, and Zama's relayer refuses the stranger's decryption request.
 

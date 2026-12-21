@@ -4,8 +4,8 @@ The payments contract is a second contract in this repository: private send, pay
 Zama's cUSDC. It is live on BSC testnet and re-checked daily by `node evidence/verify.mjs`. The app shows the vaults;
 this contract has no screen in it.
 
-Address: [`0x2f1456db5efacefbd4977c031dd919df8b0e0e27`](https://testnet.bscscan.com/address/0x2f1456db5efacefbd4977c031dd919df8b0e0e27)
-([Sourcify](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27), exact match). Record:
+Address: [`0x2ac578858e69881ed4114cfbb68521295ac91230`](https://testnet.bscscan.com/address/0x2ac578858e69881ed4114cfbb68521295ac91230)
+([Sourcify](https://sourcify.dev/server/v2/contract/97/0x2ac578858e69881ed4114cfbb68521295ac91230), exact match). Record:
 [`contracts/deployments/bsc-testnet.json`](../contracts/deployments/bsc-testnet.json).
 
 ## What the payments contract does
@@ -35,7 +35,7 @@ Each finding links to its transaction or to the check that re-reads it.
    which are public by design.
 3. **The explorer shows who and when, not how much.**
 
-   | | A public USDC transfer ([mint](https://testnet.bscscan.com/tx/0xf7952f33a0ec56593d9684297aa9256f3f5e6f3e9cd2312bb64e33aa55802dca#eventlog)) | A Lattice private send ([send](https://testnet.bscscan.com/tx/0x466d745696aa649f89d497874762178f0173901100a5d388ca4923472299cabd#eventlog)) |
+   | | A public USDC transfer ([mint](https://testnet.bscscan.com/tx/0xef61b4dd182d18c894a08e46d0c11d9b4b0cbe91021302c6739d0e53e7340b42#eventlog)) | A Lattice private send ([send](https://testnet.bscscan.com/tx/0xd6b2b4fbd54e6a488d53f775132479da94905194156650fefa3cd3536ae6f9f1#eventlog)) |
    |---|---|---|
    | Event | `Transfer(from, to, value)` | `ConfidentialTransfer(from, to, amount)` |
    | From, to | visible | visible |
@@ -49,7 +49,7 @@ Each finding links to its transaction or to the check that re-reads it.
    chain today. The balance was never published, and the vault stored the answer only after checking Zama's KMS
    signatures on it.
 6. **The deployed vault is this repository's code.** Sourcify reports an exact match, creation and runtime, for
-   [`0x2f14…0e27`](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27). A
+   [`0x2ac5…1230`](https://sourcify.dev/server/v2/contract/97/0x2ac578858e69881ed4114cfbb68521295ac91230). A
    local build is byte-identical apart from the token address set at deploy.
 7. **Permissions end on their own.** The vault's permission to move the run's cUSDC expired without anyone revoking
    it. The run used the app's 10-minute window, and the script checks both the window and that it has passed.
@@ -76,48 +76,48 @@ Each finding links to its transaction or to the check that re-reads it.
 
 ## Measured, payments
 
-Gas for each step of the 18 Dec live run, read from the receipts. The full loop, from minting to cashing out, took
-2 min 3 s of chain time.
+Gas for each step of the 21 Dec live run, read from the receipts.
 
 <!-- measured:start (written by evidence/verify.mjs --readme; do not edit by hand) -->
 | Action | Gas used | Transaction |
 |---|---:|---|
-| Get test USDC (mint) | 52,575 | [0xf7952f33…](https://testnet.bscscan.com/tx/0xf7952f33a0ec56593d9684297aa9256f3f5e6f3e9cd2312bb64e33aa55802dca) |
-| Add: wrap into cUSDC | 374,961 | [0x11acb503…](https://testnet.bscscan.com/tx/0x11acb50365c7f7b3b89126f1c8b3f10a77afca33e6f9eb23eafd7366b24717e0) |
-| Private send | 581,914 | [0x466d7456…](https://testnet.bscscan.com/tx/0x466d745696aa649f89d497874762178f0173901100a5d388ca4923472299cabd) |
-| Allow the vault for 10 minutes | 51,210 | [0x99156d87…](https://testnet.bscscan.com/tx/0x99156d87c35ad02604abce70ea6a270e68a7f6e4085d064b4df70f185d0b7473) |
-| Move into the vault | 690,471 | [0x18e71f37…](https://testnet.bscscan.com/tx/0x18e71f373e67d91a398b691d887aebc4bd73b9e66314154cc94c33393ffd2cc5) |
-| Payroll, 2 people | 1,483,230 | [0x9d2dc8ef…](https://testnet.bscscan.com/tx/0x9d2dc8efa3b501d9e374ec8149f6a372cf3bd8b7ce22eb412b24d05d62ea9e17) |
-| Create a claim link | 1,091,020 | [0x057cf076…](https://testnet.bscscan.com/tx/0x057cf07662eeeaa9cbb5a3f6265679f3e7f3de4cbfabe4629ea528c254a6429d) |
-| Claim a link | 459,133 | [0x58de468d…](https://testnet.bscscan.com/tx/0x58de468dcc1612d07a33c50c558a20c1510e2511fd695b0fa52d2a7e4c60a393) |
-| Create a proof | 297,913 | [0x47aaf217…](https://testnet.bscscan.com/tx/0x47aaf2172d7ae86dc1955850cfcb2f7d4d690effc63cac55879c62a2680a1a80) |
-| Reveal the proof's answer | 391,345 | [0x467df6a8…](https://testnet.bscscan.com/tx/0x467df6a8b4dd4656f2d9d5345574acde2f152cc669dd2fdd21be59780e5aa653) |
-| Cash out (final step) | 415,594 | [0xc7cb7275…](https://testnet.bscscan.com/tx/0xc7cb7275cbf5279b109a7901ac8a5c9acc37b41353f908fcb563bbcedd4e1497) |
+| Get test USDC (mint) | to measure | [0xef61b4dd…](https://testnet.bscscan.com/tx/0xef61b4dd182d18c894a08e46d0c11d9b4b0cbe91021302c6739d0e53e7340b42) |
+| Add: wrap into cUSDC | to measure | [0xacc19b9b…](https://testnet.bscscan.com/tx/0xacc19b9bfccdd6835aa672c4e24190fddf85b8674defef36d945e303332f32d5) |
+| Private send | to measure | [0xd6b2b4fb…](https://testnet.bscscan.com/tx/0xd6b2b4fbd54e6a488d53f775132479da94905194156650fefa3cd3536ae6f9f1) |
+| Allow the vault for 10 minutes | to measure | [0x1419de7c…](https://testnet.bscscan.com/tx/0x1419de7c02cb96295b9647406d00ae65197096f6d300005866a03d076a01ae93) |
+| Move into the vault | to measure | [0x1f80caa6…](https://testnet.bscscan.com/tx/0x1f80caa6b718bf68ef002978021fcc4672fc524082f090db29b119be5daae606) |
+| Payroll, 2 people | to measure | [0xc5bc188c…](https://testnet.bscscan.com/tx/0xc5bc188c2570c6cba5cd5b0bb43dd26c7e3e6f16a6ca83d93bb205a827ede3d7) |
+| Create a claim link | to measure | [0x89031d30…](https://testnet.bscscan.com/tx/0x89031d30ea22528cb1d109f8ef84dc03d5d1e77b5ed3cf7c6a08ec860bfaab90) |
+| Claim a link | to measure | [0xb4354f1f…](https://testnet.bscscan.com/tx/0xb4354f1f2892e5596d340f5c42b81ae4a0d570f9713bb3952d044eb67f80c063) |
+| Create a proof | to measure | [0xb860fc77…](https://testnet.bscscan.com/tx/0xb860fc77ede1b4d9bff225b947d71ff05a2dafa3992fb8fb453dac5d442cefc2) |
+| Reveal the proof's answer | to measure | [0xed9f1467…](https://testnet.bscscan.com/tx/0xed9f146756721ed1046c2315823ac4564486e006cefc41043d6789ac95f56629) |
+| Cash out (final step) | to measure | [0x5ce12284…](https://testnet.bscscan.com/tx/0x5ce122843e9217a06bc85453132d32694779c0594c79257aef3d3f43f4fcb2c6) |
 
-On-chain checks by `node evidence/verify.mjs`: **55 passed, 0 failed** (2026-12-18).
+Gas and the check count are rewritten from the receipts by `node evidence/verify.mjs --readme`, not yet run against
+the 21 Dec redeploy.
 <!-- measured:end -->
 
-## The full loop, 18 Dec 2026
+## The full loop, 21 Dec 2026
 
 Every step ran against the real Zama Protocol, from three fresh test wallets, with
 [`app/scripts/live-run.mjs`](../app/scripts/live-run.mjs): Zama's official SDK and the same contract calls as the app's
 buttons. The decrypted values were read with each wallet's own permit. The wallets:
-employer [`0x830B…16a6`](https://testnet.bscscan.com/address/0x830B33460dFBa6105A1753a5B7B8bD5DF39216a6) (deployed
-the vault and paid), employee B [`0xe742…e20E`](https://testnet.bscscan.com/address/0xe742EAbadcC8F343644a1a8253BDE0dad916e20E)
+employer [`0xcF5B…EF9A`](https://testnet.bscscan.com/address/0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A) (deployed
+the vault and paid), employee B [`0xB654…eE05`](https://testnet.bscscan.com/address/0xB654dE433Cb176293A9c0bFA5D2A7Cb61959eE05)
 (got the send, a salary and the claim link) and employee C
-[`0x5c97…2c3e`](https://testnet.bscscan.com/address/0x5c97F8bAB14276D7a4291212664a0AbaE5842c3e) (got a salary).
+[`0xeCc6…3f2E`](https://testnet.bscscan.com/address/0xeCc6e39f32cbCaAAF5B69fee7087a6fe49063f2E) (got a salary).
 
 | Step | Result | Transaction |
 |---|---|---|
-| Deploy the payments contract | 18,029 bytes, block 149,243,512 | [`0x30aa…0c9e`](https://testnet.bscscan.com/tx/0x30aa31066e417b1c613a0544432982b43084753e784560248c04526532940c9e) |
-| Get 1,000 test USDC, approve | public, as designed | [mint](https://testnet.bscscan.com/tx/0xf7952f33a0ec56593d9684297aa9256f3f5e6f3e9cd2312bb64e33aa55802dca) · [approve](https://testnet.bscscan.com/tx/0xc74de8ca7035bc89dd164b6b66b540f21c53598192ca4a20b744ee30787bef2a) |
-| Add 1,000 to the private balance | owner decrypted **1,000** | [`0x11ac…17e0`](https://testnet.bscscan.com/tx/0x11acb50365c7f7b3b89126f1c8b3f10a77afca33e6f9eb23eafd7366b24717e0) |
-| Private send of 25 | recipient decrypted **25**; not on the explorer | [`0x466d…cabd`](https://testnet.bscscan.com/tx/0x466d745696aa649f89d497874762178f0173901100a5d388ca4923472299cabd) |
-| Allow the vault, move 600 in | vault decrypted **600** | [allow](https://testnet.bscscan.com/tx/0x99156d87c35ad02604abce70ea6a270e68a7f6e4085d064b4df70f185d0b7473) · [move in](https://testnet.bscscan.com/tx/0x18e71f373e67d91a398b691d887aebc4bd73b9e66314154cc94c33393ffd2cc5) |
-| Payroll: 100 and 150 | employees decrypted **125** (25 + 100) and **150** | [`0x9d2d…9e17`](https://testnet.bscscan.com/tx/0x9d2dc8efa3b501d9e374ec8149f6a372cf3bd8b7ce22eb412b24d05d62ea9e17) |
-| Claim link of 50, locked to one wallet and signed | claimed; that wallet decrypted **175** | [create](https://testnet.bscscan.com/tx/0x057cf07662eeeaa9cbb5a3f6265679f3e7f3de4cbfabe4629ea528c254a6429d) · [claim](https://testnet.bscscan.com/tx/0x58de468dcc1612d07a33c50c558a20c1510e2511fd695b0fa52d2a7e4c60a393) |
-| Proof: at least 300, over a vault of 350 | **YES** on chain; the balance never shown | [create](https://testnet.bscscan.com/tx/0x47aaf2172d7ae86dc1955850cfcb2f7d4d690effc63cac55879c62a2680a1a80) · [reveal](https://testnet.bscscan.com/tx/0x467df6a8b4dd4656f2d9d5345574acde2f152cc669dd2fdd21be59780e5aa653) |
-| Cash out 10 | back to public USDC, amount public | [`0xc7cb…1497`](https://testnet.bscscan.com/tx/0xc7cb7275cbf5279b109a7901ac8a5c9acc37b41353f908fcb563bbcedd4e1497) |
+| Deploy the payments contract | block 149,799,464 | [`0x9cc0…3c6f`](https://testnet.bscscan.com/tx/0x9cc031c846422d4f79707ecac6aa4deeb1397c512ac4c481819f830fb9323c6f) |
+| Get 1,000 test USDC, approve | public, as designed | [mint](https://testnet.bscscan.com/tx/0xef61b4dd182d18c894a08e46d0c11d9b4b0cbe91021302c6739d0e53e7340b42) · [approve](https://testnet.bscscan.com/tx/0x169cd88af4aec992f415e4a16b701a3d981cd128fd2e321c5b7e6b5b5808919e) |
+| Add 1,000 to the private balance | owner decrypted **6,115** (1,000 added to what it already held) | [`0xacc1…32d5`](https://testnet.bscscan.com/tx/0xacc19b9bfccdd6835aa672c4e24190fddf85b8674defef36d945e303332f32d5) |
+| Private send of 25 | sent; the amount is not on the explorer | [`0xd6b2…f9f1`](https://testnet.bscscan.com/tx/0xd6b2b4fbd54e6a488d53f775132479da94905194156650fefa3cd3536ae6f9f1) |
+| Allow the vault, move 600 in | vault decrypted **600** | [allow](https://testnet.bscscan.com/tx/0x1419de7c02cb96295b9647406d00ae65197096f6d300005866a03d076a01ae93) · [move in](https://testnet.bscscan.com/tx/0x1f80caa6b718bf68ef002978021fcc4672fc524082f090db29b119be5daae606) |
+| Payroll: 100 and 150 | B decrypted **3,124.8** (3,024.8 it already held + 100), C decrypted **150** | [`0xc5bc…e3d7`](https://testnet.bscscan.com/tx/0xc5bc188c2570c6cba5cd5b0bb43dd26c7e3e6f16a6ca83d93bb205a827ede3d7) |
+| Claim link of 50, locked to one wallet and signed | claimed; that wallet decrypted **3,174.8** (3,124.8 + 50) | [create](https://testnet.bscscan.com/tx/0x89031d30ea22528cb1d109f8ef84dc03d5d1e77b5ed3cf7c6a08ec860bfaab90) · [claim](https://testnet.bscscan.com/tx/0xb4354f1f2892e5596d340f5c42b81ae4a0d570f9713bb3952d044eb67f80c063) |
+| Proof: at least 300, over a vault of 350 | **YES** on chain; the balance never shown | [create](https://testnet.bscscan.com/tx/0xb860fc77ede1b4d9bff225b947d71ff05a2dafa3992fb8fb453dac5d442cefc2) · [reveal](https://testnet.bscscan.com/tx/0xed9f146756721ed1046c2315823ac4564486e006cefc41043d6789ac95f56629) |
+| Cash out 10 | back to public USDC, amount public | [`0x5ce1…b2c6`](https://testnet.bscscan.com/tx/0x5ce122843e9217a06bc85453132d32694779c0594c79257aef3d3f43f4fcb2c6) |
 
 ## How payments work
 
@@ -181,7 +181,7 @@ review before anyone makes them. Every "today" line is checked by `node evidence
 |---|---|
 | The whole loop runs on BSC testnet against the real Zama Protocol: mint, shield, private send, vault, payroll, claim link, proof of funds, cash out | 12 transactions, all re-checked on chain: `node evidence/verify.mjs` |
 | Hidden amounts are not on chain | The same script searches every private transaction's calldata and logs for the plaintext amount: none found. Control rows find the public ones (mint, shield, cash out, proof threshold) |
-| The deployed vault is this repo's source | [Sourcify exact match](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27), creation and runtime |
+| The deployed vault is this repo's source | [Sourcify exact match](https://sourcify.dev/server/v2/contract/97/0x2ac578858e69881ed4114cfbb68521295ac91230), creation and runtime |
 | Contract behaviour | 18 Hardhat tests, 93% line coverage on `LatticePayments.sol` ([SLITHER.md](SLITHER.md#coverage)) |
 | Static analysis | Slither in CI, 0 high, every other finding triaged in [SLITHER.md](SLITHER.md) |
 | App | 43 unit tests (amount parsing, CSV, payroll run ids, claim links, transaction outcomes, contract error names, proof-script constants); type-checked; built in CI |

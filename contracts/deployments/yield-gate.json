@@ -153,5 +153,13 @@
     "Strategies are mocks. Nothing is invested. APY is simulated and paid from curator-funded reserves.",
     "Dokime (vault 3) is a proof vault with a 2-minute lock, not part of the app catalogue.",
     "The auditor is a testnet demo wallet; its key is held outside the repo so the auditor read can be demonstrated."
-  ]
+  ],
+  "sourceVerification": {
+    "sourcify": "exact_match",
+    "creationMatch": "exact_match",
+    "runtimeMatch": "exact_match",
+    "verifiedAt": "2026-12-21T16:34:01Z",
+    "url": "https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a",
+    "bscScan": "not verified via API (needs Etherscan V2 key); Sourcify exact match instead"
+  }
 }
