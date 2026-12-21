@@ -1,5 +1,6 @@
 import { createConfig as createWagmiConfig, fallback, http } from "wagmi";
 import { injected } from "wagmi/connectors/injected";
+import { walletConnect } from "wagmi/connectors/walletConnect";
 import { bscTestnet } from "wagmi/chains";
 import { createConfig as createZamaConfig } from "@zama-fhe/react-sdk/wagmi";
 import { bscTestnet as fheBscTestnet } from "@zama-fhe/sdk/chains";
@@ -33,9 +34,29 @@ export const GATE_ADDRESS: Address =
   gateEnv && isAddress(gateEnv) ? gateEnv : "0x4da3608311408e4662ad9843364a87bca9411b7e";
 export const GATE_DEPLOY_BLOCK = 149651284n;
 
+// Reown (formerly WalletConnect) QR connect. The project id is public and
+// ships in the bundle; without one the app offers browser wallets and the
+// "Open in wallet app" links only. Set VITE_REOWN_PROJECT_ID (app/.env.production)
+// and allow the site's domains in the Reown dashboard.
+const reownEnv = (import.meta.env.VITE_REOWN_PROJECT_ID as string | undefined)?.trim();
+export const REOWN_PROJECT_ID: string | null = reownEnv && /^[0-9a-f]{32}$/i.test(reownEnv) ? reownEnv : null;
+
+export const reownConnector = REOWN_PROJECT_ID
+  ? walletConnect({
+      projectId: REOWN_PROJECT_ID,
+      showQrModal: true,
+      metadata: {
+        name: "Lattice",
+        description: "Confidential vaults on BNB Chain, encrypted with Zama FHE. Testnet.",
+        url: typeof window === "undefined" ? "https://kalyptra-app.vercel.app" : window.location.origin,
+        icons: [typeof window === "undefined" ? "https://kalyptra-app.vercel.app/favicon.svg" : `${window.location.origin}/favicon.svg`],
+      },
+    })
+  : null;
+
 export const wagmiConfig = createWagmiConfig({
   chains: [CHAIN],
-  connectors: [injected()],
+  connectors: reownConnector ? [injected(), reownConnector] : [injected()],
   // Reads go to the same BNB Chain RPC Zama's SDK uses for chain 97, then
   // viem's default (data-seed-prebsc-1-s1:8545), which stopped answering
   // on 18 Dec 2026 and left balances and vault reads empty.
@@ -49,3 +70,14 @@ export const zamaConfig = createZamaConfig({
   wagmiConfig,
   relayers: { [fheBscTestnet.id]: web() },
 });
+
+/** The Reown QR connector set up in wagmiConfig, or null when no project id is set. */
+export function reownQr() {
+  return wagmiConfig.connectors.find((c) => c.id === "walletConnect") ?? null;
+}
+
+/** A browser wallet when the page has one, otherwise Reown's QR when it is on. */
+export function preferredConnector() {
+  const hasInjected = typeof window !== "undefined" && "ethereum" in window && Boolean((window as { ethereum?: unknown }).ethereum);
+  return hasInjected ? injected() : (reownQr() ?? injected());
+}

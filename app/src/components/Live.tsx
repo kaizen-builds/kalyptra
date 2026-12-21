@@ -8,7 +8,6 @@ import {
   useSwitchChain,
   useWriteContract,
 } from "wagmi";
-import { injected } from "wagmi/connectors/injected";
 import {
   useConfidentialBalance,
   useConfidentialIsOperator,
@@ -35,7 +34,7 @@ import {
 } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 
-import { CHAIN, CUSDC_MOCK, EXPLORER, USDC_MOCK, VAULT_ADDRESS } from "../lib/config";
+import { CHAIN, CUSDC_MOCK, EXPLORER, REOWN_PROJECT_ID, USDC_MOCK, VAULT_ADDRESS, preferredConnector } from "../lib/config";
 import { USDC_MOCK_ABI, VAULT_ABI } from "../lib/abi";
 import {
   fromBaseUnits,
@@ -143,7 +142,7 @@ export function LiveApp({ tab, goTab, goSample }: { tab: Tab; goTab: (t: Tab) =>
           Live mode makes real transactions on BNB Chain testnet. Everything is free test money.
         </p>
         <ol className="how">
-          <li>Use a browser wallet like MetaMask, Rabby or Trust Wallet. On a phone, open Lattice inside MetaMask or Trust Wallet. WalletConnect QR is not enabled in this build.</li>
+          <li>Use a browser wallet like MetaMask, Rabby or Trust Wallet. On a phone, open Lattice inside MetaMask or Trust Wallet{REOWN_PROJECT_ID ? ", or connect any wallet app with the Reown QR" : ""}.</li>
           <li>
             Get free test BNB for fees from the{" "}
             <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noreferrer">
@@ -153,7 +152,7 @@ export function LiveApp({ tab, goTab, goSample }: { tab: Tab; goTab: (t: Tab) =>
           </li>
           <li>Then get free test USDC on the Home page.</li>
         </ol>
-        <button className="btn primary" disabled={connecting} onClick={() => connect({ connector: injected() })}>
+        <button className="btn primary" disabled={connecting} onClick={() => connect({ connector: preferredConnector() })}>
           {connecting ? "Connecting…" : "Connect wallet"}
         </button>
         {connectError &&

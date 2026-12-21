@@ -1,12 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useConnect, useConnection, useDisconnect } from "wagmi";
-import { injected } from "wagmi/connectors/injected";
 
 import { LiveApp, type Tab } from "./components/Live";
 import { SampleApp } from "./components/Sample";
 import { VaultsApp, type VaultView } from "./components/Vaults";
 import { Intro, shouldShowIntro } from "./components/Intro";
-import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK } from "./lib/config";
+import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK, preferredConnector } from "./lib/config";
 import { WalletHelp } from "./components/WalletHelp";
 import { MODE_KEY, initialMode, modeSearch, type AppMode } from "./lib/mode";
 
@@ -139,7 +138,7 @@ function Account({ mode, setMode, helpNonce }: { mode: Mode; setMode: (m: Mode) 
           onClick={() => {
             setShowHelp(false);
             connect(
-              { connector: injected() },
+              { connector: preferredConnector() },
               { onError: () => setShowHelp(true) },
             );
           }}
@@ -230,7 +229,7 @@ export default function App() {
             if (choice === "sample") setMode("sample");
             if (choice === "wallet") {
               setMode("live");
-              connect({ connector: injected() }, { onError: () => setWalletHelpNonce((n) => n + 1) });
+              connect({ connector: preferredConnector() }, { onError: () => setWalletHelpNonce((n) => n + 1) });
             }
           }}
         />

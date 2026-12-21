@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@tanstack/react-query": "5.108.2",
+    "@walletconnect/ethereum-provider": "2.26.2",
     "@zama-fhe/react-sdk": "3.9.2",
     "@zama-fhe/sdk": "3.9.2",
     "react": "19.3.0",
