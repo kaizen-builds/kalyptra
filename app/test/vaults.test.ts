@@ -23,7 +23,7 @@ void describe("yield gate catalogue", () => {
   void it("the commitment is keccak256 of the composition, and one changed character breaks it", () => {
     const v = VAULTS[1];
     assert.equal(strategyCommitment(v.composition), keccak256(stringToHex(v.composition)));
-    assert.notEqual(strategyCommitment(v.composition.replace("55%", "56%")), strategyCommitment(v.composition));
+    assert.notEqual(strategyCommitment(v.composition.replace("60%", "61%")), strategyCommitment(v.composition));
   });
 
   void it("public buckets never carry the hidden weights", () => {
