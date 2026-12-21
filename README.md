@@ -9,9 +9,11 @@
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
 [![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://kalyptra-app.vercel.app/app/)
 
-**Confidential vaults on top of the BNB Chain markets you already use.** Lending and yield protocols keep their
-liquidity where it is. Each depositor's position is encrypted with Zama FHE: only the depositor, the vault's named
-auditor (shown before anyone deposits) and anyone the depositor shares access with can read the number. Lattice is not a new lending market and not a credit product.
+**Lending and yield protocols: let depositors earn through confidential vaults on top of your existing markets.**
+Your liquidity stays where it is, and users' positions stay confidential. Each depositor's position is encrypted with
+Zama FHE: only the depositor, the vault's named auditor (shown before anyone deposits) and anyone the depositor shares
+access with can read the number. Lattice is not a new lending market and not a credit product. It uses the curated
+vault model of Zama's confidential vaults on Ethereum, on BNB Chain.
 
 Two deposits on BSC testnet, a day apart. Open them on BscScan.
 
@@ -68,6 +70,19 @@ curator funds. The app says so wherever a rate appears.
 - **The strategy is committed, not shown.** Each vault stores a hash of its strategy. The public sees buckets, the
   curator and auditor hold the detail. Here every strategy is a labelled mock.
 - **Every on-chain number below is re-checked** by one script, with no keys and nothing to install.
+
+### Private amounts, still checkable
+
+Lattice hides how much a depositor holds, not who they are, so the usual compliance checks still work.
+
+- **Addresses stay public.** Every deposit shows the wallet, the vault and the time, so KYT, anti-money-laundering and
+  sanctions screening of wallets works as on any public market.
+- **Approved-wallet vaults.** A curator can limit a vault to wallets it approved, for example after a KYC check.
+  Ploutos and Hermes work this way; a wallet not on the list is refused before any money moves (`NotEligible`).
+- **A named auditor per vault.** Set on chain and shown before anyone deposits. It can read positions in that vault and
+  can never move funds.
+- **Selective disclosure.** A holder can give a compliance team read access through Zama's ACL, with an expiry, and
+  revoke it sooner ([finding 7](#what-the-evidence-shows)).
 
 ### What the evidence shows
 
