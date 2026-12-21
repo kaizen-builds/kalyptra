@@ -1,9 +1,11 @@
 // Wallet routes when no injected browser wallet is present.
-// WalletConnect QR is not enabled in this build: it needs a WalletConnect
-// (Reown) project id, so the app says so instead of offering a dead button.
+// Reown (WalletConnect) QR shows only when VITE_REOWN_PROJECT_ID is set;
+// without it the app says so instead of offering a dead button.
 // On a phone the honest route is to open this same page inside a wallet's
 // own browser, which injects the wallet the way a desktop extension does.
 import { useState } from "react";
+import { useConnect } from "wagmi";
+import { reownQr } from "../lib/config";
 
 export const WALLETS = [
   { name: "MetaMask", href: "https://metamask.io/download/" },
@@ -39,6 +41,8 @@ export function WalletHelp({ compact }: { compact?: boolean }) {
   const [copied, setCopied] = useState(false);
   const url = typeof window === "undefined" ? "" : liveUrl(window.location);
   const phone = isPhone();
+  const qr = reownQr();
+  const { connect, isPending } = useConnect();
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
@@ -49,6 +53,11 @@ export function WalletHelp({ compact }: { compact?: boolean }) {
   };
   return (
     <div className="wallet-help" data-testid="wallet-help">
+      {qr && (
+        <button type="button" className="btn primary sm" disabled={isPending} onClick={() => connect({ connector: qr })}>
+          {phone ? "Connect a wallet app (Reown)" : "Scan a QR with your phone wallet"}
+        </button>
+      )}
       {phone ? (
         <>
           <p className="hint">No wallet in this browser. Open Lattice inside your wallet app instead:</p>
@@ -87,8 +96,10 @@ export function WalletHelp({ compact }: { compact?: boolean }) {
             </button>
           </p>
           <p className="hint">
-            WalletConnect QR is not enabled in this build, so there is no QR code to scan. You need BNB Chain
-            testnet and test BNB for gas before you shield or deposit.
+            {qr
+              ? "The QR connects through Reown (formerly WalletConnect). "
+              : "WalletConnect QR is not enabled in this build, so there is no QR code to scan. "}
+            You need BNB Chain testnet and test BNB for gas before you shield or deposit.
           </p>
         </>
       )}

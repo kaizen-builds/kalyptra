@@ -10,7 +10,6 @@ import {
   useSwitchChain,
   useWriteContract,
 } from "wagmi";
-import { injected } from "wagmi/connectors/injected";
 import {
   useConfidentialBalance,
   useConfidentialIsOperator,
@@ -27,7 +26,7 @@ import {
 } from "@zama-fhe/react-sdk";
 import { isAddress, parseAbiItem, type Address, type Hex } from "viem";
 
-import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, GATE_DEPLOY_BLOCK, USDC_MOCK } from "../lib/config";
+import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, GATE_DEPLOY_BLOCK, USDC_MOCK, preferredConnector } from "../lib/config";
 import { GATE_ABI, USDC_MOCK_ABI } from "../lib/abi";
 import { fromBaseUnits, parseUsdcAmount, requireAmount } from "../lib/csv";
 import { confirmTx, describeError } from "../lib/tx";
@@ -131,7 +130,7 @@ function ConnectBox({ goSample }: { goSample?: () => void }) {
         <li><b>Get test USDC and shield it.</b> Two public transactions. After this the amount is encrypted.</li>
         <li><b>Deposit.</b> The vault checks your encrypted amount. Under the minimum, it comes straight back.</li>
       </ol>
-      <button type="button" className="btn primary" disabled={isPending} onClick={() => connect({ connector: injected() })}>
+      <button type="button" className="btn primary" disabled={isPending} onClick={() => connect({ connector: preferredConnector() })}>
         {isPending ? "Connecting…" : "Connect wallet"}
       </button>
       {error && /provider not found/i.test(error.message) ? (
