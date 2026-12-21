@@ -24,3 +24,12 @@ export const GATE_EVIDENCE = {
     { step: "exit-dokime", detail: "Exit Dokime after the lock: principal back minus the 0.10% fee (2 minutes of simulated yield rounds to 0), position decrypts 0.", tx: "0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de" },
   ],
 } as const;
+
+// The planned route, checked on testnet: plain USDT into Venus vUSDT and back,
+// from a test wallet. Not connected to the gate. contracts/deployments/venus-testnet.json
+export const VENUS_TESTNET = {
+  date: "21 Dec 2026",
+  vUSDT: "0xb7526572FFE56AB9D7489838Bf2E18e3323b441A",
+  supplyTx: "0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4",
+  redeemTx: "0xe90045ebb7f78fca64b2c831d41622541e97a8330e89e33933201135a30abea5",
+} as const;

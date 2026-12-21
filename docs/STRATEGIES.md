@@ -14,10 +14,30 @@ BNB Chain mainnet, and what would stay private and what would not.
 | Weights inside each bucket | **MOCK**, hidden behind the commitment | Only the curator and auditor hold the text |
 | APY | **SIMULATED** | A fixed rate set at `createVault`, 20 Dec 2026. Not a market rate |
 | Reserve | **LIVE**, encrypted | Funded with `fundReserve`. Only the curator can decrypt it |
-| Venus, Lista DAO, PancakeSwap | **PLANNED**, not connected | Nothing on testnet calls them |
+| Venus vUSDT market on BSC testnet | **RECORDED** 21 Dec 2026, re-checked **LIVE** | A test wallet supplied 100 plain test USDT and redeemed it in full. Not connected to the gate |
+| Lista DAO, PancakeSwap | **PLANNED**, not checked on testnet | Nothing calls them |
 
-We did not find official, verifiable testnet deployments of Venus, Lista DAO or a PancakeSwap v3 router that work with
-Zama's cUSDC, so none are wired in. The app says so on every Strategy tab.
+## Venus on testnet, checked
+
+Addresses come from Venus's own repository,
+[`deployments/bsctestnet_addresses.json`](https://github.com/VenusProtocol/venus-protocol/blob/main/deployments/bsctestnet_addresses.json):
+comptroller `0x94d1…b77D`, vUSDT `0xb752…441A`, test USDT `0xA11c…782c`. On 21 Dec 2026,
+[`app/scripts/venus-testnet-run.mjs`](../app/scripts/venus-testnet-run.mjs) ran from a test wallet:
+
+| Step | Transaction |
+|---|---|
+| Get 100 test USDT (`allocateTo`, the testnet token's faucet) | [`0x1b8d…2f9f`](https://testnet.bscscan.com/tx/0x1b8d0937cce2d72efdf1611b4716fcfd494c1bd3cbcc82b61ff74d7989cf2f9f) |
+| Approve vUSDT | [`0xd7de…9ef5`](https://testnet.bscscan.com/tx/0xd7dec493493ba9c7c91166a259568cfed425c42f6fcef40aecf0ee5ff4ac9ef5) |
+| Supply 100 USDT, receive vUSDT (`mint`) | [`0xf2e4…bbb4`](https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4) |
+| Redeem all vUSDT | [`0xe900…bea5`](https://testnet.bscscan.com/tx/0xe90045ebb7f78fca64b2c831d41622541e97a8330e89e33933201135a30abea5) |
+
+99.999999 USDT came back: the vToken exchange rate rounds down by one base unit. The market's supply rate on testnet
+was **0 per block**, so a testnet Venus route earns nothing, and the vault APY stays simulated. `node
+evidence/verify-gate.mjs` re-checks the market listing, each receipt and Venus's Mint and Redeem events, with no keys.
+
+What this does not show: the gate cannot move encrypted cUSDC into Venus. Venus takes plaintext USDT, so a real route
+needs the vault to unwrap an aggregate amount first, which makes that amount public (below). PancakeSwap was not
+needed for this check and is not wired in. Cross-chain intents and shielded swaps are out of scope.
 
 ## The mainnet route (planned, not live)
 

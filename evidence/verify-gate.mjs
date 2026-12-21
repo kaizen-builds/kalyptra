@@ -301,6 +301,43 @@ for (const [name, amount] of hidden) {
 // Ploutos's minimum ticket (1,000 cUSDC) in the calldata that created it.
 check(blob(vaultByName("Ploutos").createTx).includes(u64(1_000_000_000n)), "control: the public 1,000 cUSDC minimum IS found in createVault");
 
+// ------------------------------------------------------- Venus testnet route
+// The planned mainnet route, checked on testnet: a plain-USDT supply to
+// Venus vUSDT and a full redeem. Not connected to the gate.
+
+{
+  const VF = join(ROOT, "contracts/deployments/venus-testnet.json");
+  let VN = null;
+  try {
+    VN = JSON.parse(readFileSync(VF, "utf8"));
+  } catch {
+    /* no Venus record yet */
+  }
+  if (VN) {
+    section("Venus vUSDT on BSC testnet (planned route, not connected to the gate)");
+    const underlying = wordAddr(word(await call(VN.vUSDT, "0x6f307dc3"), 0)); // underlying()
+    check(lc(underlying) === lc(VN.USDT), "vUSDT's underlying() is the recorded test USDT", underlying);
+    const listed = await call(VN.comptroller, "0x8e8f294b" + pad(VN.vUSDT)); // markets(address)
+    check(wordInt(word(listed, 0)) === 1n, "vUSDT is listed on the Venus comptroller");
+    const MINT = "0xa0712d68", REDEEM = "0xdb006a75";
+    const wanted = { "get 100 test USDT (allocateTo)": "0x08bca566", "approve vUSDT": "0x095ea7b3", "supply 100 USDT (mint vUSDT)": MINT, "redeem all vUSDT": REDEEM };
+    for (const st of VN.steps) {
+      const r = await load(st.tx);
+      const t = txs.get(st.tx);
+      check(r?.status === "0x1" && lc(t.from) === lc(VN.wallet) && t.input.slice(0, 10) === wanted[st.step], `${st.step}: succeeded, from the recorded wallet`, st.tx.slice(0, 12));
+    }
+    const mintTx = VN.steps.find((x) => x.step.startsWith("supply")).tx;
+    const redeemTx = VN.steps.find((x) => x.step.startsWith("redeem")).tx;
+    // Venus emits Mint and Redeem events; failure returns an error code without reverting, so check the event.
+    const MINT_T = "0xb4c03061fb5b7fed76389d5af8f2e0ddb09f8c70d1333abbb62582835e10accb"; // Mint(address,uint256,uint256,uint256)
+    const REDEEM_T = "0xbd5034ffbd47e4e72a94baa2cdb74c6fad73cb3bcdc13036b72ec8306f5a7646"; // Redeem(address,uint256,uint256,uint256)
+    check(receipts.get(mintTx).logs.some((l) => lc(l.address) === lc(VN.vUSDT) && lc(l.topics[0]) === MINT_T), "the supply emitted Venus's Mint event");
+    check(receipts.get(redeemTx).logs.some((l) => lc(l.address) === lc(VN.vUSDT) && lc(l.topics[0]) === REDEEM_T), "the redeem emitted Venus's Redeem event");
+    const rate = BigInt(await call(VN.vUSDT, "0xae9d70b0")); // supplyRatePerBlock()
+    console.log(`  info supply rate per block today: ${rate} (0 means no interest on this testnet market)`);
+  }
+}
+
 // -------------------------------------------------------------------- gas table
 
 const ROWS = [

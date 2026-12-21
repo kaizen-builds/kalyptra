@@ -1,0 +1,45 @@
+{
+  "chainId": 97,
+  "date": "2026-12-21",
+  "what": "A test wallet supplied 100 test USDT to Venus vUSDT on BSC testnet and redeemed it. Plain USDT, not connected to KalyptraYieldGate.",
+  "source": "https://github.com/VenusProtocol/venus-protocol/blob/main/deployments/bsctestnet_addresses.json",
+  "comptroller": "0x94d1820b2D1c7c7452A163983Dc888CEC546b77D",
+  "vUSDT": "0xb7526572FFE56AB9D7489838Bf2E18e3323b441A",
+  "USDT": "0xA11c8D9DC9b66E209Ef60F0C8D969D3CD988782c",
+  "wallet": "0xF0e2EBE14b7e8F8b74C6f5A982D647BA6fD072Ae",
+  "market": {
+    "underlying": "0xA11c8D9DC9b66E209Ef60F0C8D969D3CD988782c",
+    "listed": true,
+    "mintPaused": false,
+    "redeemPaused": false,
+    "supplyRatePerBlock": "0"
+  },
+  "vUSDTReceived": "498066352191",
+  "usdtBackAfterRedeem": "99999999",
+  "steps": [
+    {
+      "step": "get 100 test USDT (allocateTo)",
+      "tx": "0x1b8d0937cce2d72efdf1611b4716fcfd494c1bd3cbcc82b61ff74d7989cf2f9f",
+      "block": 149686839,
+      "gasUsed": "50883"
+    },
+    {
+      "step": "approve vUSDT",
+      "tx": "0xd7dec493493ba9c7c91166a259568cfed425c42f6fcef40aecf0ee5ff4ac9ef5",
+      "block": 149686849,
+      "gasUsed": "46018"
+    },
+    {
+      "step": "supply 100 USDT (mint vUSDT)",
+      "tx": "0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4",
+      "block": 149686859,
+      "gasUsed": "232221"
+    },
+    {
+      "step": "redeem all vUSDT",
+      "tx": "0xe90045ebb7f78fca64b2c831d41622541e97a8330e89e33933201135a30abea5",
+      "block": 149686869,
+      "gasUsed": "205975"
+    }
+  ]
+}

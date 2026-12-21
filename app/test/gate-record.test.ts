@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { GATE_EVIDENCE } from "../src/lib/gate-evidence.ts";
+import { GATE_EVIDENCE, VENUS_TESTNET } from "../src/lib/gate-evidence.ts";
 import { DEMO_AUDITOR, VAULTS, strategyCommitment } from "../src/lib/vaults.ts";
 
 const rec = JSON.parse(readFileSync(new URL("../../contracts/deployments/yield-gate.json", import.meta.url), "utf8"));
@@ -46,5 +46,11 @@ describe("app matches the yield-gate deployment record", () => {
     }
     const all = JSON.stringify(rec).toLowerCase();
     for (const p of GATE_EVIDENCE.proof) if (p.tx) assert.ok(all.includes(p.tx.toLowerCase()), `${p.step} tx in record`);
+  });
+  it("Venus testnet receipts equal their record", () => {
+    const vn = JSON.parse(readFileSync(new URL("../../contracts/deployments/venus-testnet.json", import.meta.url), "utf8"));
+    assert.equal(VENUS_TESTNET.vUSDT, vn.vUSDT);
+    const txs = vn.steps.map((x: { tx: string }) => x.tx);
+    assert.ok(txs.includes(VENUS_TESTNET.supplyTx) && txs.includes(VENUS_TESTNET.redeemTx));
   });
 });

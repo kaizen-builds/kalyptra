@@ -4,7 +4,7 @@
 [![CI](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml)
 [![On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml)
 [![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e)
-[![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2067%20app-1d4f35)](#run-it-yourself)
+[![tests](https://img.shields.io/badge/tests-29%20contract%20%C2%B7%2068%20app-1d4f35)](#run-it-yourself)
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
 [![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://kalyptra-app.vercel.app/app/)
 
@@ -29,7 +29,7 @@ curator funds. The app and this README say so wherever a rate appears.
 |---|---|
 | **Demo** | [App](https://kalyptra-app.vercel.app/app/) (BNB testnet, needs a browser wallet) · [Sample account](https://kalyptra-app.vercel.app/app/?sample=1) (no wallet, labelled "Sample · nothing on-chain") · video: to record |
 | **Repo** | You are here. `node evidence/verify-gate.mjs` re-checks the vaults on chain with no keys and no installs |
-| **Proof** | The gate's deploy, 4 vaults and 8 run transactions from a fresh wallet and a stranger: 45 on-chain checks, no keys. Two refusals replayed today and refused again. [contracts/deployments/yield-gate.json](contracts/deployments/yield-gate.json) |
+| **Proof** | The gate's deploy, 4 vaults and 8 run transactions from a fresh wallet and a stranger, plus a Venus testnet supply and redeem: 53 on-chain checks, no keys. Two refusals replayed today and refused again. [contracts/deployments/yield-gate.json](contracts/deployments/yield-gate.json) |
 | **Status** | LIVE on testnet: 3 vaults with funded reserves, deposit, entry checks, exit after lock, auditor read. MOCK: strategies, APY, Sample mode. PLANNED: mainnet, audit, real strategies on Venus, Lista DAO and PancakeSwap ([what that would and would not hide](docs/STRATEGIES.md)) |
 | **Limits** | Testnet only, unaudited, test tokens. Who deposited, where and when is public; how much is not. [Limits](#limits) |
 
@@ -116,7 +116,7 @@ Gas for each step of the 20 Dec run, read from the receipts.
 | Refused: exit before the lock | reverted | 31,349 | [0x36743de7…](https://testnet.bscscan.com/tx/0x36743de789288d473ba8bb2bddc1f385840df1c0b2166277aacd9b4c698b9584) |
 | Exit after the lock (Dokime) | succeeded | 913,597 | [0xc2270c65…](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de) |
 
-On-chain checks by `node evidence/verify-gate.mjs`: **45 passed, 0 failed** (2026-12-21).
+On-chain checks by `node evidence/verify-gate.mjs`: **53 passed, 0 failed** (2026-12-21).
 <!-- gate-measured:end -->
 
 ### Check it yourself in 90 seconds
@@ -143,7 +143,7 @@ On-chain checks by `node evidence/verify-gate.mjs`: **45 passed, 0 failed** (202
 | **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), findings 2 to 4 above, and [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (key trust, inference risks, the token owner's powers) |
 | **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/kalyptra/actions/workflows/onchain.yml) workflow. The [app](https://kalyptra-app.vercel.app/app/) deposits and exits on testnet with a browser wallet |
 | **User experience:** encrypted state made simple | Three pages: Vaults, Portfolio, Evidence. Each vault card shows risk, lock and who may enter, with the APY marked Simulated. Simple and Pro views on each vault. A short intro, with Skip. The sample account needs no wallet |
-| **Mainnet readiness:** clean, tested, documented code and a path to production | Both contracts verified on Sourcify, 29 contract tests and 67 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
+| **Mainnet readiness:** clean, tested, documented code and a path to production | Both contracts verified on Sourcify, 29 contract tests and 68 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
 
 ### How it runs
 
@@ -208,6 +208,14 @@ as the app's buttons, from a fresh wallet
 | Exit Hermes with no position | reverts `NoPosition` | [`0xaa80…d9ad`](https://testnet.bscscan.com/tx/0xaa80dbce708810f43cc612077fd8c15667f5565360e11a50e290ee49d56ad9ad) |
 | 100 into Dokime, 2-minute lock | deposited | [`0x64be…f8f6`](https://testnet.bscscan.com/tx/0x64be6b8e6ffdc3c5388645d12e8e17bcaafe4cf29efd060459bc1b7a4e68f8f6) |
 | Exit Dokime after the lock | principal back, minus 0.10%. Two minutes of simulated yield rounds to 0 ([why](docs/SLITHER.md#kalyptrayieldgate-21-dec-2026-0-high-16-medium-2-low)). Position decrypted **0** | [`0xc227…2de`](https://testnet.bscscan.com/tx/0xc2270c65bbe171a2b2a8d2271a3136602fdd5ecc5960bed1d8d21fa0973a72de) |
+
+### The planned route, checked: Venus on testnet, 21 Dec 2026
+
+A test wallet supplied 100 plain test USDT to Venus's vUSDT market on BSC testnet and redeemed it in full
+([supply](https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4) ·
+[redeem](https://testnet.bscscan.com/tx/0xe90045ebb7f78fca64b2c831d41622541e97a8330e89e33933201135a30abea5)).
+The testnet supply rate was 0%, and the gate is **not** connected to Venus: it cannot send encrypted cUSDC to a public
+market. Addresses from Venus's own repository; re-checked by `verify-gate.mjs`. [docs/STRATEGIES.md](docs/STRATEGIES.md)
 
 ### In the app, with a browser wallet, 21 Dec 2026
 
@@ -417,7 +425,7 @@ node evidence/verify.mjs --readme        # ...and rewrite the payments' Measured
 cd app && npm install && node scripts/probe.mjs   # ACL matrix and 10 refusals, live (no keys, no gas)
 
 cd app && npm install && npm run dev     # the app; Sample mode needs nothing else
-cd app && npm test                       # 67 unit tests: vault maths, terms and strategy hashes against the deployment record, receipts, errors, script constants
+cd app && npm test                       # 68 unit tests: vault maths, terms and strategy hashes against the deployment record, receipts, errors, script constants
 
 cd contracts && npm install && npm test  # 29 tests on the cleartext FHEVM: 11 for the gate, 18 for payments
 cd contracts && npm run test:coverage    # coverage (93% of KalyptraVault's lines)

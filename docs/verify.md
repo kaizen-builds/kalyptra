@@ -53,6 +53,7 @@ node evidence/verify-gate.mjs --readme    # ...then rewrite the README's gate-me
 | **Refusals** | The stranger's deposit reverted, and replayed today it still fails with `NotEligible`, and the stranger is still not eligible. The early exit reverted one minute after a deposit into a 1-day lock. The Hermes exit reverted, and replayed today fails with `NoPosition` |
 | **Exit after the lock** | The Dokime exit succeeded 126 seconds after the deposit, past its 120-second lock, and emitted `Exited` |
 | **Privacy** | 5, 100, 500 and 1,000 cUSDC and the 997.5 position are searched as 8-byte values in each run transaction's calldata, log topics and log data. They must not be found. One exception is reported, not hidden: Zama's executor logs a vault's public minimum when it compares a deposit with it, so that one word is skipped where it equals the vault's public `minTicket`. As a control, the public 1,000 minimum must be found in Ploutos's `createVault` |
+| **Venus on testnet** | vUSDT's `underlying()` is the recorded test USDT and it is listed on the comptroller. The four recorded steps (faucet, approve, supply, redeem) succeeded from the recorded wallet, and the supply and redeem emitted Venus's `Mint` and `Redeem` events, since a failed Venus call can return an error code without reverting. Prints today's supply rate |
 | **Measured** | Gas per step from the receipts, written to the README with `--readme` |
 
 It cannot check the decrypted values (500, 997.5, the auditor's read, the curator's reserve read, "did not count"):

@@ -25,7 +25,7 @@ import {
 import { AmountField, I, More, Sheet } from "./ui";
 import { AddrLink, LiveDepositSheet, LiveExitSheet, LivePortfolio, TxLink, useGateVaults } from "./LiveGate";
 import { GATE_ADDRESS } from "../lib/config";
-import { GATE_EVIDENCE } from "../lib/gate-evidence";
+import { GATE_EVIDENCE, VENUS_TESTNET } from "../lib/gate-evidence";
 
 const SAMPLE_KEY = "kal.sample.v1";
 type SavedSample = {
@@ -932,7 +932,18 @@ export function VaultsApp({
                     {v.mainnetRoute.map((m) => (
                       <tr key={m.bucket}>
                         <td>{m.bucket}</td>
-                        <td>{m.route}</td>
+                        <td>
+                          {m.route}
+                          {m.route.startsWith("Venus") && (
+                            <span className="hint">
+                              {" "}
+                              Checked on testnet {VENUS_TESTNET.date}: plain test USDT supplied and redeemed in full (
+                              <TxLink hash={VENUS_TESTNET.supplyTx} label="supply" /> ·{" "}
+                              <TxLink hash={VENUS_TESTNET.redeemTx} label="redeem" />
+                              ). The testnet supply rate is 0%. Not connected to this vault.
+                            </span>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
