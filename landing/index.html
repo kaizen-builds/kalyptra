@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lattice · Confidential vaults on BNB Chain</title>
-<meta name="description" content="Lattice adds confidential vaults on top of BNB Chain markets. The liquidity stays where it is, and each depositor's position is encrypted with Zama FHE. Live on BNB Chain testnet with mock strategies and a simulated APY.">
+<meta name="description" content="Confidential yield vaults on BNB Chain. Each depositor's position is encrypted with Zama FHE. Built to sit on top of markets like Venus. Live on BNB Chain testnet with mock strategies and a simulated APY.">
 <meta property="og:url" content="https://lattice-vaults.vercel.app/">
 <meta property="og:title" content="Lattice · Confidential vaults on BNB Chain">
 <meta property="og:description" content="Earn on the markets you already use. Your position stays encrypted. Testnet, mock strategies, simulated APY.">
@@ -23,6 +23,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
+html{overflow-x:clip}
 body{font:400 16px/1.6 var(--font);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--g);outline-offset:3px;border-radius:6px}
@@ -148,7 +149,7 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
      <span class="pain-r enc"><i aria-hidden="true"></i><span>Lattice deposit: anyone sees <b>an encrypted handle</b></span><a href="https://testnet.bscscan.com/tx/0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e" target="_blank" rel="noreferrer">tx</a></span>
     </div>
     <h1>Confidential<br><em>Yield</em><br>Vaults.</h1>
-    <p class="sub">Confidential vaults on top of the BNB Chain markets you already use. Your liquidity stays where it is, and your position stays encrypted with Zama FHE. Nobody sees how much you hold.</p>
+    <p class="sub">Vaults built to sit on top of the BNB Chain markets you already use. Your position stays encrypted with Zama FHE. Only you, the vault's auditor and anyone you share access with can see how much you hold.</p>
     <div class="acts"><a class="btn pri" href="/app/">Explore vaults</a><a class="btn sec" href="/app/?sample=1">Try without a wallet</a></div>
     <p class="note">BNB Chain testnet. Mock strategies, simulated APY, unaudited.</p>
    </div>
@@ -165,7 +166,7 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
  <section class="band" aria-label="What Lattice does">
   <div class="wrap cards">
    <article class="card"><span class="ci"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M12 10v4"/><circle cx="12" cy="9" r=".6"/></svg></span><h3>Encrypted Positions</h3><p>Your deposit and position are encrypted with Fully Homomorphic Encryption. The chain sees that you deposited, never how much.</p></article>
-   <article class="card"><span class="ci"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18M12 3l9 5H3z"/></svg></span><h3>Curated, On Your Markets</h3><p>A curator sets each vault's terms on chain, the same model as Zama's confidential vaults on Ethereum. Liquidity stays in markets like Venus and Lista.</p></article>
+   <article class="card"><span class="ci"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18M12 3l9 5H3z"/></svg></span><h3>Curated, For Your Markets</h3><p>A curator sets each vault's terms on chain, the same model as Zama's confidential vaults on Ethereum. Planned for mainnet: liquidity stays in markets like Venus and Lista. Not connected yet.</p></article>
    <article class="card"><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/></svg></span><h3>Readers You Choose</h3><p>Each vault names its auditor before you deposit. Share read access with anyone else, for as long as you pick, and revoke it.</p></article>
   </div>
  </section>
@@ -211,7 +212,7 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
 <footer>
  <div class="wrap">
   <div class="ft">
-   <div><a class="logo" href="#top"><svg class="mark"><use href="#m"/></svg>Lattice</a><p>Confidential vaults on top of BNB Chain markets. Built with Zama FHE for the BNB Privacy Hackathon.</p></div>
+   <div><a class="logo" href="#top"><svg class="mark"><use href="#m"/></svg>Lattice</a><p>Confidential vaults, built to sit on top of BNB Chain markets. Made with Zama FHE for the BNB Privacy Hackathon.</p></div>
    <div><p class="h">Product</p><ul><li><a href="/app/">Vaults</a></li><li><a href="/app/#/portfolio">Portfolio</a></li><li><a href="/app/#/evidence">Evidence</a></li></ul></div>
    <div><p class="h">Technology</p><ul><li><a href="https://docs.zama.ai/protocol" target="_blank" rel="noopener">Zama Protocol</a></li><li><a href="https://testnet.bscscan.com/address/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a" target="_blank" rel="noopener">Contract on BscScan</a></li><li><a href="https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a" target="_blank" rel="noopener">Verified source</a></li></ul></div>
    <div><p class="h">Project</p><ul><li><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://github.com/kaizen-builds/lattice/blob/main/evidence/verify-gate.mjs" target="_blank" rel="noopener">Check every number</a></li></ul></div>

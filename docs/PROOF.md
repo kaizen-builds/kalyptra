@@ -80,6 +80,21 @@ The same flow also ran in the app, on the earlier gate before the redeploy:
 | in the app, desktop 1280 | 170.00 cUSDC while active; refused after revoke | [`0x41e0…a217`](https://testnet.bscscan.com/tx/0x41e02d81fc6ae4ee680757cd3e85c3960a5b2cd9f7b75dda88d26b256a92a217) grant, [`0xec9c…ad6c`](https://testnet.bscscan.com/tx/0xec9cfaa9cb80059fcf888e4caad67b7ddb58a2aecfaa528574540298698dad6c) revoke |
 | in the app, mobile 390 | 170.00 cUSDC while active; refused after revoke | [`0x4f99…098e`](https://testnet.bscscan.com/tx/0x4f9917a670277ec3584fc8dc3f3d537566f7f9c6468282d982b54c7cd2c4098e) grant, [`0xc82a…b1d1`](https://testnet.bscscan.com/tx/0xc82acb64c8c006de2d600cbc71026f1436d3c7252965d16cd6303233c945b1d1) revoke |
 
+## In the app, with a browser wallet, 2026-12-21
+
+The app itself in Chromium with an injected test wallet that signs in Node with a key kept outside this repository. Not MetaMask. Current gate, two fresh wallets.
+
+| Step | desktop 1280, [`0xF6cF…8B98`](https://testnet.bscscan.com/address/0xF6cF34C03A6897551bCebc2c30aC378E7C8F8B98) | mobile 390, [`0x1977…94eE`](https://testnet.bscscan.com/address/0x1977E469C4486e9674010C7b64De86BA8a8094eE) |
+| --- | --- | --- |
+| Get test USDC | [`0xda5a…3b8f`](https://testnet.bscscan.com/tx/0xda5aec18e2f10e1ba8596a71e6a79b4f809fb55feffb01bbae70be1a802d3b8f) | [`0x79e6…e65e`](https://testnet.bscscan.com/tx/0x79e60f152c20b61e763f0f28d22241f337e8bff1a57b4258715e68a26b97e65e) |
+| Approve the wrapper | [`0x537d…fd37`](https://testnet.bscscan.com/tx/0x537db6f044307b069e6e6f881ecd858df288d9668c7942b8288cbfc1bdecfd37) | [`0xad13…b438`](https://testnet.bscscan.com/tx/0xad132d603f36c19fe815a709ef8f7d0aa36a260ad9359899d0beb30c0a9bb438) |
+| Shield into cUSDC (public) | [`0x746c…0dab`](https://testnet.bscscan.com/tx/0x746c818ab48291d53fb1a5e68beef664bfd55a49012acbd25e47516e94a70dab) | [`0x1b16…c2b5`](https://testnet.bscscan.com/tx/0x1b16694630dac8eec776ba2c6290994baa523fb66b768d26214e1ad721c7c2b5) |
+| Allow the vault contract for 10 minutes | [`0xfd8b…3131`](https://testnet.bscscan.com/tx/0xfd8b7aed6f859c8d4b8749721e1e09418c892ccd79d596c2182ff63c60bc3131) | [`0xd3be…2664`](https://testnet.bscscan.com/tx/0xd3bed10f0fde7eb0e2824058189b29a971f21e0ea567167eb58c9c1487e82664) |
+| Encrypted deposit into Hestia | [`0x2a80…0e8d`](https://testnet.bscscan.com/tx/0x2a803124d1e7403a69a14f08282332642b6e8559b57b9bc1b0ac73c467900e8d) | [`0x22f8…6ecd`](https://testnet.bscscan.com/tx/0x22f8e170186d2a445686adf181bea1e37d5c3c96872b8197b7921b95a0cc6ecd) |
+| Position, decrypted | 50.00 cUSDC, through shared access | 25.00 cUSDC |
+| Share read access, then revoke | [`0x04a9…5274`](https://testnet.bscscan.com/tx/0x04a97509cd0b8ba6e695e57b3be7b5ec972ea20f619a5efdca61a4d8c2b05274) grant, [`0xbf38…49b8`](https://testnet.bscscan.com/tx/0xbf387f6bf15e5c1eb498e2be305b4e50ceb44963d6c6d1f7ebc2f3d03d0249b8) revoke | [`0x274d…6f6d`](https://testnet.bscscan.com/tx/0x274db3d8982eb60ad566acaa20ad8182f9a857ab61309f8fcb5d76ef60506f6d) grant, [`0xb102…c225`](https://testnet.bscscan.com/tx/0xb1020f9463be05181eb4936e392dd256f0ed7da464a2b76b0d19d13b60c8c225) revoke |
+| What the auditor read | 50.00 cUSDC while active; refused before the grant and after the revoke | 25.00 cUSDC while active; refused before the grant and after the revoke |
+
 ## Real wallet in the app
 
 Not recorded yet. The 21 Dec in-app run used an injected test wallet, not MetaMask itself. Steps to record a real-wallet run: [WALLET_RUN.md](WALLET_RUN.md).

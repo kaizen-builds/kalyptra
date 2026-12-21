@@ -21,7 +21,7 @@ export const GATE_EVIDENCE = {
     { step: "refusal-locked-exit", detail: "Exit Hestia before the 1-day lock: reverts Locked.", tx: "0x0c0bce858d80930f6640cdbcca4b8119bfd75e45a1176dd3197ff0c454d04825" },
     { step: "refusal-no-position", detail: "Exit Hermes with no position: reverts NoPosition.", tx: "0x37e34474dfd25593547749711e25886bfb7135efff96e036f249476ee9217932" },
     { step: "deposit-dokime", detail: "100 cUSDC into Dokime, the 2-minute-lock proof vault.", tx: "0xe56c1cb55762c786dd4d2f40b3959627494bce3021c3de167fab2a5cdde360d1" },
-    { step: "exit-dokime", detail: "Exit Dokime after the lock: principal back with its simulated yield, minus the 0.10% fee; position decrypts 0.", tx: "0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77" },
+    { step: "exit-dokime", detail: "Exit Dokime after the lock: principal back, minus the 0.10% fee; two minutes of yield rounds to 0; position decrypts 0.", tx: "0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77" },
   ],
 } as const;
 

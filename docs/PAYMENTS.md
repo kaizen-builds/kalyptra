@@ -28,7 +28,7 @@ Each finding links to its transaction or to the check that re-reads it.
 
 1. **The full loop works on the real Zama Protocol.** The vault's deploy and 12 transactions on BSC testnet, from
    minting test USDC to cashing out, all succeeded and did what the record says, read from their own logs.
-   [The full loop](#the-full-loop-18-dec-2026)
+   [The full loop](#the-full-loop-21-dec-2026)
 2. **Hidden amounts are not on chain.** The script searches each private transaction's calldata, every log topic and
    every log's data for the plaintext amount. 25, 600, 100, 150 and 50 USDC are not there. As a control, the same
    search finds 1,000 USDC in the mint and the shield, 10 USDC in the cash out and the 300 USDC proof threshold,
@@ -183,7 +183,7 @@ review before anyone makes them. Every "today" line is checked by `node evidence
 | The deployed vault is this repo's source | [Sourcify exact match](https://sourcify.dev/server/v2/contract/97/0x2ac578858e69881ed4114cfbb68521295ac91230), creation and runtime |
 | Contract behaviour | 18 Hardhat tests, 93% line coverage on `LatticePayments.sol` ([SLITHER.md](SLITHER.md#coverage)) |
 | Static analysis | Slither in CI, 0 high, every other finding triaged in [SLITHER.md](SLITHER.md) |
-| App | 87 unit tests in total, including amount parsing, CSV, payroll run ids, claim links, transaction outcomes, contract error names and proof-script constants; type-checked; built in CI |
+| App | 90 unit tests in total, including amount parsing, CSV, payroll run ids, claim links, transaction outcomes, contract error names and proof-script constants; type-checked; built in CI |
 
 ### Before mainnet
 

@@ -18,6 +18,7 @@ const G = rec("yield-gate.json");
 const D = rec("delegation-testnet.json");
 const V = rec("venus-testnet.json");
 const W = existsSync(join(ROOT, "contracts/deployments/wallet-run.json")) ? rec("wallet-run.json") : null;
+const A = existsSync(join(ROOT, "contracts/deployments/app-run.json")) ? rec("app-run.json") : null;
 
 const X = G.explorer || "https://testnet.bscscan.com";
 const short = (h) => `${h.slice(0, 6)}…${h.slice(-4)}`;
@@ -111,6 +112,20 @@ if (D.earlierGateInApp) {
   for (const r of D.earlierGateInApp.runs) L.push(row([`in the app, ${r.viewport}`, r.auditorRead, `${tx(r.grant)} grant, ${tx(r.revoke)} revoke`]));
 }
 L.push("");
+if (A) {
+  L.push(`## In the app, with a browser wallet, ${A.date}`);
+  L.push("");
+  L.push(`${A.how} Current gate, two fresh wallets.`);
+  L.push("");
+  L.push(row(["Step", ...A.runs.map((r) => `${r.viewport}, ${addr(r.wallet)}`)]));
+  L.push(row(["---", ...A.runs.map(() => "---")]));
+  for (const [k, label] of [["mint", "Get test USDC"], ["approve", "Approve the wrapper"], ["shield", "Shield into cUSDC (public)"], ["allow", "Allow the vault contract for 10 minutes"], ["deposit", "Encrypted deposit into Hestia"], ["exit", "Exit after the lock"]])
+    if (A.runs.some((r) => r.txs[k])) L.push(row([label, ...A.runs.map((r) => (r.txs[k] ? tx(r.txs[k]) : "not yet"))]));
+  L.push(row(["Position, decrypted", ...A.runs.map((r) => r.decrypted)]));
+  L.push(row(["Share read access, then revoke", ...A.runs.map((r) => `${tx(r.share.grant)} grant, ${tx(r.share.revoke)} revoke`)]));
+  L.push(row(["What the auditor read", ...A.runs.map((r) => r.share.read)]));
+  L.push("");
+}
 L.push("## Real wallet in the app");
 L.push("");
 if (W) {

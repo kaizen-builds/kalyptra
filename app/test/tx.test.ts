@@ -11,7 +11,7 @@ import {
 } from "viem";
 
 import { GATE_ABI, VAULT_ABI } from "../src/lib/abi.ts";
-import { ERROR_ABI, confirmTx, describeError } from "../src/lib/tx.ts";
+import { ERROR_ABI, confirmTx, describeError, isNoDelegation, retryWhile } from "../src/lib/tx.ts";
 
 const HASH = `0x${"ab".repeat(32)}` as Hash;
 const client = (result: () => Promise<{ status: "success" | "reverted" }>) => ({
@@ -101,5 +101,28 @@ void describe("ERROR_ABI", () => {
     const want = new Set([...GATE_ABI, ...VAULT_ABI].filter((x) => x.type === "error").map(sig));
     const have = new Set(ERROR_ABI.map(sig));
     assert.deepEqual([...have].sort(), [...want].sort());
+  });
+});
+
+void describe("retryWhile", () => {
+  const lagging = Object.assign(new Error("No active delegation found for delegate 0x1 on contract 0x2."), { name: "DelegationNotFoundError" });
+
+  void it("tries again while a lagging node says there is no delegation", async () => {
+    let n = 0;
+    const got = await retryWhile(async () => { if (++n < 3) throw lagging; return "read"; }, isNoDelegation, { waitMs: 1 });
+    assert.equal(got, "read");
+    assert.equal(n, 3);
+  });
+
+  void it("gives up after the last try and keeps the refusal", async () => {
+    let n = 0;
+    await assert.rejects(retryWhile(async () => { n++; throw lagging; }, isNoDelegation, { tries: 3, waitMs: 1 }), /No active delegation/);
+    assert.equal(n, 3);
+  });
+
+  void it("never retries anything else, such as a rejected signature", async () => {
+    let n = 0;
+    await assert.rejects(retryWhile(async () => { n++; throw new Error("User rejected the request."); }, isNoDelegation, { waitMs: 1 }), /rejected/);
+    assert.equal(n, 1);
   });
 });

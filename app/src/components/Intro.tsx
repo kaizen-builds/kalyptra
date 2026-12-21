@@ -8,7 +8,7 @@ type Slide = { title: string; body: string; art: "profile" | "temple" | "nike" }
 const SLIDES: Slide[] = [
   {
     title: "Earn in the open. Hold in private.",
-    body: "Lattice vaults sit on top of BNB Chain markets. Your amount is encrypted with Zama FHE, so the chain sees that you deposited, never how much.",
+    body: "Lattice vaults are built to sit on top of BNB Chain markets. Your amount is encrypted with Zama FHE, so the chain sees that you deposited, never how much.",
     art: "profile",
   },
   {

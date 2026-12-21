@@ -3,7 +3,7 @@
 The 21 Dec in-app run used an injected test wallet that signs in Node. It is not MetaMask. This page is the
 checklist for the same flow with a real wallet, so the README can say "tested with MetaMask" honestly.
 
-Do it after the redeploy, on the preview or the production site, with a wallet that holds only test funds.
+Do it on the production site, https://lattice-vaults.vercel.app, with a wallet that holds only test funds.
 
 ## Before you start
 
@@ -12,7 +12,8 @@ Do it after the redeploy, on the preview or the production site, with a wallet t
 - No seed phrase, private key or personal tab on screen if you record it
 
 On a phone with no wallet extension, tap Connect wallet, then **Open in MetaMask** or **Open in Trust Wallet**. The page
-opens inside the wallet's browser. WalletConnect QR is not enabled in this build.
+opens inside the wallet's browser. On a desktop with no extension, Connect shows a WalletConnect QR (Reown). It has not
+been recorded in a run yet, so try it too and note whether it paired.
 
 ## Steps, and what to write down
 

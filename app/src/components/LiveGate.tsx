@@ -29,7 +29,7 @@ import { isAddress, parseAbiItem, type Address, type Hex } from "viem";
 import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, GATE_DEPLOY_BLOCK, USDC_MOCK, preferredConnector } from "../lib/config";
 import { GATE_ABI, USDC_MOCK_ABI } from "../lib/abi";
 import { fromBaseUnits, parseUsdcAmount, requireAmount } from "../lib/csv";
-import { confirmTx, describeError } from "../lib/tx";
+import { confirmTx, describeError, isNoDelegation, retryWhile } from "../lib/tx";
 import { addReceipt, mergeActivity, readReceipts, type Receipt } from "../lib/receipts";
 import { DEMO_AUDITOR, VAULTS, depositGuard, fmt, exitBreakdown, exitQuote, pct, quote, reserveWarning, type VaultTerms } from "../lib/vaults";
 import { unlockLabel, whenTz } from "../lib/time";
@@ -533,6 +533,10 @@ export function LiveDepositSheet({
               <span>{q ? amt(q.entryFee) : "-"}</span>
             </div>
             <div>
+              <span>Exit fee, later</span>
+              <span>{pct(v.exitFeeBps)}</span>
+            </div>
+            <div>
               <span>Added to your position (net of entry fee)</span>
               <span>{q ? amt(q.position) : "-"}</span>
             </div>
@@ -954,7 +958,7 @@ function ShareAccess({ account }: { account: Address }) {
             disabled={!!a.pending}
             onClick={() =>
               void a.run("Revoking access in your wallet…", async () => {
-                const r = await revoke.mutateAsync({ delegateAddress: target! });
+                const r = await retryWhile(() => revoke.mutateAsync({ delegateAddress: target! }), isNoDelegation);
                 await status.refetch();
                 return <>Access revoked. Their next read is refused. <TxLink hash={r.txHash} /></>;
               })
@@ -1008,11 +1012,13 @@ function SharedRead() {
         onClick={() =>
           void a.run("Decrypting with shared access…", async () => {
             if (handle === ZERO_HANDLE) return `${shortAddr(holder!)} has no ${VAULTS[vaultId].name} position.`;
-            const out = await read
-              .mutateAsync({ encryptedInputs: [{ encryptedValue: handle!, contractAddress: GATE_ADDRESS }], delegatorAddress: holder! })
-              .catch((e: unknown) => {
+            const out = await retryWhile(
+              () => read.mutateAsync({ encryptedInputs: [{ encryptedValue: handle!, contractAddress: GATE_ADDRESS }], delegatorAddress: holder! }),
+              isNoDelegation,
+              { tries: 3 },
+            ).catch((e: unknown) => {
                 const m = String((e as Error)?.message ?? e);
-                if (/no active delegation|DelegationNotFound/i.test(m)) throw new Error(`Refused: ${shortAddr(holder!)} has not shared access with this wallet, or revoked it.`);
+                if (isNoDelegation(e)) throw new Error(`Refused: ${shortAddr(holder!)} has not shared access with this wallet, or revoked it. If they shared it in the last minute, try again shortly.`);
                 if (/expired|DelegationExpired/i.test(m)) throw new Error(`Refused: the access ${shortAddr(holder!)} shared with this wallet has expired.`);
                 throw e;
               });

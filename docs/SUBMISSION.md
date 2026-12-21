@@ -9,12 +9,12 @@ Lattice
 
 ## One line
 
-Confidential vaults on top of BNB Chain markets: the liquidity stays where it is, and each depositor's position is
-encrypted with Zama FHE.
+Confidential yield vaults for BNB Chain: each depositor's position is encrypted with Zama FHE. Built to sit on top of
+markets like Venus, which are not connected yet.
 
 ## Short description
 
-Lending and yield on a public chain publish every depositor's size. Lattice is a confidential vault layer that sits on
+Lending and yield on a public chain publish every depositor's size. Lattice is a confidential vault layer, built to sit on
 top of the markets that already exist. A depositor shields USDC into cUSDC, deposits an encrypted amount into a vault,
 and exits after the lock. The chain sees that they deposited, which vault and when, never how much. Lattice is not a
 new lending market and not a credit product.
@@ -51,7 +51,7 @@ is simulated from a reserve the curator funds. The code is unaudited.
   re-reads every transaction with no keys.
 - Shared access: an auditor read 500 cUSDC, the holder revoked, and the next read was refused.
 - The planned route: a plain USDT supply and redeem on Venus testnet, checked and not connected.
-- 29 contract tests (11 for the vault contract), 87 app tests and Slither run in CI.
+- 29 contract tests (11 for the vault contract), 90 app tests and Slither run in CI.
 
 ## Mainnet path
 

@@ -69,6 +69,19 @@ So on mainnet a curator's allocation becomes visible in aggregate whenever funds
 how much of it. Batching many depositors into one move is what gives that protection, and a vault with one depositor
 gives almost none.
 
+## How the link to a real market would work (planned, not built)
+
+The model is Zama's own [Confidential Vault](https://docs.zama.org/protocol/confidential-vault/understand/architecture),
+live on Ethereum. A separate contract, a **batcher**, would sit between the encrypted token and the market:
+
+1. Depositors join the open batch with encrypted amounts. The contract adds them up while encrypted.
+2. When the batch closes, Zama decrypts **only the total**, with a proof the contract checks.
+3. The contract supplies that one total to the market, Venus vUSDT for example.
+4. Each depositor claims an encrypted share at one public exchange rate. Exits run the same way in reverse.
+
+What it costs in privacy, as Zama's docs say too: the batch total is public, and a batch with one real depositor
+reveals that depositor's amount. It would be a new contract beside the current vaults, with its own tests and review.
+
 ## Shielded rebalance: roadmap only
 
 Not built. Listed so nobody mistakes it for a feature.

@@ -1,0 +1,47 @@
+{
+  "network": "BNB Smart Chain testnet (97)",
+  "date": "2026-12-21",
+  "gate": "0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a",
+  "vault": "Hestia (0)",
+  "how": "The app itself in Chromium with an injected test wallet that signs in Node with a key kept outside this repository. Not MetaMask.",
+  "runs": [
+    {
+      "viewport": "desktop 1280",
+      "wallet": "0xF6cF34C03A6897551bCebc2c30aC378E7C8F8B98",
+      "deposit": 50000000,
+      "decrypted": "50.00 cUSDC, through shared access",
+      "txs": {
+        "mint": "0xda5aec18e2f10e1ba8596a71e6a79b4f809fb55feffb01bbae70be1a802d3b8f",
+        "approve": "0x537db6f044307b069e6e6f881ecd858df288d9668c7942b8288cbfc1bdecfd37",
+        "shield": "0x746c818ab48291d53fb1a5e68beef664bfd55a49012acbd25e47516e94a70dab",
+        "allow": "0xfd8b7aed6f859c8d4b8749721e1e09418c892ccd79d596c2182ff63c60bc3131",
+        "deposit": "0x2a803124d1e7403a69a14f08282332642b6e8559b57b9bc1b0ac73c467900e8d"
+      },
+      "share": {
+        "auditor": "0xF0e2EBE14b7e8F8b74C6f5A982D647BA6fD072Ae",
+        "grant": "0x04a97509cd0b8ba6e695e57b3be7b5ec972ea20f619a5efdca61a4d8c2b05274",
+        "revoke": "0xbf387f6bf15e5c1eb498e2be305b4e50ceb44963d6c6d1f7ebc2f3d03d0249b8",
+        "read": "50.00 cUSDC while active; refused before the grant and after the revoke"
+      }
+    },
+    {
+      "viewport": "mobile 390",
+      "wallet": "0x1977E469C4486e9674010C7b64De86BA8a8094eE",
+      "deposit": 25000000,
+      "decrypted": "25.00 cUSDC",
+      "txs": {
+        "mint": "0x79e60f152c20b61e763f0f28d22241f337e8bff1a57b4258715e68a26b97e65e",
+        "approve": "0xad132d603f36c19fe815a709ef8f7d0aa36a260ad9359899d0beb30c0a9bb438",
+        "shield": "0x1b16694630dac8eec776ba2c6290994baa523fb66b768d26214e1ad721c7c2b5",
+        "allow": "0xd3bed10f0fde7eb0e2824058189b29a971f21e0ea567167eb58c9c1487e82664",
+        "deposit": "0x22f8e170186d2a445686adf181bea1e37d5c3c96872b8197b7921b95a0cc6ecd"
+      },
+      "share": {
+        "auditor": "0xF0e2EBE14b7e8F8b74C6f5A982D647BA6fD072Ae",
+        "grant": "0x274db3d8982eb60ad566acaa20ad8182f9a857ab61309f8fcb5d76ef60506f6d",
+        "revoke": "0xb1020f9463be05181eb4936e392dd256f0ed7da464a2b76b0d19d13b60c8c225",
+        "read": "25.00 cUSDC while active; refused before the grant and after the revoke"
+      }
+    }
+  ]
+}

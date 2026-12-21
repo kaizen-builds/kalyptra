@@ -17,7 +17,7 @@ unless the amounts are encrypted. Every hash below is also listed in one place i
 | Part | Status | How to check |
 |---|---|---|
 | Yield gate: deployed, 4 vaults, terms equal the record | **LIVE** | `node evidence/verify-gate.mjs` (53 checks, Venus included) |
-| Yield gate: deposits, refusals (`NotEligible`, `Locked`, `NoPosition`), exit after the lock | **LIVE** (2 refusals replayed today), **RECORDED** (21 Dec run) | verify-gate.mjs; [README](../README.md#the-vault-run-20-dec-2026) |
+| Yield gate: deposits, refusals (`NotEligible`, `Locked`, `NoPosition`), exit after the lock | **LIVE** (2 refusals replayed today), **RECORDED** (21 Dec run) | verify-gate.mjs; [README](../README.md#the-vault-run-21-dec-2026) |
 | Yield gate: decrypted position, auditor read, curator reserve read | **RECORDED**, **TEST** | the README run table; `cd contracts && npm test` |
 | Venus vUSDT on testnet: supply and redeem of plain USDT (planned route, not connected) | **RECORDED** 21 Dec, re-checked **LIVE** | verify-gate.mjs; [STRATEGIES.md](STRATEGIES.md#venus-on-testnet-checked) |
 | Yield gate: strategies and APY | **MOCK** | Nothing is invested; APY is simulated and paid from curator reserves |
@@ -181,7 +181,7 @@ No step needs a Lattice account, an API key or a server.
 |---|---|---|
 | Deploy script | Hardhat Ignition module; `live-run.mjs` deploys a fresh vault and runs the loop | `contracts/ignition/modules/LatticePayments.ts` |
 | Verified source | Sourcify exact match, creation and runtime (**LIVE**) | [Sourcify](https://sourcify.dev/server/v2/contract/97/0x2ac578858e69881ed4114cfbb68521295ac91230) |
-| Tests | 29 contract tests (11 for the vault contract, 18 for payments), 87 app tests, 93% line coverage on the payments contract, Slither in CI | [SLITHER.md](SLITHER.md) |
+| Tests | 29 contract tests (11 for the vault contract, 18 for payments), 90 app tests, 93% line coverage on the payments contract, Slither in CI | [SLITHER.md](SLITHER.md) |
 | Gas | Every step measured on testnet (table above). 2-person payroll: 1,483,230 | verify.mjs |
 | HCU (Zama's per-transaction FHE budget) | **Not measured.** The payroll cap of 20 lines is not yet checked against it | [PRODUCTION.md](PRODUCTION.md) item 6 |
 | Pause | **None, by design.** The vault has no owner, so nobody can freeze or move users' money. The cUSDC token's owner can pause the token itself | [CONFIDENTIALITY.md](CONFIDENTIALITY.md) |
@@ -192,3 +192,28 @@ No step needs a Lattice account, an API key or a server.
 
 An owner pause would add an admin who could freeze everyone's money. Lattice leaves it out on purpose. Adding
 one is a v2 decision that needs a redeploy and a new run, and it is not made here.
+
+## In-app run on the earlier gate, 21 Dec 2026
+
+This run used the earlier gate, [`0x4da3…1b7e`](https://testnet.bscscan.com/address/0x4da3608311408e4662ad9843364a87bca9411b7e),
+before the contracts were renamed and redeployed later the same day. The app now points at the gate above; the
+hashes below stay on BscScan as they were. The app itself, run in Chromium against BSC testnet, on desktop (1280 px) and on a phone-sized screen (390 px), each
+with a fresh wallet. The wallet is a test harness: an injected browser wallet that signs in Node with a key kept outside
+this repository. The app sees an ordinary browser wallet. It is not MetaMask itself.
+
+| Step, in the app | Desktop wallet [`0xF0e2…72Ae`](https://testnet.bscscan.com/address/0xF0e2EBE14b7e8F8b74C6f5A982D647BA6fD072Ae) | Phone wallet [`0x6259…CC1B`](https://testnet.bscscan.com/address/0x625908eAF1df8873346D0E81cdB77dD41f58CC1B) |
+|---|---|---|
+| Get test USDC | [`0x4281…154e`](https://testnet.bscscan.com/tx/0x4281224e09ca5eaede46511e1fc3decb7c13fbc5396c303e9e6a08bec9c2154e) | [`0x3a26…7b70`](https://testnet.bscscan.com/tx/0x3a26cc2353423e44e485e2993b08e0fed121e4929090872a1949a3859fdc7b70) |
+| Deposit into gated Ploutos | refused `NotEligible`, shown in plain words | refused `NotEligible`, no transaction, no gas |
+| Shield into private cUSDC | [approve](https://testnet.bscscan.com/tx/0xcb6592a2482c61ae411f5db8d6393da42451fff9e9f3bdb4659d7bc971db70f8) · [shield](https://testnet.bscscan.com/tx/0x5fc474267fd24bc8e810406478e02a1302ea2be2b1da23b08da4d1da4c053731) | [approve](https://testnet.bscscan.com/tx/0x3484e5fdb9c8e0bf078a660b67dd80e8c3601a01231b26386ab2bf08c3b2fd05) · [shield](https://testnet.bscscan.com/tx/0xc6bc8a94d128471ee09d40499cb13ccb2310891aaf4b9d1cdc65d12391ca2f46) |
+| Allow the gate for 10 minutes | [`0x137e…92ab`](https://testnet.bscscan.com/tx/0x137ed01d7ff5562309ebfae9e5f216bdeae154acaac9743df0137f6a320e92ab), and again after it expired: [`0x0e36…4c4c`](https://testnet.bscscan.com/tx/0x0e3685cc3ccdb399a266a0095e938515e295b837b669f4017fb7209509d24c4c) | [`0x9dda…764a`](https://testnet.bscscan.com/tx/0x9ddaeea8ee81450266250ea318968b32fbaeffec94016cf0d4cab0bf9734764a) |
+| Encrypted deposit into Hestia | 100: [`0x8841…545d`](https://testnet.bscscan.com/tx/0x88417aaedcf78af1ce806d723472187095169ba54daa3fb5a3c1afbe6252545d), then 50: [`0x8636…7d3`](https://testnet.bscscan.com/tx/0x86368c6462ef3e46c897dc4265f81b5a37ca0c715898cbea27bec10a47ad27d3), then 20: [`0x7eb8…3e4c`](https://testnet.bscscan.com/tx/0x7eb8de05244a70faf5c264c2bca31e20645dd888d2ab16fba44097b299643e4c) | 25: [`0x7249…26d5`](https://testnet.bscscan.com/tx/0x7249697cc84375d4ce001c2a294994b19122577ab413ac36a448e6f6dc9326d5) |
+| The amount in the deposit's calldata | not found | not found |
+| Exit inside the lock | refused `Locked`, no gas | refused `Locked`, no gas |
+| Portfolio, after a permit | position decrypted **170** (100 + 50 + 20) | position decrypted **25** |
+| Portfolio activity, when the public RPC refuses event reads | the deposit listed from this browser, with its BscScan link | |
+
+What this run found, and what was fixed before this preview: refusals showed raw revert hex, a refused deposit asked
+for an operator approval first (that is the desktop approval above, sent before the fix), and the activity list could
+hang on public RPCs. Two later deposits of 5 cUSDC from the desktop wallet
+were under Hestia's 10 minimum: the gate sent them back and the position stayed at 170.

@@ -9,8 +9,8 @@ Posting is for the team to do. Swap the app link if the domain changes.
 
 **1/** On a public chain, every deposit is a number anyone can look up, tied to your address.
 
-Lattice adds confidential vaults on top of BNB Chain markets. The liquidity stays where it is. Your position is
-encrypted with @zama FHE.
+Lattice is confidential yield vaults, built to sit on top of BNB Chain markets. Your position is encrypted with
+@zama FHE.
 
 Live on BSC testnet: https://lattice-vaults.vercel.app
 

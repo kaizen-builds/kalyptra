@@ -1,12 +1,11 @@
-# Redeploy under the Lattice names
+# Redeploy: how the current gate was made
 
-The contracts are now `LatticeYieldGate` (the vaults) and `LatticePayments` (the earlier payments contract). The
-code is the same apart from the names and comments. The testnet contracts deployed on 18 and 20 Dec carry the old
-names, so they no longer match this source. This branch, `lattice-rename`, stays unmerged until the steps below
-are done and the records are updated.
+Done on 21 Dec 2026, and merged to `main`. Kept so anyone can repeat it with their own wallets. The contracts are
+`LatticeYieldGate` (the vaults) and `LatticePayments` (the earlier payments contract), the same code as before the
+rename apart from names and comments.
 
-Ploutos also changes: its mock strategy is now stablecoin supply on lending markets, not credit. That changes its
-strategy hash, so the new record will differ from the old one there too.
+Ploutos also changed in that redeploy: its mock strategy is stablecoin supply on lending markets, not credit, so its
+strategy hash differs from the earlier gate's.
 
 ## What you need
 
@@ -19,7 +18,6 @@ strategy hash, so the new record will differ from the old one there too.
 ## Steps
 
 ```bash
-git checkout lattice-rename
 cd contracts && npm ci && npm run compile && npm test     # 29 tests, writes the artifacts the scripts read
 cd ../app && npm ci
 
@@ -46,9 +44,5 @@ in your Hardhat version, upload `contracts/artifacts/build-info/*.json` at https
 
 ## After the push
 
-The new records are all that is needed to finish. Then the app's addresses, deploy block, evidence hashes, the README
-tables, `probe.json` and the docs are updated from them, `node evidence/verify-gate.mjs` re-checks every claim, and
-`lattice-rename` merges into `lattice-fix`.
-
-The in-app runs with a browser wallet (desktop and phone) were done against the old gate. They are run again in the
-app on the new gate, or their section says which deployment they used.
+Update the app's addresses, deploy block and evidence hashes from the new records, run `node evidence/proof.mjs` and
+`node evidence/verify-gate.mjs --readme`, and run the app tests: they fail if the app and the record differ.

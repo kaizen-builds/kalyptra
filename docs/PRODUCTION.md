@@ -12,7 +12,7 @@ what the app still lacks. Notes for the earlier payments contract are in [PAYMEN
 | The deployed gate is this repo's source | [Sourcify exact match](https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a), creation and runtime |
 | Contract behaviour | 11 Hardhat tests for `LatticeYieldGate.sol` on the FHEVM mock (29 in the repo, with the payments contract) |
 | Static analysis | Slither in CI, 0 high, the rest triaged in [SLITHER.md](SLITHER.md) |
-| App | 87 unit tests (vault maths and terms against the deployment record, entry checks, minimum APY, guards, amounts, receipts); type-checked and built in CI |
+| App | 90 unit tests (vault maths and terms against the deployment record, entry checks, minimum APY, guards, amounts, receipts); type-checked and built in CI |
 | Shared access that expires and can be revoked | Granted, read and revoked on testnet through Zama's ACL ([delegation record](../contracts/deployments/delegation-testnet.json)) |
 
 ## Before mainnet
@@ -28,8 +28,8 @@ what the app still lacks. Notes for the earlier payments contract are in [PAYMEN
    public, as any market supply is; each depositor's share stays encrypted. What each route would and would not hide:
    [STRATEGIES.md](STRATEGIES.md).
 4. **An external audit** of `LatticeYieldGate.sol`. It is unaudited.
-5. **Wallets.** The app connects to browser wallets only. On a phone it works inside a wallet app's browser;
-   WalletConnect is not wired.
+5. **Wallets.** Browser wallets work, and on a phone the app works inside a wallet app's browser. The WalletConnect QR
+   (Reown) is wired but no paired run is recorded yet ([WALLET_RUN.md](WALLET_RUN.md)).
 6. **The 10-minute operator window.** A deposit asks the wallet to let the gate move the depositor's cUSDC for 10
    minutes, because ERC-7984 has no per-amount allowance. The gate only pulls the exact encrypted amount, but a
    receiver-hook deposit (`confidentialTransferAndCall`) would remove the window. That changes token handling, so it

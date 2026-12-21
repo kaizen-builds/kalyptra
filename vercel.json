@@ -13,7 +13,7 @@
           "value": "kalyptra-orcin.vercel.app"
         }
       ],
-      "destination": "https://kalyptra-app.vercel.app/:path*",
+      "destination": "https://lattice-vaults.vercel.app/:path*",
       "permanent": true
     },
     {

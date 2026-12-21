@@ -9,7 +9,7 @@
     "viem": "2.58.4",
     "wagmi": "3.7.1"
   },
-  "description": "Lattice: confidential vaults on top of BNB Chain markets, with positions encrypted by Zama FHE (BNB Chain testnet)",
+  "description": "Lattice: confidential yield vaults for BNB Chain, with positions encrypted by Zama FHE (testnet)",
   "devDependencies": {
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

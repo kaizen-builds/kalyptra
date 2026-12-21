@@ -7,7 +7,7 @@ Approved in the project chat on 21 Dec 2026.
 | | State |
 |---|---|
 | Live site | https://lattice-vaults.vercel.app, production, built from `main` |
-| `main` | Fast-forwarded to the `lattice-fix` line: the 21 Dec redeploy records, app, site, README and proof page |
+| `main` | The source of production: the 21 Dec redeploy records, app, site, README and proof page |
 | `kalyptra-app.vercel.app` | Still on the project, serving the same production build |
 | Previews | Behind Vercel Authentication. Production domains are public |
 | Reown | Project id `b682…dd5b`. The live host must be on the project's allowed domains for the QR connect |

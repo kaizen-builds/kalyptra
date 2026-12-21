@@ -340,7 +340,7 @@ check(blob(vaultByName("Ploutos").createTx).includes(u64(1_000_000_000n)), "cont
 
 // ------------------------------------------- expiring, revocable auditor access
 // A holder grants read access to their gate position through Zama's ACL, then
-// revokes it. Script run plus the same flow in the app with a browser wallet.
+// revokes it. This is the script run; the runs in the app are checked below.
 
 {
   const DF = join(ROOT, "contracts/deployments/delegation-testnet.json");
@@ -375,6 +375,42 @@ check(blob(vaultByName("Ploutos").createTx).includes(u64(1_000_000_000n)), "cont
     const read = DL.steps.find((x) => x.step === "auditor-reads");
     const refusedAfter = DL.steps.find((x) => x.step === "after-revoke");
     check(!refusedBefore.ok && read.ok && !refusedAfter.ok, `recorded: refused before grant, read ${Number(read.value) / 1e6} while active, refused after revoke`);
+  }
+}
+
+// ----------------------------------------------------- the app, browser wallet
+// Every transaction the app sent for two fresh wallets, desktop and phone.
+
+{
+  const AF = join(ROOT, "contracts/deployments/app-run.json");
+  let AP = null;
+  try {
+    AP = JSON.parse(readFileSync(AF, "utf8"));
+  } catch {
+    /* no app run recorded yet */
+  }
+  if (AP) {
+    section("In the app, with a browser wallet (current gate)");
+    check(lc(AP.gate) === GATE, "the record is for this gate");
+    const ACL = "0x9adac873ae2f737af011f0778305cff0b220ac36";
+    for (const run of AP.runs) {
+      const who = lc(run.wallet);
+      const all = [...Object.values(run.txs), run.share.grant, run.share.revoke];
+      await Promise.all(all.map(load));
+      check(all.every((h) => receipts.get(h)?.status === "0x1" && lc(txs.get(h).from) === who), `${run.viewport}: all ${all.length} transactions succeeded, from this wallet`, run.wallet);
+      const d = run.txs.deposit;
+      const ev = gateLogs(receipts.get(d), TOPIC.GateDeposited).some((l) => wordInt(pad(l.topics[1])) === vid("Hestia") && lc(wordAddr(pad(l.topics[2]))) === who);
+      check(ev && txs.get(d).input.startsWith(SEL.gateDeposit), `${run.viewport}: deposit into Hestia, Deposited emitted`, d);
+      const { text } = blobWithoutPublicMinimum(d, vaultByName("Hestia").terms.minTicket);
+      check(!text.includes(u64(run.deposit)), `${run.viewport}: ${cusdc(run.deposit)} is not in its calldata or logs`);
+      check(blob(run.txs.shield).includes(u64(run.deposit)), `${run.viewport}: control: the same ${cusdc(run.deposit)} IS found in the public shield before it`);
+      for (const [kind, sel] of [["grant", "0x04f61a95"], ["revoke", "0x669e6316"]]) {
+        const t = txs.get(run.share[kind]);
+        const input = lc(t.input);
+        check(lc(t.to) === ACL && input.startsWith(sel) && input.includes(GATE.slice(2)) && input.includes(lc(run.share.auditor).slice(2)), `${run.viewport}: ${kind} sent to Zama's ACL, for this gate and this auditor`, run.share[kind].slice(0, 12));
+      }
+      check(timeOf(run.share.grant) < timeOf(run.share.revoke), `${run.viewport}: the revoke came after the grant`);
+    }
   }
 }
 

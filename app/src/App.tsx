@@ -329,7 +329,7 @@ export default function App() {
             · <a href="/">Back to site</a>
           </p>
           <p>
-            Lattice: confidential vaults on top of BNB Chain markets. Built with Zama FHE for the BNB Privacy Hackathon, Zama track.{" "}
+            Lattice: confidential vaults, built to sit on top of BNB Chain markets. Made with Zama FHE for the BNB Privacy Hackathon, Zama track.{" "}
             <span className="build-stamp" data-testid="build-stamp">Build {__BUILD_ID__.slice(0, 12)}{REOWN_PROJECT_ID ? ` · Reown ${REOWN_PROJECT_ID.slice(0, 4)}…${REOWN_PROJECT_ID.slice(-4)}` : " · no Reown ID"}</span>
           </p>
         </footer>

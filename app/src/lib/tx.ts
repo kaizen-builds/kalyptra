@@ -156,3 +156,27 @@ export function describeError(e: unknown): string {
   const found = errorNameIn(msg);
   return found ? rejected(found) : msg;
 }
+
+/** The SDK's pre-flight check found no shared access. Nothing was sent. */
+export const isNoDelegation = (e: unknown) =>
+  /no active delegation|DelegationNotFound/i.test(`${(e as Error)?.name ?? ""} ${(e as Error)?.message ?? e}`);
+
+/**
+ * The public RPC is several nodes, and some lag a few seconds behind. Right
+ * after a grant, one can still answer "no active delegation". Try again a few
+ * times on that answer only: it comes before anything is signed or sent.
+ */
+export async function retryWhile<T>(
+  fn: () => Promise<T>,
+  again: (e: unknown) => boolean,
+  { tries = 4, waitMs = 3000 }: { tries?: number; waitMs?: number } = {},
+): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= tries || !again(e)) throw e;
+      await new Promise((r) => setTimeout(r, waitMs));
+    }
+  }
+}

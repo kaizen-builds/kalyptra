@@ -1484,6 +1484,7 @@ export function VaultsApp({
                   <div className="pv" data-testid="review">
                     <Row k="Amount">{parsed.ok ? amt(parsed.value) : "-"}</Row>
                     <Row k="Entry fee">{q ? amt(q.entryFee) : "-"}</Row>
+                    <Row k="Exit fee, later">{pct(v.exitFeeBps)}</Row>
                     <Row k="Added to your position (net of entry fee)">{q ? amt(q.position) : "-"}</Row>
                     <Row k="Unlocks">{unlockLabel(clock + v.lockSeconds, clock)}</Row>
                     {p && <Row k="Your lock">Restarts from this deposit</Row>}
@@ -1632,7 +1633,7 @@ export function VaultsApp({
       <Hero
         art="temple"
         title="Vaults"
-        sub="Earn on top of BNB Chain markets while your position stays encrypted. On testnet every strategy is a mock and the APY is simulated."
+        sub="Vaults that keep your position encrypted, built to sit on top of BNB Chain markets. On testnet no market is connected: every strategy is a mock and the APY is simulated."
       />
       <div className="wrap">
         <div className="vbar">

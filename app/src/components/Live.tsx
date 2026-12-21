@@ -294,7 +294,7 @@ function BalancePanel({ account, goTab }: { account: Address; goTab: (t: Tab) =>
                       VAULT_ADDRESS ? [CUSDC_MOCK, VAULT_ADDRESS] : [CUSDC_MOCK],
                     );
                     await permit.refetch();
-                    return "Revealed on this device only. Nobody else can read it.";
+                    return "Revealed on this device only. The chain still shows it encrypted.";
                   })
                 }
               >
