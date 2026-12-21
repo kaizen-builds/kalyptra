@@ -1,6 +1,6 @@
 # Lattice
 
-> Lattice was formerly named Kalyptra. The deployed contracts keep their original names (`KalyptraYieldGate`, `KalyptraVault`), addresses and history, and the GitHub repository and testnet domain still use the old name. Evidence below uses the contract names where continuity matters.
+> The deployed contracts are `KalyptraYieldGate` and `KalyptraVault`. Their names, addresses and history are kept exact in the evidence below.
 
 [![track](https://img.shields.io/badge/BNB%20Privacy%20Hackathon-Zama%20track-ffd208)](#for-the-judges)
 [![CI](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/kalyptra/actions/workflows/ci.yml)

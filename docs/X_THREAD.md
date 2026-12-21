@@ -9,7 +9,7 @@ reality — no mainnet or audit language.
 
 **1/** Your salary is nobody's business. 🧵
 
-Lattice (formerly Kalyptra) is encrypted USDC on BNB Smart Chain testnet,
+Lattice is encrypted USDC on BNB Smart Chain testnet,
 built with Zama FHE for the BNB Privacy Hackathon.
 
 Balances and amounts encrypted. Addresses and timing public. Stated

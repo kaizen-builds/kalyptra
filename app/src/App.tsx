@@ -269,7 +269,7 @@ export default function App() {
             · <a href="/">Back to site</a>
           </p>
           <p>
-            Lattice, formerly Kalyptra. Contracts keep their original names. Built with Zama FHE for the BNB Privacy Hackathon, Zama track.{" "}
+            Lattice. Built with Zama FHE for the BNB Privacy Hackathon, Zama track.{" "}
             <span className="build-stamp" data-testid="build-stamp">Build {__BUILD_ID__.slice(0, 12)}</span>
           </p>
         </footer>
