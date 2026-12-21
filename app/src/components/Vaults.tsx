@@ -534,7 +534,7 @@ export function VaultsApp({
               Only you hold the key.
             </>
           }
-          sub="On BNB Chain testnet. Amounts are encrypted. Only you, and a vault's named auditor, can read them."
+          sub="On BNB Chain testnet. Amounts are encrypted. Only you, a vault's named auditor, and anyone you share access with can read them."
         />
         <LivePortfolio go={go} open={open} goSample={goSample} />
       </>
@@ -557,7 +557,7 @@ export function VaultsApp({
               Only you hold the key.
             </>
           }
-          sub="Amounts are encrypted. Only you, and a vault's named auditor, can read them."
+          sub="Amounts are encrypted. Only you, a vault's named auditor, and anyone you share access with can read them."
           right={
             !live && (
               <button type="button" className="hbtn" onClick={() => setShown(!shown)}>

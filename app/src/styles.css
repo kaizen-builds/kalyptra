@@ -683,3 +683,63 @@ button.acct { border: 0; cursor: pointer; gap: 8px; font-family: inherit; }
   .vc:not(.static):hover { transform: translateY(-2px); }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* ===================================================================
+   Clean layer: soft rounded surfaces, pill controls, sentence-case
+   buttons, a light tab bar, an inset hero card. Same colours, art,
+   type and copy underneath.
+   =================================================================== */
+:root { --r: 18px; --r-sm: 12px; --hair: #e7e4e0; }
+.card, .vc, .vc.static { border-radius: var(--r); box-shadow: 0 0 0 1px var(--hair); overflow: hidden; }
+.vc:hover { box-shadow: 0 0 0 1px #cfcac4, 0 10px 30px -18px #10231a40; }
+.vc.static:hover { box-shadow: 0 0 0 1px var(--hair); }
+.vc-strip { background: #f5f6f4; border-top-color: var(--hair); }
+
+/* buttons: pills, sentence case, one solid primary */
+.btn { border-radius: 999px; letter-spacing: 0; text-transform: none; font: 500 14px/1 var(--sans); box-shadow: none; background: #ebe9e6; }
+.btn:hover { background: #e0ddd9; color: var(--ink); }
+.btn.primary { background: #0c0f0d; color: #fff; }
+.btn.primary:hover { background: #000; color: #fff; }
+.btn.sm { height: 34px; padding: 0 14px; font-size: 12.5px; }
+.btnrow .btn.sm[aria-pressed="true"] { background: #0c0f0d; color: #fff; }
+.acct, .acct.btnish, .net { border-radius: 999px; }
+.acct.btnish { background: #0c0f0d; }
+
+/* toggles and filters as pills */
+.seg { border-radius: 999px; padding: 3px; gap: 2px; background: #ebe9e6; box-shadow: none; }
+.seg button { border-radius: 999px; }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px #10231a1f; }
+.seg.dark { background: #ffffff1f; box-shadow: none; }
+.seg.dark button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+.pills button, .minapy button { border-radius: 999px; }
+.pills button[aria-selected="true"], .minapy button[aria-pressed="true"] { background: #0c0f0d; }
+.chip { border-radius: 999px; }
+.dtabs button[aria-selected="true"] { border-bottom-color: var(--ink); }
+
+/* fields and notes */
+.f input, .f textarea, .linkbox input, input.in { border-radius: var(--r-sm); }
+.status, .egate, .mini-checks li, .hash { border-radius: var(--r-sm); }
+.egate { border-left: 0; padding: 14px 16px; background: #fbf6e6; }
+
+/* hero: an inset rounded card instead of a full-bleed band */
+.hero { max-width: 1120px; margin: 14px auto 22px; border-radius: 24px; }
+@media (max-width: 1160px) { .hero { margin: 12px 12px 20px; } }
+
+/* sheet: rounded leading edge on desktop, rounded top on phones */
+.sheet { border-radius: 22px 0 0 22px; }
+@media (max-width: 860px) { .sheet { border-radius: 22px 22px 0 0; } }
+
+/* action bar and tab bar: light, quiet */
+.actbar button { border-radius: 999px; }
+.tabbar { background: #ffffffee; border-top: 1px solid var(--hair); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.tabbar button { color: #8a8784; }
+.tabbar button[aria-current="page"] { color: var(--ink); }
+.tabbar button[aria-current="page"] svg { color: var(--green); }
+.back { border-radius: 999px; }
+.vpill { border-radius: 999px; }
+.steps-next li::before { border-radius: 999px; }
+.act-in { background: #0c0f0d; color: #fff; border: 0; }
+.act-out { background: #ebe9e6; color: var(--err); border: 0; }
+.actbar { border-top-color: var(--hair); background: #ffffffee; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.hbtn { border-radius: 999px; }
+.psum { border-radius: var(--r-sm); overflow: hidden; }
