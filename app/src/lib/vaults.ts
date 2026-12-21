@@ -24,6 +24,11 @@ export type VaultTerms = {
   /** The hidden composition. In production only the curator and the auditor hold it. */
   composition: string;
   risks: string[];
+  /**
+   * PLANNED: where each bucket would go on BNB Chain mainnet. Not live, not on
+   * testnet, and not part of the on-chain strategy commitment.
+   */
+  mainnetRoute: { bucket: string; route: string }[];
 };
 
 const DAY = 86_400;
@@ -53,6 +58,10 @@ export const VAULTS: VaultTerms[] = [
     publicBuckets: ["Short-dated government bills (mock)", "Cash buffer (mock)"],
     composition:
       "Hestia v1 | MOCK, nothing is invested | 72% short-dated government bills, 28% cash buffer | rebalance weekly | salt 7f3a91",
+    mainnetRoute: [
+      { bucket: "Cash buffer", route: "Venus Core Pool, USDT or USDC supply market (vTokens)" },
+      { bucket: "Short-dated government bills", route: "A tokenized treasury fund issued on BNB Chain, held by the vault" },
+    ],
     risks: [
       "Mock strategy: the yield is simulated and paid from a reserve the curator funds.",
       "If the reserve runs short, you get your money back with 0 yield, never part.",
@@ -74,6 +83,10 @@ export const VAULTS: VaultTerms[] = [
     publicBuckets: ["Trade receivables (mock)", "Senior secured loans (mock)", "Cash buffer (mock)"],
     composition:
       "Ploutos v1 | MOCK, nothing is invested | 55% trade receivables, 35% senior secured loans, 10% cash buffer | max single obligor 8% | salt c41e02",
+    mainnetRoute: [
+      { bucket: "Trade receivables, senior secured loans", route: "Off-chain credit through a regulated originator. Not a BSC DeFi protocol" },
+      { bucket: "Cash buffer", route: "Venus Core Pool, stablecoin supply market" },
+    ],
     risks: [
       "Mock strategy: the yield is simulated and paid from a reserve the curator funds.",
       "Approved wallets only. The curator keeps the list and can pause new deposits, not exits.",
@@ -96,6 +109,10 @@ export const VAULTS: VaultTerms[] = [
     publicBuckets: ["Funding-rate carry (mock)", "Hedged spot (mock)"],
     composition:
       "Hermes v1 | MOCK, nothing is invested | 60% funding-rate carry, 40% hedged spot | max leverage 2x | salt 9be7d5",
+    mainnetRoute: [
+      { bucket: "Hedged spot", route: "slisBNB from Lista DAO liquid staking, with the BNB price exposure hedged" },
+      { bucket: "Funding-rate carry", route: "Short perpetuals against the spot leg. Rebalancing swaps on PancakeSwap" },
+    ],
     risks: [
       "Mock strategy: the yield is simulated and paid from a reserve the curator funds.",
       "High risk label: a real carry strategy can lose money. This mock cannot, and says so.",

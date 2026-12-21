@@ -37,10 +37,12 @@ describe("app matches the yield-gate deployment record", () => {
   });
   it("evidence hashes equal the record", () => {
     assert.equal(GATE_EVIDENCE.deployTx, rec.deployTx);
+    assert.equal(GATE_EVIDENCE.curator.toLowerCase(), rec.curator.toLowerCase());
     for (const e of GATE_EVIDENCE.vaults) {
       const r = rec.vaults.find((x: { name: string }) => x.name === e.name);
       assert.equal(e.createTx, r.createTx, `${e.name} create`);
       assert.equal(e.reserveTx, r.reserveTx, `${e.name} reserve`);
+      assert.equal(e.reserveFunded, BigInt(r.reserveFunded), `${e.name} reserve amount`);
     }
     const all = JSON.stringify(rec).toLowerCase();
     for (const p of GATE_EVIDENCE.proof) if (p.tx) assert.ok(all.includes(p.tx.toLowerCase()), `${p.step} tx in record`);

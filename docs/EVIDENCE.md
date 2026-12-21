@@ -19,7 +19,8 @@ reader, for good, so the job can't be done at all unless the amounts are encrypt
 | Yield gate: deposits, refusals (`NotEligible`, `Locked`, `NoPosition`), exit after the lock | **LIVE** (2 refusals replayed today), **RECORDED** (20 Dec run) | verify-gate.mjs; [README](../README.md#the-vault-run-20-dec-2026) |
 | Yield gate: decrypted position, auditor read, curator reserve read | **RECORDED**, **TEST** | the README run table; `cd contracts && npm test` |
 | Yield gate: strategies and APY | **MOCK** | Nothing is invested; APY is simulated and paid from curator reserves |
-| A deposit and exit with a browser wallet, in the app | **PLANNED** (not browser-tested here) | The app's calls match `gate-live-run.mjs`, which is RECORDED |
+| In the app with a browser wallet: mint, shield, encrypted deposit, NotEligible and Locked refusals, decrypted position, desktop and 390 px | **RECORDED** 21 Dec 2026 | [README](../README.md#in-the-app-with-a-browser-wallet-21-dec-2026) |
+| In the app: exit after the lock, auditor view | **PLANNED** | The lock ends 22 Dec; the auditor key is held by the team |
 | Private balance, private send, add funds, cash out | **LIVE** | `node evidence/verify.mjs` (55 checks) |
 | Vault: move in, take out | **LIVE** (move in), **TEST** (take out) | verify.mjs; `cd contracts && npm test` |
 | Payroll, one run per pay period | **LIVE** | verify.mjs; the refusal log below |

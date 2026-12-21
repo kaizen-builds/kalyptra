@@ -16,6 +16,7 @@ import {
   lockLabel,
   pct,
   quote,
+  YEAR,
   runDeposit,
   strategyCommitment,
   type Check,
@@ -248,6 +249,76 @@ function CommitmentCheck({ v }: { v: VaultTerms }) {
 }
 
 /** A two-tier vault card: name and APY on top, the key terms in a strip below. */
+/** Public, on-chain facts about a deployed vault, each with its source. */
+function VaultFacts({ v, depositors }: { v: VaultTerms; depositors: string }) {
+  const ev = GATE_EVIDENCE.vaults.find((x) => x.name === v.name);
+  if (!ev) return null;
+  return (
+    <section className="card fcard facts" aria-label="On-chain facts">
+      <h3 className="ct">On chain, BNB testnet</h3>
+      <dl className="kv">
+        <dt>Curator</dt>
+        <dd>
+          <AddrLink address={GATE_EVIDENCE.curator} />. Sets the terms, funds the reserve, keeps the approved list.
+        </dd>
+        <dt>Created</dt>
+        <dd>
+          {GATE_EVIDENCE.date} <TxLink hash={ev.createTx} label="createVault" />
+        </dd>
+        <dt>APY source</dt>
+        <dd>
+          Simulated. {pct(v.apyBps)} is a fixed rate in the vault's on-chain terms, set at creation. Not a market rate, and
+          nothing is invested.
+        </dd>
+        <dt>Reserve</dt>
+        <dd>
+          Encrypted on chain. The curator says it funded {fromBaseUnits(ev.reserveFunded)} cUSDC on {GATE_EVIDENCE.date}{" "}
+          <TxLink hash={ev.reserveTx} label="fundReserve" />. Only the curator can decrypt the balance. Exits paid since
+          reduce it.
+        </dd>
+        <dt>Depositors</dt>
+        <dd>{depositors}, read from the gate now. Counts wallets, not amounts.</dd>
+        <dt>Total deposits</dt>
+        <dd>Not published. The gate keeps no public total.</dd>
+      </dl>
+    </section>
+  );
+}
+
+/** Simulated value of 1,000 cUSDC held for a year, with the lock end marked. */
+function SimChart({ v }: { v: VaultTerms }) {
+  const W = 320, H = 120, P = 8, start = 1_000_000_000n;
+  const pts = Array.from({ length: 53 }, (_, i) => {
+    const held = (i * YEAR) / 52;
+    const q = quote(v, start, held);
+    return { held, y: Number(q.payout) / 1e6 };
+  });
+  const ys = pts.map((p) => p.y);
+  const lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
+  const x = (held: number) => P + ((W - 2 * P) * held) / YEAR;
+  const y = (val: number) => H - P - ((H - 2 * P) * (val - lo)) / span;
+  const lockX = x(Math.min(v.lockSeconds, YEAR));
+  const end = pts[pts.length - 1]!.y;
+  return (
+    <figure className="simchart">
+      <figcaption>
+        <b>Simulated</b> value of 1,000 cUSDC deposited today, if you exit after a given time and the reserve covers the
+        yield. After entry and exit fees. A year later: {end.toLocaleString("en-US", { maximumFractionDigits: 2 })} cUSDC.
+      </figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Simulated growth over one year at ${pct(v.apyBps)}`}>
+        <rect x={P} y={P} width={lockX - P} height={H - 2 * P} className="sim-lock" />
+        <polyline points={pts.map((p) => `${x(p.held)},${y(p.y)}`).join(" ")} className="sim-line" />
+        <line x1={lockX} x2={lockX} y1={P} y2={H - P} className="sim-mark" />
+      </svg>
+      <div className="sim-axis">
+        <span>Today</span>
+        <span>Shaded: locked for {lockLabel(v.lockSeconds)}</span>
+        <span>1 year</span>
+      </div>
+    </figure>
+  );
+}
+
 function VaultCard({ v, pro, inVault, onOpen }: { v: VaultTerms; pro: boolean; inVault: boolean; onOpen: () => void }) {
   return (
     <button type="button" className="vc" onClick={onOpen} aria-label={`Open ${v.name}`}>
@@ -321,7 +392,7 @@ export function VaultsApp({
       ? Object.fromEntries(Object.entries(saved.positions).map(([k, p]) => [k, { principal: BigInt(p.principal), lastDepositAt: p.lastDepositAt }]))
       : {},
   );
-  const [depositors, setDepositors] = useState<Record<number, number>>(() => saved?.depositors ?? { 0: 14, 1: 6, 2: 3 });
+  const [depositors, setDepositors] = useState<Record<number, number>>(() => saved?.depositors ?? { 0: 0, 1: 0, 2: 0 });
   const [eligible, setEligible] = useState<Record<number, boolean>>(() => saved?.eligible ?? {});
   const [paused, setPaused] = useState<Record<number, boolean>>({});
   const [reserveShort, setReserveShort] = useState(false);
@@ -812,6 +883,7 @@ export function VaultsApp({
         </section>
         <div className="wrap stack dpage">
           <p className="hint">{v.tagline} {live && "Live on BNB testnet. Deposits and exits are real testnet transactions."}</p>
+          <VaultFacts v={v} depositors={gateVaults[v.id] ? String(gateVaults[v.id]!.depositors) : "…"} />
           <Tabs
             label="Vault details"
             value={tab}
@@ -850,6 +922,26 @@ export function VaultsApp({
                   ))}
                 </ul>
                 <p className="hint">The buckets are public. The weights are hidden behind a commitment.</p>
+                <h3 className="sub-h">Mainnet route · planned, not live</h3>
+                <p className="hint">
+                  On testnet nothing is invested: the strategy is a mock. On BNB Chain mainnet, each bucket would go here. These
+                  protocols are not connected to Kalyptra today.
+                </p>
+                <table className="ptable route">
+                  <tbody>
+                    {v.mainnetRoute.map((m) => (
+                      <tr key={m.bucket}>
+                        <td>{m.bucket}</td>
+                        <td>{m.route}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="hint">
+                  What would be public on mainnet: the vault's total moving into each protocol, and when. Protocols like Venus
+                  see the amounts they receive. Your own share stays encrypted. The weights stay behind the commitment until a
+                  rebalance moves funds.
+                </p>
                 {pro ? (
                   <CommitmentCheck v={v} />
                 ) : (
@@ -876,6 +968,7 @@ export function VaultsApp({
                   {lockLabel(v.lockSeconds)} lock. Exit before the lock ends is refused. Exit after the lock is never blocked. A short
                   reserve pays principal and 0 yield, never part.
                 </p>
+                <SimChart v={v} />
                 <h3 className="sub-h">How the simulated APY works</h3>
                 <ul className="bul">
                   <li>Yield = your position × {pct(v.apyBps)} × days since your last deposit ÷ 365, capped at one year.</li>

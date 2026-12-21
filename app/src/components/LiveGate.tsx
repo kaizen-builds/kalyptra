@@ -27,6 +27,7 @@ import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, GATE_DEPLOY_BLOCK, USDC_MOCK
 import { GATE_ABI, USDC_MOCK_ABI } from "../lib/abi";
 import { fromBaseUnits, parseUsdcAmount, requireAmount } from "../lib/csv";
 import { confirmTx, describeError } from "../lib/tx";
+import { addReceipt, mergeActivity, readReceipts, type Receipt } from "../lib/receipts";
 import { DEMO_AUDITOR, VAULTS, exitQuote, lockLabel, pct, type VaultTerms } from "../lib/vaults";
 import { AmountField, I, More } from "./ui";
 
@@ -143,6 +144,10 @@ function useGateWrite(account: Address) {
   const { writeContractAsync } = useWriteContract();
   const publicClient = usePublicClient();
 
+  function remember(rc: Receipt) {
+    addReceipt(typeof localStorage === "undefined" ? undefined : localStorage, account, rc);
+    window.dispatchEvent(new Event("kal-receipt"));
+  }
   async function ensureOperator() {
     // Operator rights expire after 10 minutes: re-read, never trust the cache.
     if ((await isOperator.refetch()).data) return;
@@ -185,6 +190,7 @@ function useGateWrite(account: Address) {
       args: [BigInt(vaultId), enc.encryptedValues[0] as Hex, enc.inputProof],
     });
     await confirmTx(publicClient, hash);
+    remember({ tx: hash, vaultId, what: "Deposit", at: Math.floor(Date.now() / 1000) });
     return hash;
   }
   async function exit(vaultId: number) {
@@ -195,6 +201,7 @@ function useGateWrite(account: Address) {
       args: [BigInt(vaultId)],
     });
     await confirmTx(publicClient, hash);
+    remember({ tx: hash, vaultId, what: "Exit", at: Math.floor(Date.now() / 1000) });
     return hash;
   }
   return { deposit, exit };
@@ -487,7 +494,8 @@ function LivePositionRow({ v, account, open }: { v: VaultTerms; account: Address
   const since = typeof lastDep.data === "bigint" ? Number(lastDep.data) : 0;
   const locked = unlockAt > Math.floor(Date.now() / 1000);
   const pos = typeof posDec.value === "bigint" ? posDec.value : null;
-  const worth = pos !== null && since ? exitQuote(v, pos, Math.floor(Date.now() / 1000) - since, true).payout : null;
+  const xq = pos !== null && since ? exitQuote(v, pos, Math.floor(Date.now() / 1000) - since, true) : null;
+  const worth = xq ? xq.payout : null;
   return (
     <div className="vc static">
       <span className="vc-top">
@@ -505,6 +513,10 @@ function LivePositionRow({ v, account, open }: { v: VaultTerms; account: Address
       <span className="vc-strip">
         <span>
           Position · <b>{pos !== null ? amt(pos) : "encrypted"}</b>
+          <i />
+          Simulated yield so far · <b>{xq ? amt(xq.yieldDue) : "encrypted"}</b>
+          <i />
+          Exit fee · <b>{xq ? amt(xq.exitFee) : pct(v.exitFeeBps)}</b>
           <i />
           Unlocks · <b>{locked ? when(unlockAt) : "Now"}</b>
           <i />
@@ -597,6 +609,14 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
   const [activity, setActivity] = useState<Activity[] | null>(null);
   const [ptab, setPtab] = useState<"active" | "past">("active");
   const [actErr, setActErr] = useState(false);
+  const [local, setLocal] = useState<Receipt[]>([]);
+  useEffect(() => {
+    if (!address) return;
+    const load = () => setLocal(readReceipts(localStorage, address));
+    load();
+    window.addEventListener("kal-receipt", load);
+    return () => window.removeEventListener("kal-receipt", load);
+  }, [address]);
 
   useEffect(() => {
     if (!address || !publicClient) return;
@@ -661,7 +681,8 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
       </div>
     );
 
-  const past = (activity ?? []).filter((a) => a.what === "Exit");
+  const rows = mergeActivity(activity ?? [], local);
+  const past = rows.filter((a) => a.what === "Exit");
   return (
     <div className="wrap stack">
       <div className="prow">
@@ -693,7 +714,7 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
           </section>
           <AuditorRead account={address} />
         </>
-      ) : actErr ? (
+      ) : actErr && past.length === 0 ? (
         <section className="card empty">
           <h3>Couldn't read past positions</h3>
           <p>
@@ -709,7 +730,7 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
         <section className="vlist">
           {past.map((a) => (
             <div key={a.tx} className="card pastrow">
-              <b>{vaultLabel(a.vaultId)}</b> <span>block {String(a.block)}</span>
+              <b>{vaultLabel(a.vaultId)}</b> <span>{"block" in a ? `block ${String(a.block)}` : when(a.at)}</span>
               <p className="yes">
                 Exited. <TxLink hash={a.tx} />
               </p>
@@ -719,13 +740,13 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
       )}
       <section className="card fcard" aria-label="Activity">
         <h3 className="ct">On-chain activity</h3>
-        {activity === null ? (
+        {activity === null && local.length === 0 ? (
           <p className="hint">Reading events…</p>
-        ) : actErr ? (
+        ) : actErr && local.length === 0 ? (
           <p className="hint">
             Couldn't read events: the public RPC refused. See this wallet on BscScan: <AddrLink address={address} />
           </p>
-        ) : activity.length === 0 ? (
+        ) : rows.length === 0 ? (
           <p className="hint">Nothing yet for this wallet. Deposits and exits show here with BscScan links.</p>
         ) : (
           <div className="scroll">
@@ -735,23 +756,29 @@ export function LivePortfolio({ go, open, goSample }: { go: (v: "vaults") => voi
                   <th>Vault</th>
                   <th>What</th>
                   <th>Transaction</th>
+                  <th>Seen by</th>
                 </tr>
               </thead>
               <tbody>
-                {activity.map((a) => (
+                {rows.map((a) => (
                   <tr key={a.tx}>
                     <td>{vaultLabel(a.vaultId)}</td>
                     <td>{a.what}</td>
                     <td>
                       <TxLink hash={a.tx} label={`${a.tx.slice(0, 10)}…`} />
                     </td>
+                    <td>{"block" in a ? "Chain event" : "This browser"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-        <p className="hint">Refusals that revert still leave a failed transaction on BscScan. Encrypted refusals move 0 or refund, and only you can decrypt why.</p>
+        <p className="hint">
+          {actErr && local.length > 0 && "The public RPC refused the event read, so this list is what this browser sent. Each row links to BscScan. "}
+          Public refusals stop before your wallet sends anything. Encrypted refusals move 0 or refund, and only you can decrypt
+          why. Amounts are never stored or shown here.
+        </p>
       </section>
     </div>
   );
