@@ -1,27 +1,30 @@
-# 3-minute demo video script
+# Demo video script, 3 minutes
 
-Target: Zama track judges, BNB Privacy Hackathon. One continuous story, real BSC testnet, explorer
-shown next to the app so ciphertext is visible, not just claimed. Record
-at 1080p, wallet pre-funded with tBNB, two browser profiles (employer /
-employee) ready. Keep cuts tight; FHE round trips take seconds, narrate
-over them, don't speed-ramp amounts into illegibility.
+For the BNB Privacy Hackathon, Zama track. One story: a depositor earns in a vault on top of an existing market,
+and nobody except readers they can see learns how much. Real BSC testnet, with BscScan open beside the app so the
+missing amount is visible, not just claimed.
+
+Record at 1080p. Use one wallet that already holds test BNB and shielded cUSDC, so faucet waits stay out of the cut.
+Every claim below matches the app and the README: testnet, mock strategies, simulated APY, unaudited, the named
+auditor is permanent, the shield amount is public.
 
 | Time | Screen | Say |
 |---|---|---|
-| 0:00–0:20 | Landing page, Discobolus art | "Lattice. Encrypted USDC on BNB Chain with Zama FHE. If payment amounts were public, payroll would publish everyone's salary. So they aren't." |
-| 0:20–0:40 | Sample account, 30-second click-through | "No wallet needed to see the loop: balance, send, payroll, claim, prove. Sample mode is labelled, now the real thing on BSC testnet." |
-| 0:40–1:05 | Live: connect, mint USDCMock, shield, reveal balance | "Mint test USDC, public. Shield it, now the balance is a ciphertext. Only my wallet can decrypt it, with a signed permit." Show BscScan: wrap amount public, balance handle opaque. |
-| 1:05–1:30 | Private send to second wallet; recipient reveals | "Send 120. The explorer shows both addresses and no amount. The recipient decrypts their new balance, they're the only ones who can." |
-| 1:30–2:05 | Payroll: fund vault, paste CSV, run; employee profile reveals | "Payroll from a CSV. Salaries are encrypted in the browser, the file never uploads. The chain sees the roster and timing, never a salary. Underfunded lines pay exactly zero, never a silent partial." |
-| 2:05–2:30 | Claim link: create, open in fresh profile, redeem | "An expiring claim link. Secret lives in the link fragment; redemption is signed for the claimant, so copying it from the mempool gets an attacker nothing." |
-| 2:30–2:50 | Proof-of-funds: create proof, reveal YES on-chain | "Prove I hold at least 1,000, revealing only yes. The comparison runs under FHE, funds lock until expiry, and the bit is verified on-chain with KMS signatures." |
-| 2:50–3:00 | Who-can-decrypt table | "Amounts encrypted, graph public, entry and exit public, stated plainly. Lattice: private USDC that works end to end on BSC testnet." |
+| 0:00 to 0:15 | Landing hero, "Earn in the open. Hold in private." | "Lending and yield on a public chain has a problem: every deposit is a public number tied to your address. Lattice adds confidential vaults on top of the markets that already exist. The liquidity stays where it is. Your position is encrypted." |
+| 0:15 to 0:35 | Landing, the two real deposits side by side, then both BscScan pages | "Two real deposits on BSC testnet. On the left, 100 USDT into Venus: the amount is in the transfer and in the Mint event. On the right, 500 cUSDC into a Lattice vault: a vault id, an address and encrypted handles. No 500 anywhere." |
+| 0:35 to 0:55 | App, Vaults page. Point at Simulated APY, Mock strategy, Vault auditor | "Three vaults, with their terms on chain. Honest labels: on testnet the strategies are mocks, nothing is invested, and the APY is simulated from a reserve the curator funds. Each vault names its auditor up front. That auditor can always read positions in that vault, and you see who before you deposit." |
+| 0:55 to 1:10 | Shield step in the app, then BscScan for the shield | "First I shield test USDC into cUSDC, Zama's confidential USDC. This step is public, like any token transfer, so the app tells you to shield a round number, not your exact deposit." |
+| 1:10 to 1:40 | Hestia: Deposit, review sheet, wallet confirm, done. BscScan for the deposit | "Now the deposit. The amount is encrypted in my browser. The review shows the fee, the unlock time and exactly who can read it. On BscScan: my address, the vault, the time. The amount is a ciphertext." |
+| 1:40 to 2:00 | Entry checks tab, then a deposit of 5 into Hestia in the sample account | "Entry rules on an encrypted amount can't revert, because a revert would tell everyone the amount was small. So under the minimum, the vault sends the whole amount straight back and keeps zero. Only I can decrypt why." |
+| 2:00 to 2:20 | Portfolio: Reveal position | "My position stays sealed on screen until I reveal it. Decryption is a signed request to Zama's network, and only allowed readers get the number. The curator can't." |
+| 2:20 to 2:40 | Portfolio: share read access with an auditor, then revoke; Evidence page grant and revoke transactions | "I can also give an auditor I pick read access that expires, and revoke it sooner. We ran this on testnet: the auditor read 170 cUSDC, the holder revoked, and the auditor's next read was refused." |
+| 2:40 to 2:55 | Evidence page, Status tab | "Everything here is re-checkable. The contract is an exact Sourcify match, and one script re-reads every transaction with no keys. It is unaudited, and testnet only." |
+| 2:55 to 3:00 | Landing, closing card | "Lattice. Confidential vaults on top of BNB Chain markets, built with Zama FHE." |
 
-Checklist before recording:
+## Before recording
 
-- [ ] Vault deployed, address in app env + README + deployments JSON
-- [ ] Both wallets funded with tBNB; employer wallet holds shielded cUSDC
-- [ ] BscScan tabs pre-opened (cUSDCMock, vault)
-- [ ] Claim link recipient profile logged out of employer wallet
-- [ ] No real keys, seed phrases or personal tabs visible
-- [ ] Final export ≤ 3:00, captions burned or uploaded
+- [ ] Wallet on BSC testnet holds test BNB and some cUSDC. Hestia is open to all, so no approval is needed
+- [ ] BscScan tabs open: the Venus supply tx `0xf2e4…2bb4`, the Lattice deposit tx `0xee85…8450`, the vault contract
+- [ ] Sample account open in a second tab for the under-minimum refusal
+- [ ] No seed phrases, keys, emails or personal tabs on screen
+- [ ] Final cut 3:00 or less, with captions

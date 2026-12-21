@@ -1,61 +1,52 @@
 # X thread draft
 
-Draft for the BNB Privacy Hackathon submission thread (Zama track). Fill in the bracketed links,
-attach the demo video to post 1, tag @zama and @BNBCHAIN, and use
-#ZamaDeveloperProgram. Keep every claim exactly as strong as the testnet
-reality, no mainnet or audit language.
+For the BNB Privacy Hackathon submission (Zama track). Attach the demo video to post 1. Every claim is as strong as
+the testnet reality and no stronger: testnet, mock strategies, simulated APY, unaudited.
+
+Posting is for the team to do. Swap the app link if the domain changes.
 
 ---
 
-**1/** Your salary is nobody's business. 🧵
+**1/** On a public chain, every deposit is a number anyone can look up, tied to your address.
 
-Lattice is encrypted USDC on BNB Smart Chain testnet,
-built with Zama FHE for the BNB Privacy Hackathon.
+Lattice adds confidential vaults on top of BNB Chain markets. The liquidity stays where it is. Your position is
+encrypted with @zama FHE.
 
-Balances and amounts encrypted. Addresses and timing public. Stated
-plainly, because that's the honest boundary.
+Live on BSC testnet: https://kalyptra-app.vercel.app
 
-Demo: [video] · App: https://kalyptra-app.vercel.app · Code: https://github.com/kaizen-builds/kalyptra
+**2/** Two real deposits on BSC testnet:
 
-**2/** The loop, end to end on BSC testnet:
+Supply 100 USDT to Venus: "100" is in the transfer and in the Mint event.
+Deposit 500 cUSDC into a Lattice vault: a vault id, an address and encrypted handles. No 500 anywhere.
 
-Mint test USDC → shield into cUSDC → private send → recipient decrypts →
-payroll from CSV → expiring claim link → yes/no proof-of-funds → unshield.
+Both transactions are linked on the site.
 
-No API, no backend, no employee database. Plaintext never leaves the
-browser.
+**3/** How it works:
 
-**3/** Why FHE and not just "private mode"?
+1. Shield USDC into cUSDC, Zama's confidential USDC. This step is public.
+2. Deposit. The amount is encrypted in your browser.
+3. Exit after the lock. Nothing can block that exit, not even a paused vault.
 
-Payroll breaks if amounts are public. So does a claim link, and so does
-proving you hold ≥ X without showing the number.
+**4/** The hard part: entry rules on an encrypted amount.
 
-Lattice computes on ciphertext: salaries, claim escrows and the
-proof-of-funds comparison all happen under encryption.
+A revert would tell everyone your deposit was too small. So under the vault's minimum, the whole amount comes
+straight back and the vault keeps 0. Whether it counted is stored for you alone to decrypt.
 
-**4/** The hard parts we handled instead of hand-waving:
+**5/** Who can read your position:
 
-• ERC-7984 transfers never revert on a short balance, they silently move 0, payroll lines pay in full or exactly zero, never a partial salary.
-• Claim secrets are visible in the mempool, redemption is signed for the
-claimant, so a copied secret is useless.
-• Proof-of-funds locks the funds, so the yes can't be gamed a block later.
+You. The vault's named auditor, shown before you deposit, permanent.
+Anyone you share access with, until it expires or you revoke it.
+Not the curator, not other depositors, not the public.
 
-**5/** Who can decrypt what:
+**6/** Honest labels: on testnet the strategies are mocks and nothing is invested. The APY is simulated from a reserve
+the curator funds. The code is unaudited.
 
-• Your balance: only you
-• A salary: employer + that employee
-• A claim amount: funder, then claimant
-• Proof-of-funds: everyone sees one bit, yes or no
-• Shield/unshield amounts, addresses, timing: public
+The contract is an exact Sourcify match, and one script re-reads every on-chain claim with no keys.
 
-Amount-privacy, not anonymity. We say so in the app.
+**7/** Built for the BNB Privacy Hackathon, Zama track. Mainnet route: Venus and Lista, once Zama's BNB Chain mainnet
+is live.
 
-**6/** Built on Zama's official cUSDCMock wrapper (ERC-7984) + one small
-vault contract for payroll/claims/proofs. 18 FHEVM tests, CSV validation
-tests, CI, architecture + confidentiality docs in the repo.
+Try it with no wallet: https://kalyptra-app.vercel.app/app/?sample=1
+Code: https://github.com/kaizen-builds/kalyptra
 
-Testnet only, unaudited, mainnet when Zama lands on BSC mainnet.
-
-Try the sample account (no wallet): [demo URL]
-
-@zama @BNBCHAIN #ZamaDeveloperProgram
+@BNBCHAIN #ZamaDeveloperProgram

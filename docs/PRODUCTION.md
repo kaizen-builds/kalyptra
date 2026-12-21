@@ -1,52 +1,44 @@
 # Path to production
 
-What works today, what stands between Lattice and BNB Chain mainnet, and which changes need an independent
-review before anyone makes them. Every "today" line is checked by `node evidence/verify.mjs` or by CI.
+What works today for the Lattice vaults (`KalyptraYieldGate`), what stands between them and BNB Chain mainnet, and
+what the app still lacks. Notes for the earlier payments contract are in [PAYMENTS.md](PAYMENTS.md).
 
 ## Ready today
 
 | | Evidence |
 |---|---|
-| The whole loop runs on BSC testnet against the real Zama Protocol: mint, shield, private send, vault, payroll, claim link, proof of funds, cash out | 12 transactions, all re-checked on chain: `node evidence/verify.mjs` |
-| Hidden amounts are not on chain | The same script searches every private transaction's calldata and logs for the plaintext amount: none found. Control rows find the public ones (mint, shield, cash out, proof threshold) |
-| The deployed vault is this repo's source | [Sourcify exact match](https://sourcify.dev/server/v2/contract/97/0x2f1456db5efacefbd4977c031dd919df8b0e0e27), creation and runtime |
-| Contract behaviour | 18 Hardhat tests, 93% line coverage on `KalyptraVault.sol` ([SLITHER.md](SLITHER.md#coverage)) |
-| Static analysis | Slither in CI, 0 high, every other finding triaged in [SLITHER.md](SLITHER.md) |
-| App | 43 unit tests (amount parsing, CSV, payroll run ids, claim links, transaction outcomes, contract error names, proof-script constants); type-checked; built in CI |
+| The vaults run on BSC testnet against the real Zama Protocol: create, fund the reserve, deposit, refusals, auditor read, exit | A fresh-wallet run, re-checked with no keys by `node evidence/verify-gate.mjs` |
+| Deposit amounts are not on chain | The same script searches each deposit's and exit's calldata and logs for the plaintext amount |
+| The deployed gate is this repo's source | [Sourcify exact match](https://sourcify.dev/server/v2/contract/97/0x4da3608311408e4662ad9843364a87bca9411b7e), creation and runtime |
+| Contract behaviour | 11 Hardhat tests for `KalyptraYieldGate.sol` on the FHEVM mock (29 in the repo, with the payments contract) |
+| Static analysis | Slither in CI, 0 high, the rest triaged in [SLITHER.md](SLITHER.md) |
+| App | 87 unit tests (vault maths and terms against the deployment record, entry checks, minimum APY, guards, amounts, receipts); type-checked and built in CI |
+| Shared access that expires and can be revoked | Granted, read and revoked on testnet through Zama's ACL ([delegation record](../contracts/deployments/delegation-testnet.json)) |
 
 ## Before mainnet
 
-1. **Zama Protocol on BNB Chain mainnet.** Lattice needs Zama's ACL, executor, KMS and relayer on chain 56.
-   The deployment record notes mainnet as planned for Q1 2027. This repo has not confirmed that date.
-2. **A real confidential stablecoin.** Testnet uses Zama's `cUSDCMock`. Mainnet needs the official wrapper for a
-   real stablecoin from Zama's [token registry](https://github.com/zama-ai/protocol-registry). Its owner can
-   upgrade, pause and block users, and can add observers who can decrypt every balance
-   ([CONFIDENTIALITY.md](CONFIDENTIALITY.md)). Users must accept that trust, and the app should say so.
-3. **An external audit** of `KalyptraVault.sol`, after the v2 changes below.
-4. **Wallets.** The app connects to browser wallets only. Phones need WalletConnect or a similar connector.
-5. **Hosting hardening.** Add a Content Security Policy and other security headers in `vercel.json`. Pin the
-   relayer URL per network.
-6. **Gas at full size.** A 2-person payroll used 1,483,194 gas (measured). A 20-person run has not been measured.
-   By extrapolation it is roughly 14M gas, well under BSC testnet's 100M block gas limit. Measure it before raising
-   or keeping the cap.
-
-## Changes that need independent review (not made)
-
-R2 to R5 touch token accounting, permissions or confidential transfers. Per this project's rules they are written
-up here, not implemented. R1 and R6 changed only the app, called functions the vault already had, and were done
-on 18 Dec 2026.
-
-| # | Change | Why | Where |
-|---|---|---|---|
-| R1 | **Done, 18 Dec.** Payroll run id: one per pay period, not one per click. The id is derived from the employer, the list and a "Pay period" field (`app/src/lib/ids.ts`), so the contract's existing `PayrollRunAlreadyUsed` check stops a second press. The app reads `payrollRunUsed` first and says "Already paid". | Double-pay risk | `app/`, no contract change |
-| R2 | **Record a claim before calling the token** (checks, effects, interactions) in `createClaim`. | Slither `reentrancy-no-eth`. Not exploitable with the deployed token, which never calls back on these functions, but that token is upgradeable | v2 `KalyptraVault.sol` |
-| R3 | **Compare what moved** in `claim` and `refundClaim`, as `runPayroll` and `withdraw` already do. | Slither `unused-return` on `confidentialTransfer` | v2 `KalyptraVault.sol` |
-| R4 | **Make the test token all-or-nothing**, like the official one. `MockConfidentialToken` moves `min(requested, balance)`, so the "underfunded" tests exercise a behaviour mainnet will not have. | Test fidelity | `contracts/contracts/mocks/MockConfidentialToken.sol`, `contracts/test/` |
-| R5 | **Fund the vault without an operator.** ERC-7984 operators can move any amount until they expire. The app asks for 10 minutes, and the 18 Dec run used the same window (`verify.mjs` reports 599 s). The official token's `confidentialTransferAndCall` sends to a receiver hook, so a v2 vault could accept deposits pushed by the user and never need an operator. | Smaller permission | v2 `KalyptraVault.sol`, app |
-| R6 | **Done, 18 Dec.** Withdraw and refund in the app. The vault card has "Take out" (`withdraw`, disabled while a proof locks the vault), and Claim links has "Take back a link nobody claimed" (`refundClaim`, after expiry, funder only). | Users can always get money back | `app/`, no contract change |
+1. **Zama Protocol on BNB Chain mainnet.** The gate needs Zama's ACL, executor, KMS and relayer on chain 56. Zama
+   plans it for Q1 2027; this repo has not confirmed the date.
+2. **A real confidential stablecoin.** Testnet uses Zama's `cUSDCMock`. Mainnet needs the official wrapper for a real
+   stablecoin from Zama's [token registry](https://github.com/zama-ai/protocol-registry). Its owner can upgrade, pause
+   and block users, and can add observers who can decrypt balances ([CONFIDENTIALITY.md](CONFIDENTIALITY.md)). The
+   app should say so.
+3. **Real strategies in place of the mocks.** Today nothing is invested and the APY is a fixed, simulated rate paid
+   from a reserve the curator funds. Routing into Venus or Lista means the vault's total moving into each market is
+   public, as any market supply is; each depositor's share stays encrypted. What each route would and would not hide:
+   [STRATEGIES.md](STRATEGIES.md).
+4. **An external audit** of `KalyptraYieldGate.sol`. It is unaudited.
+5. **Wallets.** The app connects to browser wallets only. On a phone it works inside a wallet app's browser;
+   WalletConnect is not wired.
+6. **The 10-minute operator window.** A deposit asks the wallet to let the gate move the depositor's cUSDC for 10
+   minutes, because ERC-7984 has no per-amount allowance. The gate only pulls the exact encrypted amount, but a
+   receiver-hook deposit (`confidentialTransferAndCall`) would remove the window. That changes token handling, so it
+   needs a review before anyone makes it.
+7. **Timing.** Deposit and exit times and addresses are public and there is no batching, so a shield followed by a
+   deposit can be linked by timing. Batching, as in Zama's Confidential Vault, would blur that.
+8. **Hosting hardening.** A Content Security Policy and other security headers in `vercel.json`.
 
 ## Out of scope
 
-- Hiding who pays whom. Lattice hides amounts, not addresses ([CONFIDENTIALITY.md](CONFIDENTIALITY.md)).
-- A server that sends transactions for visitors without a wallet. That would hold a private key, and Sample mode
-  covers the no-wallet walkthrough without one.
+- Hiding who deposits. Lattice hides amounts, not addresses ([CONFIDENTIALITY.md](CONFIDENTIALITY.md)).
+- A server that sends transactions for visitors without a wallet. The sample account covers the no-wallet walkthrough.

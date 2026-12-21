@@ -377,6 +377,7 @@ BNB Privacy Hackathon, Zama track. Deadline **15 Jan 2027, 23:59 UTC** on HackQu
 | App website | <https://kalyptra-app.vercel.app> |
 | Video pitch (3 minutes) | to record; script in [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) |
 | X thread or article | to publish; draft in [docs/X_THREAD.md](docs/X_THREAD.md) |
+| Submission text | draft in [docs/SUBMISSION.md](docs/SUBMISSION.md) |
 
 ## Repository
 
