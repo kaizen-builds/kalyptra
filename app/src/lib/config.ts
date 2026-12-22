@@ -45,6 +45,10 @@ export const reownConnector = REOWN_PROJECT_ID
   ? walletConnect({
       projectId: REOWN_PROJECT_ID,
       showQrModal: true,
+      qrModalOptions: {
+        themeMode: "light",
+        themeVariables: { "--wcm-accent-color": "#059669", "--wcm-font-family": "Manrope, system-ui, sans-serif", "--wcm-z-index": "100" },
+      },
       metadata: {
         name: "Lattice",
         description: "Confidential vaults on BNB Chain, encrypted with Zama FHE. Testnet.",
@@ -76,10 +80,13 @@ export function reownQr() {
   return wagmiConfig.connectors.find((c) => c.id === "walletConnect") ?? null;
 }
 
+/** True when this browser has a wallet of its own. */
+export const hasInjected = () =>
+  typeof window !== "undefined" && Boolean((window as { ethereum?: unknown }).ethereum);
+
 /** A browser wallet when the page has one, otherwise Reown's QR when it is on. */
 export function preferredConnector() {
-  const hasInjected = typeof window !== "undefined" && "ethereum" in window && Boolean((window as { ethereum?: unknown }).ethereum);
-  return hasInjected ? injected() : (reownQr() ?? injected());
+  return hasInjected() ? injected() : (reownQr() ?? injected());
 }
 
 /** Opens Reown's relay connection ahead of a click, so the QR appears in a second rather than after a blank box. */

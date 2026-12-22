@@ -276,7 +276,7 @@ export function runDeposit(
  * (0 = no minimum). Checked in the browser against the vault's public on-chain
  * APY before anything is sent. It is not a contract check.
  */
-export const MIN_APY_CHOICES = [0, 500, 800, 1000] as const;
+export const MIN_APY_CHOICES = [0, 200, 500, 800, 1000] as const;
 export function belowMinApy(v: { apyBps: number }, minApyBps: number): boolean {
   return minApyBps > 0 && v.apyBps < minApyBps;
 }
@@ -296,7 +296,9 @@ export function minApyCheck(v: { apyBps: number }, minApyBps: number): Check {
   };
 }
 export function readMinApy(store: Pick<Storage, "getItem"> | undefined): number {
-  const n = Number(store?.getItem("kal.minApy") ?? 0);
+  return validMinApy(Number(store?.getItem("kal.minApy") ?? 0));
+}
+export function validMinApy(n: number): number {
   return (MIN_APY_CHOICES as readonly number[]).includes(n) ? n : 0;
 }
 

@@ -20,7 +20,7 @@ test("stored minimum is read back only if it is one of the choices", () => {
   assert.equal(readMinApy(store("123")), 0);
   assert.equal(readMinApy(store(null)), 0);
   assert.equal(readMinApy(undefined), 0);
-  assert.deepEqual([...MIN_APY_CHOICES], [0, 500, 800, 1000]);
+  assert.deepEqual([...MIN_APY_CHOICES], [0, 200, 500, 800, 1000]);
 });
 
 test("minimum APY is a browser check row that fails below the minimum", () => {

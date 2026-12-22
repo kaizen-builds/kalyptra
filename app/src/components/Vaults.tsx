@@ -5,6 +5,10 @@
 // Sample mode runs every check and all the maths of the vault contract in the
 // browser (lib/vaults.ts, tested against the contract's numbers). Live mode
 // talks to the deployed gate on BSC testnet (components/LiveGate.tsx).
+import { SAMPLE_KEY } from "../lib/mode";
+import { mark } from "../lib/loop";
+import { SAMPLE_USDC, packVenus, unpackVenus, worth as venusWorth, type SampleVenus } from "../lib/sample";
+import { SealsIn } from "./SampleBar";
 import { VENUS } from "../lib/venus";
 import { VenusCard, VenusHolding, VenusPage } from "./Venus";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -23,7 +27,7 @@ import {
   exitBreakdown,
   strategyCommitment,
   type Check,
-  type VaultTerms, MIN_APY_CHOICES, belowMinApy, minApyCheck, readMinApy, depositGuard, reserveWarning, fmt } from "../lib/vaults";
+  type VaultTerms, MIN_APY_CHOICES, belowMinApy, minApyCheck, readMinApy, validMinApy, depositGuard, reserveWarning, fmt } from "../lib/vaults";
 import { unlockLabel, whenTz } from "../lib/time";
 import { AuditorName, MaterialTerms, TermsLine, readersText } from "./Terms";
 import { AmountField, I, More, Sheet } from "./ui";
@@ -31,7 +35,6 @@ import { AddrLink, LiveDepositSheet, LiveExitSheet, LivePortfolio, TxLink, useGa
 import { GATE_ADDRESS } from "../lib/config";
 import { DELEGATION, GATE_EVIDENCE, VENUS_TESTNET } from "../lib/gate-evidence";
 
-const SAMPLE_KEY = "kal.sample.v1";
 type SavedSample = {
   priv: string;
   positions: Record<string, { principal: string; lastDepositAt: number }>;
@@ -39,6 +42,8 @@ type SavedSample = {
   eligible: Record<number, boolean>;
   clock: number;
   log?: Event[];
+  minApy?: number;
+  venus?: string;
 };
 function loadSample(): SavedSample | null {
   try {
@@ -97,6 +102,8 @@ function vaultFromHash(): number | null {
 }
 const VENUS_HASH = `#/vault/${VENUS.name.toLowerCase()}`;
 const venusFromHash = () => typeof window !== "undefined" && window.location.hash.toLowerCase() === VENUS_HASH;
+/** Aphrodite's row in the sample portfolio. The others use their vault id. */
+const VENUS_ROW = -1;
 type Position = { principal: bigint; lastDepositAt: number };
 type Event = {
   at: number; // sample clock, seconds
@@ -110,7 +117,6 @@ type Event = {
 };
 
 const DAY = 86_400;
-/** Greek monograms, in place of token icons. */
 /** First two Greek letters of each name: Hestia, Ploutos. */
 const MONO: Record<number, string> = { 0: "Εσ", 1: "Πλ" };
 const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
@@ -123,7 +129,7 @@ const stamp = (s: number) =>
 const realStamp = (ms?: number) => (ms ? stamp(Math.floor(ms / 1000)) : "Before timestamps were added");
 const HIDDEN = "••••••";
 /** Activity text with every amount sealed until Reveal. */
-const sealAmounts = (s: string) => s.replace(/[\d,]+(?:\.\d+)?\s*cUSDC/g, `${HIDDEN} cUSDC`);
+const sealAmounts = (s: string) => s.replace(/[\d,]+(?:\.\d+)?\s*(cUSDC|U)\b/g, `${HIDDEN} $1`);
 /** Fresh amount for a vault sheet. A typed amount never leaks across vaults. */
 const defaultAmount = (id: number | null) => (id === 1 ? "1000" : "500");
 /** Room for the deposit panel beside the vault. Below this it is a sheet. */
@@ -515,9 +521,14 @@ export function VaultsApp({
   const [level, setLevel] = usePref<Level>("kal.level", "simple", ["simple", "pro"]);
   const [filter, setFilter] = usePref<Filter>("kal.filter", "all", ["all", "open", "approved", "low"]);
   const [sort, setSort] = usePref<Sort>("kal.sort", "apy", ["apy", "lock", "min"]);
-  const [minApy, setMinApyState] = useState(() => readMinApy(typeof localStorage === "undefined" ? undefined : localStorage));
+  // The sample keeps its own minimum, so trying one there never changes yours.
+  const [saved] = useState(loadSample);
+  const [liveMin, setLiveMin] = useState(() => readMinApy(typeof localStorage === "undefined" ? undefined : localStorage));
+  const [sampleMin, setSampleMin] = useState(() => validMinApy(saved?.minApy ?? 0));
+  const minApy = live ? liveMin : sampleMin;
   const setMinApy = (n: number) => {
-    setMinApyState(n);
+    if (!live) return setSampleMin(n);
+    setLiveMin(n);
     try {
       localStorage.setItem("kal.minApy", String(n));
     } catch {
@@ -546,8 +557,8 @@ export function VaultsApp({
   // Sample state. Starts with a private balance, as if already shielded.
   // Kept in sessionStorage so a reload keeps the sample, and mirrored in a ref
   // so two fast clicks each see the other's result.
-  const [saved] = useState(loadSample);
-  const [priv, setPriv] = useState(() => (saved ? BigInt(saved.priv) : 4_280_000_000n));
+  const [priv, setPriv] = useState(() => (saved ? BigInt(saved.priv) : SAMPLE_USDC));
+  const [sv, setSv] = useState<SampleVenus>(() => unpackVenus(saved?.venus));
   const [positions, setPositions] = useState<Record<number, Position>>(() =>
     saved
       ? Object.fromEntries(Object.entries(saved.positions).map(([k, p]) => [k, { principal: BigInt(p.principal), lastDepositAt: p.lastDepositAt }]))
@@ -571,8 +582,10 @@ export function VaultsApp({
       eligible,
       clock,
       log,
+      minApy: sampleMin,
+      venus: packVenus(sv),
     });
-  }, [priv, positions, depositors, eligible, clock, log]);
+  }, [priv, positions, depositors, eligible, clock, log, sampleMin, sv]);
   // Each reveal is scoped to its surface and reseals after 30 seconds:
   // portfolio amounts, the deposit balance, the exit figures, the detail stat.
   const [summaryShown, setSummaryShown] = useReveal();
@@ -582,13 +595,17 @@ export function VaultsApp({
   const rowTimer = useRef<number | undefined>(undefined);
   const toggleRowShown = (id: number) => {
     window.clearTimeout(rowTimer.current);
-    setRowShownIds((old) => {
-      const next = new Set(old);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      if (next.size) rowTimer.current = window.setTimeout(() => setRowShownIds(new Set()), 30_000);
-      return next;
-    });
+    // One row at a time, so the countdown beside it is the real one.
+    if (rowShownIds.has(id)) {
+      setRowShownIds(new Set());
+      if (!live) mark("reveal");
+      return;
+    }
+    setRowShownIds(new Set([id]));
+    rowTimer.current = window.setTimeout(() => {
+      setRowShownIds(new Set());
+      if (!live) mark("reveal");
+    }, 30_000);
   };
   useEffect(() => () => window.clearTimeout(rowTimer.current), []);
   const [balanceShown, setBalanceShown] = useReveal();
@@ -668,6 +685,9 @@ export function VaultsApp({
     const stamped = { ...e, mode: "sample" as const, loggedAt: e.loggedAt ?? Date.now() };
     setLog((l) => [stamped, ...l].slice(0, 30));
     setLast(stamped);
+    if (e.ok && e.what === "Deposit") mark("deposit");
+    if (e.ok && e.what === "Exit") mark("exit");
+    if (!e.ok && e.result.startsWith("Refused")) mark("refusal");
   };
   const openVenus = () => {
     setOpenId(null);
@@ -818,6 +838,9 @@ export function VaultsApp({
     );
   }
   if (view === "portfolio") {
+    const vWorth = venusWorth(sv, clock);
+    const inVenus = vWorth > 0n || !!sv.batch;
+    const plusU = (x: bigint) => (summaryShown && x > 0n ? ` + ${fromBaseUnits(x)} U` : "");
     const rows = live ? [] : Object.entries(positions).map(([id, p]) => ({ v: VAULTS[Number(id)], p }));
     const total = rows.reduce((s, r) => s + r.p.principal, 0n);
     const worth = rows.reduce((s, r) => s + exitQuote(r.v, r.p.principal, clock - r.p.lastDepositAt, !reserveShort).payout, 0n);
@@ -842,19 +865,19 @@ export function VaultsApp({
             <div className="psum-h">Portfolio summary</div>
             <div>
               <span>Positions</span>
-              <b>{rows.length}</b>
+              <b>{rows.length + (inVenus ? 1 : 0)}</b>
             </div>
             <div>
               <span>Position value</span>
-              <b>{show(total)}</b>
+              <b>{show(total)}{plusU(vWorth)}</b>
             </div>
             <div>
               <span>Private balance</span>
-              <b>{show(priv)}</b>
+              <b>{show(priv)}{plusU(sv.u)}</b>
             </div>
             <div>
               <span>Worth if you exit now</span>
-              <b className="g">{show(worth)}</b>
+              <b className="g">{show(worth)}{plusU(vWorth)}</b>
             </div>
           </div>
         </Hero>
@@ -871,7 +894,7 @@ export function VaultsApp({
             {!live && clockBar}
           </div>
           {ptab === "active" ? (
-            rows.length === 0 ? (
+            rows.length === 0 && !inVenus ? (
               <section className="card empty" aria-label="Your vaults">
                 <h3>No active positions</h3>
                 <p>Pick a vault to see your position here.</p>
@@ -881,6 +904,21 @@ export function VaultsApp({
               </section>
             ) : (
               <section className="vlist" aria-label="Your vaults">
+                {inVenus && (
+                  <section className="vc static vhold" aria-label={VENUS.name}>
+                    <span className="mono-g" aria-hidden="true">Αφ</span>
+                    <span className="n">
+                      <b>{VENUS.name}</b>
+                      <small>{sv.batch ? "A batch is waiting for you" : "Earning at the sample rate"}</small>
+                    </span>
+                    <b data-testid="v-hold">{rowShownIds.has(VENUS_ROW) ? `${fromBaseUnits(vWorth)} U` : HIDDEN}</b>
+                    <span className="btnrow">
+                      <button type="button" className="btn sm" onClick={() => toggleRowShown(VENUS_ROW)}>{rowShownIds.has(VENUS_ROW) ? "Hide" : "Reveal"}</button>
+                      <button type="button" className="btn sm" onClick={() => { go("vaults"); openVenus(); }}>Open</button>
+                    </span>
+                    {rowShownIds.has(VENUS_ROW) && <SealsIn />}
+                  </section>
+                )}
                 {rows.map(({ v, p }) => {
                   const q = exitQuote(v, p.principal, clock - p.lastDepositAt, !reserveShort);
                   const lock = exitCheck(p.lastDepositAt, v.lockSeconds, clock);
@@ -913,6 +951,7 @@ export function VaultsApp({
                           <button type="button" className="btn sm" onClick={() => { open(v.id); setSheet("exit", v.id); }}>
                             Exit
                           </button>
+                          {rowShownIds.has(v.id) && <SealsIn />}
                         </span>
                       </span>
                     </div>
@@ -951,15 +990,14 @@ export function VaultsApp({
                 </button>
               </p>
               {log.length === 0 ? (
-                <p className="hint">Nothing yet in this sample session. Every deposit, exit and refusal shows here and stays after a reload in this tab.</p>
+                <p className="hint">Nothing yet in this sample. Every deposit, exit and refusal shows here and stays after a reload in this tab.</p>
               ) : (
                 <div className="scroll">
-                  <table className="ptable">
+                  <table className="ptable stackm">
                     <thead>
                       <tr>
                         <th>Sample time</th>
                         <th>Logged</th>
-                        <th>Mode</th>
                         <th>Vault</th>
                         <th>Tried</th>
                         <th>Result</th>
@@ -968,12 +1006,11 @@ export function VaultsApp({
                     <tbody>
                       {log.map((e, i) => (
                         <tr key={log.length - i}>
-                          <td>{stamp(e.at)}</td>
-                          <td>{realStamp(e.loggedAt)}</td>
-                          <td>Sample</td>
-                          <td>{e.vault}</td>
-                          <td>{e.what}</td>
-                          <td className={e.ok ? "yes" : "no"}>{activityShown ? e.result : sealAmounts(e.result)}</td>
+                          <td data-l="Sample time">{stamp(e.at)}</td>
+                          <td data-l="Logged">{realStamp(e.loggedAt)}</td>
+                          <td data-l="Vault">{e.vault}</td>
+                          <td data-l="Tried">{e.what}</td>
+                          <td data-l="Result" className={e.ok ? "yes" : "no"}>{activityShown ? e.result : sealAmounts(e.result)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1097,7 +1134,7 @@ export function VaultsApp({
             {etab === "refusals" && (
               <>
                 <div className="scroll">
-                  <table className="ptable">
+                  <table className="ptable stackm">
                     <thead>
                       <tr>
                         <th>Try</th>
@@ -1108,9 +1145,9 @@ export function VaultsApp({
                     <tbody>
                       {refusals.map(([t, r, ok, w]) => (
                         <tr key={t}>
-                          <td>{t}</td>
-                          <td className={ok ? "yes" : "no"}>{r}</td>
-                          <td>{w}</td>
+                          <td data-l="Try">{t}</td>
+                          <td data-l="Result" className={ok ? "yes" : "no"}>{r}</td>
+                          <td data-l="Who learns it">{w}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1171,6 +1208,12 @@ export function VaultsApp({
   if (venus)
     return (
       <VenusPage
+        minApy={minApy}
+        removeMin={() => setMinApy(0)}
+        sample={live ? undefined : {
+          state: sv, set: setSv, clock, setClock,
+          log: (what, result, ok) => add({ at: clock, vault: VENUS.name, what, result, ok }),
+        }}
         back={() => {
           setVenus(false);
           try { history.pushState(null, "", "#/vaults"); } catch { /* file preview */ }
@@ -1201,7 +1244,8 @@ export function VaultsApp({
       ["Risk label", <RiskTag risk={v.risk} />],
       ["Who can deposit", v.gated ? "Approved wallets only" : "Open to all"],
       ["Vault auditor", v.auditor ? `${v.auditor.label}, permanent` : "None"],
-      ["Fees in / out", `${pct(v.entryFeeBps)} / ${pct(v.exitFeeBps)}`],
+      ["Entry fee", v.entryFeeBps ? pct(v.entryFeeBps) : "None"],
+      ["Exit fee", v.exitFeeBps ? pct(v.exitFeeBps) : "None"],
       ["Your position (net of entry fee)", live ? "Encrypted. Reveal it in Portfolio" : p ? (detailShown ? amt(p.principal) : HIDDEN) : "None"],
     ];
     // The same form fills the side panel (wide) and the sheet (phones).
@@ -1344,7 +1388,7 @@ export function VaultsApp({
                   <div className="pv" data-testid="review">
                     <Row k="Amount">{parsed.ok ? amt(parsed.value) : "-"}</Row>
                     <Row k="Entry fee">{q ? amt(q.entryFee) : "-"}</Row>
-                    <Row k="Exit fee, later">{pct(v.exitFeeBps)}</Row>
+                    <Row k="Exit fee, taken when you leave">{pct(v.exitFeeBps)}</Row>
                     <Row k="Added to your position (net of entry fee)">{q ? amt(q.position) : "-"}</Row>
                     <Row k="Unlocks">{unlockLabel(clock + v.lockSeconds, clock)}</Row>
                     {p && <Row k="Your lock">Restarts from this deposit</Row>}
@@ -1440,6 +1484,7 @@ export function VaultsApp({
                     Reveal
                   </button>
                 )}
+                {exitShown && <SealsIn />}
                 {step === "form" ? (
                   <button className="btn primary" onClick={() => setStep("review")}>
                     Review exit
@@ -1743,7 +1788,7 @@ export function VaultsApp({
           <p className="hint minnote">Vaults under {pct(minApy)} are marked, and a deposit into one is refused in your browser before your wallet is asked.</p>
         )}
         <section className="mkgrid" aria-label="Vaults">
-          {fview !== "approved" && <VenusCard onOpen={openVenus} />}
+          {fview !== "approved" && <VenusCard onOpen={openVenus} minApy={minApy} inVault={!live && (sv.held > 0n || !!sv.batch)} />}
           {shownVaults.map((x) => (
             <VaultCard key={x.id} v={x} inVault={!live && !!positions[x.id]} below={belowMinApy(x, minApy)} onOpen={() => open(x.id)} onDeposit={() => { open(x.id); setSheet("deposit", x.id); }} />
           ))}

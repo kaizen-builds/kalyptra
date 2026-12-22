@@ -1,10 +1,9 @@
 // Wallet routes when no injected browser wallet is present.
-// Reown (WalletConnect) QR shows only when VITE_REOWN_PROJECT_ID is set;
-// without it the app says so instead of offering a dead button.
+// The QR itself opens from the Connect button (components/Connect.tsx), so
+// there is never a second connect button here.
 // On a phone the honest route is to open this same page inside a wallet's
 // own browser, which injects the wallet the way a desktop extension does.
 import { useState } from "react";
-import { useConnect } from "wagmi";
 import { reownQr } from "../lib/config";
 
 export const WALLETS = [
@@ -42,7 +41,6 @@ export function WalletHelp({ compact }: { compact?: boolean }) {
   const url = typeof window === "undefined" ? "" : liveUrl(window.location);
   const phone = isPhone();
   const qr = reownQr();
-  const { connect, isPending } = useConnect();
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
@@ -53,11 +51,6 @@ export function WalletHelp({ compact }: { compact?: boolean }) {
   };
   return (
     <div className="wallet-help" data-testid="wallet-help">
-      {qr && (
-        <button type="button" className="btn primary sm" disabled={isPending} onClick={() => connect({ connector: qr })}>
-          {phone ? "Connect a wallet app (Reown)" : "Scan a QR with your phone wallet"}
-        </button>
-      )}
       {phone ? (
         <>
           <p className="hint">No wallet in this browser. Open Lattice inside your wallet app instead:</p>
@@ -73,7 +66,7 @@ export function WalletHelp({ compact }: { compact?: boolean }) {
         </>
       ) : (
         <>
-          <p className="hint">No browser wallet found in this browser. Install one, then reload this page:</p>
+          <p className="hint">No wallet in this browser. Install one, then reload this page:</p>
           <ul className="wallet-links">
             {WALLETS.map((w) => (
               <li key={w.name}>
@@ -96,9 +89,7 @@ export function WalletHelp({ compact }: { compact?: boolean }) {
             </button>
           </p>
           <p className="hint">
-            {qr
-              ? "The QR connects through Reown (formerly WalletConnect). "
-              : "WalletConnect QR is not enabled in this build, so there is no QR code to scan. "}
+            {qr ? "Connect wallet shows a WalletConnect QR for a wallet on your phone. " : "This build has no QR code for phone wallets. "}
             You need BNB Chain testnet and test BNB for gas before you shield or deposit.
           </p>
         </>

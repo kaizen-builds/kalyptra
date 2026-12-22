@@ -43,10 +43,10 @@ export function MaterialTerms({ v, extra }: { v: VaultTerms; extra?: ReactNode }
       <dd>{pct(v.apyBps)}, fixed in the vault's on-chain terms. Nothing is invested.</dd>
       <dt>Lock</dt>
       <dd>{lockLabel(v.lockSeconds)} from your last deposit. Every deposit restarts it.</dd>
-      <dt>Fees</dt>
-      <dd>
-        {pct(v.entryFeeBps)} in, {pct(v.exitFeeBps)} out
-      </dd>
+      <dt>Entry fee</dt>
+      <dd>{v.entryFeeBps ? `${pct(v.entryFeeBps)} of what you deposit` : "None"}</dd>
+      <dt>Exit fee</dt>
+      <dd>{v.exitFeeBps ? `${pct(v.exitFeeBps)} of what you take out, yield included` : "None"}</dd>
       <dt>Minimum</dt>
       <dd>{fmt(v.minTicket)} cUSDC. Under it, the whole amount comes straight back.</dd>
       <dt>Who may enter</dt>
@@ -71,7 +71,7 @@ export function MaterialTerms({ v, extra }: { v: VaultTerms; extra?: ReactNode }
 export function TermsLine({ v }: { v: VaultTerms }) {
   return (
     <p className="hint termsline">
-      Lock {lockLabel(v.lockSeconds)} · Fees {pct(v.entryFeeBps)} in / {pct(v.exitFeeBps)} out · Min {fmt(v.minTicket)} cUSDC ·
+      Lock {lockLabel(v.lockSeconds)} · Entry fee {v.entryFeeBps ? pct(v.entryFeeBps) : "none"} · Exit fee {v.exitFeeBps ? pct(v.exitFeeBps) : "none"} · Min {fmt(v.minTicket)} cUSDC ·
       Vault auditor: <AuditorName v={v} />
     </p>
   );

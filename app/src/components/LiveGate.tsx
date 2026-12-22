@@ -3,7 +3,6 @@
 // Vaults.tsx and runs the same checks in the browser.
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  useConnect,
   useConnection,
   usePublicClient,
   useReadContract,
@@ -26,7 +25,7 @@ import {
 } from "@zama-fhe/react-sdk";
 import { isAddress, parseAbiItem, type Address, type Hex } from "viem";
 
-import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, GATE_DEPLOY_BLOCK, USDC_MOCK, preferredConnector } from "../lib/config";
+import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, GATE_DEPLOY_BLOCK, USDC_MOCK, hasInjected } from "../lib/config";
 import { GATE_ABI, USDC_MOCK_ABI } from "../lib/abi";
 import { fromBaseUnits, parseUsdcAmount, requireAmount } from "../lib/csv";
 import { confirmTx, describeError, isNoDelegation, retryWhile } from "../lib/tx";
@@ -36,6 +35,7 @@ import { DEMO_AUDITOR, VAULTS, depositGuard, fmt, exitBreakdown, exitQuote, pct,
 import { unlockLabel, whenTz } from "../lib/time";
 import { AuditorName, MaterialTerms, TermsLine, readersText } from "./Terms";
 import { WalletHelp } from "./WalletHelp";
+import { useConnectWallet } from "./Connect";
 import { AmountField, I, More } from "./ui";
 
 const ZERO_HANDLE = `0x${"0".repeat(64)}`;
@@ -121,12 +121,12 @@ const GATE_STEPS: [string, string][] = [
 ];
 
 export function ConnectBox({ goSample, steps = GATE_STEPS }: { goSample?: () => void; steps?: [string, string][] }) {
-  const { connect, isPending, error } = useConnect();
+  const w = useConnectWallet();
   return (
-    <>
+    <div className="connect" data-testid="connect">
       <p className="hint">
-        Live mode makes real transactions on BNB Chain testnet. Test money only. You need a browser wallet and a little
-        test BNB for fees from the{" "}
+        Live mode makes real transactions on BNB Chain testnet. Test money only. You need a wallet and a little test BNB
+        for fees from the{" "}
         <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noreferrer">
           BNB testnet faucet
         </a>
@@ -137,27 +137,22 @@ export function ConnectBox({ goSample, steps = GATE_STEPS }: { goSample?: () => 
           <li key={t}><b>{t}</b> {d}</li>
         ))}
       </ol>
-      <button type="button" className="btn primary" disabled={isPending} onClick={() => connect({ connector: preferredConnector() })}>
-        {isPending ? "Connecting…" : "Connect wallet"}
+      <button type="button" className="btn primary" disabled={w.isPending} onClick={() => w.start()}>
+        {w.isPending ? "Connecting…" : "Connect wallet"}
       </button>
-      {error && /provider not found/i.test(error.message) ? (
-        <WalletHelp />
-      ) : (
-        <>
-          <WalletHelp compact />
-          {error && (
-            <p className="status err" role="alert">
-              {error.message}
-            </p>
-          )}
-        </>
+      {w.canPhone && (
+        <button type="button" className="btn" disabled={w.isPending} onClick={() => w.start(true)}>
+          Use a wallet on my phone
+        </button>
       )}
+      {w.problem && <p className="status err" role="alert">{w.problem}</p>}
+      {!hasInjected() && <WalletHelp compact={!w.problem} />}
       {goSample && (
         <button type="button" className="btn" onClick={goSample}>
           Use the sample account instead
         </button>
       )}
-    </>
+    </div>
   );
 }
 
@@ -254,13 +249,14 @@ function useGateDecrypt(handle: Hex | undefined, enabled: boolean) {
 // ------------------------------------------------------------------ sheets
 
 export function WrongNetwork() {
-  const { switchChain } = useSwitchChain();
+  const { switchChain, error } = useSwitchChain();
   return (
     <>
       <p className="st warn">Your wallet is on another network. Lattice runs on BNB Chain testnet.</p>
       <button type="button" className="btn primary" onClick={() => switchChain({ chainId: CHAIN.id })}>
         Switch to BNB Chain testnet
       </button>
+      {error && <p className="status err" role="alert">{describeError(error)}</p>}
     </>
   );
 }
@@ -543,7 +539,7 @@ export function LiveDepositSheet({
               <span>{q ? amt(q.entryFee) : "-"}</span>
             </div>
             <div>
-              <span>Exit fee, later</span>
+              <span>Exit fee, taken when you leave</span>
               <span>{pct(v.exitFeeBps)}</span>
             </div>
             <div>
@@ -1231,7 +1227,7 @@ export function LivePortfolio({
           <p className="hint">Nothing yet for this wallet. Deposits and exits show here with BscScan links.</p>
         ) : (
           <div className="scroll">
-            <table className="ptable">
+            <table className="ptable stackm">
               <thead>
                 <tr>
                   <th>Vault</th>
@@ -1243,12 +1239,12 @@ export function LivePortfolio({
               <tbody>
                 {rows.map((a) => (
                   <tr key={a.tx}>
-                    <td>{vaultLabel(a.vaultId)}</td>
-                    <td>{a.what}</td>
-                    <td>
+                    <td data-l="Vault">{vaultLabel(a.vaultId)}</td>
+                    <td data-l="What">{a.what}</td>
+                    <td data-l="Transaction">
                       <TxLink hash={a.tx} label={`${a.tx.slice(0, 10)}…`} />
                     </td>
-                    <td>{"block" in a ? "Chain event" : "This browser"}</td>
+                    <td data-l="Seen by">{"block" in a ? "Chain event" : "This browser"}</td>
                   </tr>
                 ))}
               </tbody>

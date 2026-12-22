@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>For judges · Lattice</title>
-<meta name="description" content="Check Lattice yourself in five minutes. The checks run in your browser against BNB Chain testnet, with no wallet. What is not proven yet is listed too.">
+<meta name="description" content="Check Lattice yourself in about 90 seconds. The checks run in your browser against BNB Chain testnet, with no wallet. What is not proven yet is listed too.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -163,12 +163,14 @@ button.btn{border:0;cursor:pointer}
 .path b{font:800 19px/1.25 var(--font);letter-spacing:-.02em;color:var(--ink)}
 .path p{font-size:14.5px;line-height:1.55;color:var(--mute);margin-bottom:12px}
 .path .btn{margin-top:auto}
+.path.five{grid-template-columns:repeat(5,minmax(0,1fr))}.path.five .box{padding:20px}.path.five p{margin-bottom:0}
+#not-proven{scroll-margin-top:100px}
 .nl{list-style:none;padding:8px 28px}
 .nl li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;padding:18px 0;border-top:1px solid var(--line);font-size:15px;color:var(--mute)}
 .nl li:first-child{border-top:0}
 .nl b{color:var(--ink);font-weight:700}
-@media(max-width:980px){.path{grid-template-columns:1fr 1fr}}
-@media(max-width:620px){.path{grid-template-columns:minmax(0,1fr)}.nl{padding:6px 22px}.nl li{grid-template-columns:minmax(0,1fr);gap:4px}.run{padding:24px 20px}.ck li{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.ck li>div{grid-column:1/-1;grid-row:2}}
+@media(max-width:980px){.path,.path.five{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.path,.path.five{grid-template-columns:minmax(0,1fr)}.nl{padding:6px 22px}.nl li{grid-template-columns:minmax(0,1fr);gap:4px}.run{padding:24px 20px}.ck li{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.ck li>div{grid-column:1/-1;grid-row:2}}
 </style>
 </head>
 <body>
@@ -188,6 +190,7 @@ button.btn{border:0;cursor:pointer}
    <span class="pill">For judges</span>
    <h1>Check it yourself.</h1>
    <p class="sub">Press one button and your browser reads BNB Chain testnet directly. No wallet, no account, no Lattice server. What we have not proven yet is listed below.</p>
+   <div class="acts"><a class="btn pri" href="/app/?judge=1#/vault/ploutos">Start the 90-second loop</a><a class="btn" href="#not-proven">What is not tested</a></div>
   </section>
 
   <section class="sec" aria-label="Live checks">
@@ -202,17 +205,30 @@ button.btn{border:0;cursor:pointer}
    </div>
   </section>
 
-  <section class="sec" aria-label="Five minute path">
-   <div class="sh"><h2 class="t">Five minutes.</h2></div>
+  <section class="sec" aria-label="Judge loop">
+   <h2 class="t">90 seconds, no wallet.</h2>
+   <p class="lead" style="margin-bottom:28px">The app walks you through it and ticks each step. The sample account starts with 4,280 private cUSDC, 1,000 private U and no positions. It runs in your browser and sends nothing on chain.</p>
+   <div class="path five">
+    <div class="box"><small>1</small><b>Get refused</b><p>Ploutos takes approved wallets only. Try anyway and keep the refusal receipt.</p></div>
+    <div class="box"><small>2</small><b>Deposit sealed</b><p>Put 500 into Hestia. The amount is hidden on your own screen too.</p></div>
+    <div class="box"><small>3</small><b>Reveal, reseal</b><p>Reveal your position. It hides itself again after 30 seconds.</p></div>
+    <div class="box"><small>4</small><b>Exit, itemised</b><p>Skip the lock, then see principal, yield, fee and payout line by line.</p></div>
+    <div class="box"><small>5</small><b>Read the gaps</b><p>End on what we have not tested, in our own words.</p></div>
+   </div>
+   <p style="margin-top:24px"><a class="btn pri" href="/app/?judge=1#/vault/ploutos">Start the loop</a></p>
+  </section>
+
+  <section class="sec" aria-label="Go deeper">
+   <h2 class="t" style="margin-bottom:28px">Have longer?</h2>
    <div class="path">
-    <div class="box"><small>1 minute</small><b>Compare two deposits</b><p>Open both on BscScan and look for the amount. Venus shows 100 USDT. Lattice shows an encrypted handle.</p><a class="btn sm" href="/">See them side by side</a></div>
-    <div class="box"><small>2 minutes</small><b>Use it with no wallet</b><p>The sample account deposits, gets refused, shares access and exits. It runs in your browser and sends nothing on chain.</p><a class="btn sm" href="/app/?sample=1">Open the sample</a></div>
-    <div class="box"><small>1 minute</small><b>See who can read</b><p>The Evidence page lists what is public, what is encrypted and who holds each key.</p><a class="btn sm" href="/app/#/evidence">Open Evidence</a></div>
-    <div class="box"><small>1 minute</small><b>Run the full script</b><p>More checks than this page, with Node 22, no keys and no installs: <code>node evidence/verify-gate.mjs</code></p><a class="btn sm" href="https://github.com/kaizen-builds/lattice/blob/main/docs/PROOF.md" target="_blank" rel="noopener">How to replay</a></div>
+    <div class="box"><b>Compare two deposits</b><p>Open both on BscScan and look for the amount. Venus shows 100 USDT. Lattice shows an encrypted handle.</p><a class="btn sm" href="/">See them side by side</a></div>
+    <div class="box"><b>Try the Venus vault</b><p>In the sample: join a batch, close it, see the one public total, claim, earn and withdraw.</p><a class="btn sm" href="/app/?sample=1#/vault/aphrodite">Open Aphrodite</a></div>
+    <div class="box"><b>See who can read</b><p>The Evidence page lists what is public, what is encrypted and who holds each key.</p><a class="btn sm" href="/app/#/evidence">Open Evidence</a></div>
+    <div class="box"><b>Run the full script</b><p>More checks than this page, with Node 22, no keys and no installs: <code>node evidence/verify-gate.mjs</code></p><a class="btn sm" href="https://github.com/kaizen-builds/lattice/blob/main/docs/PROOF.md" target="_blank" rel="noopener">How to replay</a></div>
    </div>
   </section>
 
-  <section class="sec" aria-label="Not proven yet">
+  <section class="sec" id="not-proven" aria-label="Not proven yet">
    <h2 class="t">Not proven yet.</h2>
    <p class="lead" style="margin-bottom:28px">We would rather you hear this from us.</p>
    <ul class="box nl">

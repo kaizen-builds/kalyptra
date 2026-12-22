@@ -34,7 +34,7 @@ import {
 } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 
-import { CHAIN, CUSDC_MOCK, EXPLORER, REOWN_PROJECT_ID, USDC_MOCK, VAULT_ADDRESS, preferredConnector } from "../lib/config";
+import { CHAIN, CUSDC_MOCK, EXPLORER, REOWN_PROJECT_ID, USDC_MOCK, VAULT_ADDRESS, hasInjected } from "../lib/config";
 import { USDC_MOCK_ABI, VAULT_ABI } from "../lib/abi";
 import {
   fromBaseUnits,
@@ -48,6 +48,7 @@ import { claimFromLink, payrollRunId } from "../lib/ids";
 import { confirmTx, describeError } from "../lib/tx";
 import { AmountField, Choice, Dots, I, More, Sheet, initials } from "./ui";
 import { WalletHelp } from "./WalletHelp";
+import { useConnectWallet } from "./Connect";
 
 export type Tab = "balance" | "send" | "payroll" | "claims" | "prove" | "dashboard" | "vaults" | "portfolio" | "evidence";
 
@@ -127,7 +128,7 @@ function VaultGate({ children }: { children: ReactNode }) {
 
 export function LiveApp({ tab, goTab, goSample }: { tab: Tab; goTab: (t: Tab) => void; goSample: () => void }) {
   const { address, chainId, isConnected } = useConnection();
-  const { connect, isPending: connecting, error: connectError } = useConnect();
+  const w = useConnectWallet();
   const { disconnect } = useDisconnect();
   const { switchChain } = useSwitchChain();
 
@@ -142,7 +143,7 @@ export function LiveApp({ tab, goTab, goSample }: { tab: Tab; goTab: (t: Tab) =>
           Live mode makes real transactions on BNB Chain testnet. Everything is free test money.
         </p>
         <ol className="how">
-          <li>Use a browser wallet like MetaMask, Rabby or Trust Wallet. On a phone, open Lattice inside MetaMask or Trust Wallet{REOWN_PROJECT_ID ? ", or connect any wallet app with the Reown QR" : ""}.</li>
+          <li>Use a browser wallet like MetaMask, Rabby or Trust Wallet. On a phone, open Lattice inside MetaMask or Trust Wallet{REOWN_PROJECT_ID ? ", or scan the QR with any wallet app" : ""}.</li>
           <li>
             Get free test BNB for fees from the{" "}
             <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noreferrer">
@@ -152,17 +153,11 @@ export function LiveApp({ tab, goTab, goSample }: { tab: Tab; goTab: (t: Tab) =>
           </li>
           <li>Then get free test USDC on the Home page.</li>
         </ol>
-        <button className="btn primary" disabled={connecting} onClick={() => connect({ connector: preferredConnector() })}>
-          {connecting ? "Connecting…" : "Connect wallet"}
+        <button className="btn primary" disabled={w.isPending} onClick={() => w.start()}>
+          {w.isPending ? "Connecting…" : "Connect wallet"}
         </button>
-        {connectError &&
-          (/provider not found/i.test(connectError.message) ? (
-            <WalletHelp />
-          ) : (
-            <p className="status err" role="alert">
-              {connectError.message}
-            </p>
-          ))}
+        {w.problem && <p className="status err" role="alert">{w.problem}</p>}
+        {w.problem && !hasInjected() && <WalletHelp />}
         <p className="hint">
           No wallet?{" "}
           <button type="button" className="lnk" onClick={goSample}>

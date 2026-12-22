@@ -1,4 +1,6 @@
 export type AppMode = "sample" | "live";
+/** The sample account's saved state, for this tab. */
+export const SAMPLE_KEY = "lat.sample.v2";
 export const MODE_KEY = "kal.mode.v1";
 
 /** Sample is a session choice, so a reload in the same tab stays in sample. */

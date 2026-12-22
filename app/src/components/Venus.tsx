@@ -1,6 +1,6 @@
 // The Venus vault page: real interest from Venus's testnet market, with each
-// wallet's amount encrypted. Live only. There is no sample of it, because a
-// made-up batch would prove nothing.
+// wallet's amount encrypted. VenusSample.tsx is the same flow in the sample
+// account, where nothing is real.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useConnection, usePublicClient, useReadContract, useReadContracts, useWriteContract } from "wagmi";
 import { useDecryptPublicValues, useDecryptValues, useEncrypt, useGrantPermit, useHasPermit } from "@zama-fhe/react-sdk";
@@ -13,6 +13,9 @@ import {
   BATCHER_ABI, VENUS, VENUS_ERC20_ABI, VTOKEN_ABI, WRAPPER_ABI,
   countdown, fromAsset, sharesToU, stage, supplyApy, toAsset, uToShares, type Side, type Stage,
 } from "../lib/venus";
+import { SAMPLE_APY_BPS } from "../lib/sample";
+import { belowMinApy, pct } from "../lib/vaults";
+import { VenusSamplePanel, type VenusSampleProps } from "./VenusSample";
 import { ActionStatus, AddrLink, ConnectBox, TxLink, WrongNetwork, useAction } from "./LiveGate";
 import { AmountField } from "./ui";
 
@@ -41,8 +44,11 @@ export function useVenusMarket() {
     query: { refetchInterval: 60_000 },
   });
   const rate = r.data?.[0]?.result;
+  const pctYear = typeof rate === "bigint" ? supplyApy(rate) : null;
   return {
-    apy: typeof rate === "bigint" ? `${supplyApy(rate).toFixed(2)}%` : "…",
+    /** Basis points a year, or null until Venus answers. */
+    apyBps: pctYear === null ? null : Math.round(pctYear * 100),
+    apy: pctYear !== null ? `${pctYear.toFixed(2)}%` : "…",
     price: r.data?.[1]?.result as bigint | undefined,
   };
 }
@@ -214,7 +220,37 @@ function useBalances(account: Address | undefined) {
   };
 }
 
-function Panel({ price, now }: { price: bigint | undefined; now: number }) {
+/** Your minimum APY, applied to Aphrodite too. Null when the deposit may go on. */
+function minApyBlock(minApy: number, apyBps: number | null, sample: boolean): string | null {
+  if (minApy === 0) return null;
+  if (apyBps === null) return `Reading Venus's rate. You asked for at least ${pct(minApy)}, so nothing is offered until it is known.`;
+  return apyBps < minApy ? `You asked for at least ${pct(minApy)}. ${sample ? "The sample rate is" : "Venus pays"} ${(apyBps / 100).toFixed(2)}%${sample ? "" : " now"}.` : null;
+}
+
+function MinApyRefusal({ why, onRemove, onTry }: { why: string; onRemove: () => void; onTry: (why: string) => string }) {
+  const [receipt, setReceipt] = useState<string | null>(null);
+  return (
+    <div className="egate" data-testid="minapy-refusal">
+      <p><b>Refused by your minimum APY.</b> {why} Nothing was sent.</p>
+      <p className="hint">This check runs in your browser before your wallet is asked for anything. It is your rule, not the vault's.</p>
+      <div className="btnrow">
+        <button type="button" className="btn sm" disabled={!!receipt} onClick={() => setReceipt(onTry(why))}>
+          {receipt ? "Refusal receipt below" : "Try deposit anyway"}
+        </button>
+        <button type="button" className="btn sm" onClick={onRemove}>Remove my minimum</button>
+      </div>
+      {receipt && (
+        <div className="result r-refused" role="status" data-testid="refusal-receipt">
+          <b>Deposit refused</b>
+          <p>{why}</p>
+          <p className="hint">{receipt}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Panel({ price, now, refused }: { price: bigint | undefined; now: number; refused: ReactNode }) {
   const { address, chainId, isConnected } = useConnection();
   const [tab, setTab] = useState<Side>("deposit");
   const [amount, setAmount] = useState("100");
@@ -230,7 +266,7 @@ function Panel({ price, now }: { price: bigint | undefined; now: number }) {
   const bal = useBalances(isConnected ? address : undefined);
   const dep = useBatches("deposit", isConnected ? address : undefined, now);
   const red = useBatches("redeem", isConnected ? address : undefined, now);
-  if (!isConnected || !address) return <ConnectBox steps={CONNECT_STEPS} />;
+  if (!isConnected || !address) return refused || <ConnectBox steps={CONNECT_STEPS} />;
   if (chainId !== CHAIN.id) return <WrongNetwork />;
 
   const refresh = async () => { await Promise.all([bal.refetch(), dep.refetch(), red.refetch()]); };
@@ -264,8 +300,11 @@ function Panel({ price, now }: { price: bigint | undefined; now: number }) {
   });
 
   const over = parsed.ok && bal.cU !== null && parsed.value > bal.cU;
-  const outShares = parsedOut.ok && bal.cvU !== null && price ? uToShares(parsedOut.value, price, bal.cvU) : 0n;
-  const outOver = parsedOut.ok && worth !== null && parsedOut.value > worth;
+  // The field shows cents, so "Withdraw all" means every share, not the rounded figure.
+  const allText = worth !== null ? fromBaseUnits(worth).replace(/,/g, "") : "";
+  const outAll = allText !== "" && out === allText;
+  const outShares = !parsedOut.ok || bal.cvU === null || !price ? 0n : outAll ? bal.cvU : uToShares(parsedOut.value, price, bal.cvU);
+  const outOver = !outAll && parsedOut.ok && worth !== null && parsedOut.value > worth;
   const batches = [...dep.mine, ...red.mine];
   const openHere = (tab === "deposit" ? dep : red).open;
   const alone = openHere !== null && openHere.joiners === 0;
@@ -291,7 +330,7 @@ function Panel({ price, now }: { price: bigint | undefined; now: number }) {
           {bal.revealing ? "Revealing…" : "Reveal my balances"}
         </button>
       )}
-      {tab === "deposit" ? (
+      {tab === "deposit" && refused ? refused : tab === "deposit" ? (
         <>
           <AmountField id="v-amt" label="Amount" value={amount} onChange={setAmount} token="U">
             {!parsed.ok && <p className="err">{parsed.error}</p>}
@@ -322,10 +361,10 @@ function Panel({ price, now }: { price: bigint | undefined; now: number }) {
           <AmountField id="v-out" label="Amount" value={out} onChange={setOut} token="U">
             {out !== "" && !parsedOut.ok && <p className="err">{parsedOut.error}</p>}
             {outOver && <p className="err">That is more than you have in Venus.</p>}
-            <button type="button" className="linkish" onClick={() => worth !== null && setOut(fromBaseUnits(worth).replace(/,/g, ""))}>Withdraw all</button>
+            <button type="button" className="linkish" onClick={() => setOut(allText)}>Withdraw all</button>
           </AmountField>
           <button type="button" className="btn primary" disabled={busy || !parsedOut.ok || outOver || outShares === 0n || !red.open}
-            onClick={() => void join("redeem", worth !== null && parsedOut.ok && parsedOut.value === worth ? bal.cvU! : outShares)}>
+            onClick={() => void join("redeem", outShares)}>
             Withdraw privately
           </button>
           <p className="hint">
@@ -338,8 +377,16 @@ function Panel({ price, now }: { price: bigint | undefined; now: number }) {
   );
 }
 
-export function VenusPage({ back }: { back: () => void }) {
+export function VenusPage({ back, minApy, removeMin, sample }: { back: () => void; minApy: number; removeMin: () => void; sample?: VenusSampleProps }) {
   const m = useVenusMarket();
+  const why = minApyBlock(minApy, sample ? SAMPLE_APY_BPS : m.apyBps, !!sample);
+  const refused = why && (
+    <MinApyRefusal why={why} onRemove={removeMin} onTry={(w) => {
+      if (!sample) return `Shown here only, at ${new Date().toLocaleString()}. Nothing was sent.`;
+      sample.log("Deposit", `Refused by your minimum APY. ${w} Nothing was sent.`, false);
+      return "Logged in Sample Activity. Nothing was sent.";
+    }} />
+  );
   const now = useNow();
   const dep = useBatches("deposit", undefined, now);
   const o = dep.open;
@@ -347,25 +394,26 @@ export function VenusPage({ back }: { back: () => void }) {
     <div className="wrap dcols vcols">
       <div className="dmain vhead">
         <button type="button" className="btn sm" onClick={back}>Back to vaults</button>
-        <div className="vpill vv"><span className="mono-g" aria-hidden="true">Αφ</span><b>{VENUS.name}</b><span className="chip real">Real Venus interest</span></div>
+        <div className="vpill vv"><span className="mono-g" aria-hidden="true">Αφ</span><b>{VENUS.name}</b>{sample ? <span className="chip smp">Sample</span> : <span className="chip real">Real Venus interest</span>}</div>
         <p className="dtag">Earn on Venus. Nobody can look up your share.</p>
         <div className="dbig">
-          <div><span>Venus supply APY</span><b data-testid="v-apy">{m.apy}</b></div>
+          <div><span>{sample ? "Sample APY, fixed" : "Venus supply APY"}</span><b data-testid="v-apy">{sample ? pct(SAMPLE_APY_BPS) : m.apy}</b></div>
           <div><span>Lock</span><b>None</b></div>
           <div><span>Batches close in</span><b>2 to 10 <em>min</em></b></div>
         </div>
       </div>
       <aside className="panel" aria-label="Deposit and withdraw">
-        <Panel price={m.price} now={now} />
+        {sample ? <VenusSamplePanel {...sample} refused={refused} /> : <Panel price={m.price} now={now} refused={refused} />}
       </aside>
       <div className="dmain">
         <dl className="drows">
           <div><dt>Where the money goes</dt><dd><AddrLink address={VENUS.vToken} label="Venus Core Pool, U market (testnet)" /></dd></div>
-          <div><dt>Batch open now</dt><dd>{o ? `Number ${o.id}, ${o.joiners} ${o.joiners === 1 ? "wallet" : "wallets"} in` : "…"}</dd></div>
+          <div><dt>{sample ? "Batch open now, on testnet" : "Batch open now"}</dt><dd>{o ? `Number ${o.id}, ${o.joiners} ${o.joiners === 1 ? "wallet" : "wallets"} in` : "…"}</dd></div>
           <div><dt>Who can deposit</dt><dd>Everyone</dd></div>
           <div><dt>Vault auditor</dt><dd>None</dd></div>
           <div><dt>Owner</dt><dd>None. Nobody can pause it or change it</dd></div>
-          <div><dt>Lattice fee</dt><dd>0%</dd></div>
+          <div><dt>Entry fee</dt><dd>None</dd></div>
+          <div><dt>Exit fee</dt><dd>None</dd></div>
         </dl>
         <section className="card vhow">
           <h2>How it stays private</h2>
@@ -394,8 +442,8 @@ export function VenusPage({ back }: { back: () => void }) {
 }
 
 /** The card in the vault list. */
-export function VenusCard({ onOpen }: { onOpen: () => void }) {
-  const { apy } = useVenusMarket();
+export function VenusCard({ onOpen, minApy, inVault }: { onOpen: () => void; minApy: number; inVault: boolean }) {
+  const { apy, apyBps } = useVenusMarket();
   return (
     <article className="vc mk">
       <div className="mk-h">
@@ -411,7 +459,11 @@ export function VenusCard({ onOpen }: { onOpen: () => void }) {
         <div><dt>Moves in</dt><dd>Batches, 2 to 10 min</dd></div>
         <div><dt>Vault auditor</dt><dd>None</dd></div>
       </dl>
-      <div className="mk-c"><span className="chip real">Real Venus interest</span></div>
+      <div className="mk-c">
+        <span className="chip real">Real Venus interest</span>
+        {inVault && <span className="chip">You're in</span>}
+        {apyBps !== null && belowMinApy({ apyBps }, minApy) && <span className="chip warnchip">Below your minimum</span>}
+      </div>
       <div className="mk-a one"><button type="button" className="btn primary" onClick={onOpen} aria-label={`Open ${VENUS.name}`}>Open vault</button></div>
     </article>
   );

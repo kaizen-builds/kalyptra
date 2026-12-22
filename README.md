@@ -4,7 +4,7 @@
 [![CI](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml)
 [![On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml)
 [![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a)
-[![tests](https://img.shields.io/badge/tests-42%20contract%20%C2%B7%2097%20app-1d4f35)](#run-it-yourself)
+[![tests](https://img.shields.io/badge/tests-42%20contract%20%C2%B7%20107%20app-1d4f35)](#run-it-yourself)
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
 [![live](https://img.shields.io/badge/live-BNB%20Smart%20Chain%20testnet-10231a)](https://lattice-vaults.vercel.app/app/)
 
@@ -163,11 +163,13 @@ On-chain checks by `node evidence/verify-gate.mjs`: **100 passed, 0 failed** (20
 
 ### Check it yourself in 90 seconds
 
-Fastest: open [/judge](https://lattice-vaults.vercel.app/judge/) and press **Run the checks**. Your browser re-reads seven
+Fastest: open [/judge](https://lattice-vaults.vercel.app/judge/) and press **Run the checks**. Your browser re-reads eight
 findings from BNB Chain testnet, with no wallet. The page also lists what is not proven yet. For more:
 
-1. Open the app with the **[sample account](https://lattice-vaults.vercel.app/app/?sample=1)**. It runs every check
-   and all the maths of the gate in your browser, with no wallet, and is labelled "Sample · nothing on-chain".
+1. Start the **[judge loop](https://lattice-vaults.vercel.app/app/?judge=1#/vault/ploutos)**: a refusal receipt, a sealed
+   deposit, a reveal that seals itself again, an itemised exit, then what is not tested. No wallet. The sample account
+   starts with 4,280 private cUSDC, 1,000 private U and no positions, runs every check and all the maths in your browser,
+   and can be reset at any time.
 2. Open the two deposits at the top of this page on BscScan and compare them.
 3. Run the checks. You need Node 22, no keys and no installs:
 
@@ -187,7 +189,7 @@ findings from BNB Chain testnet, with no wallet. The page also lists what is not
 | **Confidentiality design:** what stays encrypted and who can decrypt it | [Who can read what](#who-can-read-what), findings 2 to 4 above, and [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) (key trust, inference risks, the token owner's powers) |
 | **Functionality:** the full application on BNB Smart Chain testnet | The gate, its 4 vaults and the 8 run transactions re-checked by `node evidence/verify-gate.mjs`, and daily by the [On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml) workflow. The [app](https://lattice-vaults.vercel.app/app/) deposits and exits on testnet with a browser wallet |
 | **User experience:** encrypted state made simple | Four pages: Dashboard, Vaults, Portfolio, Evidence, one main action on each screen. Each vault card shows lock, minimum, risk label and the named auditor, with the APY marked Simulated. Simple and Pro views on each vault. No intro screens: the app opens on the dashboard, with three steps to start. The sample account needs no wallet |
-| **Mainnet readiness:** clean, tested, documented code and a path to production | Verified on Sourcify, 42 contract tests and 97 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
+| **Mainnet readiness:** clean, tested, documented code and a path to production | Verified on Sourcify, 42 contract tests and 107 app tests, Slither in CI ([docs/SLITHER.md](docs/SLITHER.md)), [docs/YIELD_GATE.md](docs/YIELD_GATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRODUCTION.md](docs/PRODUCTION.md) |
 
 ### How it runs
 
@@ -216,7 +218,7 @@ BSC testnet:  USDCMock ──shield──▶ cUSDCMock (ERC-7984, Zama's officia
 
 The vaults on chain. Terms are public; amounts are not.
 
-| Vault | Risk | Lock | Simulated APY | Fees in / out | Minimum | Entry | Auditor |
+| Vault | Risk | Lock | Simulated APY | Entry fee / exit fee | Minimum | Entry | Auditor |
 |---|---|---|---:|---|---:|---|---|
 | Hestia (0) | Low | 1 day | 4.80% | 0% / 0.10% | 10 | Open to all | Demo auditor |
 | Ploutos (1) | Medium | 30 days | 9.50% | 0.25% / 0.50% | 1,000 | Approved only | Demo auditor |
@@ -375,7 +377,7 @@ node evidence/verify-gate.mjs --readme   # ...and rewrite the Measured table fro
 cd app && npm install && node scripts/probe.mjs   # ACL matrix and 10 refusals, live (no keys, no gas)
 
 cd app && npm install && npm run dev     # the app; Sample mode needs nothing else
-cd app && npm test                       # 92 unit tests: vault maths, minimum APY, terms and strategy hashes against the deployment record, receipts, errors
+cd app && npm test                       # 107 unit tests: vault maths, minimum APY, the sample account, links, terms and strategy hashes against the deployment record, receipts, errors
 
 cd contracts && npm install && npm test  # 42 tests on the cleartext FHEVM: 11 for the gate, 13 for the Venus vault, 18 for the payments contract
 

@@ -126,3 +126,27 @@ void describe("retryWhile", () => {
     assert.equal(n, 1);
   });
 });
+
+void describe("library errors are never shown raw", () => {
+  const raw = (name: string, message: string, extra = {}) => Object.assign(new Error(message), { name, ...extra });
+  const cases: [Error, RegExp][] = [
+    [raw("ProviderNotFoundError", "Provider not found.\n\nVersion: @wagmi/core@3.1.0"), /No wallet was found/],
+    [raw("Error", "Connection request reset. Please try again."), /closed before it connected/],
+    [raw("Error", "MetaMask Tx Signature: User denied transaction signature.", { code: 4001 }), /You rejected/],
+    [raw("ResourceUnavailableRpcError", "Request of type 'wallet_requestPermissions' already pending"), /already has a request open/],
+    [raw("Error", "insufficient funds for gas * price + value"), /test BNB/],
+    [raw("HttpRequestError", "HTTP request failed.\n\nURL: https://x\nVersion: viem@2.40.0"), /network did not answer/],
+    [raw("Error", "The current chain of the wallet (id: 1) does not match the target chain for the transaction (id: 97)"), /another network/],
+  ];
+  void it("names the problem and what to do", () => {
+    for (const [e, re] of cases) assert.match(describeError(e), re, e.message);
+  });
+  void it("drops versions, links and dumps from anything it does not know", () => {
+    const t = describeError(raw("X", "Something odd. Version: viem@2.40.0\nRequest Arguments:\n  from: 0xabc"));
+    assert.equal(t, "Something odd.");
+  });
+  void it("keeps the hash in our own message about a sent transaction", () => {
+    const m = `Transaction ${HASH} was sent but not confirmed within 2 minutes. Check it on BscScan before trying again: it may still go through.`;
+    assert.equal(describeError(new Error(m)), m);
+  });
+});

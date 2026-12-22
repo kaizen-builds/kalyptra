@@ -141,6 +141,21 @@ const VAULT_ERROR_HINTS: Record<string, string> = {
   BadTerms: "the vault terms are outside the contract bounds",
 };
 
+/** Library wording turned into a sentence that says what to do. First match wins. */
+const PLAIN: [RegExp, string][] = [
+  [/provider ?not ?found|connector ?not ?found/i, "No wallet was found in this browser."],
+  [/user (rejected|denied|cancell?ed)|rejected the request|request rejected/i, "You rejected the request in your wallet."],
+  [/connection request reset|modal closed|proposal expired|user closed/i, "The wallet window was closed before it connected."],
+  [/already pending|request already|resource unavailable/i, "Your wallet already has a request open. Open your wallet and answer it first."],
+  [/insufficient funds|exceeds the balance|gas required exceeds/i, "Your wallet needs a little test BNB for the network fee."],
+  [/does not match the target chain|chain mismatch|chain not configured|unrecognized chain/i, "Your wallet is on another network. Switch to BNB Chain testnet, then try again."],
+  [/failed to fetch|http request failed|timed? ?out|took too long|rate limit|too many requests|\b429\b|requested resource not available|network ?error/i, "The network did not answer. Wait a moment, then try again."],
+  [/nonce/i, "Your wallet has another transaction waiting. Let it finish, then try again."],
+];
+const plain = (text: string): string | null => PLAIN.find(([re]) => re.test(text))?.[1] ?? null;
+/** The first line only, without library versions, links or call dumps. */
+const firstLine = (text: string) => text.split("\n")[0]!.replace(/\s*(Version|Details|Docs|Raw Call Arguments|Request Arguments):.*$/i, "").trim();
+
 /** Turn a wallet, viem, contract or SDK error into one readable sentence. */
 export function describeError(e: unknown): string {
   if (e instanceof BaseError) {
@@ -156,11 +171,16 @@ export function describeError(e: unknown): string {
       if (revert.reason) return `The contract rejected this: ${revert.reason}`;
     }
     const found = errorNameIn(`${e.shortMessage} ${e.details ?? ""} ${e.message}`);
-    return found ? rejected(found) : e.shortMessage;
+    if (found) return rejected(found);
+    return plain(`${e.name} ${e.shortMessage} ${e.details ?? ""}`) ?? `Your wallet or the network refused this: ${firstLine(e.shortMessage)}`;
   }
   const msg = e instanceof Error ? e.message : String(e);
   const found = errorNameIn(msg);
-  return found ? rejected(found) : msg;
+  if (found) return rejected(found);
+  // Lattice's own messages about a sent transaction are already plain.
+  if (/^Transaction 0x/.test(msg)) return msg;
+  if ((e as { code?: number } | null)?.code === 4001) return "You rejected the request in your wallet.";
+  return plain(`${(e as Error | null)?.name ?? ""} ${msg}`) ?? firstLine(msg);
 }
 
 /** The SDK's pre-flight check found no shared access. Nothing was sent. */

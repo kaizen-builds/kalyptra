@@ -25,11 +25,66 @@
       "source": "/claim",
       "destination": "/app/",
       "permanent": false
+    },
+    {
+      "source": "/vaults",
+      "destination": "/app/vaults",
+      "permanent": false
+    },
+    {
+      "source": "/vaults/:name",
+      "destination": "/app/vault/:name",
+      "permanent": false
+    },
+    {
+      "source": "/vault/:name",
+      "destination": "/app/vault/:name",
+      "permanent": false
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/app/portfolio",
+      "permanent": false
+    },
+    {
+      "source": "/evidence",
+      "destination": "/app/evidence",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/app/dashboard",
+      "permanent": false
+    },
+    {
+      "source": "/sample",
+      "destination": "/app/?sample=1",
+      "permanent": false
+    },
+    {
+      "source": "/judges",
+      "destination": "/judge/",
+      "permanent": false
+    },
+    {
+      "source": "/judge",
+      "destination": "/judge/",
+      "permanent": false
+    },
+    {
+      "source": "/app/judge",
+      "destination": "/judge/",
+      "permanent": false
+    },
+    {
+      "source": "/proof",
+      "destination": "/#proof",
+      "permanent": false
     }
   ],
   "rewrites": [
     {
-      "source": "/app/:path*",
+      "source": "/app/((?!assets/).*)",
       "destination": "/app/index.html"
     }
   ],

@@ -1,13 +1,16 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { useConnect, useConnection, useDisconnect, type Connector } from "wagmi";
+import { useConnection, useDisconnect } from "wagmi";
 
 import { LiveApp, type Tab } from "./components/Live";
 import { SampleApp } from "./components/Sample";
 import { VaultsApp, type VaultView } from "./components/Vaults";
 import { Dashboard } from "./components/Dashboard";
-import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK, REOWN_PROJECT_ID, preferredConnector, warmReown } from "./lib/config";
+import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK, hasInjected, warmReown } from "./lib/config";
+import { useConnectWallet } from "./components/Connect";
+import { SampleBar } from "./components/SampleBar";
 import { WalletHelp } from "./components/WalletHelp";
-import { MODE_KEY, initialMode, modeSearch, type AppMode } from "./lib/mode";
+import { readLoop, startLoop } from "./lib/loop";
+import { MODE_KEY, SAMPLE_KEY, initialMode, modeSearch, type AppMode } from "./lib/mode";
 
 type Meta = { id: Tab; label: string; short: string; title: string; blurb: string };
 
@@ -134,16 +137,15 @@ type Mode = AppMode;
 /** Wallet chip in the top bar. One wagmi connection drives the whole page. */
 function Account({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
   const { address, chainId, isConnected } = useConnection();
-  const { connect, isPending, error } = useConnect();
+  const w = useConnectWallet();
   const { disconnect } = useDisconnect();
-  const [showHelp, setShowHelp] = useState(false);
-  const [qrError, setQrError] = useState<string | null>(null);
+  const showHelp = !!w.problem;
   useEffect(() => {
     if (mode === "live") warmReown();
   }, [mode]);
   useEffect(() => {
     if (!showHelp) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShowHelp(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && w.clear();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [showHelp]);
@@ -159,60 +161,16 @@ function Account({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) 
         <button
           type="button"
           className="acct btnish"
-          disabled={isPending}
-          onClick={() => {
-            setShowHelp(false);
-            setQrError(null);
-            const connector = preferredConnector() as Connector;
-            // Reown's QR needs a pairing link from its relay. If none arrives,
-            // say so by name instead of leaving a blank QR and "Connecting…".
-            let gotUri = false;
-            const onMessage = ({ type }: { type: string }) => {
-              if (type === "display_uri") gotUri = true;
-            };
-            const isQr = connector.id === "walletConnect";
-            if (isQr) connector.emitter.on("message", onMessage);
-            const timer = isQr
-              ? window.setTimeout(() => {
-                  if (gotUri) return;
-                  setQrError(
-                    `Reown sent no pairing link to this page within 20 seconds, so no QR can be drawn. Usual causes: ${window.location.host} is not on the Reown project's allowed domains, an ad blocker, or a network that blocks relay.walletconnect.org. You can still open this page inside your wallet app's browser.`,
-                  );
-                  setShowHelp(true);
-                  // Close Reown's window so the button leaves "Connecting…".
-                  void connector
-                    .getProvider()
-                    .then((p) => {
-                      const m = (p as { modal?: { closeModal?: () => void; close?: () => void } }).modal;
-                      m?.closeModal?.();
-                      m?.close?.();
-                    })
-                    .catch(() => undefined);
-                  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-                  void connector.disconnect().catch(() => undefined);
-                }, 20_000)
-              : 0;
-            const done = () => {
-              window.clearTimeout(timer);
-              if (isQr) connector.emitter.off("message", onMessage);
-            };
-            connect(
-              { connector },
-              { onError: () => { done(); setShowHelp(true); }, onSuccess: done },
-            );
-          }}
+          disabled={w.isPending}
+          onClick={() => w.start()}
         >
-          {isPending ? "Connecting…" : error && showHelp ? "Not connected" : (
-            <>
-              Connect<span className="lg"> wallet</span>
-            </>
-          )}
+          {w.isPending ? "Connecting…" : <>Connect<span className="lg"> wallet</span></>}
         </button>
-        {showHelp && (
+        {w.problem && (
           <div className="wallet-pop" role="alert">
-            {qrError && <p className="qr-err">{qrError}</p>}
-            <WalletHelp />
-            <button type="button" className="btn sm" onClick={() => setShowHelp(false)}>
+            <p className="qr-err">{w.problem}</p>
+            {!hasInjected() && <WalletHelp />}
+            <button type="button" className="btn sm" onClick={w.clear}>
               Close
             </button>
           </div>
@@ -235,9 +193,22 @@ export default function App() {
   const storedMode = (() => {
     try { return window.sessionStorage.getItem(MODE_KEY); } catch { return null; }
   })();
-  const [mode, setModeState] = useState<Mode>(() =>
-    initialMode(window.location.search, hash, storedMode),
-  );
+  const [mode, setModeState] = useState<Mode>(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("judge") && !claimLink) {
+      // The judge link starts the loop once; a reload carries on from there.
+      if (readLoop() === null) startLoop();
+      params.delete("judge");
+      history.replaceState(null, "", `${window.location.pathname}${modeSearch(params.toString(), "sample")}${window.location.hash}`);
+    }
+    return initialMode(window.location.search, hash, storedMode);
+  });
+  // A new key starts the sample again from its first state.
+  const [run, setRun] = useState(0);
+  const resetSample = () => {
+    try { window.sessionStorage.removeItem(SAMPLE_KEY); } catch { /* private mode: state still resets */ }
+    setRun(run + 1);
+  };
   const setMode = (next: Mode) => {
     setModeState(next);
     try {
@@ -280,7 +251,11 @@ export default function App() {
                 key={t.id}
                 type="button"
                 aria-current={tab === t.id ? "page" : undefined}
-                onClick={() => go(t.id)}
+                onClick={() => {
+                  go(t.id);
+                  // Closes an open vault when "Vaults" is pressed from inside one.
+                  window.dispatchEvent(new PopStateEvent("popstate"));
+                }}
               >
                 <Icon tab={t.id} />
                 {t.short}
@@ -298,10 +273,11 @@ export default function App() {
       </header>
 
       <main className="amain">
+        {mode === "sample" && tab !== "claims" && <SampleBar onReset={resetSample} />}
         {tab === "dashboard" ? (
           <Dashboard sample={mode === "sample"} goSample={() => setMode("sample")} />
         ) : isVaultView(tab) ? (
-          <VaultsApp view={tab} live={mode === "live"} go={go} goSample={() => setMode("sample")} />
+          <VaultsApp key={run} view={tab} live={mode === "live"} go={go} goSample={() => setMode("sample")} />
         ) : (
           <div className="wrap">
             <div className="ph">
@@ -339,7 +315,7 @@ export default function App() {
           </p>
           <p>
             Lattice: confidential vaults, built to sit on top of BNB Chain markets. Made with Zama FHE for the BNB Privacy Hackathon, Zama track.{" "}
-            <span className="build-stamp" data-testid="build-stamp">Build {__BUILD_ID__.slice(0, 12)}{REOWN_PROJECT_ID ? ` · Reown ${REOWN_PROJECT_ID.slice(0, 4)}…${REOWN_PROJECT_ID.slice(-4)}` : " · no Reown ID"}</span>
+            <span className="build-stamp" data-testid="build-stamp">Build {__BUILD_ID__.slice(0, 12)}</span>
           </p>
         </footer>
       </main>
