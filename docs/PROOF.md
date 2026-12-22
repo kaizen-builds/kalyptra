@@ -58,7 +58,7 @@ contract, so no Lattice contract takes part.
 | The owner takes it back |  | [`0x9cb9…ea5d`](https://testnet.bscscan.com/tx/0x9cb9968849ed5c54cffd7bbae63d8a9a87530494f86b31ed9f4c27e57232ea5d) |
 | The reader asks once more | refused | no transaction |
 | The owner shares again, for about an hour | the reader can read | [`0x2b6a…ae18`](https://testnet.bscscan.com/tx/0x2b6a83b0b84324a3241c00b55484c9be17777a6dc71a2b5092fd83192e39ae18) |
-| The hour ends and nobody does anything | not recorded yet | no transaction |
+| The hour ends and nobody does anything | **refused**, by itself | no transaction |
 
 ## All of it in the app, 22 Dec 2026
 

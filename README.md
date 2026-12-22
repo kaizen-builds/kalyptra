@@ -81,7 +81,7 @@ Each command re-reads the chain. No keys, no wallet, nothing to install.
 | **The amount is hidden.** The same search finds the 250 in a plain Venus deposit | [`LatticeWrapper.sol`](contracts/contracts/venus/LatticeWrapper.sol) | `node evidence/verify.mjs contrast loop` | [plain](https://testnet.bscscan.com/tx/0xdc5443206863c5831c45e0e466cb1473d524da3e4bae0a776f97aa62e6ba83bf) · [through Lattice](https://testnet.bscscan.com/tx/0x5b5d3b763942804f0f8b01392155d67940a1b6df723bb583e4c569d3d2afca21) |
 | **Only the total goes to Venus.** 250 and 100 went in. The chain shows 350 | [`VenusBatcher.sol`](contracts/contracts/venus/VenusBatcher.sol) | `node evidence/verify.mjs loop` | [350 into Venus](https://testnet.bscscan.com/tx/0xba97060030ade9337bc98c3727432be5f1582d8161b51f1a15d46aeaac3bc6de) |
 | **It earns.** They got back 250.000033 and 100.000012 | [`VenusBatcher.sol`](contracts/contracts/venus/VenusBatcher.sol) | `node evidence/verify.mjs loop` | [out of Venus](https://testnet.bscscan.com/tx/0xb5cfaafceb2526ede240d18dbe159c19a925b04ae82343a58808e2c9a37ff630) · [second wallet](https://testnet.bscscan.com/tx/0x299b307b79ed3daf6ae33825c148f81053a9e0a6c28938c01b42edb4a13e0cb2) |
-| **You choose who sees it.** A reader was refused, given access, read the exact number, and was refused again after it was taken back | [`Position.tsx`](app/src/components/Position.tsx) | `node evidence/verify.mjs sharing` | [shared](https://testnet.bscscan.com/tx/0x30a79dbbd33942b357e4e3e2b5f705128daa9fda9415f7691dcf63b62b2dec20) · [taken back](https://testnet.bscscan.com/tx/0x9cb9968849ed5c54cffd7bbae63d8a9a87530494f86b31ed9f4c27e57232ea5d) |
+| **You choose who sees it.** A reader was refused, given access, read the exact number, and was refused again after it was taken back. A one-hour share also ended by itself | [`Position.tsx`](app/src/components/Position.tsx) | `node evidence/verify.mjs sharing` | [shared](https://testnet.bscscan.com/tx/0x30a79dbbd33942b357e4e3e2b5f705128daa9fda9415f7691dcf63b62b2dec20) · [taken back](https://testnet.bscscan.com/tx/0x9cb9968849ed5c54cffd7bbae63d8a9a87530494f86b31ed9f4c27e57232ea5d) |
 | **It works in the app.** Two browser wallets, one at laptop size and one at phone size, shared, deposited together and withdrew | [`Vault.tsx`](app/src/components/Vault.tsx) | `node evidence/verify.mjs app` | [the app](https://lattice-vaults.vercel.app/app/) · [the run](docs/PROOF.md) |
 | **The contracts are what you read here.** cU wraps U, cvU wraps Venus's own share | [`contracts/venus`](contracts/contracts/venus) | `node evidence/verify.mjs contracts` | [Sourcify, exact match](https://sourcify.dev/server/v2/contract/97/0x3894136fe93c2a236a49efce66889c143b70b30c) |
 
@@ -154,7 +154,7 @@ wait longer, the Venus calls, and a refund for everyone if Venus refuses for a d
 | Share your position | 55,667 | [0x30a79dbb…](https://testnet.bscscan.com/tx/0x30a79dbbd33942b357e4e3e2b5f705128daa9fda9415f7691dcf63b62b2dec20) |
 | Take it back | 37,923 | [0x9cb99688…](https://testnet.bscscan.com/tx/0x9cb9968849ed5c54cffd7bbae63d8a9a87530494f86b31ed9f4c27e57232ea5d) |
 
-On-chain checks by `node evidence/verify.mjs`: **47 passed, 0 failed** (2026-12-22).
+On-chain checks by `node evidence/verify.mjs`: **48 passed, 0 failed** (2026-12-22).
 <!-- measured:end -->
 
 ## Limits
