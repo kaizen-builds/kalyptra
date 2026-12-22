@@ -32,7 +32,7 @@ been recorded in a run yet, so try it too and note whether it paired.
 ## Record it
 
 Save the results as `contracts/deployments/wallet-run.json` in this shape, then run `node evidence/proof.mjs`. The
-"Real wallet in the app" section of [PROOF.md](PROOF.md) is rebuilt from it.
+"Real wallet in the app" section of [PROOF.md](../PROOF.md) is rebuilt from it.
 
 ```json
 {

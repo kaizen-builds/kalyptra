@@ -1,7 +1,7 @@
 // Plain links such as /app/vault/aphrodite, for people who type or share a
 // path. The app routes on the hash, so a path is turned into one before the
 // first render. vercel.json sends /vaults, /vault/<name> and friends here.
-const PAGES = ["dashboard", "vaults", "portfolio", "evidence"];
+const PAGES = ["vaults", "portfolio", "evidence"];
 
 /** The hash a path stands for, or null when it names no page. */
 export function pathToHash(pathname: string): string | null {

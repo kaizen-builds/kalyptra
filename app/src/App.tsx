@@ -1,10 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useConnection, useDisconnect } from "wagmi";
 
-import { LiveApp, type Tab } from "./components/Live";
-import { SampleApp } from "./components/Sample";
 import { VaultsApp, type VaultView } from "./components/Vaults";
-import { Dashboard } from "./components/Dashboard";
 import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK, hasInjected, warmReown } from "./lib/config";
 import { useConnectWallet } from "./components/Connect";
 import { SampleBar } from "./components/SampleBar";
@@ -12,60 +9,14 @@ import { WalletHelp } from "./components/WalletHelp";
 import { readLoop, startLoop } from "./lib/loop";
 import { MODE_KEY, SAMPLE_KEY, initialMode, modeSearch, type AppMode } from "./lib/mode";
 
-type Meta = { id: Tab; label: string; short: string; title: string; blurb: string };
-
-// Lattice is vaults only. The older payment pages stay in the code so claim
-// links already sent still open, but they are not in the nav.
-const TABS: Meta[] = [
-  {
-    id: "dashboard",
-    label: "Dashboard",
-    short: "Dashboard",
-    title: "Dashboard",
-    blurb: "Confidential vaults on BNB Chain.",
-  },
-  {
-    id: "vaults",
-    label: "Vaults",
-    short: "Vaults",
-    title: "Vaults",
-    blurb: "Earn simulated yield on encrypted cUSDC. Pick a vault, check its terms, deposit in one step.",
-  },
-  {
-    id: "portfolio",
-    label: "Portfolio",
-    short: "Portfolio",
-    title: "Portfolio",
-    blurb: "Your positions. Readable by you, a vault auditor where the vault names one, and anyone you share access with.",
-  },
-  {
-    id: "evidence",
-    label: "Evidence",
-    short: "Evidence",
-    title: "Evidence",
-    blurb: "What is real, who can read what, and every refusal.",
-  },
+type Tab = VaultView;
+const TABS: { id: Tab; label: string }[] = [
+  { id: "vaults", label: "Vaults" },
+  { id: "portfolio", label: "Portfolio" },
+  { id: "evidence", label: "Evidence" },
 ];
-const HIDDEN: Meta[] = [
-  {
-    id: "claims",
-    label: "Claim links",
-    short: "Links",
-    title: "Claim links",
-    blurb: "Open a claim link someone sent you. The amount stays hidden.",
-  },
-];
-const isVaultView = (t: Tab): t is VaultView => t === "vaults" || t === "portfolio" || t === "evidence";
 
-const ICONS: Partial<Record<Tab, ReactNode>> = {
-  dashboard: (
-    <>
-      <rect x="3.5" y="3.5" width="7" height="7" rx="1.6" />
-      <rect x="13.5" y="3.5" width="7" height="7" rx="1.6" />
-      <rect x="3.5" y="13.5" width="7" height="7" rx="1.6" />
-      <rect x="13.5" y="13.5" width="7" height="7" rx="1.6" />
-    </>
-  ),
+const ICONS: Record<Tab, ReactNode> = {
   vaults: (
     <>
       <path d="M3 9.5 12 4l9 5.5H3z" />
@@ -123,13 +74,11 @@ function Lockup() {
   );
 }
 
-/** The page a hash names. Nothing, or something unknown, is the dashboard. */
+/** The page a hash names. Nothing, or something unknown, is the vault list. */
 function tabFromHash(h: string): Tab {
-  if (h.startsWith("#/claim")) return "claims";
   if (h.startsWith("#/portfolio")) return "portfolio";
   if (h.startsWith("#/evidence")) return "evidence";
-  if (h.startsWith("#/vault")) return "vaults";
-  return "dashboard";
+  return "vaults";
 }
 
 type Mode = AppMode;
@@ -184,10 +133,20 @@ function Account({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) 
   );
 }
 
+/** The way in for a visitor with no wallet. Gone once one is connected. */
+function TryIt({ onSample }: { onSample: () => void }) {
+  const { isConnected } = useConnection();
+  if (isConnected) return null;
+  return (
+    <div className="wrap tryit">
+      <p>New here? A sample account runs the whole loop in your browser.</p>
+      <button type="button" className="btn sm" onClick={onSample}>Try it without a wallet</button>
+    </div>
+  );
+}
+
 export default function App() {
   const hash = typeof window !== "undefined" ? window.location.hash : "";
-  // A sample claim link (#/claim?sample=1) opens Sample mode; a real one opens Live.
-  const claimLink = hash.startsWith("#/claim");
   // Sample survives a reload in this tab. The URL carries it too, so a copied
   // sample link does not silently become a disconnected live page.
   const storedMode = (() => {
@@ -195,13 +154,13 @@ export default function App() {
   })();
   const [mode, setModeState] = useState<Mode>(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.has("judge") && !claimLink) {
+    if (params.has("judge")) {
       // The judge link starts the loop once; a reload carries on from there.
       if (readLoop() === null) startLoop();
       params.delete("judge");
       history.replaceState(null, "", `${window.location.pathname}${modeSearch(params.toString(), "sample")}${window.location.hash}`);
     }
-    return initialMode(window.location.search, hash, storedMode);
+    return initialMode(window.location.search, storedMode);
   });
   // A new key starts the sample again from its first state.
   const [run, setRun] = useState(0);
@@ -220,13 +179,10 @@ export default function App() {
   };
   // Deep links: #/portfolio, #/evidence, #/vault/hestia (the vault itself opens in VaultsApp).
   const [tab, setTab] = useState<Tab>(() => tabFromHash(hash));
-  const active = [...TABS, ...HIDDEN].find((t) => t.id === tab) ?? TABS[0];
 
   const go = (t: Tab) => {
     setTab(t);
-    if (t === "dashboard" || isVaultView(t)) {
-      try { history.pushState(null, "", `#/${t}`); } catch { /* file preview */ }
-    }
+    try { history.pushState(null, "", `#/${t}`); } catch { /* file preview */ }
     window.scrollTo({ top: 0 });
   };
   // Manual hash edits and Back/Forward switch tabs without a reload.
@@ -258,7 +214,7 @@ export default function App() {
                 }}
               >
                 <Icon tab={t.id} />
-                {t.short}
+                {t.label}
               </button>
             ))}
           </nav>
@@ -273,29 +229,8 @@ export default function App() {
       </header>
 
       <main className="amain">
-        {mode === "sample" && tab !== "claims" && <SampleBar onReset={resetSample} />}
-        {tab === "dashboard" ? (
-          <Dashboard sample={mode === "sample"} goSample={() => setMode("sample")} />
-        ) : isVaultView(tab) ? (
-          <VaultsApp key={run} view={tab} live={mode === "live"} go={go} goSample={() => setMode("sample")} />
-        ) : (
-          <div className="wrap">
-            <div className="ph">
-              <div>
-                <h1>{active.title}</h1>
-                <p>{active.blurb}</p>
-              </div>
-              {mode === "sample" && <span className="chip smp">Sample · nothing on-chain</span>}
-            </div>
-            <div className="view">
-              {mode === "sample" ? (
-                <SampleApp tab={tab} goTab={go} goLive={() => setMode("live")} />
-              ) : (
-                <LiveApp tab={tab} goTab={go} goSample={() => setMode("sample")} />
-              )}
-            </div>
-          </div>
-        )}
+        {mode === "sample" ? <SampleBar onReset={resetSample} /> : tab === "vaults" && <TryIt onSample={() => setMode("sample")} />}
+        <VaultsApp key={run} view={tab} live={mode === "live"} go={go} goSample={() => setMode("sample")} />
 
         <footer className="wrap foot-note">
           <p>
@@ -314,7 +249,7 @@ export default function App() {
             · <a href="/">Back to site</a>
           </p>
           <p>
-            Lattice: confidential vaults, built to sit on top of BNB Chain markets. Made with Zama FHE for the BNB Privacy Hackathon, Zama track.{" "}
+            Made with Zama FHE for the BNB Privacy Hackathon, Zama track.{" "}
             <span className="build-stamp" data-testid="build-stamp">Build {__BUILD_ID__.slice(0, 12)}</span>
           </p>
         </footer>

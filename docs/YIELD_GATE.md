@@ -1,6 +1,6 @@
 # Lattice vaults
 
-Earn simulated yield on encrypted cUSDC. Pick a vault, check its terms, deposit in one step.
+The rules of the vault contract behind Hestia and Ploutos. Aphrodite, the Venus vault, is in [STRATEGIES.md](STRATEGIES.md).
 
 ## Status
 

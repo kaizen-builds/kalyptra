@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { MAX_BASE_UNITS, parsePayrollCsv, parseUsdcAmount, parseWholeNumber, requireAmount, toBaseUnits } from "../src/lib/csv.ts";
+import { MAX_BASE_UNITS, parseUsdcAmount, requireAmount, toBaseUnits } from "../src/lib/amount.ts";
 
 const ok = (input: string) => {
   const r = parseUsdcAmount(input);
@@ -54,22 +54,5 @@ void describe("toBaseUnits", () => {
   void it("refuses unvalidated text instead of miscounting it", () => {
     assert.throws(() => toBaseUnits("10.1234567"), /not a valid USDC amount/);
     assert.throws(() => toBaseUnits("1,000"), /not a valid USDC amount/);
-  });
-});
-
-void describe("parseWholeNumber", () => {
-  void it("accepts whole numbers in range and rejects the rest", () => {
-    assert.deepEqual(parseWholeNumber("7", 1, 365, "days"), { ok: true, value: 7n });
-    assert.equal(parseWholeNumber("0", 1, 365, "days").ok, false);
-    assert.equal(parseWholeNumber("366", 1, 365, "days").ok, false);
-    assert.equal(parseWholeNumber("1.5", 1, 720, "hours").ok, false);
-    assert.equal(parseWholeNumber("", 1, 720, "hours").ok, false);
-  });
-});
-
-void describe("payroll CSV upper bound", () => {
-  void it("rejects a salary an euint64 cannot hold", () => {
-    const r = parsePayrollCsv("0x1111111111111111111111111111111111111111,18446744073709.551616");
-    assert.match(r.errors[0], /too large/);
   });
 });

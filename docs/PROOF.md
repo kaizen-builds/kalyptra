@@ -2,7 +2,7 @@
 
 <!-- Written by evidence/proof.mjs from contracts/deployments/*.json. Do not edit by hand. -->
 
-Every transaction below is on BNB Chain testnet (chain 97). Open any of them on BscScan and look for the amount. Strategies are mocks with a simulated APY, except the Venus vault, and nothing here is audited.
+Every transaction below is on BNB Chain testnet (chain 97). Open any of them on BscScan and look for the amount. Strategies are mocks, the APY is simulated, and nothing here is audited.
 
 ## Re-check it yourself
 
@@ -14,7 +14,7 @@ node evidence/verify-gate.mjs   # re-reads the vault contract, its terms and eve
 node evidence/proof.mjs --check # this page matches the records
 ```
 
-Behind a proxy, add `NODE_USE_ENV_PROXY=1`. To use your own node, set `RPC_BSC_TESTNET`. To replay the whole run with new wallets, see [REDEPLOY.md](REDEPLOY.md): it needs a funded deployer key.
+Behind a proxy, add `NODE_USE_ENV_PROXY=1`. To use your own node, set `RPC_BSC_TESTNET`. The scripts that made these runs are in [app/scripts](../app/scripts); they need a funded key.
 
 ## The contrast
 
@@ -97,4 +97,4 @@ The app itself in Chromium with an injected test wallet that signs in Node with 
 
 ## Real wallet in the app
 
-Not recorded yet. The 21 Dec in-app run used an injected test wallet, not MetaMask itself. Steps to record a real-wallet run: [WALLET_RUN.md](WALLET_RUN.md).
+Not recorded yet. The 21 Dec in-app run used an injected test wallet, not MetaMask itself. Steps to record a real-wallet run: [WALLET_RUN.md](submission/WALLET_RUN.md).

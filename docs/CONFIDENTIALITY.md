@@ -1,69 +1,48 @@
-# Confidentiality design
+# What stays private
 
-The one-sentence version: **balances and amounts are encrypted; addresses,
-timing and entry/exit amounts are public.** Lattice is amount-privacy, not
-anonymity, and the UI says so wherever it matters.
+In one sentence: **how much you hold is encrypted; who you are, which vault you use and when are public.** Lattice hides
+amounts. It does not make anyone anonymous.
 
-## Who can decrypt what
+## Who can read what
 
-| Data | Encrypted? | Who can read it | Notes |
-|---|---|---|---|
-| Wallet cUSDC balance | Yes | Holder only | EIP-712 permit + re-encryption to an ephemeral key |
-| Vault balance | Yes | Holder only (+ vault contract computes on it) | Never publicly decryptable |
-| Private send amount | Yes | Sender and recipient (via their balances) | Parties + timing public |
-| Payroll salary (per line) | Yes | Employer and that employee | Roster, run timing, headcount public |
-| Payroll total | In browser only | Employer | Never sent on-chain in plaintext |
-| Claim amount | Yes | Funder; claimant after redemption | Existence, funder, binding, expiry public |
-| Claim secret | Client-side only | Link holder | Chain stores `keccak256(secret)`; secret travels in URL fragment |
-| Proof-of-funds result | One bit revealed | Everyone | `balance ≥ threshold` yes/no; balance itself never disclosed |
-| Proof threshold / holder / expiry | No | Everyone | Verifier chooses the threshold |
-| Shield amount | No | Everyone | Public ERC-20 wrap |
-| Unshield amount | No | Everyone | Revealed at finalize step |
-| Addresses, tx timing, gas payer | No | Everyone | Graph is public |
+| Data | Encrypted | Who can read it |
+|---|---|---|
+| Your deposit, position, interest and payout | Yes | You, the vault's named auditor if it has one, and anyone you share with until you take it back or it runs out |
+| Your private token balance | Yes | You. Sharing a position does not share this |
+| Whether a deposit met the minimum | Yes | You |
+| A vault's reserve and the fees it collected | Yes | Its curator |
+| What a demo vault's strategy holds | Only its hash is public | The curator, and whoever they give the document to |
+| An Aphrodite batch's total | No | Everyone, once the batch closes. Venus has to receive a real amount |
+| Turning tokens into their private form, and back | No | Everyone |
+| Your address, the vault, the time, your unlock time | No | Everyone |
+| A vault's terms, approved list, auditor and depositor count | No | Everyone |
+| Who you share access with, and until when | No | Everyone. The number itself stays sealed |
 
-The same table, measured on chain for every amount from the 18 Dec run on the earlier payments contract, with a stranger wallet added:
-[EVIDENCE.md, who can decrypt each amount](EVIDENCE.md#who-can-decrypt-each-amount-live). The stranger is
-allowed on none of them, and Zama's relayer refuses the stranger's decryption request.
+## What can still be worked out
 
-## Inference and disclosure risks (stated, not hidden)
+- **Matching amounts.** Turn exactly 1,000 into private tokens and deposit a minute later, and those two public facts tell
+  a story. Do the first step early and in a round number.
+- **Small batches.** Alone in an Aphrodite batch, the public total is your amount. With two wallets, each can work out the
+  other's. A lone deposit can only be sent to Venus after a longer wait, so others have time to join.
+- **Very small deposits elsewhere.** The refund for a deposit under the minimum looks the same as any other deposit.
+  Only you can tell.
+- **Leaving.** Turning private tokens back into public ones shows that amount.
 
-- **Repeated proofs binary-search a balance.** Each proof reveals one bit;
-  a verifier asking at many thresholds can narrow the balance down. Ask
-  once, at the threshold that matters. Funds lock during each proof, which
-  makes rapid-fire probing expensive but not impossible.
-- **Entry/exit correlation.** Shielding 1,000 and unshielding 999.50 an
-  hour later tells a story even though everything between was encrypted.
-  This is inherent to wrapper designs; Lattice does not claim otherwise.
-- **ACL grants are permanent.** Handles granted to an employee, claimant or
-  the public (proof bit) stay decryptable forever. Revocation means moving
-  to a fresh handle and not granting it.
-- **Operator windows.** Funding the vault requires an ERC-7984 operator
-  grant: unlimited amount until expiry. Lattice requests 10 minutes and
-  warns in the UI. During that window, vault-contract compromise = wallet
-  risk. Prefer pre-funding over repeated grants.
-- **Claim links are cash.** Bound + ephemeral-signed redemption stops
-  mempool redirection, not link forwarding. Anyone holding the link can
-  redeem to the bound address (or their own if unbound).
-- **Key trust.** Confidentiality rests on Zama's threshold KMS and
-  coprocessors, and on relayer availability for decryption. No single
-  party decrypts alone; a threshold collusion would break amount privacy.
-  Testnet relayer is shared and keyless.
-- **Token owner powers.** Lattice uses Zama's official cUSDC wrapper,
-  which Lattice does not control. In Zama's published source
-  ([`ConfidentialWrapper.sol`](https://github.com/zama-ai/protocol-apps/blob/main/contracts/wrapper/src/wrapper/ConfidentialWrapper.sol))
-  the wrapper's owner can upgrade it, pause transfers, block addresses,
-  and add **observers** who can decrypt every value the wrapper holds
-  access to (wallet balances and transfer amounts). We have not verified
-  whether the deployed testnet token has any observers configured. Values
-  only the vault holds access to (vault balances) are outside that reach.
-- **Metadata.** Payroll roster and timing are public by design, employees
-  can see they were paid in the same run as colleagues, just not how much.
-  If roster privacy matters, that is a different product.
+## What you have to trust
 
-## What Lattice deliberately does not do
+- **Zama's network.** Decryption keys are split across a threshold of parties. No single one can decrypt alone. Enough of
+  them together could. Decryption also needs Zama's relayer to be up.
+- **The vault's auditor.** Hestia and Ploutos each name one, shown before you deposit. Their access to positions is
+  permanent. They cannot move funds. Aphrodite has none.
+- **The token's owner.** Zama's cUSDC wrapper has an owner who can upgrade it, pause it, block addresses and add observers
+  who can decrypt balances and transfers
+  ([source](https://github.com/zama-ai/protocol-apps/blob/main/contracts/wrapper/src/wrapper/ConfidentialWrapper.sol)). We have
+  not checked whether the testnet token has observers.
+- **A 10-minute permission.** ERC-7984 has no per-amount allowance, so a deposit lets the vault contract move your private
+  tokens for 10 minutes. The contract only pulls the exact encrypted amount. If it had a bug, your whole private balance
+  would be at risk in that window.
+- **Unaudited code.** Nobody outside the team has audited the contracts.
 
-- No backend, no employee-PII database, no analytics on amounts.
-- No API or agent surface, the browser is the only client, plaintext stays
-  there.
-- No delegated decryption of exact balances as a "proof", that reveals
-  the number, which is the thing proof-of-funds exists to avoid.
+## What Lattice does not do
+
+There is no server, no account and no analytics on amounts. Plain numbers exist only in your browser.

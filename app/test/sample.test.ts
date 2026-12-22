@@ -64,7 +64,7 @@ test("the sample survives a reload, and bad data starts again", () => {
 test("typed paths open the right page", () => {
   for (const [p, h] of [
     ["/app/vaults", "#/vaults"], ["/app/portfolio/", "#/portfolio"], ["/app/evidence", "#/evidence"],
-    ["/app/vault/Aphrodite", "#/vault/aphrodite"], ["/app/vaults/hestia", "#/vault/hestia"], ["/app/dashboard", "#/dashboard"],
+    ["/app/vault/Aphrodite", "#/vault/aphrodite"], ["/app/vaults/hestia", "#/vault/hestia"], ["/app/evidence", "#/evidence"],
     ["/app/", null], ["/app/nope", null],
   ] as const) assert.equal(pathToHash(p), h, p);
   assert.equal(canonicalUrl({ pathname: "/app/vault/hestia", search: "?sample=1", hash: "" }), "/app/?sample=1#/vault/hestia");

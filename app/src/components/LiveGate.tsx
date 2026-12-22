@@ -27,7 +27,7 @@ import { isAddress, parseAbiItem, type Address, type Hex } from "viem";
 
 import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, GATE_DEPLOY_BLOCK, USDC_MOCK, hasInjected } from "../lib/config";
 import { GATE_ABI, USDC_MOCK_ABI } from "../lib/abi";
-import { fromBaseUnits, parseUsdcAmount, requireAmount } from "../lib/csv";
+import { fromBaseUnits, parseUsdcAmount, requireAmount } from "../lib/amount";
 import { confirmTx, describeError, isNoDelegation, retryWhile } from "../lib/tx";
 import { addReceipt, mergeActivity, readReceipts, type Receipt } from "../lib/receipts";
 import { VENUS } from "../lib/venus";
@@ -1067,7 +1067,6 @@ export function LivePortfolio({
   const { switchChain } = useSwitchChain();
   const publicClient = usePublicClient();
   const [activity, setActivity] = useState<Activity[] | null>(null);
-  const [ptab, setPtab] = useState<"active" | "past">("active");
   const [actErr, setActErr] = useState(false);
   const [local, setLocal] = useState<Receipt[]>([]);
   useEffect(() => {
@@ -1142,18 +1141,9 @@ export function LivePortfolio({
     );
 
   const rows = mergeActivity(activity ?? [], local);
-  const past = rows.filter((a) => a.what === "Exit");
   return (
     <div className="wrap stack">
       <div className="prow">
-        <div className="seg small" role="group" aria-label="Positions">
-          <button type="button" aria-pressed={ptab === "active"} onClick={() => setPtab("active")}>
-            Active
-          </button>
-          <button type="button" aria-pressed={ptab === "past"} onClick={() => setPtab("past")}>
-            Past
-          </button>
-        </div>
         <span className="hint">
           Gate <AddrLink address={GATE_ADDRESS} /> · {shortAddr(address)} ·{" "}
           <button
@@ -1165,8 +1155,6 @@ export function LivePortfolio({
           </button>
         </span>
       </div>
-      {ptab === "active" ? (
-        <>
           <section className="vlist" aria-label="Your vaults">
             {VAULTS.map((v) => (
               <LivePositionRow
@@ -1190,31 +1178,6 @@ export function LivePortfolio({
           <AuditorRead account={address} />
           <ShareAccess account={address} />
           <SharedRead />
-        </>
-      ) : actErr && past.length === 0 ? (
-        <section className="card empty">
-          <h3>Couldn't read past positions</h3>
-          <p>
-            The public RPC refused the event read. Your history is on BscScan: <AddrLink address={address} />
-          </p>
-        </section>
-      ) : past.length === 0 ? (
-        <section className="card empty">
-          <h3>No past positions</h3>
-          <p>Vaults you exit show here, from on-chain events.</p>
-        </section>
-      ) : (
-        <section className="vlist">
-          {past.map((a) => (
-            <div key={a.tx} className="card pastrow">
-              <b>{vaultLabel(a.vaultId)}</b> <span>{"block" in a ? `block ${String(a.block)}` : when(a.at)}</span>
-              <p className="yes">
-                Exited. <TxLink hash={a.tx} />
-              </p>
-            </div>
-          ))}
-        </section>
-      )}
       <section className="card fcard" aria-label="Activity">
         <h3 className="ct">On-chain activity</h3>
         {activity === null && local.length === 0 ? (

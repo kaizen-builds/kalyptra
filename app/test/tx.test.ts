@@ -10,7 +10,7 @@ import {
   type Hash,
 } from "viem";
 
-import { GATE_ABI, VAULT_ABI } from "../src/lib/abi.ts";
+import { GATE_ABI } from "../src/lib/abi.ts";
 import { ERROR_ABI, confirmTx, describeError, isNoDelegation, retryWhile } from "../src/lib/tx.ts";
 
 const HASH = `0x${"ab".repeat(32)}` as Hash;
@@ -47,10 +47,10 @@ void describe("confirmTx", () => {
 
 void describe("describeError", () => {
   void it("names a vault custom error with a plain-language hint", () => {
-    const data = encodeErrorResult({ abi: VAULT_ABI, errorName: "ClaimExpired", args: [HASH] });
-    const revert = new ContractFunctionRevertedError({ abi: VAULT_ABI, data, functionName: "claim" });
-    const err = new ContractFunctionExecutionError(revert, { abi: VAULT_ABI, functionName: "claim", args: [HASH, "0x"] });
-    assert.equal(describeError(err), "The contract rejected this (ClaimExpired): this link has expired.");
+    const data = encodeErrorResult({ abi: GATE_ABI, errorName: "NoPosition" });
+    const revert = new ContractFunctionRevertedError({ abi: GATE_ABI, data, functionName: "exit" });
+    const err = new ContractFunctionExecutionError(revert, { abi: GATE_ABI, functionName: "exit", args: [0n] });
+    assert.equal(describeError(err), "The contract rejected this (NoPosition): you have no position in this vault.");
   });
 
   void it("recognises a wallet rejection", () => {
@@ -61,21 +61,6 @@ void describe("describeError", () => {
   void it("falls back to the message for non-viem errors", () => {
     assert.equal(describeError(new Error("relayer unavailable")), "relayer unavailable");
     assert.equal(describeError("plain"), "plain");
-  });
-});
-
-void describe("VAULT_ABI errors", () => {
-  void it("lists exactly the custom errors declared in LatticePayments.sol, with the same parameters", () => {
-    const sol = readFileSync(new URL("../../contracts/contracts/LatticePayments.sol", import.meta.url), "utf8");
-    const norm = (s: string) => s.replace(/\s+/g, " ").trim();
-    const fromSol = [...sol.matchAll(/^\s*error\s+(\w+)\(([^)]*)\);/gm)]
-      .map((m) => norm(`${m[1]}(${m[2]})`))
-      .sort();
-    const fromAbi = VAULT_ABI.filter((x) => x.type === "error")
-      .map((x) => norm(`${x.name}(${x.inputs.map((i) => `${i.type} ${i.name}`).join(", ")})`))
-      .sort();
-    assert.equal(fromSol.length, 19);
-    assert.deepEqual(fromAbi, fromSol);
   });
 });
 
@@ -96,9 +81,9 @@ void describe("describeError, revert data inside the wallet's message", () => {
 });
 
 void describe("ERROR_ABI", () => {
-  void it("holds exactly the custom errors of both contracts' ABIs", () => {
+  void it("holds exactly the custom errors of the vault contract's ABI", () => {
     const sig = (x: { name: string; inputs: readonly { type: string }[] }) => `${x.name}(${x.inputs.map((i) => i.type).join(",")})`;
-    const want = new Set([...GATE_ABI, ...VAULT_ABI].filter((x) => x.type === "error").map(sig));
+    const want = new Set(GATE_ABI.filter((x) => x.type === "error").map(sig));
     const have = new Set(ERROR_ABI.map(sig));
     assert.deepEqual([...have].sort(), [...want].sort());
   });

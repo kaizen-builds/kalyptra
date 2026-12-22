@@ -2,7 +2,7 @@
 // second wallet and a clock you can move. Nothing is sent anywhere.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { fromBaseUnits, parseUsdcAmount } from "../lib/csv";
+import { fromBaseUnits, parseUsdcAmount } from "../lib/amount";
 import { mark } from "../lib/loop";
 import {
   BATCH_WAIT, SAMPLE_APY_BPS, SAMPLE_OTHER,

@@ -7,7 +7,7 @@ import { useDecryptPublicValues, useDecryptValues, useEncrypt, useGrantPermit, u
 import type { Address, Hex } from "viem";
 
 import { CHAIN } from "../lib/config";
-import { fromBaseUnits, parseUsdcAmount } from "../lib/csv";
+import { fromBaseUnits, parseUsdcAmount } from "../lib/amount";
 import { confirmTx, retryWhile } from "../lib/tx";
 import {
   BATCHER_ABI, VENUS, VENUS_ERC20_ABI, VTOKEN_ABI, WRAPPER_ABI,
@@ -15,6 +15,7 @@ import {
 } from "../lib/venus";
 import { SAMPLE_APY_BPS } from "../lib/sample";
 import { belowMinApy, pct } from "../lib/vaults";
+import { StaysPrivate } from "./Privacy";
 import { VenusSamplePanel, type VenusSampleProps } from "./VenusSample";
 import { ActionStatus, AddrLink, ConnectBox, TxLink, WrongNetwork, useAction } from "./LiveGate";
 import { AmountField } from "./ui";
@@ -410,13 +411,13 @@ export function VenusPage({ back, minApy, removeMin, sample }: { back: () => voi
           <div><dt>Where the money goes</dt><dd><AddrLink address={VENUS.vToken} label="Venus Core Pool, U market (testnet)" /></dd></div>
           <div><dt>{sample ? "Batch open now, on testnet" : "Batch open now"}</dt><dd>{o ? `Number ${o.id}, ${o.joiners} ${o.joiners === 1 ? "wallet" : "wallets"} in` : "…"}</dd></div>
           <div><dt>Who can deposit</dt><dd>Everyone</dd></div>
-          <div><dt>Vault auditor</dt><dd>None</dd></div>
           <div><dt>Owner</dt><dd>None. Nobody can pause it or change it</dd></div>
           <div><dt>Entry fee</dt><dd>None</dd></div>
           <div><dt>Exit fee</dt><dd>None</dd></div>
         </dl>
+        <StaysPrivate batched />
         <section className="card vhow">
-          <h2>How it stays private</h2>
+          <h2>How a batch works</h2>
           <ol>
             <li><b>You join a batch.</b> Your amount is encrypted in your browser.</li>
             <li><b>The batch closes.</b> Zama decrypts the total, never your part.</li>
@@ -424,9 +425,8 @@ export function VenusPage({ back, minApy, removeMin, sample }: { back: () => voi
           </ol>
         </section>
         <section className="card vhow">
-          <h2>What people can still see</h2>
+          <h2>What a batch can give away</h2>
           <ul className="bul">
-            <li>That your wallet joined, when, and how many others did.</li>
             <li>The amount when you first turn U into its private form. Wait, or deposit a different amount, so the two don't match.</li>
             <li>Your amount, if you are the only wallet in a batch. In a batch of two, the other person can subtract theirs from the total and learn yours.</li>
             <li>The wallet count can be padded with empty wallets, so a busy batch is not a promise.</li>

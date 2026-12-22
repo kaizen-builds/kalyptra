@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
-<style>
+<style>[hidden]{display:none!important}
 :root{
   --ink:#16181d;--text:#2b303b;--mute:#5a6170;--faint:#9aa1ae;--bg:#f8faf9;--grey:#f0f3f2;--line:#e3e8e6;
   --g:#059669;--g2:#10b981;--gd:#047857;--tint:#d9f3e8;--mint:#c8f0e0;--yel:#ffd208;
@@ -189,20 +189,8 @@ button.btn{border:0;cursor:pointer}
   <section class="top">
    <span class="pill">For judges</span>
    <h1>Check it yourself.</h1>
-   <p class="sub">Press one button and your browser reads BNB Chain testnet directly. No wallet, no account, no Lattice server. What we have not proven yet is listed below.</p>
-   <div class="acts"><a class="btn pri" href="/app/?judge=1#/vault/ploutos">Start the 90-second loop</a><a class="btn" href="#not-proven">What is not tested</a></div>
-  </section>
-
-  <section class="sec" aria-label="Live checks">
-   <div class="dark run">
-    <div class="run-h">
-     <div><h2>Live checks</h2><p>Each one re-reads real transactions from the 21 Dec 2026 runs.</p></div>
-     <button class="btn go" id="run" type="button">Run the checks</button>
-    </div>
-    <ul class="ck" id="list"></ul>
-    <div class="sum" aria-live="polite"><span id="sum">Not run yet.</span><button class="btn ghost sm" id="save" type="button" hidden>Save this result</button></div>
-    <noscript>These checks need JavaScript. The same proof is in docs/PROOF.md in the repository.</noscript>
-   </div>
+   <p class="sub">Walk the loop in 90 seconds with no wallet, then let your browser re-check our claims on BNB Chain testnet. What we have not proven is listed below.</p>
+   <div class="acts"><a class="btn pri" href="/app/?judge=1#/vault/ploutos">Start the 90-second loop</a><a class="btn" href="/demo/">Watch the demo</a><a class="btn" href="#not-proven">What is not tested</a></div>
   </section>
 
   <section class="sec" aria-label="Judge loop">
@@ -215,16 +203,17 @@ button.btn{border:0;cursor:pointer}
     <div class="box"><small>4</small><b>Exit, itemised</b><p>Skip the lock, then see principal, yield, fee and payout line by line.</p></div>
     <div class="box"><small>5</small><b>Read the gaps</b><p>End on what we have not tested, in our own words.</p></div>
    </div>
-   <p style="margin-top:24px"><a class="btn pri" href="/app/?judge=1#/vault/ploutos">Start the loop</a></p>
   </section>
 
-  <section class="sec" aria-label="Go deeper">
-   <h2 class="t" style="margin-bottom:28px">Have longer?</h2>
-   <div class="path">
-    <div class="box"><b>Compare two deposits</b><p>Open both on BscScan and look for the amount. Venus shows 100 USDT. Lattice shows an encrypted handle.</p><a class="btn sm" href="/">See them side by side</a></div>
-    <div class="box"><b>Try the Venus vault</b><p>In the sample: join a batch, close it, see the one public total, claim, earn and withdraw.</p><a class="btn sm" href="/app/?sample=1#/vault/aphrodite">Open Aphrodite</a></div>
-    <div class="box"><b>See who can read</b><p>The Evidence page lists what is public, what is encrypted and who holds each key.</p><a class="btn sm" href="/app/#/evidence">Open Evidence</a></div>
-    <div class="box"><b>Run the full script</b><p>More checks than this page, with Node 22, no keys and no installs: <code>node evidence/verify-gate.mjs</code></p><a class="btn sm" href="https://github.com/kaizen-builds/lattice/blob/main/docs/PROOF.md" target="_blank" rel="noopener">How to replay</a></div>
+  <section class="sec" aria-label="Live checks">
+   <div class="dark run">
+    <div class="run-h">
+     <div><h2>Live checks</h2><p>Your browser re-reads real transactions from the 21 Dec 2026 runs. There is no Lattice server.</p></div>
+     <button class="btn go" id="run" type="button">Run the checks</button>
+    </div>
+    <ul class="ck" id="list"></ul>
+    <div class="sum" aria-live="polite"><span id="sum">Not run yet.</span><button class="btn ghost sm" id="save" type="button" hidden>Save this result</button></div>
+    <noscript>These checks need JavaScript. The same proof is in docs/PROOF.md in the repository.</noscript>
    </div>
   </section>
 
@@ -232,11 +221,12 @@ button.btn{border:0;cursor:pointer}
    <h2 class="t">Not proven yet.</h2>
    <p class="lead" style="margin-bottom:28px">We would rather you hear this from us.</p>
    <ul class="box nl">
-    <li><b>Real yield in every vault</b><span>Only Aphrodite earns, from Venus's testnet market. Hestia and Ploutos are mocks with a simulated APY.</span></li>
+    <li><b>Real yield in every vault</b><span>Only Aphrodite earns, from Venus's testnet market. Hestia and Ploutos are demos with a simulated APY.</span></li>
     <li><b>Privacy in a very small batch</b><span>In Aphrodite the batch total is public. Alone, your amount is the total. With two wallets, each can work out the other's.</span></li>
-    <li><b>An exit from Hestia in the app</b><span>Its 1-day lock has not been tested to the end yet. The exit that is proven came from Dokime, a proof vault with a 2-minute lock, and was sent by a script.</span></li>
+    <li><b>An exit from Hestia in the app</b><span>Its 1-day lock has not been tested to the end yet. The exit that is proven came from a proof vault with a 2-minute lock, and was sent by a script.</span></li>
     <li><b>MetaMask and WalletConnect</b><span>The app runs used a test wallet in a browser. A real wallet app has not been recorded yet.</span></li>
     <li><b>Hestia on the new pages</b><span>Aphrodite was run end to end on this design, on a laptop and a phone size. The recorded Hestia deposits were made before the redesign.</span></li>
+    <li><b>Shared access running out by itself</b><span>We tested taking it back early. The shortest expiry Zama allows is one hour, and no run waited for it.</span></li>
     <li><b>The decrypted values</b><span>Only the wallet's own key can read a position, so nobody else can re-check those numbers. They are recorded, not provable from this page.</span></li>
     <li><b>Safety with real money</b><span>There is no outside audit and there are no outside users. Testnet and test tokens only.</span></li>
    </ul>
@@ -247,7 +237,7 @@ button.btn{border:0;cursor:pointer}
 <footer>
  <div class="wrap">
   <div class="ft">
-   <div><a class="logo" href="/"><svg class="mark"><use href="#m"/></svg>Lattice</a><p>Confidential vaults, built to sit on top of BNB Chain markets. Made with Zama FHE for the BNB Privacy Hackathon.</p></div>
+   <div><a class="logo" href="/"><svg class="mark"><use href="#m"/></svg>Lattice</a><p>Confidential vaults on BNB Chain. Made with Zama FHE for the BNB Privacy Hackathon.</p></div>
    <div><p class="h">Product</p><ul><li><a href="/app/#/vaults">Vaults</a></li><li><a href="/app/#/portfolio">Portfolio</a></li><li><a href="/app/#/evidence">Evidence</a></li><li><a href="/judge/">For judges</a></li></ul></div>
    <div><p class="h">Technology</p><ul><li><a href="https://docs.zama.ai/protocol" target="_blank" rel="noopener">Zama Protocol</a></li><li><a href="https://testnet.bscscan.com/address/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a" target="_blank" rel="noopener">Contract on BscScan</a></li><li><a href="https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a" target="_blank" rel="noopener">Verified source</a></li></ul></div>
    <div><p class="h">Project</p><ul><li><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://github.com/kaizen-builds/lattice/blob/main/evidence/verify-gate.mjs" target="_blank" rel="noopener">Check every number</a></li></ul></div>

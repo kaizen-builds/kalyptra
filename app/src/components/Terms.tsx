@@ -1,4 +1,4 @@
-// The material terms of a vault, shown in Simple and Pro alike, and the two
+// The material terms of a vault, and the two
 // kinds of read access, named the same way everywhere:
 //   vault auditor: named by the vault on chain, shown before you deposit,
 //                  permanent for positions in that vault.

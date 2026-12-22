@@ -48,7 +48,7 @@ L.push("```");
 L.push("");
 L.push(
   "Behind a proxy, add `NODE_USE_ENV_PROXY=1`. To use your own node, set `RPC_BSC_TESTNET`. " +
-    "To replay the whole run with new wallets, see [REDEPLOY.md](REDEPLOY.md): it needs a funded deployer key.",
+    "The scripts that made these runs are in [app/scripts](../app/scripts); they need a funded key.",
 );
 L.push("");
 L.push("## The contrast");
@@ -137,7 +137,7 @@ if (W) {
 } else {
   L.push(
     "Not recorded yet. The 21 Dec in-app run used an injected test wallet, not MetaMask itself. " +
-      "Steps to record a real-wallet run: [WALLET_RUN.md](WALLET_RUN.md).",
+      "Steps to record a real-wallet run: [WALLET_RUN.md](submission/WALLET_RUN.md).",
   );
 }
 L.push("");

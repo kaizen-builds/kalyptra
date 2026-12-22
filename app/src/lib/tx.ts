@@ -1,5 +1,5 @@
 // Transaction confirmation and error messages for Lattice's own contract
-// calls (USDCMock mint and every payments contract write). The Zama SDK hooks
+// calls (minting test USDC, the vaults and the Venus batches). The Zama SDK hooks
 // (shield, unshield, confidential transfer, operator grant) already check
 // receipts themselves and throw TransactionRevertedError.
 
@@ -14,27 +14,9 @@ import {
 
 import { unlockLabel } from "./time.ts";
 
-/** Custom errors of both contracts. app/test/tx.test.ts checks this list equals abi.ts. */
+/** Custom errors of the vault contract. app/test/tx.test.ts checks this list equals abi.ts. */
 export const ERROR_ABI = parseAbi([
   "error ZeroAddress()",
-  "error VaultLocked(uint64 lockedUntil)",
-  "error EmptyBatch()",
-  "error BatchTooLarge(uint256 size)",
-  "error LengthMismatch()",
-  "error PayrollRunAlreadyUsed(bytes32 runId)",
-  "error ClaimAlreadyExists(bytes32 claimId)",
-  "error ClaimNotFound(bytes32 claimId)",
-  "error ClaimAlreadySettled(bytes32 claimId)",
-  "error ClaimExpired(bytes32 claimId)",
-  "error ClaimNotExpired(bytes32 claimId)",
-  "error ClaimBoundToOther(address boundTo)",
-  "error BadClaimSignature()",
-  "error NotClaimFunder()",
-  "error ExpiryInPast()",
-  "error ExpiryTooFar()",
-  "error BadProofLock()",
-  "error ProofNotFound(uint256 proofId)",
-  "error ProofAlreadyRevealed(uint256 proofId)",
   "error UnknownVault(uint256 vaultId)",
   "error NotCurator()",
   "error BadTerms()",
@@ -104,7 +86,7 @@ export async function confirmTx<R extends { status: "success" | "reverted" }>(
   return receipt;
 }
 
-/** Plain-language hints for the payments contract's custom errors. */
+/** Plain-language hints for the contracts' custom errors. */
 const VAULT_ERROR_HINTS: Record<string, string> = {
   // the Venus batches
   BatchTooYoung: "the batch is still open. Wait for the countdown to end",
@@ -112,24 +94,6 @@ const VAULT_ERROR_HINTS: Record<string, string> = {
   BatchUnexpectedState: "someone has already done this step. The page will catch up in a few seconds",
   MarketRefused: "Venus is not taking this batch right now. Try again later, or take your money back after one day",
   ZeroDeposits: "you have nothing in this batch",
-  VaultLocked: "your vault is locked by an active proof-of-funds until it expires",
-  EmptyBatch: "the payroll has no lines",
-  BatchTooLarge: "a payroll run can pay at most 20 people",
-  LengthMismatch: "the payroll data is inconsistent",
-  PayrollRunAlreadyUsed: "this payroll run was already submitted",
-  ClaimAlreadyExists: "a claim with this link already exists",
-  ClaimNotFound: "no claim exists for this link",
-  ClaimAlreadySettled: "this link was already redeemed or refunded",
-  ClaimExpired: "this link has expired",
-  ClaimNotExpired: "the claim can only be refunded after it expires",
-  ClaimBoundToOther: "this link is locked to a different wallet",
-  BadClaimSignature: "the link is incomplete or damaged",
-  NotClaimFunder: "only the wallet that created the claim can refund it",
-  ExpiryInPast: "the expiry must be in the future",
-  ExpiryTooFar: "a claim can last at most 365 days",
-  BadProofLock: "the lock must be between 1 minute and 30 days",
-  ProofNotFound: "no proof exists with this id",
-  ProofAlreadyRevealed: "this proof was already revealed",
   ZeroAddress: "an address is missing",
   // the vault contract
   NotEligible: "this vault is for approved wallets only, and yours is not on the list",

@@ -22,8 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node evidence/verify.mjs --readme
       - run: node evidence/verify-gate.mjs --readme
-      # The measured tables, rewritten from the receipts. Printed here so a
+      # The measured table, rewritten from the receipts. Printed here so a
       # maintainer can copy them; nothing is committed by this job.
-      - run: git --no-pager diff -- README.md docs/PAYMENTS.md
+      - run: git --no-pager diff -- README.md

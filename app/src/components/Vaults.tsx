@@ -1,6 +1,5 @@
 // Lattice vaults. Three pages: Vaults (catalogue, then one vault with one
-// action), Portfolio and Evidence. Simple mode shows what most people need;
-// Pro adds the checks' details, the maths, the commitment and error names.
+// action), Portfolio and Evidence.
 //
 // Sample mode runs every check and all the maths of the vault contract in the
 // browser (lib/vaults.ts, tested against the contract's numbers). Live mode
@@ -8,12 +7,13 @@
 import { SAMPLE_KEY } from "../lib/mode";
 import { mark } from "../lib/loop";
 import { SAMPLE_USDC, packVenus, unpackVenus, worth as venusWorth, type SampleVenus } from "../lib/sample";
+import { StaysPrivate, Steps, WhoSees } from "./Privacy";
 import { SealsIn } from "./SampleBar";
 import { VENUS } from "../lib/venus";
 import { VenusCard, VenusHolding, VenusPage } from "./Venus";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { fromBaseUnits, parseUsdcAmount } from "../lib/csv";
+import { fromBaseUnits, parseUsdcAmount } from "../lib/amount";
 import {
   MAX_POSITION,
   VAULTS,
@@ -22,7 +22,6 @@ import {
   lockLabel,
   pct,
   quote,
-  YEAR,
   runDeposit,
   exitBreakdown,
   strategyCommitment,
@@ -44,6 +43,7 @@ type SavedSample = {
   log?: Event[];
   minApy?: number;
   venus?: string;
+  shareUntil?: number;
 };
 function loadSample(): SavedSample | null {
   try {
@@ -64,33 +64,7 @@ function saveSample(x: SavedSample) {
 }
 
 export type VaultView = "vaults" | "portfolio" | "evidence";
-type Level = "simple" | "pro";
-type Filter = "all" | "open" | "approved" | "low";
-type Sort = "apy" | "lock" | "min";
 const REPO = "https://github.com/kaizen-builds/lattice/blob/main";
-
-/** Small settings that should survive a reload: detail level, filter, sort. */
-function usePref<T extends string>(key: string, initial: T, allowed: readonly T[]): [T, (v: T) => void] {
-  const [v, setV] = useState<T>(() => {
-    try {
-      const got = localStorage.getItem(key) as T | null;
-      return got && allowed.includes(got) ? got : initial;
-    } catch {
-      return initial;
-    }
-  });
-  return [
-    v,
-    (n: T) => {
-      setV(n);
-      try {
-        localStorage.setItem(key, n);
-      } catch {
-        /* private mode */
-      }
-    },
-  ];
-}
 
 /** #/vault/hestia opens that vault; the address bar follows what is open. */
 function vaultFromHash(): number | null {
@@ -158,27 +132,21 @@ function useReveal(): [boolean, (v: boolean) => void] {
 
 // ------------------------------------------------------------ small parts
 
-type Art = "temple" | "profile" | "nike";
-/** Light art sits on paper, dark art on its own dark ground. */
-const TONE: Record<Art, "light" | "dark"> = { temple: "light", nike: "light", profile: "dark" };
-
 function Hero({
   title,
   sub,
   chips,
   right,
-  art,
   children,
 }: {
   title: ReactNode;
   sub: string;
   chips?: string[];
   right?: ReactNode;
-  art: Art;
   children?: ReactNode;
 }) {
   return (
-    <section className={`phead a-${art}`}>
+    <section className="phead">
       <div className="wrap">
         <div className="phead-top">
           <h1>{title}</h1>
@@ -213,19 +181,6 @@ function RiskTag({ risk }: { risk: VaultTerms["risk"] }) {
   return <span className={`risk r-${risk.toLowerCase()}`}>{risk}</span>;
 }
 
-function LevelSwitch({ level, setLevel, dark }: { level: Level; setLevel: (l: Level) => void; dark?: boolean }) {
-  return (
-    <div className={`seg lvl${dark ? " dark" : ""}`} role="group" aria-label="Detail level">
-      <button type="button" aria-pressed={level === "simple"} onClick={() => setLevel("simple")}>
-        Simple
-      </button>
-      <button type="button" aria-pressed={level === "pro"} onClick={() => setLevel("pro")}>
-        Pro
-      </button>
-    </div>
-  );
-}
-
 function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: { v: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
     <div className="dtabs" role="tablist" aria-label={label}>
@@ -247,7 +202,7 @@ function Row({ k, children }: { k: string; children: ReactNode }) {
   );
 }
 
-function ChecksTable({ checks, pro, pending }: { checks: Check[]; pro: boolean; pending?: boolean }) {
+function ChecksTable({ checks, pending }: { checks: Check[]; pending?: boolean }) {
   return (
     <div className="scroll">
       <table className="ptable checks">
@@ -266,15 +221,9 @@ function ChecksTable({ checks, pro, pending }: { checks: Check[]; pro: boolean; 
               {pending && c.kind !== "browser" ? (
                 <td>At deposit</td>
               ) : c.reached === false ? (
-                <td>
-                  Not reached
-                  {pro && <small>{c.detail}</small>}
-                </td>
+                <td>Not reached</td>
               ) : (
-                <td className={c.pass ? "yes" : "no"}>
-                  {c.pass ? "Pass" : "Fail"}
-                  {pro && <small>{c.detail}</small>}
-                </td>
+                <td className={c.pass ? "yes" : "no"}>{c.pass ? "Pass" : "Fail"}</td>
               )}
             </tr>
           ))}
@@ -350,14 +299,12 @@ function CommitmentCheck({ v }: { v: VaultTerms }) {
   );
 }
 
-/** A two-tier vault card: name and APY on top, the key terms in a strip below. */
 /** Public, on-chain facts about a deployed vault, each with its source. */
 function VaultFacts({ v, depositors }: { v: VaultTerms; depositors: string }) {
   const ev = GATE_EVIDENCE.vaults.find((x) => x.name === v.name);
   if (!ev) return null;
   return (
-    <section className="card fcard facts" aria-label="On-chain facts">
-      <h3 className="ct">On chain, BNB testnet</h3>
+    <section aria-label="On-chain facts">
       <dl className="kv">
         <dt>Curator</dt>
         <dd>
@@ -389,40 +336,6 @@ function VaultFacts({ v, depositors }: { v: VaultTerms; depositors: string }) {
         <dd>Not published. The gate keeps no public total.</dd>
       </dl>
     </section>
-  );
-}
-
-/** Simulated value of 1,000 cUSDC held for a year, with the lock end marked. */
-function SimChart({ v }: { v: VaultTerms }) {
-  const W = 320, H = 120, P = 8, start = 1_000_000_000n;
-  const pts = Array.from({ length: 53 }, (_, i) => {
-    const held = (i * YEAR) / 52;
-    const q = quote(v, start, held);
-    return { held, y: Number(q.payout) / 1e6 };
-  });
-  const ys = pts.map((p) => p.y);
-  const lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
-  const x = (held: number) => P + ((W - 2 * P) * held) / YEAR;
-  const y = (val: number) => H - P - ((H - 2 * P) * (val - lo)) / span;
-  const lockX = x(Math.min(v.lockSeconds, YEAR));
-  const end = pts[pts.length - 1]!.y;
-  return (
-    <figure className="simchart">
-      <figcaption>
-        <b>Simulated</b> value of 1,000 cUSDC deposited today, if you exit after a given time and the reserve covers the
-        yield. After entry and exit fees. A year later: {end.toLocaleString("en-US", { maximumFractionDigits: 2 })} cUSDC.
-      </figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Simulated growth over one year at ${pct(v.apyBps)}`}>
-        <rect x={P} y={P} width={lockX - P} height={H - 2 * P} className="sim-lock" />
-        <polyline points={pts.map((p) => `${x(p.held)},${y(p.y)}`).join(" ")} className="sim-line" />
-        <line x1={lockX} x2={lockX} y1={P} y2={H - P} className="sim-mark" />
-      </svg>
-      <div className="sim-axis">
-        <span>Today</span>
-        <span>Shaded: locked for {lockLabel(v.lockSeconds)}</span>
-        <span>1 year</span>
-      </div>
-    </figure>
   );
 }
 
@@ -518,9 +431,6 @@ export function VaultsApp({
   go: (v: VaultView) => void;
   goSample?: () => void;
 }) {
-  const [level, setLevel] = usePref<Level>("kal.level", "simple", ["simple", "pro"]);
-  const [filter, setFilter] = usePref<Filter>("kal.filter", "all", ["all", "open", "approved", "low"]);
-  const [sort, setSort] = usePref<Sort>("kal.sort", "apy", ["apy", "lock", "min"]);
   // The sample keeps its own minimum, so trying one there never changes yours.
   const [saved] = useState(loadSample);
   const [liveMin, setLiveMin] = useState(() => readMinApy(typeof localStorage === "undefined" ? undefined : localStorage));
@@ -538,7 +448,6 @@ export function VaultsApp({
   const [openId, setOpenId] = useState<number | null>(vaultFromHash);
   const [venus, setVenus] = useState(venusFromHash);
   const [step, setStep] = useState<"form" | "review" | "done">("form");
-  const [tab, setTab] = useState<"checks" | "strategy" | "privacy" | "terms">("checks");
   const [sheet, setSheetState] = useState<"deposit" | "exit" | null>(null);
   const setSheet = (x: "deposit" | "exit" | null, forId?: number) => {
     setSheetState(x);
@@ -552,12 +461,12 @@ export function VaultsApp({
   const wide = useWide();
   // On wide screens the panel is always open, on Deposit until told otherwise.
   const pane = sheet ?? (wide ? "deposit" : null);
-  const [ptab, setPtab] = useState<"active" | "past">("active");
-  const [etab, setEtab] = useState<"status" | "acl" | "refusals" | "limits">("status");
+  const [etab, setEtab] = useState<"status" | "acl" | "refusals" | "limits">("acl");
   // Sample state. Starts with a private balance, as if already shielded.
   // Kept in sessionStorage so a reload keeps the sample, and mirrored in a ref
   // so two fast clicks each see the other's result.
   const [priv, setPriv] = useState(() => (saved ? BigInt(saved.priv) : SAMPLE_USDC));
+  const [shareUntil, setShareUntil] = useState(() => saved?.shareUntil ?? 0);
   const [sv, setSv] = useState<SampleVenus>(() => unpackVenus(saved?.venus));
   const [positions, setPositions] = useState<Record<number, Position>>(() =>
     saved
@@ -566,8 +475,6 @@ export function VaultsApp({
   );
   const [depositors, setDepositors] = useState<Record<number, number>>(() => saved?.depositors ?? { 0: 0, 1: 0, 2: 0 });
   const [eligible, setEligible] = useState<Record<number, boolean>>(() => saved?.eligible ?? {});
-  const [paused, setPaused] = useState<Record<number, boolean>>({});
-  const [reserveShort, setReserveShort] = useState(false);
   const [clock, setClock] = useState(() => saved?.clock ?? Math.floor(Date.now() / 1000));
   const cur = useRef({ priv, positions, depositors });
   cur.current = { priv, positions, depositors };
@@ -584,13 +491,13 @@ export function VaultsApp({
       log,
       minApy: sampleMin,
       venus: packVenus(sv),
+      shareUntil,
     });
-  }, [priv, positions, depositors, eligible, clock, log, sampleMin, sv]);
+  }, [priv, positions, depositors, eligible, clock, log, sampleMin, sv, shareUntil]);
   // Each reveal is scoped to its surface and reseals after 30 seconds:
   // portfolio amounts, the deposit balance, the exit figures, the detail stat.
   const [summaryShown, setSummaryShown] = useReveal();
   const [activityShown, setActivityShown] = useReveal();
-  const [pastShown, setPastShown] = useReveal();
   const [rowShownIds, setRowShownIds] = useState<ReadonlySet<number>>(new Set());
   const rowTimer = useRef<number | undefined>(undefined);
   const toggleRowShown = (id: number) => {
@@ -617,7 +524,6 @@ export function VaultsApp({
     vault: string; what: string; result: string; at: number; logged: boolean; checks?: Check[];
   } | null>(null);
   const parsed = parseUsdcAmount(amount);
-  const pro = level === "pro";
   const firstMinApy = useRef(true);
   useEffect(() => {
     if (firstMinApy.current) { firstMinApy.current = false; return; }
@@ -663,7 +569,7 @@ export function VaultsApp({
   // A valid route typed by hand is left alone for the listener above; only
   // an unknown hash is canonicalised.
   useEffect(() => {
-    if (typeof window === "undefined" || window.location.hash.startsWith("#/claim")) return;
+    if (typeof window === "undefined") return;
     const h = window.location.hash;
     const valid = h === "#/vaults" || h === "#/portfolio" || h === "#/evidence" || vaultFromHash() !== null || venusFromHash();
     if (valid) return;
@@ -679,7 +585,7 @@ export function VaultsApp({
     if (live || !positions[id]) return String(chain.depositors);
     return `${chain.depositors + 1} (incl. you, sample)`;
   };
-  const isPaused = (id: number) => (live ? !!gateVaults[id]?.paused : !!paused[id]);
+  const isPaused = (id: number) => live && !!gateVaults[id]?.paused;
 
   const add = (e: Event) => {
     const stamped = { ...e, mode: "sample" as const, loggedAt: e.loggedAt ?? Date.now() };
@@ -703,7 +609,6 @@ export function VaultsApp({
     setBalanceShown(false);
     setExitShown(false);
     setDetailShown(false);
-    setTab("checks");
     setAmount(defaultAmount(id));
     setSheetState(null);
     setStep("form");
@@ -712,7 +617,7 @@ export function VaultsApp({
     window.scrollTo({ top: 0 });
   };
   const state = (v: VaultTerms) => ({
-    paused: !!paused[v.id],
+    paused: false,
     eligible: !!eligible[v.id],
     balance: priv,
     position: positions[v.id]?.principal ?? 0n,
@@ -758,7 +663,7 @@ export function VaultsApp({
     const pos = positions[v.id];
     const r = runDeposit(
       v,
-      { paused: !!paused[v.id], eligible: !!eligible[v.id], balance: priv, position: pos?.principal ?? 0n },
+      { paused: false, eligible: !!eligible[v.id], balance: priv, position: pos?.principal ?? 0n },
       parsed.value,
     );
     if (r.reverted) {
@@ -794,7 +699,7 @@ export function VaultsApp({
     if (!p) return add({ at: clock, vault: v.name, what: "Exit", result: "Refused: NoPosition. You are not in this vault.", ok: false });
     const lock = exitCheck(p.lastDepositAt, v.lockSeconds, clock);
     if (lock) return add({ at: clock, vault: v.name, what: "Exit", result: `Refused: ${lock.error}. ${lock.plain}`, ok: false });
-    const q = exitBreakdown(v, p.principal, clock - p.lastDepositAt, !reserveShort);
+    const q = exitBreakdown(v, p.principal, clock - p.lastDepositAt, true);
     const next = { ...positions };
     delete next[v.id];
     const nextDepositors = { ...depositors, [v.id]: Math.max(0, (depositors[v.id] ?? 1) - 1) };
@@ -828,9 +733,8 @@ export function VaultsApp({
     return (
       <>
         <Hero
-          art="profile"
           title="Your positions"
-          sub="Live on BNB Chain testnet. Amounts are encrypted and stay hidden on screen until you reveal them. Readers: you, a vault's named auditor, and anyone you share access with."
+          sub="Live on BNB Chain testnet. Sealed until you reveal them."
         />
         <VenusHolding onOpen={() => { go("vaults"); openVenus(); }} />
         <LivePortfolio go={go} open={open} openExit={(id) => { open(id); setSheet("exit", id); }} goSample={goSample} />
@@ -843,15 +747,13 @@ export function VaultsApp({
     const plusU = (x: bigint) => (summaryShown && x > 0n ? ` + ${fromBaseUnits(x)} U` : "");
     const rows = live ? [] : Object.entries(positions).map(([id, p]) => ({ v: VAULTS[Number(id)], p }));
     const total = rows.reduce((s, r) => s + r.p.principal, 0n);
-    const worth = rows.reduce((s, r) => s + exitQuote(r.v, r.p.principal, clock - r.p.lastDepositAt, !reserveShort).payout, 0n);
+    const worth = rows.reduce((s, r) => s + exitQuote(r.v, r.p.principal, clock - r.p.lastDepositAt, true).payout, 0n);
     const show = (x: bigint) => (live ? "-" : summaryShown ? amt(x) : HIDDEN);
-    const past = log.filter((e) => e.what === "Exit" && e.ok);
     return (
       <>
         <Hero
-          art="profile"
           title="Your positions"
-          sub="Sample account. Amounts stay hidden on screen until you reveal them. Readers: you, a vault's named auditor, and anyone you share access with."
+          sub="Sealed until you reveal them."
           right={
             !live && (
               <button type="button" className="hbtn" onClick={() => setSummaryShown(!summaryShown)}>
@@ -862,14 +764,9 @@ export function VaultsApp({
           }
         >
           <div className="psum">
-            <div className="psum-h">Portfolio summary</div>
             <div>
               <span>Positions</span>
               <b>{rows.length + (inVenus ? 1 : 0)}</b>
-            </div>
-            <div>
-              <span>Position value</span>
-              <b>{show(total)}{plusU(vWorth)}</b>
             </div>
             <div>
               <span>Private balance</span>
@@ -883,18 +780,9 @@ export function VaultsApp({
         </Hero>
         <div className="wrap stack">
           <div className="prow">
-            <div className="seg small" role="group" aria-label="Positions">
-              <button type="button" aria-pressed={ptab === "active"} onClick={() => setPtab("active")}>
-                Active
-              </button>
-              <button type="button" aria-pressed={ptab === "past"} onClick={() => setPtab("past")}>
-                Past
-              </button>
-            </div>
             {!live && clockBar}
           </div>
-          {ptab === "active" ? (
-            rows.length === 0 && !inVenus ? (
+          {rows.length === 0 && !inVenus ? (
               <section className="card empty" aria-label="Your vaults">
                 <h3>No active positions</h3>
                 <p>Pick a vault to see your position here.</p>
@@ -920,7 +808,7 @@ export function VaultsApp({
                   </section>
                 )}
                 {rows.map(({ v, p }) => {
-                  const q = exitQuote(v, p.principal, clock - p.lastDepositAt, !reserveShort);
+                  const q = exitQuote(v, p.principal, clock - p.lastDepositAt, true);
                   const lock = exitCheck(p.lastDepositAt, v.lockSeconds, clock);
                   return (
                     <div key={v.id} className="vc static">
@@ -958,46 +846,35 @@ export function VaultsApp({
                   );
                 })}
               </section>
-            )
-          ) : past.length === 0 ? (
-            <section className="card empty">
-              <h3>No past positions</h3>
-              <p>Vaults you exit show here.</p>
-            </section>
-          ) : (
-            <section className="vlist">
-              <p className="hint">
-                Past amounts stay sealed until you reveal them here.{" "}
-                <button type="button" className="linkish" onClick={() => setPastShown(!pastShown)}>
-                  {pastShown ? "Hide past amounts" : "Reveal past amounts"}
-                </button>
-              </p>
-              {past.map((e, i) => (
-                <div key={i} className="card pastrow">
-                  <b>{e.vault}</b> <span>Sample time {stamp(e.at)} · logged {realStamp(e.loggedAt)}</span>
-                  <p className="yes">{pastShown ? e.result : sealAmounts(e.result)}</p>
-                </div>
-              ))}
-            </section>
-          )}
+            )}
+          <WhoSees
+            until={shareUntil > clock ? whenTz(shareUntil) : null}
+            onShare={() => {
+              setShareUntil(clock + DAY);
+              add({ at: clock, vault: "Hestia, Ploutos", what: "Share", result: "A reader you chose can read your positions for 1 day. They can't move funds. Sample only.", ok: true });
+            }}
+            onRevoke={() => {
+              setShareUntil(0);
+              add({ at: clock, vault: "Hestia, Ploutos", what: "Take back", result: "Access taken back. Their next read is refused. Sample only.", ok: true });
+            }}
+          />
           {!live && (
             <section className="card fcard" aria-label="Activity">
-              <h3 className="ct">Sample activity and refusals</h3>
+              <h3 className="ct">Activity and refusals</h3>
               <p className="hint">
-                Sample only. Live and disconnected attempts are not written here. Amounts stay sealed until you reveal them here.{" "}
+                Amounts stay sealed until you reveal them here.{" "}
                 <button type="button" className="linkish" onClick={() => setActivityShown(!activityShown)}>
                   {activityShown ? "Hide activity amounts" : "Reveal activity amounts"}
                 </button>
               </p>
               {log.length === 0 ? (
-                <p className="hint">Nothing yet in this sample. Every deposit, exit and refusal shows here and stays after a reload in this tab.</p>
+                <p className="hint">Nothing yet in this sample. Every deposit, exit and refusal shows here.</p>
               ) : (
                 <div className="scroll">
                   <table className="ptable stackm">
                     <thead>
                       <tr>
-                        <th>Sample time</th>
-                        <th>Logged</th>
+                        <th>Time</th>
                         <th>Vault</th>
                         <th>Tried</th>
                         <th>Result</th>
@@ -1006,8 +883,7 @@ export function VaultsApp({
                     <tbody>
                       {log.map((e, i) => (
                         <tr key={log.length - i}>
-                          <td data-l="Sample time">{stamp(e.at)}</td>
-                          <td data-l="Logged">{realStamp(e.loggedAt)}</td>
+                          <td data-l="Time">{stamp(e.at)}</td>
                           <td data-l="Vault">{e.vault}</td>
                           <td data-l="Tried">{e.what}</td>
                           <td data-l="Result" className={e.ok ? "yes" : "no"}>{activityShown ? e.result : sealAmounts(e.result)}</td>
@@ -1045,10 +921,8 @@ export function VaultsApp({
     return (
       <>
         <Hero
-          art="nike"
-          title="What is real, and what is not"
-          sub="Live, mocked or planned. Who can read what. Every refusal, and who learns about it."
-          chips={["Live on BNB testnet", "11 vault contract tests", "Mock strategies", "Unaudited"]}
+          title="Evidence"
+          sub="Who can read what, every refusal, what is real, and what we have not tested."
         />
         <div className="wrap stack">
           <Tabs
@@ -1056,10 +930,10 @@ export function VaultsApp({
             value={etab}
             onChange={setEtab}
             tabs={[
-              { v: "status", label: "Status" },
-              { v: "acl", label: "Who reads what" },
+              { v: "acl", label: "Who can read" },
               { v: "refusals", label: "Refusals" },
-              { v: "limits", label: "Limits" },
+              { v: "status", label: "What is real" },
+              { v: "limits", label: "Not tested" },
             ]}
           />
           <section className="card fcard">
@@ -1081,11 +955,11 @@ export function VaultsApp({
                       </td>
                     </tr>
                     <tr>
-                      <td>Vaults Hestia, Ploutos, Hermes and Dokime</td>
+                      <td>Hestia and Ploutos</td>
                       <td>
-                        LIVE: created and reserves funded on chain. Dokime is a proof vault with a 2-minute lock, so an
-                        exit after the lock could be shown in minutes. Hermes is retired: nobody ever deposited in it. Neither is in the app.{" "}
-                        {GATE_EVIDENCE.vaults.map((x) => (
+                        LIVE contract, MOCK strategy: deposits, refusals and exits are real testnet transactions. Nothing is
+                        invested and the APY is simulated.{" "}
+                        {GATE_EVIDENCE.vaults.filter((x) => VAULTS.some((y) => y.name === x.name)).map((x) => (
                           <span key={x.name}>
                             {x.name} <TxLink hash={x.createTx} label="create" /> / <TxLink hash={x.reserveTx} label="reserve" />.{" "}
                           </span>
@@ -1112,19 +986,15 @@ export function VaultsApp({
                       </td>
                     </tr>
                     <tr>
-                      <td>Planned route: Venus</td>
+                      <td>{VENUS.name}</td>
                       <td>
-                        Not connected to these vaults. Checked on testnet {VENUS_TESTNET.date} with plain USDT, amount public. {VENUS.name} is connected.{" "}
-                        <TxLink hash={VENUS_TESTNET.supplyTx} label="supply" /> · <TxLink hash={VENUS_TESTNET.redeemTx} label="redeem" />
+                        LIVE: supplies Venus's own testnet market. Two wallets went in as one public total, and came out with interest.{" "}
+                        <a href={`${REPO}/contracts/deployments/venus-vault.json`} target="_blank" rel="noreferrer">record</a>
                       </td>
                     </tr>
                     <tr>
                       <td>This app in Sample mode</td>
                       <td>MOCK: the contract's checks and maths, run in your browser</td>
-                    </tr>
-                    <tr>
-                      <td>Hestia, Ploutos</td>
-                      <td>MOCK strategies: nothing is invested, the APY is simulated</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1156,13 +1026,6 @@ export function VaultsApp({
                 <p className="hint" style={{ marginTop: 12 }}>
                   The checks on the amount can't revert: a revert would tell everyone the amount was too small or too big.
                 </p>
-                <h3 className="sub-h">Exit payout breakdown</h3>
-                <p className="hint">
-                  Payout = principal (net of entry fee) + yield paid - exit fee. Yield due is position x simulated APY x days
-                  since the last deposit / 365, capped at one year. If the encrypted reserve cannot cover all yield due, yield
-                  paid is 0 and the full yield due is forfeited. The exit sheet and Sample Activity show principal, yield due,
-                  yield paid, yield forfeited, reserve status, exit fee and payout before and after exit.
-                </p>
                 <h3 className="sub-h">Proved on chain, 21 Dec 2026</h3>
                 <ul className="bul">
                   {GATE_EVIDENCE.proof.map((x) => (
@@ -1176,16 +1039,16 @@ export function VaultsApp({
             {etab === "limits" && (
               <>
                 <ul className="bul">
-                  <li>Deposit and exit times and your address are public. Someone watching can link your shield to your deposit.</li>
-                  <li>
-                    Zama's Confidential Vault batches deposits and decrypts only the batch total. This one keeps each position
-                    encrypted but does not batch.
-                  </li>
-                  <li>
-                    A vault auditor's access is permanent for that vault. You see who it is, with its address, before you deposit.
-                    Access you share yourself is different: it expires, and you can revoke it.
-                  </li>
-                  <li>Position cap: {fromBaseUnits(MAX_POSITION)} cUSDC. Testnet only, unaudited.</li>
+                  <li>A run with MetaMask or a phone wallet. The recorded runs used a test wallet in a real browser.</li>
+                  <li>An exit from Hestia in the app after its 1-day lock. The proven exit used a proof vault with a 2-minute lock.</li>
+                  <li>Shared access running out by itself. Granting and taking it back are tested.</li>
+                  <li>Safety with real money. There is no outside audit. Testnet and test tokens only.</li>
+                </ul>
+                <h3 className="sub-h">What it does not hide</h3>
+                <ul className="bul">
+                  <li>Your address and the times. Someone watching can link what you shield to what you deposit.</li>
+                  <li>Your amount in {VENUS.name}, if you are alone in a batch. With two wallets, each can work out the other's.</li>
+                  <li>Your position from a vault's auditor. That access is permanent, and you see who it is before you deposit.</li>
                 </ul>
                 <p className="hint">
                   Source and tests: <a href={`${REPO}/contracts/contracts/LatticeYieldGate.sol`} target="_blank" rel="noreferrer">vault contract</a>
@@ -1231,7 +1094,7 @@ export function VaultsApp({
     const allChecks = [minApyCheck(v, minApy), ...runDeposit(v, { paused: false, eligible: true, balance: MAX_POSITION, position: 0n }, v.minTicket).checks];
     const q = parsed.ok ? quote(v, parsed.value, 0) : null;
     const lock = p ? exitCheck(p.lastDepositAt, v.lockSeconds, clock) : null;
-    const xq = p ? exitBreakdown(v, p.principal, clock - p.lastDepositAt, !reserveShort) : null;
+    const xq = p ? exitBreakdown(v, p.principal, clock - p.lastDepositAt, true) : null;
     const ev = GATE_EVIDENCE.vaults.find((x) => x.name === v.name);
     const guard = !live && parsed.ok ? depositGuard(v, parsed.value, { balance: priv, position: p?.principal ?? 0n }) : null;
     const resWarn = parsed.ok && ev ? reserveWarning(v, parsed.value, ev.reserveFunded) : null;
@@ -1243,7 +1106,6 @@ export function VaultsApp({
     const facts: [string, ReactNode][] = [
       ["Risk label", <RiskTag risk={v.risk} />],
       ["Who can deposit", v.gated ? "Approved wallets only" : "Open to all"],
-      ["Vault auditor", v.auditor ? `${v.auditor.label}, permanent` : "None"],
       ["Entry fee", v.entryFeeBps ? pct(v.entryFeeBps) : "None"],
       ["Exit fee", v.exitFeeBps ? pct(v.exitFeeBps) : "None"],
       ["Your position (net of entry fee)", live ? "Encrypted. Reveal it in Portfolio" : p ? (detailShown ? amt(p.principal) : HIDDEN) : "None"],
@@ -1365,11 +1227,6 @@ export function VaultsApp({
                       {resWarn}
                     </p>
                   )}
-                  {reserveShort && (
-                    <p className="st warn" data-testid="reserve-short-warn">
-                      Sample reserve is short: at exit you would get your position back with 0 yield, minus the exit fee.
-                    </p>
-                  )}
                   <TermsLine v={v} />
                   <button
                     className="btn primary"
@@ -1398,11 +1255,6 @@ export function VaultsApp({
                       {v.auditor ? <AuditorName v={v} full /> : "None. Nobody is named."}
                     </Row>
                   </div>
-                  {reserveShort && (
-                    <p className="st warn" data-testid="reserve-short-warn">
-                      Sample reserve is short: at exit you would get your position back with 0 yield, minus the exit fee.
-                    </p>
-                  )}
                   {guard?.warn && <p className="st warn">{guard.warn}</p>}
                   {resWarn && <p className="st warn">{resWarn}</p>}
                   <More label="All terms of this vault">
@@ -1472,12 +1324,11 @@ export function VaultsApp({
                   <Row k="Simulated yield due">{xq ? (exitShown ? amt(xq.yieldDue) : HIDDEN) : "-"}</Row>
                   <Row k="Yield paid">{xq ? (exitShown ? amt(xq.yieldPaid) : HIDDEN) : "-"}</Row>
                   <Row k="Yield forfeited">{xq ? (exitShown ? amt(xq.yieldForfeited) : HIDDEN) : "-"}</Row>
-                  <Row k="Reserve">{reserveShort ? "Short in this sample: yield is not paid" : "Covers yield in this sample"}</Row>
+                  <Row k="Reserve">Covers yield in this sample</Row>
                   <Row k="Exit fee">{xq ? (exitShown ? amt(xq.exitFee) : HIDDEN) : pct(v.exitFeeBps)}</Row>
                   <Row k="Payout = principal + yield paid - exit fee">{xq ? (exitShown ? amt(xq.payout) : HIDDEN) : "-"}</Row>
                   <Row k="Unlocked">Since {whenTz(p.lastDepositAt + v.lockSeconds)}</Row>
                 </div>
-                {reserveShort && <p className="st warn">The reserve is short: you get your position back with 0 yield, minus the exit fee.</p>}
                 {!exitShown && (
                   <button type="button" className="txt" onClick={() => setExitShown(true)}>
                     <I n="eye" />
@@ -1526,11 +1377,10 @@ export function VaultsApp({
                 <Mono id={v.id} />
                 <b>{v.name}</b>
               </span>
-              <LevelSwitch level={level} setLevel={setLevel} />
             </div>
             <p className="dtag">{v.tagline}</p>
             <p className="dnote">
-              Mock strategy on BNB testnet. Nothing is invested, and the APY is simulated.
+              Demo vault. Nothing is invested, and the APY is simulated.
               {live && " Deposits and exits are real testnet transactions."}
             </p>
             <div className="dbig">
@@ -1560,19 +1410,9 @@ export function VaultsApp({
               </button>
             </p>
           )}
-          <Tabs
-            label="Vault details"
-            value={tab}
-            onChange={setTab}
-            tabs={[
-              { v: "checks", label: "Entry checks" },
-              { v: "strategy", label: "Strategy" },
-              { v: "privacy", label: "Who can read" },
-              { v: "terms", label: "Exit & risks" },
-            ]}
-          />
-          <section className="card fcard">
-            {tab === "checks" && (
+          <StaysPrivate auditor={v.auditor && <AuditorName v={v} />} />
+          <section className="card fcard mores">
+            <More label="Entry checks">
               <>
                 <p className="hint">
                   Your minimum APY check runs in your browser first and sends nothing. Two checks are public and stop the
@@ -1580,18 +1420,18 @@ export function VaultsApp({
                   one moves 0 or sends it straight back. Only you can decrypt their result.
                 </p>
                 {live ? (
-                  <ChecksTable checks={allChecks} pro={false} pending />
+                  <ChecksTable checks={allChecks} pending />
                 ) : (
                   <>
-                    <ChecksTable checks={lastChecks ?? (parsed.ok ? preview : allChecks)} pro={pro} pending={!lastChecks && !parsed.ok} />
+                    <ChecksTable checks={lastChecks ?? (parsed.ok ? preview : allChecks)} pending={!lastChecks && !parsed.ok} />
                     <p className="hint" style={{ marginTop: 10 }}>
                       {lastChecks ? "Result of your last try." : parsed.ok ? `Preview for ${amt(parsed.value)}.` : "Preview resets to the vault minimum until you type a valid amount in the deposit sheet."}
                     </p>
                   </>
                 )}
               </>
-            )}
-            {tab === "strategy" && (
+            </More>
+            <More label="Strategy">
               <>
                 <ul className="bul">
                   {v.publicBuckets.map((b) => (
@@ -1631,36 +1471,10 @@ export function VaultsApp({
                   see the amounts they receive. Your own share stays encrypted. The weights stay behind the commitment until a
                   rebalance moves funds.
                 </p>
-                {pro ? (
-                  <CommitmentCheck v={v} />
-                ) : (
-                  <More label="Check the hidden strategy">
-                    <CommitmentCheck v={v} />
-                  </More>
-                )}
+                <CommitmentCheck v={v} />
               </>
-            )}
-            {tab === "privacy" &&
-              (pro ? (
-                <AclTable v={v} />
-              ) : (
-                <>
-                  <p className="hint">
-                    Who can read your position: {readersText(v)}. Everyone else sees that you deposited, which vault and when,
-                    not how much.
-                  </p>
-                  <dl className="kv terms">
-                    <dt>Vault auditor</dt>
-                    <dd>
-                      <AuditorName v={v} />
-                      {v.auditor ? ". Named by the vault before you deposit. Permanent for this vault." : ". This vault names nobody."}
-                    </dd>
-                    <dt>Shared access</dt>
-                    <dd>Only if you grant it, in Portfolio. It ends on the date you pick, and you can revoke it sooner.</dd>
-                  </dl>
-                </>
-              ))}
-            {tab === "terms" && (
+            </More>
+            <More label="Fees, exit and risks">
               <>
                 <MaterialTerms v={v} />
                 <p className="hint">
@@ -1668,7 +1482,6 @@ export function VaultsApp({
                   {lockLabel(v.lockSeconds)} lock. Exit before the lock ends is refused. Exit after the lock is never blocked. A short
                   reserve pays principal and 0 yield, never part.
                 </p>
-                <SimChart v={v} />
                 <h3 className="sub-h">How the simulated APY works</h3>
                 <ul className="bul">
                   <li>Yield = your position × {pct(v.apyBps)} × days since your last deposit ÷ 365, capped at one year.</li>
@@ -1686,21 +1499,11 @@ export function VaultsApp({
                   ))}
                 </ul>
               </>
-            )}
-          </section>
-          <VaultFacts v={v} depositors={depositorsText(v.id)} />
-          {pro && !live && (
-            <More label="Curator controls (sample)">
-              <label className="chk">
-                <input type="checkbox" checked={!!paused[v.id]} onChange={(e) => { setPaused({ ...paused, [v.id]: e.target.checked }); setLast(null); }} />{" "}
-                Pause new deposits
-              </label>
-              <label className="chk">
-                <input type="checkbox" checked={reserveShort} onChange={(e) => { setReserveShort(e.target.checked); setLast(null); }} /> Reserve runs short
-              </label>
-              {clockBar}
             </More>
-          )}
+            <More label="On chain">
+              <VaultFacts v={v} depositors={depositorsText(v.id)} />
+            </More>
+          </section>
         </div>
 
         </div>
@@ -1736,38 +1539,16 @@ export function VaultsApp({
   }
 
   // ================================================================= catalogue
-  const match = (x: VaultTerms, f: Filter) =>
-    f === "open" ? !x.gated : f === "approved" ? x.gated : f === "low" ? x.risk === "Low" : true;
-  const order: Record<Sort, (a: VaultTerms, b: VaultTerms) => number> = {
-    apy: (a, b) => b.apyBps - a.apyBps,
-    lock: (a, b) => a.lockSeconds - b.lockSeconds || b.apyBps - a.apyBps,
-    min: (a, b) => Number(a.minTicket - b.minTicket) || b.apyBps - a.apyBps,
-  };
-  // The low-risk filter was retired; a saved "low" shows all vaults.
-  const fview: Filter = filter === "low" ? "all" : filter;
-  // Catalogue order: lowest risk first, so the open vault leads.
-  const shownVaults = VAULTS.filter((x) => match(x, fview));
-  const filters: { v: Filter; label: string }[] = [
-    { v: "all", label: "All" },
-    { v: "open", label: "Open to all" },
-    { v: "approved", label: "Approved only" },
-  ];
   return (
     <>
       <Hero
-        art="temple"
-        title="Vaults"
-        sub="Vaults that keep your position encrypted, built to sit on top of BNB Chain markets. Aphrodite earns real interest from Venus's testnet. The others are mocks with a simulated APY."
-      />
+        title="Choose a vault"
+        sub="Earn without showing how much you hold. You decide who can see it."
+      >
+        <Steps />
+      </Hero>
       <div className="wrap">
         <div className="vbar">
-          <div className="pills" role="tablist" aria-label="Filter vaults">
-            {filters.map((f) => (
-              <button key={f.v} type="button" role="tab" aria-selected={fview === f.v} onClick={() => setFilter(f.v)}>
-                {f.label} <small>{VAULTS.filter((x) => match(x, f.v)).length + (f.v === "approved" ? 0 : 1)}</small>
-              </button>
-            ))}
-          </div>
           <label className="sortsel minsel">
             <span>Your minimum APY</span>
             <select
@@ -1788,15 +1569,14 @@ export function VaultsApp({
           <p className="hint minnote">Vaults under {pct(minApy)} are marked, and a deposit into one is refused in your browser before your wallet is asked.</p>
         )}
         <section className="mkgrid" aria-label="Vaults">
-          {fview !== "approved" && <VenusCard onOpen={openVenus} minApy={minApy} inVault={!live && (sv.held > 0n || !!sv.batch)} />}
-          {shownVaults.map((x) => (
+          <VenusCard onOpen={openVenus} minApy={minApy} inVault={!live && (sv.held > 0n || !!sv.batch)} />
+          {VAULTS.map((x) => (
             <VaultCard key={x.id} v={x} inVault={!live && !!positions[x.id]} below={belowMinApy(x, minApy)} onOpen={() => open(x.id)} onDeposit={() => { open(x.id); setSheet("deposit", x.id); }} />
           ))}
         </section>
         <p className="hint vnote">
-          {VENUS.name} earns real testnet interest from Venus. The other vaults invest nothing: their APY is simulated and paid
-          from a reserve the curator funds. That you deposited, which vault and when is
-          public. The amount is not.
+          One vault, {VENUS.name}, earns real testnet interest from Venus. Hestia and Ploutos are demos: nothing is invested,
+          and their APY is simulated.
         </p>
       </div>
     </>
