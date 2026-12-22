@@ -738,3 +738,4 @@ body { background: var(--bg); font-feature-settings: normal; }
 .chk a { text-decoration: underline; text-underline-offset: 3px; }
 .vhead > .hint { max-width: 520px; margin: -8px 0 24px; }
 .chk + .btnrow { margin-top: 16px; }
+.linkfor .status { margin: 0 0 18px; }

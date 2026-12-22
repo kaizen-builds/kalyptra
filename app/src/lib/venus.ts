@@ -22,6 +22,9 @@ const WAD = 10n ** 18n;
 export const TOKEN = { symbol: "U", name: "United Stables", market: "vU" } as const;
 export const TOKEN_LINE = "U is United Stables, a dollar stablecoin with its own market on Venus. Here it is free test money.";
 
+/** Said before you deposit, not after. */
+export const WAIT_LINE = "It then waits 2 to 10 minutes for other deposits, so the amounts mix. You can leave until it is sent.";
+
 export const U_ABI = parseAbi([
   "function faucet(uint256 amount)",
   "function approve(address spender, uint256 amount) returns (bool)",

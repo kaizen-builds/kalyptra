@@ -165,7 +165,7 @@ one group on the real chain, and Venus refusing a deposit on the real chain (con
 **Not claimed:** Lattice is unaudited and runs on testnet with test money. Neither Zama nor Venus is a partner. Privacy
 rests on Zama's network, and on enough people using the vault at the same time.
 
-**Next:** more markets under the same design, a real wallet recorded end to end, and an audit before any real money. The
+**Next:** a real wallet recorded end to end, and an audit before any real money. Later, maybe Lista and PancakeSwap. Neither is built. The
 whole list is in [docs/PRODUCTION.md](docs/PRODUCTION.md).
 
 ## Run it yourself

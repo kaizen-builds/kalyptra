@@ -12,7 +12,7 @@ import { CHAIN } from "../lib/config";
 import { confirmTx, retryWhile } from "../lib/tx";
 import {
   BATCHER_ABI, U_ABI, VENUS, VTOKEN_ABI, WRAPPER_ABI,
-  TOKEN_LINE, countdown, sharesToU, stage, supplyApy, toAsset, uToShares, type Side, type Stage,
+  TOKEN_LINE, WAIT_LINE, countdown, sharesToU, stage, supplyApy, toAsset, uToShares, type Side, type Stage,
 } from "../lib/venus";
 import { SAMPLE_APY_BPS } from "../lib/sample";
 import { ActionStatus, AddrLink, ConnectBox, HIDDEN, SealsIn, SmallGroup, TxLink, WrongNetwork, useAction, useNow, useReveal } from "./Chain";
@@ -352,7 +352,7 @@ function Panel({ price, now }: { price: bigint | undefined; now: number }) {
             <>
               <button type="button" className="btn primary" disabled={busy || !parsed.ok || !openHere} onClick={() => parsed.ok && void join("deposit", parsed.value)}>Deposit privately</button>
               <p className="hint">
-                Your amount is encrypted before it leaves this page. Only the total of all deposits becomes public.
+                Your amount is encrypted before it leaves this page. Only the total of all deposits becomes public. {WAIT_LINE}
                 {bal.hidden && " Not sure you have enough? Reveal your balance first."}
               </p>
               <SmallGroup joiners={openHere?.joiners} />
@@ -373,7 +373,7 @@ function Panel({ price, now }: { price: bigint | undefined; now: number }) {
           <button type="button" className="btn primary" disabled={busy || !parsedOut.ok || outOver || outShares === 0n || !red.open} onClick={() => void join("redeem", outShares)}>
             Withdraw privately
           </button>
-          <p className="hint">No lock. It takes 2 to 10 minutes, like a deposit.</p>
+          <p className="hint">No lock. It waits 2 to 10 minutes for other withdrawals, so the amounts mix.</p>
           <SmallGroup joiners={openHere?.joiners} />
         </>
       )}

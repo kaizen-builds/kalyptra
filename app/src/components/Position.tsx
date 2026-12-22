@@ -186,9 +186,14 @@ function Live({ goVault }: { goVault: () => void }) {
 }
 
 export function PositionPage({ sample, goVault }: { sample?: SampleState; goVault: () => void }) {
+  const { isConnected } = useConnection();
+  const from = holderFromHash(window.location.hash);
   return (
     <>
       <Head title="My position" sub="Hidden from everyone. You decide who else may look." />
+      {from && !sample && !isConnected && (
+        <div className="wrap linkfor"><p className="status" role="status"><span>This link is for reading the position of <b title={from}>{shortAddr(from)}</b>. Connect the wallet they shared it with.</span></p></div>
+      )}
       {sample ? <SamplePosition s={sample} goVault={goVault} /> : <Live goVault={goVault} />}
     </>
   );

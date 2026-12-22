@@ -1,5 +1,6 @@
 // The sample account: the same steps as on chain, with a made-up second wallet
 // and a clock you can move. Nothing is sent anywhere.
+import { WAIT_LINE } from "../lib/venus";
 import { useEffect, useState } from "react";
 
 import { fromBaseUnits, parseAmount } from "../lib/amount";
@@ -146,6 +147,7 @@ export function SamplePanel({ s: { state: s, set, clock, setClock, ...rest } }: 
           <button type="button" className="btn primary" disabled={!parsed.ok || over} onClick={go}>
             {tab === "deposit" ? "Deposit privately" : "Withdraw privately"}
           </button>
+          {tab === "deposit" && <p className="hint">Your amount is encrypted in your browser. {WAIT_LINE}</p>}
           <SmallGroup joiners={1} />
           <p className="hint">Sample only. Interest runs at a fixed {(SAMPLE_APY_BPS / 100).toFixed(2)}% a year on the sample clock.</p>
         </>

@@ -1,7 +1,7 @@
 # Security
 
 Lattice is **unaudited, testnet-only** hackathon software. It custodies
-mock tokens on BNB Smart Chain testnet. Do not use it with real funds, and
+free test tokens on BNB Smart Chain testnet. Do not use it with real funds, and
 do not deploy it to any mainnet without an independent audit and a fresh
 review of the then-current Zama FHEVM / ERC-7984 versions.
 
@@ -26,5 +26,5 @@ Found a vulnerability in the contracts or the app? Please report it
 privately to the maintainers (GitHub security advisory on this repo once
 published) rather than opening a public issue with exploit details.
 Include the contract address, transaction hash and a minimal reproduction
-on BSC testnet if possible. Testnet mock funds are worthless, so please
+on BSC testnet if possible. Testnet funds are worthless, so please
 don't "test" against other people's wallets.
