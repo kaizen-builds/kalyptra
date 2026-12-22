@@ -58,6 +58,12 @@ void describe("describeError", () => {
     assert.equal(describeError(err), "You rejected the request in your wallet.");
   });
 
+  void it("closing the QR window is not called a rejection, and a real one still is", () => {
+    const closed = new UserRejectedRequestError(new Error("Connection request reset. Please try again."));
+    assert.equal(describeError(closed), "You closed the window before a wallet connected.");
+    assert.equal(describeError(new UserRejectedRequestError(new Error("User rejected."))), "You rejected the request in your wallet.");
+  });
+
   void it("falls back to the message for non-viem errors", () => {
     assert.equal(describeError(new Error("relayer unavailable")), "relayer unavailable");
     assert.equal(describeError("plain"), "plain");
@@ -111,7 +117,7 @@ void describe("library errors are never shown raw", () => {
   const raw = (name: string, message: string, extra = {}) => Object.assign(new Error(message), { name, ...extra });
   const cases: [Error, RegExp][] = [
     [raw("ProviderNotFoundError", "Provider not found.\n\nVersion: @wagmi/core@3.1.0"), /No wallet was found/],
-    [raw("Error", "Connection request reset. Please try again."), /closed before it connected/],
+    [raw("Error", "Connection request reset. Please try again."), /closed the window before a wallet/],
     [raw("Error", "MetaMask Tx Signature: User denied transaction signature.", { code: 4001 }), /You rejected/],
     [raw("ResourceUnavailableRpcError", "Request of type 'wallet_requestPermissions' already pending"), /already has a request open/],
     [raw("Error", "insufficient funds for gas * price + value"), /test BNB/],

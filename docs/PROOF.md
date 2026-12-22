@@ -24,8 +24,8 @@ U is United Stables, a dollar stablecoin with its own market on Venus. Here it i
 
 | Contract | Address | Deployed |
 |---|---|---|
-| cU, private U | [`0x898da3ff667e6916ef181e5e670b47965ad01044`](https://testnet.bscscan.com/address/0x898da3ff667e6916ef181e5e670b47965ad01044) | [`0xf254…ab62`](https://testnet.bscscan.com/tx/0xf254c6a92d168259d8a48237c1adf6a398bb50eb77215bee1734eef034e4ab62) |
-| cvU, private vault share | [`0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93`](https://testnet.bscscan.com/address/0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93) | [`0x197d…36d0`](https://testnet.bscscan.com/tx/0x197dea13ff5d0a059e3b88ced5ccc90d3a1f669fc080c029198434bda16f36d0) |
+| Private U (cU) | [`0x898da3ff667e6916ef181e5e670b47965ad01044`](https://testnet.bscscan.com/address/0x898da3ff667e6916ef181e5e670b47965ad01044) | [`0xf254…ab62`](https://testnet.bscscan.com/tx/0xf254c6a92d168259d8a48237c1adf6a398bb50eb77215bee1734eef034e4ab62) |
+| Private vault share (cvU) | [`0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93`](https://testnet.bscscan.com/address/0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93) | [`0x197d…36d0`](https://testnet.bscscan.com/tx/0x197dea13ff5d0a059e3b88ced5ccc90d3a1f669fc080c029198434bda16f36d0) |
 | Deposits | [`0x3894136fe93c2a236a49efce66889c143b70b30c`](https://testnet.bscscan.com/address/0x3894136fe93c2a236a49efce66889c143b70b30c) | [`0x9240…33d5`](https://testnet.bscscan.com/tx/0x9240c32f088d44de9e6b597cff8f2cb80561a4a22c3366a98a5189a517de33d5) |
 | Withdrawals | [`0x4c2a6ea4d2f6c5fcd0d0775856ef5d0b588584ec`](https://testnet.bscscan.com/address/0x4c2a6ea4d2f6c5fcd0d0775856ef5d0b588584ec) | [`0xd1e9…ca4c`](https://testnet.bscscan.com/tx/0xd1e9af7d50b1bb3bfb114a57d341fda76485a452c35d63f55a3f46d3f559ca4c) |
 | Venus's U market (vU) | [`0x93969F17d4c1C7B22000eA26D5C2766E0f616D90`](https://testnet.bscscan.com/address/0x93969F17d4c1C7B22000eA26D5C2766E0f616D90) | by Venus |
@@ -43,7 +43,7 @@ Run by [`venus-vault-run.mjs`](../app/scripts/venus-vault-run.mjs) with Zama's S
 | B asks to read A's balance |  | **refused** by Zama |
 | Ask to withdraw, encrypted | [`0x7978…3177`](https://testnet.bscscan.com/tx/0x797802530428b3781bd0702cec2c38497339de2cad721bf111303a9d1e2c3177) | [`0xabc1…a6d0`](https://testnet.bscscan.com/tx/0xabc1bb7bf9ee0d468e04b110f4e0265897d94af5db8e12fbca075c092742a6d0) |
 | Taken out of Venus | [`0x00cc…e2d3`](https://testnet.bscscan.com/tx/0x00ccfcdcaeed9111bee4ab72646120769417551b9a5ee9b67d26c858daafe2d3) | same transaction |
-| Get the money | **250.000033 U**: [`0xb5cf…f630`](https://testnet.bscscan.com/tx/0xb5cfaafceb2526ede240d18dbe159c19a925b04ae82343a58808e2c9a37ff630) | **100.000012 U**: [`0x299b…0cb2`](https://testnet.bscscan.com/tx/0x299b307b79ed3daf6ae33825c148f81053a9e0a6c28938c01b42edb4a13e0cb2) |
+| Get private U (cU) back | **250.000033 U**: [`0xb5cf…f630`](https://testnet.bscscan.com/tx/0xb5cfaafceb2526ede240d18dbe159c19a925b04ae82343a58808e2c9a37ff630) | **100.000012 U**: [`0x299b…0cb2`](https://testnet.bscscan.com/tx/0x299b307b79ed3daf6ae33825c148f81053a9e0a6c28938c01b42edb4a13e0cb2) |
 
 ## Shared with one reader, then taken back, 22 Dec 2026
 
@@ -72,7 +72,7 @@ The app in Chromium. The wallets are test wallets injected into the browser, not
 | Sent to Venus as one total | **100 U, public**: [`0x3bf9…8433`](https://testnet.bscscan.com/tx/0x3bf9f49978d454f22f93b8d134106c7e7ee0c62a674f29576ca6d6c8c03f8433) | same transaction |
 | Get a private share | [`0x7eed…dea6`](https://testnet.bscscan.com/tx/0x7eed805fbdffa44d1f84c526f72bddf6c8e68f20e96729909ddd0497d0f0dea6) | [`0xf935…fb67`](https://testnet.bscscan.com/tx/0xf9357b47a69c99ee1899929e3a0447c28344e08eab4d07a5de572536abdbfb67) |
 | Ask to withdraw | [`0xb4ea…abe9`](https://testnet.bscscan.com/tx/0xb4ea80a83386df74f825e5409920bbf2a22b1ea22108320fd1d219ef9807abe9) | [`0x7005…1384`](https://testnet.bscscan.com/tx/0x70059ff525c5e5766302afdbf6d598e3a1e091b4b82f9931512c31abef211384) |
-| Get the money | [`0x38e8…a2fc`](https://testnet.bscscan.com/tx/0x38e8e7e9176359f7885a6d421956543a3ade83cbe40b67f8ca4ddfbef0e0a2fc) | [`0x9523…0f74`](https://testnet.bscscan.com/tx/0x9523021ab97b13a9f604ca605ebf8dda64c943ab70851e5418090f6ee4030f74) |
+| Get private U (cU) back | [`0x38e8…a2fc`](https://testnet.bscscan.com/tx/0x38e8e7e9176359f7885a6d421956543a3ade83cbe40b67f8ca4ddfbef0e0a2fc) | [`0x9523…0f74`](https://testnet.bscscan.com/tx/0x9523021ab97b13a9f604ca605ebf8dda64c943ab70851e5418090f6ee4030f74) |
 
 ## Not proven
 

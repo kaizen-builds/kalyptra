@@ -28,6 +28,6 @@ shows a QR for a phone wallet. That has not been recorded either, so note whethe
 | 7 | Share my position, 1 day, with your second address | "Can read until", and a link to copy | the tx |
 | 8 | Open the link with the second wallet, Read it | The same amount | "read" |
 | 9 | Take it back, then Read it again | Refused. It can take up to a minute | the tx |
-| 10 | Withdraw all, then the same buttons | Your U is back in your private balance | each tx |
+| 10 | Withdraw all, then the same buttons | It is back as private U (cU), with interest | each tx |
 
 Send us the list, or open an issue with it. We add it to the proof page and drop the line that says it is untested.

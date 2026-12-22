@@ -24,6 +24,8 @@ export const dropShared = (store: Store | undefined, account: string, who: strin
 
 /** "22 Dec 2026, 14:05 GMT+1" for an end time in seconds. */
 export function whenTz(s: number): string {
+  // Zama's contract also allows access with no end, stored as a number no calendar reaches.
+  if (!(s * 1000 < 8.64e15)) return "no end date";
   return new Intl.DateTimeFormat(undefined, {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short",
   }).format(new Date(s * 1000));

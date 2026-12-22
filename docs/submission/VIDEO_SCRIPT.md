@@ -17,7 +17,7 @@ to finish on camera. A second browser with a second wallet plays the accountant.
 | 1:40 | My position, Reveal | "Only I can open it. After thirty seconds it hides itself again." |
 | 1:55 | Share with the second wallet. Second browser reads it | "My accountant needs the number, so I share it with one address, for a day. They see it." |
 | 2:15 | Take it back. Second browser is refused | "I take it back, and their next look is refused." |
-| 2:30 | Withdraw all | "No lock. I get my money back, with interest." |
+| 2:30 | Withdraw all | "No lock. I get private U back, with interest." |
 | 2:42 | Judge page, Not proven yet | "It's testnet only, it's unaudited, and this is our own list of what we haven't proven." |
 | 2:52 | Home page | "Lattice. Earn on Venus without showing how much you hold. Built with Zama." |
 

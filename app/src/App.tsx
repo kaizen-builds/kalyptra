@@ -7,11 +7,11 @@ import { PositionPage } from "./components/Position";
 import { ProofPage } from "./components/Proof";
 import { useSample } from "./components/Sample";
 import { SampleBar } from "./components/SampleBar";
-import { VaultPage } from "./components/Vault";
+import { VaultPage, useVenusMarket } from "./components/Vault";
 import { WalletHelp } from "./components/WalletHelp";
 import { CHAIN, hasInjected, warmReown } from "./lib/config";
-import { readLoop, startLoop } from "./lib/loop";
-import { MODE_KEY, SAMPLE_KEY, initialMode, modeSearch, type AppMode } from "./lib/mode";
+import { startLoop, stopLoop } from "./lib/loop";
+import { SAMPLE_KEY, initialMode, modeSearch, type AppMode } from "./lib/mode";
 import { tabFromHash, type Tab } from "./lib/route";
 import { VENUS } from "./lib/venus";
 
@@ -143,8 +143,12 @@ function TryIt({ onSample }: { onSample: () => void }) {
   );
 }
 
+function clearSample() {
+  try { window.sessionStorage.removeItem(SAMPLE_KEY); } catch { /* private mode: nothing was saved */ }
+}
+
 function SamplePages({ tab, go }: { tab: Tab; go: (t: Tab) => void }) {
-  const s = useSample();
+  const s = useSample(useVenusMarket().apyBps);
   if (tab === "proof") return <ProofPage />;
   return tab === "position" ? <PositionPage sample={s} goVault={() => go("vault")} /> : <VaultPage sample={s} />;
 }
@@ -155,32 +159,29 @@ function LivePages({ tab, go }: { tab: Tab; go: (t: Tab) => void }) {
 
 export default function App() {
   const hash = typeof window !== "undefined" ? window.location.hash : "";
-  // Sample survives a reload in this tab. The URL carries it too, so a copied
-  // sample link does not silently become a disconnected live page.
-  const storedMode = (() => {
-    try { return window.sessionStorage.getItem(MODE_KEY); } catch { return null; }
-  })();
   const [mode, setModeState] = useState<Mode>(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.has("judge")) {
-      // The judge link starts the loop once; a reload carries on from there.
-      if (readLoop() === null) startLoop();
+      // The judge link always starts clean. It then leaves the address, so a reload carries on.
+      clearSample();
+      startLoop();
       params.delete("judge");
       history.replaceState(null, "", `${window.location.pathname}${modeSearch(params.toString(), "sample")}${window.location.hash}`);
     }
-    return initialMode(window.location.search, storedMode);
+    return initialMode(window.location.search);
   });
   // A new key starts the sample again from its first state.
   const [run, setRun] = useState(0);
   const resetSample = () => {
-    try { window.sessionStorage.removeItem(SAMPLE_KEY); } catch { /* private mode: state still resets */ }
+    clearSample();
     setRun(run + 1);
   };
   const setMode = (next: Mode) => {
     setModeState(next);
+    // Leaving ends the sample, so the next visit starts from its first state.
+    clearSample();
+    stopLoop();
     try {
-      if (next === "sample") window.sessionStorage.setItem(MODE_KEY, "sample");
-      else window.sessionStorage.removeItem(MODE_KEY);
       const url = `${window.location.pathname}${modeSearch(window.location.search, next)}${window.location.hash}`;
       history.replaceState(null, "", url);
     } catch { /* private mode: mode still changes for this page */ }

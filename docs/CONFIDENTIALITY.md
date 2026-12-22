@@ -8,7 +8,7 @@ does not make anyone anonymous.
 | Data | Encrypted | Who can read it |
 |---|---|---|
 | How much you deposit, hold and withdraw | Yes | You, and anyone you share your position with |
-| Your private balance outside the vault | Yes | You. Sharing a position does not share this |
+| Your private U (cU) outside the vault | Yes | You. Sharing a position does not share this |
 | The total of each group of deposits or withdrawals | No | Everyone, once it is sent on. Venus has to receive a real number |
 | Making money private | No | Everyone |
 | Your address, the vault, the time, how many wallets joined | No | Everyone |
@@ -29,7 +29,7 @@ You give one address the right to read your vault share, until a date you pick. 
 not through Lattice.
 
 - They can read. They can never move anything.
-- It covers your share in this vault, past amounts included. It does not cover your private balance.
+- It covers your share in this vault, past amounts included. It does not cover your private U (cU).
 - Taking it back stops the next read. It cannot undo what they already saw.
 - The shortest time Zama allows is one hour. The app offers 1, 7 or 30 days.
 

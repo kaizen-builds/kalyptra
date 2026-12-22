@@ -28,7 +28,7 @@ The vault holds U: United Stables, a dollar stablecoin with its own market on Ve
    contract checks, and that one number goes to Venus.
 3. **Earn.** Each person gets an encrypted share that grows at Venus's rate.
 4. **Share.** Give one address read access through Zama's access contract. It ends on a date, and you can take it back.
-5. **Withdraw.** The same way back, with interest. No lock.
+5. **Withdraw.** The same way back, as private U (cU), with interest. No lock.
 
 No server, no owner, no pause, no upgrade, no fee.
 
@@ -49,7 +49,7 @@ The honest limit: alone in a group, the total is your amount. With two people, e
 - A reader was refused, given access, read the owner's exact number, lost access and was refused again.
 - The same steps ran in the app with two browser wallets.
 - `node evidence/verify.mjs` re-reads every transaction with no keys.
-- 13 contract tests, 50 app tests and Slither run in CI.
+- 13 contract tests, 53 app tests and Slither run in CI.
 
 ## Mainnet path
 

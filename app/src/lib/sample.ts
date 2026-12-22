@@ -9,8 +9,8 @@ export const SAMPLE_START = "1,000 private U and nothing in the vault";
 
 /** The other wallet in every sample batch, so the public total is not yours alone. */
 export const SAMPLE_OTHER = 150_000_000n;
-/** Fixed rate for the sample, near what Venus paid on 22 Dec 2026. */
-export const SAMPLE_APY_BPS = 271;
+/** Used only when Venus could not be read. Otherwise the sample earns what Venus pays now. */
+export const SAMPLE_APY_BPS = 250;
 export const BATCH_WAIT = 120;
 const YEAR = 365n * 86_400n;
 
@@ -22,14 +22,21 @@ export type SampleVenus = {
   /** In Venus: value when last touched, and when that was. */
   held: bigint;
   since: number;
+  /** Yearly rate in basis points, read from Venus. Null until it answers. */
+  bps: number | null;
   batch: SampleBatch | null;
 };
-export const newSampleVenus = (): SampleVenus => ({ u: SAMPLE_U, held: 0n, since: 0, batch: null });
+export const newSampleVenus = (bps: number | null = null): SampleVenus => ({ u: SAMPLE_U, held: 0n, since: 0, bps, batch: null });
+export const rateBps = (s: SampleVenus) => s.bps ?? SAMPLE_APY_BPS;
 
-/** Value in Venus now, with interest at the sample's fixed rate. */
+/** Follow Venus's rate while nothing is in, then hold it, so a balance on screen never jumps. */
+export const withRate = (s: SampleVenus, bps: number | null): SampleVenus =>
+  bps === null || bps === s.bps || s.held > 0n || s.batch ? s : { ...s, bps };
+
+/** Value in Venus now, with interest at the sample's rate. */
 export function worth(s: SampleVenus, now: number): bigint {
   const t = BigInt(Math.max(0, now - s.since));
-  return s.held + (s.held * BigInt(SAMPLE_APY_BPS) * t) / (10_000n * YEAR);
+  return s.held + (s.held * BigInt(rateBps(s)) * t) / (10_000n * YEAR);
 }
 
 /** Join a batch. Null when it can't be done: one batch at a time, never over the balance. */
@@ -65,7 +72,7 @@ export const packVenus = (s: SampleVenus) => JSON.stringify(s, (_, v) => (typeof
 export function unpackVenus(text: string | undefined): SampleVenus {
   try {
     const s = JSON.parse(text ?? "", (_, v) => (typeof v === "string" && /^\d+n$/.test(v) ? BigInt(v.slice(0, -1)) : v));
-    return typeof s?.u === "bigint" && typeof s.held === "bigint" ? s : newSampleVenus();
+    return typeof s?.u === "bigint" && typeof s.held === "bigint" && (s.bps === null || Number.isInteger(s.bps)) ? s : newSampleVenus();
   } catch {
     return newSampleVenus();
   }

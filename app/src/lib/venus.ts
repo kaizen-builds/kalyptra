@@ -25,6 +25,9 @@ export const TOKEN_LINE = "U is United Stables, a dollar stablecoin with its own
 /** Said before you deposit, not after. */
 export const WAIT_LINE = "It then waits 2 to 10 minutes for other deposits, so the amounts mix. You can leave until it is sent.";
 
+/** What a withdrawal gives you, said before you ask for it. */
+export const WITHDRAW_LINE = "No lock, but it waits 2 to 10 minutes for other withdrawals, so the amounts mix. You get private U (cU) back, with interest.";
+
 export const U_ABI = parseAbi([
   "function faucet(uint256 amount)",
   "function approve(address spender, uint256 amount) returns (bool)",

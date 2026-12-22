@@ -92,7 +92,7 @@ const VAULT_ERROR_HINTS: Record<string, string> = {
 const PLAIN: [RegExp, string][] = [
   [/provider ?not ?found|connector ?not ?found/i, "No wallet was found in this browser."],
   [/user (rejected|denied|cancell?ed)|rejected the request|request rejected/i, "You rejected the request in your wallet."],
-  [/connection request reset|modal closed|proposal expired|user closed/i, "The wallet window was closed before it connected."],
+  [/connection request reset|modal closed|proposal expired|user closed/i, "You closed the window before a wallet connected."],
   [/already pending|request already|resource unavailable/i, "Your wallet already has a request open. Open your wallet and answer it first."],
   [/insufficient funds|exceeds the balance|gas required exceeds/i, "Your wallet needs a little test BNB for the network fee."],
   [/does not match the target chain|chain mismatch|chain not configured|unrecognized chain/i, "Your wallet is on another network. Switch to BNB Chain testnet, then try again."],
@@ -103,10 +103,20 @@ const plain = (text: string): string | null => PLAIN.find(([re]) => re.test(text
 /** The first line only, without library versions, links or call dumps. */
 const firstLine = (text: string) => text.split("\n")[0]!.replace(/\s*(Version|Details|Docs|Raw Call Arguments|Request Arguments):.*$/i, "").trim();
 
+const QR_CLOSED = /connection request reset|modal closed|user closed|proposal expired/i;
+/** Every message in the chain of causes. */
+function messages(e: unknown): string {
+  const out: string[] = [];
+  for (let x = e as { message?: string; cause?: unknown } | undefined; x && out.length < 8; x = x.cause as typeof x) out.push(x.message ?? "");
+  return out.join("\n");
+}
+
 /** Turn a wallet, viem, contract or SDK error into one readable sentence. */
 export function describeError(e: unknown): string {
   if (e instanceof BaseError) {
     if (e.walk((x) => x instanceof UserRejectedRequestError)) {
+      // Closing the QR window reaches us as a "rejection" too, though no wallet was ever asked.
+      if (QR_CLOSED.test(messages(e))) return "You closed the window before a wallet connected.";
       return "You rejected the request in your wallet.";
     }
     const revert = e.walk((x) => x instanceof ContractFunctionRevertedError);

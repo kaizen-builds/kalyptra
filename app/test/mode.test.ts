@@ -4,10 +4,9 @@ import { describe, it } from "node:test";
 import { initialMode, modeSearch } from "../src/lib/mode.ts";
 
 void describe("app mode persistence", () => {
-  void it("sample survives reload from session storage or the URL", () => {
-    assert.equal(initialMode("", "sample"), "sample");
-    assert.equal(initialMode("?sample=1", null), "sample");
-    assert.equal(initialMode("", null), "live");
+  void it("the address alone decides, so a plain link never opens the sample", () => {
+    assert.equal(initialMode("?sample=1"), "sample");
+    assert.equal(initialMode(""), "live");
   });
 
   void it("mode is written into and removed from the URL", () => {

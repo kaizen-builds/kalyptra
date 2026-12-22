@@ -22,7 +22,7 @@ export function SampleBar({ onReset }: { onReset: () => void }) {
       <p>
         <b>Sample account.</b> You start with {SAMPLE_START}. Nothing is sent on chain.{" "}
         <button type="button" className="linkish" onClick={() => { onReset(); if (done) startLoop(); }}>Start over</button>
-        {!done && <>{" · "}<button type="button" className="linkish" onClick={startLoop}>Take the guided tour</button></>}
+        {!done && <>{" · "}<button type="button" className="linkish" onClick={() => { onReset(); startLoop(); }}>Take the guided tour</button></>}
       </p>
       {done && (
         <section className="loop" aria-label="Guided tour" data-testid="loop">

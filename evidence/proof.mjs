@@ -14,7 +14,7 @@ const addr = (a) => `[\`${a}\`](${SCAN}/address/${a})`;
 const U = (v) => `${Number(v) / 1e6} U`;
 const table = (head, rows) => [`| ${head.join(" | ")} |`, `|${head.map(() => "---|").join("")}`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
 const S = V.run.steps, h = H.steps;
-const name = { cU: "cU, private U", cvU: "cvU, private vault share", depositBatcher: "Deposits", redeemBatcher: "Withdrawals" };
+const name = { cU: "Private U (cU)", cvU: "Private vault share (cvU)", depositBatcher: "Deposits", redeemBatcher: "Withdrawals" };
 
 const page = `# Proof on chain
 
@@ -57,7 +57,7 @@ ${table(["Step", "Wallet A", "Wallet B"], [
   ["B asks to read A's balance", "", "**refused** by Zama"],
   ["Ask to withdraw, encrypted", tx(S["A-exit-join"].tx), tx(S["B-exit-join"].tx)],
   ["Taken out of Venus", tx(S["exit-settle"].tx), "same transaction"],
-  ["Get the money", `**${U(S["A-exit-claim"].received)}**: ${tx(S["A-exit-claim"].tx)}`, `**${U(S["B-exit-claim"].received)}**: ${tx(S["B-exit-claim"].tx)}`],
+  ["Get private U (cU) back", `**${U(S["A-exit-claim"].received)}**: ${tx(S["A-exit-claim"].tx)}`, `**${U(S["B-exit-claim"].received)}**: ${tx(S["B-exit-claim"].tx)}`],
 ])}
 
 ## Shared with one reader, then taken back, 22 Dec 2026
@@ -86,7 +86,7 @@ ${table(["Step", A.viewports[0], A.viewports[1]], [
   ["Sent to Venus as one total", `**${U(A.in.total)}, public**: ${tx(A.in.settle)}`, "same transaction"],
   ["Get a private share", tx(A.in.claims[0]), tx(A.in.claims[1])],
   ["Ask to withdraw", tx(A.out.joins[0]), tx(A.out.joins[1])],
-  ["Get the money", tx(A.out.claims[0]), tx(A.out.claims[1])],
+  ["Get private U (cU) back", tx(A.out.claims[0]), tx(A.out.claims[1])],
 ])}
 
 ## Not proven

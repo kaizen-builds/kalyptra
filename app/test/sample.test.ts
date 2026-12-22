@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
-  BATCH_WAIT, SAMPLE_OTHER, SAMPLE_START, SAMPLE_U,
+  BATCH_WAIT, SAMPLE_OTHER, SAMPLE_START, SAMPLE_APY_BPS, SAMPLE_U, rateBps, withRate,
   advance, batchTotal, join, leave, newSampleVenus, packVenus, unpackVenus, worth,
 } from "../src/lib/sample.ts";
 import { LOOP, parseLoop } from "../src/lib/loop.ts";
@@ -21,7 +21,7 @@ test("the sample starts with what the copy says", () => {
 });
 
 test("the sample: deposit, wait, send, claim, earn, withdraw", () => {
-  let s = join(newSampleVenus(), "deposit", 400_000_000n, T)!;
+  let s = join(newSampleVenus(271), "deposit", 400_000_000n, T)!;
   assert.equal(s.u, 600_000_000n);
   assert.equal(advance(s, T + BATCH_WAIT - 1).batch!.stage, "open", "too early to close");
   let now = T + BATCH_WAIT;
@@ -54,8 +54,17 @@ test("the sample never moves more than you hold, and does one thing at a time", 
   assert.equal(leave(closed, T + BATCH_WAIT), closed, "too late to leave");
 });
 
+test("the sample follows Venus's rate until money is in, then holds it", () => {
+  const s = withRate(newSampleVenus(), 256);
+  assert.equal(rateBps(newSampleVenus()), SAMPLE_APY_BPS, "Venus not read yet");
+  assert.equal(rateBps(withRate(s, 300)), 300);
+  assert.equal(withRate(s, null), s, "a failed read keeps the last rate");
+  const inside = join(s, "deposit", 5_000_000n, T)!;
+  assert.equal(withRate(inside, 300), inside);
+});
+
 test("the sample survives a reload, and bad data starts again", () => {
-  const s = join(newSampleVenus(), "deposit", 7n, T)!;
+  const s = join(newSampleVenus(256), "deposit", 7n, T)!;
   assert.deepEqual(unpackVenus(packVenus(s)), s);
   assert.deepEqual(unpackVenus("{"), newSampleVenus());
   assert.deepEqual(unpackVenus(undefined), newSampleVenus());

@@ -188,7 +188,7 @@ if (process.argv.includes("--readme") && !asked.length) {
   const rows = [
     ["Make 300 U private", S["A-wrap"].tx], ["Deposit, encrypted", S["A-join"].tx], ["Send the group on", S["deposit-dispatch"].tx],
     ["Supply the total to Venus", S["deposit-settle"].tx], ["Get your private share", S["A-claim"].tx], ["Ask to withdraw, encrypted", S["A-exit-join"].tx],
-    ["Get your money", S["A-exit-claim"].tx], ["Share your position", s.share.tx], ["Take it back", s.revoke.tx],
+    ["Get your private U back", S["A-exit-claim"].tx], ["Share your position", s.share.tx], ["Take it back", s.revoke.tx],
   ];
   for (const [, h] of rows) await load(h);
   const block = [

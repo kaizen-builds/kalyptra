@@ -4,7 +4,7 @@
 [![CI](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/ci.yml)
 [![On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml/badge.svg)](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml)
 [![Sourcify](https://img.shields.io/badge/Sourcify-exact%20match-1d4f35)](#contracts)
-[![tests](https://img.shields.io/badge/tests-13%20contract%20%C2%B7%2050%20app-1d4f35)](#run-it-yourself)
+[![tests](https://img.shields.io/badge/tests-13%20contract%20%C2%B7%2053%20app-1d4f35)](#run-it-yourself)
 [![Slither](https://img.shields.io/badge/Slither-0%20high-1d4f35)](docs/SLITHER.md)
 
 **Earn on Venus without showing how much you hold.**
@@ -54,7 +54,7 @@ Two real deposits on BSC testnet: same token, same market, same amount. Open bot
 2. **Deposit.** It waits 2 to 10 minutes for others, so amounts mix. Then only the total goes to Venus.
 3. **Earn.** You hold a private share that grows at Venus's rate.
 4. **Share it, if you want.** With one address, for a set time. Take it back whenever you like.
-5. **Withdraw.** No lock. It leaves the same way, as part of a total.
+5. **Withdraw.** No lock. It leaves the same way, as part of a total, and you get private U (cU) back.
 
 There is no Lattice server, owner, pause, upgrade or fee.
 
@@ -83,7 +83,7 @@ Each command re-reads the chain. No keys, no wallet, nothing to install.
 | **It earns.** They got back 250.000033 and 100.000012 | [`VenusBatcher.sol`](contracts/contracts/venus/VenusBatcher.sol) | `node evidence/verify.mjs loop` | [out of Venus](https://testnet.bscscan.com/tx/0xb5cfaafceb2526ede240d18dbe159c19a925b04ae82343a58808e2c9a37ff630) · [second wallet](https://testnet.bscscan.com/tx/0x299b307b79ed3daf6ae33825c148f81053a9e0a6c28938c01b42edb4a13e0cb2) |
 | **You choose who sees it.** A reader was refused, given access, read the exact number, and was refused again after it was taken back. A one-hour share also ended by itself | [`Position.tsx`](app/src/components/Position.tsx) | `node evidence/verify.mjs sharing` | [shared](https://testnet.bscscan.com/tx/0x30a79dbbd33942b357e4e3e2b5f705128daa9fda9415f7691dcf63b62b2dec20) · [taken back](https://testnet.bscscan.com/tx/0x9cb9968849ed5c54cffd7bbae63d8a9a87530494f86b31ed9f4c27e57232ea5d) |
 | **It works in the app.** Two browser wallets, one at laptop size and one at phone size, shared, deposited together and withdrew | [`Vault.tsx`](app/src/components/Vault.tsx) | `node evidence/verify.mjs app` | [the app](https://lattice-vaults.vercel.app/app/) · [the run](docs/PROOF.md) |
-| **The contracts are what you read here.** cU wraps U, cvU wraps Venus's own share | [`contracts/venus`](contracts/contracts/venus) | `node evidence/verify.mjs contracts` | [Sourcify, exact match](https://sourcify.dev/server/v2/contract/97/0x3894136fe93c2a236a49efce66889c143b70b30c) |
+| **The contracts are what you read here.** Private U (cU) wraps U, and the private vault share (cvU) wraps Venus's own share | [`contracts/venus`](contracts/contracts/venus) | `node evidence/verify.mjs contracts` | [Sourcify, exact match](https://sourcify.dev/server/v2/contract/97/0x3894136fe93c2a236a49efce66889c143b70b30c) |
 
 A decrypted number can't be proven to a stranger, only to the person who may read it. Those are recorded by our scripts and
 marked "recorded" in the output. Every transaction, step by step: [docs/PROOF.md](docs/PROOF.md).
@@ -109,7 +109,7 @@ marked "recorded" in the output. Every transaction, step by step: [docs/PROOF.md
 | **Confidentiality design** | [What is hidden](#what-is-hidden-and-what-is-not), and [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) for every way an amount can still leak |
 | **Functionality on BSC testnet** | [Four contracts](#contracts) on Venus's real testnet market, re-checked daily by the [On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml) workflow |
 | **User experience** | Three pages: Vault, My position, Proof. A sample account that needs no wallet, and a [60-second demo](https://lattice-vaults.vercel.app/demo/) |
-| **Mainnet readiness** | 13 contract tests, 50 app tests, Slither with 0 high, exact Sourcify matches, and [docs/PRODUCTION.md](docs/PRODUCTION.md) |
+| **Mainnet readiness** | 13 contract tests, 53 app tests, Slither with 0 high, exact Sourcify matches, and [docs/PRODUCTION.md](docs/PRODUCTION.md) |
 
 ## Contracts
 
@@ -119,8 +119,8 @@ BNB Smart Chain testnet, chain 97. Trust no other Lattice address.
 |---|---|---|
 | Deposits | [`0x3894136fe93c2a236a49efce66889c143b70b30c`](https://testnet.bscscan.com/address/0x3894136fe93c2a236a49efce66889c143b70b30c) | [`VenusBatcher.sol`](contracts/contracts/venus/VenusBatcher.sol) · [Sourcify](https://sourcify.dev/server/v2/contract/97/0x3894136fe93c2a236a49efce66889c143b70b30c) |
 | Withdrawals | [`0x4c2a6ea4d2f6c5fcd0d0775856ef5d0b588584ec`](https://testnet.bscscan.com/address/0x4c2a6ea4d2f6c5fcd0d0775856ef5d0b588584ec) | [`VenusBatcher.sol`](contracts/contracts/venus/VenusBatcher.sol) · [Sourcify](https://sourcify.dev/server/v2/contract/97/0x4c2a6ea4d2f6c5fcd0d0775856ef5d0b588584ec) |
-| cU, private U | [`0x898da3ff667e6916ef181e5e670b47965ad01044`](https://testnet.bscscan.com/address/0x898da3ff667e6916ef181e5e670b47965ad01044) | [`LatticeWrapper.sol`](contracts/contracts/venus/LatticeWrapper.sol) · [Sourcify](https://sourcify.dev/server/v2/contract/97/0x898da3ff667e6916ef181e5e670b47965ad01044) |
-| cvU, private vault share | [`0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93`](https://testnet.bscscan.com/address/0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93) | [`LatticeWrapper.sol`](contracts/contracts/venus/LatticeWrapper.sol) · [Sourcify](https://sourcify.dev/server/v2/contract/97/0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93) |
+| Private U (cU) | [`0x898da3ff667e6916ef181e5e670b47965ad01044`](https://testnet.bscscan.com/address/0x898da3ff667e6916ef181e5e670b47965ad01044) | [`LatticeWrapper.sol`](contracts/contracts/venus/LatticeWrapper.sol) · [Sourcify](https://sourcify.dev/server/v2/contract/97/0x898da3ff667e6916ef181e5e670b47965ad01044) |
+| Private vault share (cvU) | [`0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93`](https://testnet.bscscan.com/address/0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93) | [`LatticeWrapper.sol`](contracts/contracts/venus/LatticeWrapper.sol) · [Sourcify](https://sourcify.dev/server/v2/contract/97/0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93) |
 
 Not ours, but used: Venus's U market [`0x93969F17d4c1C7B22000eA26D5C2766E0f616D90`](https://testnet.bscscan.com/address/0x93969F17d4c1C7B22000eA26D5C2766E0f616D90),
 U, named United Stables on chain [`0x180Bc1a9843A65D4116e44886FD3558515a56A49`](https://testnet.bscscan.com/address/0x180Bc1a9843A65D4116e44886FD3558515a56A49),
@@ -150,7 +150,7 @@ wait longer, the Venus calls, and a refund for everyone if Venus refuses for a d
 | Supply the total to Venus | 1,116,888 | [0xba970600…](https://testnet.bscscan.com/tx/0xba97060030ade9337bc98c3727432be5f1582d8161b51f1a15d46aeaac3bc6de) |
 | Get your private share | 607,996 | [0xda133c21…](https://testnet.bscscan.com/tx/0xda133c210fd2f8cc1b5d744faf85f6b1e2b5f8c5b966b3f6f9d778743b06f504) |
 | Ask to withdraw, encrypted | 1,284,455 | [0x79780253…](https://testnet.bscscan.com/tx/0x797802530428b3781bd0702cec2c38497339de2cad721bf111303a9d1e2c3177) |
-| Get your money | 584,139 | [0xb5cfaafc…](https://testnet.bscscan.com/tx/0xb5cfaafceb2526ede240d18dbe159c19a925b04ae82343a58808e2c9a37ff630) |
+| Get your private U back | 584,139 | [0xb5cfaafc…](https://testnet.bscscan.com/tx/0xb5cfaafceb2526ede240d18dbe159c19a925b04ae82343a58808e2c9a37ff630) |
 | Share your position | 55,667 | [0x30a79dbb…](https://testnet.bscscan.com/tx/0x30a79dbbd33942b357e4e3e2b5f705128daa9fda9415f7691dcf63b62b2dec20) |
 | Take it back | 37,923 | [0x9cb99688…](https://testnet.bscscan.com/tx/0x9cb9968849ed5c54cffd7bbae63d8a9a87530494f86b31ed9f4c27e57232ea5d) |
 
@@ -162,6 +162,8 @@ On-chain checks by `node evidence/verify.mjs`: **48 passed, 0 failed** (2026-12-
 **Not tested yet:** MetaMask or a phone wallet (the app runs used a test wallet in a real browser), more than two wallets in
 one group on the real chain, and Venus refusing a deposit on the real chain (contract tests cover that one).
 
+**Not in the app:** turning private U (cU) back into public U. The token contract can do it, but the app has no button for it yet.
+
 **Not claimed:** Lattice is unaudited and runs on testnet with test money. Neither Zama nor Venus is a partner. Privacy
 rests on Zama's network, and on enough people using the vault at the same time.
 
@@ -172,7 +174,7 @@ whole list is in [docs/PRODUCTION.md](docs/PRODUCTION.md).
 
 ```bash
 cd app && npm install && npm run dev      # the app
-cd app && npm test                        # 50 tests
+cd app && npm test                        # 53 tests
 cd contracts && npm install && npm test   # 13 tests
 bash scripts/build-site.sh && node scripts/serve-site.mjs   # the whole site on :4180
 ```

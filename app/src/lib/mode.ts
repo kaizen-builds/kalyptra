@@ -1,12 +1,10 @@
 export type AppMode = "sample" | "live";
 /** The sample account's saved state, for this tab. */
-export const SAMPLE_KEY = "lat.sample.v3";
-export const MODE_KEY = "lat.mode.v1";
+export const SAMPLE_KEY = "lat.sample.v4";
 
-/** Sample is a session choice, so a reload in the same tab stays in sample. */
-export function initialMode(search: string, stored: string | null): AppMode {
-  if (new URLSearchParams(search).has("sample")) return "sample";
-  return stored === "sample" ? "sample" : "live";
+/** The address alone decides. A reload keeps the sample, and a plain link always opens the real vault. */
+export function initialMode(search: string): AppMode {
+  return new URLSearchParams(search).has("sample") ? "sample" : "live";
 }
 
 export function modeSearch(search: string, mode: AppMode): string {

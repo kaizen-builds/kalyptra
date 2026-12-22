@@ -28,18 +28,19 @@ export function Head({ title, sub }: { title: string; sub: string }) {
 }
 
 /** One person who was given access, with what Zama's contract says about it now. */
-function SharedRow({ me, who, onGone }: { me: Address; who: Address; onGone: () => void }) {
+function SharedRow({ me, who, now, onGone }: { me: Address; who: Address; now: number; onGone: () => void }) {
   const status = useDelegationStatus({ contractAddress: VENUS.cvU, delegatorAddress: me, delegateAddress: who });
   const revoke = useRevokeDelegation(VENUS.cvU);
   const a = useAction();
   const [copied, setCopied] = useState(false);
-  const active = !!status.data?.isActive;
+  const ends = Number(status.data?.expiryTimestamp ?? 0);
+  const active = !!status.data?.isActive && ends > now;
   return (
     <li data-testid="shared-row">
       <div className="who-l">
         <b title={who}>{shortAddr(who)}</b>
         <span data-testid="share-state">
-          {status.isLoading ? "Checking…" : active ? `Can read until ${whenTz(Number(status.data!.expiryTimestamp))}` : "Can't read any more"}
+          {status.isLoading ? "Checking…" : status.isError ? "Could not check. Reload to try again" : active ? `Can read until ${whenTz(ends)}` : ends > 0 ? `Ended ${whenTz(ends)}` : "Taken back"}
         </span>
       </div>
       <div className="btnrow">
@@ -61,7 +62,7 @@ function SharedRow({ me, who, onGone }: { me: Address; who: Address; onGone: () 
   );
 }
 
-function Share({ me }: { me: Address }) {
+function Share({ me, now }: { me: Address; now: number }) {
   const [text, setText] = useState("");
   const [days, setDays] = useState<(typeof DAYS)[number]>(7);
   const [list, setList] = useState(() => readShared(localStorage, me));
@@ -83,16 +84,18 @@ function Share({ me }: { me: Address }) {
       <div className="btnrow" role="group" aria-label="For how long">
         {DAYS.map((d) => <button key={d} type="button" className="btn sm" aria-pressed={days === d} onClick={() => setDays(d)}>{d === 1 ? "1 day" : `${d} days`}</button>)}
       </div>
+      <p className="hint" data-testid="share-ends">Ends {whenTz(now + days * 86_400)}.</p>
       <button type="button" className="btn primary" disabled={!who || self || !!a.pending} onClick={() => void a.run("Sharing…", async () => {
-        const r = await grant.mutateAsync({ delegateAddress: who!, expirationDate: new Date(Date.now() + days * 86_400_000) });
+        const until = new Date(Date.now() + days * 86_400_000);
+        const r = await grant.mutateAsync({ delegateAddress: who!, expirationDate: until });
         setList(addShared(localStorage, me, who!));
         setText("");
-        return <>Shared for {days === 1 ? "1 day" : `${days} days`}. <TxLink hash={r.txHash} /></>;
+        return <>Shared until {whenTz(until.getTime() / 1000)}. <TxLink hash={r.txHash} /></>;
       })}>Share my position</button>
       <ActionStatus a={a} />
       {list.length > 0 && (
         <ul className="who">
-          {list.map((x) => <SharedRow key={x} me={me} who={x as Address} onGone={() => setList(dropShared(localStorage, me, x))} />)}
+          {list.map((x) => <SharedRow key={x} me={me} now={now} who={x as Address} onGone={() => setList(dropShared(localStorage, me, x))} />)}
         </ul>
       )}
       <p className="hint">Sharing covers your share in this vault, past amounts included. Taking it back stops new reads. It can't undo what they already saw. That you shared, and with whom, is public.</p>
@@ -101,7 +104,7 @@ function Share({ me }: { me: Address }) {
 }
 
 /** The other side: read a position someone shared with this wallet. */
-function SharedWithMe({ price }: { price: bigint | undefined }) {
+function SharedWithMe({ me, now, price }: { me: Address; now: number; price: bigint | undefined }) {
   const from = holderFromHash(window.location.hash);
   const [text, setText] = useState(from ?? "");
   const typed = text.trim();
@@ -110,6 +113,8 @@ function SharedWithMe({ price }: { price: bigint | undefined }) {
     address: VENUS.cvU, abi: WRAPPER_ABI, functionName: "confidentialBalanceOf", args: holder ? [holder] : undefined,
     query: { enabled: !!holder },
   });
+  const access = useDelegationStatus({ contractAddress: VENUS.cvU, delegatorAddress: holder, delegateAddress: me });
+  const ends = holder && access.data ? Number(access.data.expiryTimestamp) : 0;
   const read = useDelegatedDecryptValues();
   const a = useAction();
   const go = () => a.run("Asking Zama…", async () => {
@@ -125,7 +130,7 @@ function SharedWithMe({ price }: { price: bigint | undefined }) {
       throw e;
     });
     const v = BigInt(out[h] as bigint);
-    return <>{shortAddr(holder!)} has <b data-testid="shared-value">{price ? `${fromBaseUnits(sharesToU(v, price))} U` : `${fromBaseUnits(v)} cvU`}</b> in the vault.</>;
+    return <>{shortAddr(holder!)} has <b data-testid="shared-value">{price ? `${fromBaseUnits(sharesToU(v, price))} U` : `${fromBaseUnits(v)} vault shares (cvU)`}</b> in the vault.</>;
   });
   return (
     <details className="card priv shared" open={!!from}>
@@ -135,6 +140,7 @@ function SharedWithMe({ price }: { price: bigint | undefined }) {
         <input id="shared-who" value={text} onChange={(e) => setText(e.target.value)} placeholder="0x…" autoComplete="off" />
       </div>
       <button type="button" className="btn" disabled={!holder || !!a.pending} onClick={() => void go()}>Read it</button>
+      {ends > 0 && <p className="hint" data-testid="reader-ends">{ends > now ? `Shared with you until ${whenTz(ends)}.` : `This ended ${whenTz(ends)}.`}</p>}
       <ActionStatus a={a} />
     </details>
   );
@@ -178,8 +184,8 @@ function Live({ goVault }: { goVault: () => void }) {
         </section>
       </div>
       <div className="stack">
-        <Share key={me} me={me} />
-        <SharedWithMe price={price} />
+        <Share key={me} me={me} now={now} />
+        <SharedWithMe me={me} now={now} price={price} />
       </div>
     </div>
   );

@@ -12,9 +12,9 @@ import { CHAIN } from "../lib/config";
 import { confirmTx, retryWhile } from "../lib/tx";
 import {
   BATCHER_ABI, U_ABI, VENUS, VTOKEN_ABI, WRAPPER_ABI,
-  TOKEN_LINE, WAIT_LINE, countdown, sharesToU, stage, supplyApy, toAsset, uToShares, type Side, type Stage,
+  TOKEN_LINE, WAIT_LINE, WITHDRAW_LINE, countdown, sharesToU, stage, supplyApy, toAsset, uToShares, type Side, type Stage,
 } from "../lib/venus";
-import { SAMPLE_APY_BPS } from "../lib/sample";
+import { rateBps } from "../lib/sample";
 import { ActionStatus, AddrLink, ConnectBox, HIDDEN, SealsIn, SmallGroup, TxLink, WrongNetwork, useAction, useNow, useReveal } from "./Chain";
 import { SamplePanel, type SampleState } from "./Sample";
 import { AmountField } from "./ui";
@@ -133,7 +133,7 @@ export function BatchRow({ b, account, now, onChange, onLeft }: { b: Batch; acco
       markClaimed(account, b.side, b.id);
     }
     // The row goes away now, so its panel shows the result.
-    onLeft(<>{what === "quit" ? "Back in your private balance." : out ? "Done. The money is in your private balance." : "Done. Your private share is earning on Venus."} <TxLink hash={hash} /></>);
+    onLeft(<>{what === "quit" ? (out ? "Back in the vault." : "Back in your private U (cU).") : out ? "Done. It is back as private U (cU), with interest." : "Done. Your private share is earning on Venus."} <TxLink hash={hash} /></>);
     await onChange();
     return null;
   });
@@ -162,7 +162,7 @@ export function BatchRow({ b, account, now, onChange, onLeft }: { b: Batch; acco
       <div className="btnrow">
         {b.stage === "ready" && <button type="button" className="btn primary" disabled={busy} onClick={() => void close()}>{out ? "Start the withdrawal" : "Send it to Venus"}</button>}
         {b.stage === "closed" && <button type="button" className="btn primary" disabled={busy} onClick={() => void settle()}>{out ? "Take it out of Venus" : "Finish the deposit"}</button>}
-        {b.stage === "claim" && <button type="button" className="btn primary" disabled={busy} onClick={() => void finish("claim")}>{out ? "Get my money" : "Get my private share"}</button>}
+        {b.stage === "claim" && <button type="button" className="btn primary" disabled={busy} onClick={() => void finish("claim")}>{out ? "Get my private U" : "Get my private share"}</button>}
         {b.stage === "canceled" && <button type="button" className="btn primary" disabled={busy} onClick={() => void finish("quit")}>Take it back</button>}
         {(b.stage === "open" || b.stage === "ready") && <button type="button" className="btn sm" disabled={busy} onClick={() => void finish("quit")}>Leave</button>}
       </div>
@@ -241,7 +241,7 @@ export function BalanceRows({ bal, price, shown, setShown }: { bal: Balances; pr
     <>
       <dl className="vbal">
         <div><dt>In Venus, with interest</dt><dd data-testid="v-worth">{show(worth)}</dd></div>
-        <div><dt>Private balance</dt><dd data-testid="v-cu">{show(bal.cU)}</dd></div>
+        <div><dt>Private U (cU)</dt><dd data-testid="v-cu">{show(bal.cU)}</dd></div>
       </dl>
       <div className="btnrow rv">
         <button type="button" className="btn sm" disabled={!!a.pending} onClick={() => {
@@ -346,7 +346,7 @@ function Panel({ price, now }: { price: bigint | undefined; now: number }) {
           {over || bal.cU === 0n ? (
             <>
               <button type="button" className="btn primary" disabled={busy || !parsed.ok} onClick={() => void fund()}>Get {parsed.ok ? amount : ""} private test U</button>
-              <p className="hint">Free test money. Your wallet asks up to three times: get it, approve it, make it private. This step shows the amount.</p>
+              <p className="hint">Free test money. Your wallet asks up to three times: get it, approve it, make it private. This step shows the amount. Private U is called cU in your wallet.</p>
             </>
           ) : (
             <>
@@ -373,7 +373,7 @@ function Panel({ price, now }: { price: bigint | undefined; now: number }) {
           <button type="button" className="btn primary" disabled={busy || !parsedOut.ok || outOver || outShares === 0n || !red.open} onClick={() => void join("redeem", outShares)}>
             Withdraw privately
           </button>
-          <p className="hint">No lock. It waits 2 to 10 minutes for other withdrawals, so the amounts mix.</p>
+          <p className="hint">{WITHDRAW_LINE}</p>
           <SmallGroup joiners={openHere?.joiners} />
         </>
       )}
@@ -421,7 +421,7 @@ export function VaultPage({ sample }: { sample?: SampleState }) {
       <div className="dmain vhead">
         <h1 className="vh1">Earn on Venus without showing how much you hold.</h1>
         <div className="dbig">
-          <div><span>{sample ? "Sample rate, fixed" : "Venus pays now"}</span><b data-testid="v-apy">{sample ? `${(SAMPLE_APY_BPS / 100).toFixed(2)}%` : m.apy}</b></div>
+          <div><span>{sample && sample.state.bps === null ? "Sample rate" : "Venus pays now"}</span><b data-testid="v-apy">{sample ? `${(rateBps(sample.state) / 100).toFixed(2)}%` : m.apy}</b></div>
           <div><span>Lock</span><b>None</b></div>
           <div><span>Time to deposit</span><b>2 to 10 <em>min</em></b></div>
         </div>
