@@ -19,7 +19,7 @@ that hides that number with Zama FHE.
 The money goes to Venus and earns Venus's rate. The liquidity stays where it is. How much is yours stays encrypted, and you
 choose who else can see it, for how long, and when to take it back.
 
-Live on BSC testnet with test money. The code is unaudited.
+The vault holds U: United Stables, a dollar stablecoin with its own market on Venus. Live on BSC testnet with free test money. The code is unaudited.
 
 ## How it works
 
@@ -44,11 +44,12 @@ The honest limit: alone in a group, the total is your amount. With two people, e
 ## What is live, and how to check it
 
 - Four contracts on BSC testnet, all exact Sourcify matches.
+- The same 250 U was deposited twice: straight into Venus, where anyone can read it, and through Lattice, where nobody can.
 - Two wallets put in 250 and 100 U. Only 350 was public. They got back 250.000033 and 100.000012.
 - A reader was refused, given access, read the owner's exact number, lost access and was refused again.
 - The same steps ran in the app with two browser wallets.
 - `node evidence/verify.mjs` re-reads every transaction with no keys.
-- 13 contract tests, 45 app tests and Slither run in CI.
+- 13 contract tests, 50 app tests and Slither run in CI.
 
 ## Mainnet path
 

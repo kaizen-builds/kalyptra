@@ -136,12 +136,8 @@ svg.i {
   font: 400 42px/1 var(--serif); color: var(--ink);
 }
 .tok {
-  display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 6px; flex: none;
+  display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; flex: none;
   background: #fff; box-shadow: 0 0 0 1px var(--line2); font: 500 13.5px/1 var(--sans);
-}
-.tok i {
-  width: 22px; height: 22px; border-radius: 50%; background: #2775ca; color: #fff;
-  display: grid; place-items: center; font: 700 10px/1 var(--sans); font-style: normal;
 }
 .st { margin: 0; font-size: 13px; color: var(--mute); }
 .st.warn { color: var(--text); border-left: 3px solid var(--yellow); padding-left: 12px; }
@@ -737,3 +733,8 @@ body { background: var(--bg); font-feature-settings: normal; }
 .vhow + .priv { margin-top: 16px; }
 .stack > .vhow { margin-top: 0; }
 .abar .acct { gap: 4px; }
+.chk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 14px 0 0; font-size: 13.5px; }
+.chk code { padding: 7px 10px; border-radius: 8px; background: #0b2219; color: #d9f3e8; font: 500 12.5px/1.4 "SFMono-Regular", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.chk a { text-decoration: underline; text-underline-offset: 3px; }
+.vhead > .hint { max-width: 520px; margin: -8px 0 24px; }
+.chk + .btnrow { margin-top: 16px; }

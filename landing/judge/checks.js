@@ -13,7 +13,7 @@
   const VENUS_MINT = "0xb4c03061fb5b7fed76389d5af8f2e0ddb09f8c70d1333abbb62582835e10accb";
   const VENUS_REDEEM = "0xbd5034ffbd47e4e72a94baa2cdb74c6fad73cb3bcdc13036b72ec8306f5a7646";
   const T = {
-    venusSupply: "0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4",
+    venusSupply: "0xdc5443206863c5831c45e0e466cb1473d524da3e4bae0a776f97aa62e6ba83bf",
     wrap: "0x125b9dc2622aa6519c3a1a5bec4c3a741c57eb3e00ed3b181b02e01e16e9e914",
     batchA: "0x5b5d3b763942804f0f8b01392155d67940a1b6df723bb583e4c569d3d2afca21",
     batchB: "0xc97bac914572b4ebaaa94fe9fd81367ba3749a48e9ebc7d258fe2780d2bec6e4",
@@ -101,7 +101,8 @@
       link: ["Open tx", TX + T.venusSupply],
       async run() {
         const x = await tx(T.venusSupply);
-        return [worked(x) && shows(x, 100), shows(x, 100) ? "Found 100 USDT in plain view" : "100 USDT not found"];
+        const open = to(x, VU) && shows18(x, 250);
+        return [worked(x) && open, open ? "Found 250 U in plain view" : "250 U not found"];
       },
     },
     {
@@ -121,7 +122,7 @@
       async run() {
         const [a, b, s] = await Promise.all([tx(T.batchA), tx(T.batchB), tx(T.batchSettle)]);
         const minted = event(s, VENUS_MINT);
-        const leak = [a, b, s].some((x) => shows(x, 250) || shows(x, 100));
+        const leak = [a, b, s].some((x) => [250, 100].some((n) => shows(x, n) || shows18(x, n)));
         return [worked(a) && worked(b) && worked(s) && minted && shows(s, 350) && !leak, (minted ? "Venus took the deposit" : "No Venus deposit") + (shows(s, 350) ? ". Found 350" : ". 350 not found") + (leak ? ", and a single amount leaked" : ", not 250 or 100")];
       },
     },

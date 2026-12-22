@@ -11,11 +11,13 @@ node evidence/verify.mjs          # re-reads every contract and transaction here
 node evidence/proof.mjs --check   # this page matches the records
 ```
 
-## The contrast
+## The same 250 U, twice
+
+U is United Stables, a dollar stablecoin with its own market on Venus. Here it is free test money.
 
 | Deposit | What anyone can read | Transaction |
 |---|---|---|
-| Straight into Venus | **100 USDT**, in the transfer and in Venus's event | [`0xf2e4…2bb4`](https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4) |
+| Straight into Venus | **250 U**, in the call, the transfer and Venus's event | [`0xdc54…83bf`](https://testnet.bscscan.com/tx/0xdc5443206863c5831c45e0e466cb1473d524da3e4bae0a776f97aa62e6ba83bf) |
 | Through Lattice | A wallet, a vault and a time. The amount is encrypted | [`0x5b5d…ca21`](https://testnet.bscscan.com/tx/0x5b5d3b763942804f0f8b01392155d67940a1b6df723bb583e4c569d3d2afca21) |
 
 ## Contracts
@@ -27,7 +29,7 @@ node evidence/proof.mjs --check   # this page matches the records
 | Deposits | [`0x3894136fe93c2a236a49efce66889c143b70b30c`](https://testnet.bscscan.com/address/0x3894136fe93c2a236a49efce66889c143b70b30c) | [`0x9240…33d5`](https://testnet.bscscan.com/tx/0x9240c32f088d44de9e6b597cff8f2cb80561a4a22c3366a98a5189a517de33d5) |
 | Withdrawals | [`0x4c2a6ea4d2f6c5fcd0d0775856ef5d0b588584ec`](https://testnet.bscscan.com/address/0x4c2a6ea4d2f6c5fcd0d0775856ef5d0b588584ec) | [`0xd1e9…ca4c`](https://testnet.bscscan.com/tx/0xd1e9af7d50b1bb3bfb114a57d341fda76485a452c35d63f55a3f46d3f559ca4c) |
 | Venus's U market (vU) | [`0x93969F17d4c1C7B22000eA26D5C2766E0f616D90`](https://testnet.bscscan.com/address/0x93969F17d4c1C7B22000eA26D5C2766E0f616D90) | by Venus |
-| U, the test stablecoin | [`0x180Bc1a9843A65D4116e44886FD3558515a56A49`](https://testnet.bscscan.com/address/0x180Bc1a9843A65D4116e44886FD3558515a56A49) | by Venus's testnet |
+| U, United Stables | [`0x180Bc1a9843A65D4116e44886FD3558515a56A49`](https://testnet.bscscan.com/address/0x180Bc1a9843A65D4116e44886FD3558515a56A49) | by Venus's testnet |
 
 ## Two wallets, the full loop, 21 Dec 2026
 

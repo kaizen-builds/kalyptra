@@ -7,7 +7,7 @@ import { test } from "node:test";
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const src = read("landing/judge/checks.js");
 const vault = JSON.parse(read("contracts/deployments/venus-vault.json"));
-const records = ["venus-testnet", "venus-vault", "venus-share"].map((f) => read(`contracts/deployments/${f}.json`)).join("").toLowerCase();
+const records = ["venus-plain", "venus-vault", "venus-share"].map((f) => read(`contracts/deployments/${f}.json`)).join("").toLowerCase();
 
 test("every transaction on the judge page is in a deployment record", () => {
   // VENUS_MINT and VENUS_REDEEM are event signatures, not transactions.

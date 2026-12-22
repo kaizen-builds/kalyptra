@@ -14,8 +14,10 @@ https://lattice-vaults.vercel.app
 
 **2/** Two real testnet deposits.
 
-100 USDT straight into Venus: "100" is right there in the transaction.
+250 U straight into Venus: "250" is right there in the transaction.
 250 U through Lattice: a wallet, a vault, encrypted data. No 250 anywhere.
+
+(U is United Stables, a dollar stablecoin with its own market on Venus.)
 
 Both are linked on the site. Go and look for the number.
 

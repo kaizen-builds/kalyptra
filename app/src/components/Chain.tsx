@@ -119,3 +119,15 @@ export function SealsIn({ seconds = 30 }: { seconds?: number }) {
   }, [seconds]);
   return <small className="seals" data-testid="seals">Hides again in {left} s</small>;
 }
+
+/** Small groups hide less. Said before anyone deposits, not after. */
+export function SmallGroup({ joiners }: { joiners: number | undefined }) {
+  if (joiners === undefined || joiners > 1) return null;
+  return (
+    <p className="st warn" data-testid="small-group">
+      <span><b>Small group.</b> {joiners === 0
+        ? "Nobody else is in yet. Alone for 10 minutes, it can go anyway, and then your amount is public."
+        : "One other wallet is in. With only two, each can work out the other's amount."}</span>
+    </p>
+  );
+}

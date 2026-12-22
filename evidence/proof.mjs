@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const rec = (f) => JSON.parse(readFileSync(join(ROOT, "contracts/deployments", f), "utf8"));
-const V = rec("venus-vault.json"), A = rec("venus-app-run.json"), H = rec("venus-share.json"), P = rec("venus-testnet.json");
+const V = rec("venus-vault.json"), A = rec("venus-app-run.json"), H = rec("venus-share.json"), P = rec("venus-plain.json");
 const SCAN = "https://testnet.bscscan.com";
 const tx = (h) => `[\`${h.slice(0, 6)}…${h.slice(-4)}\`](${SCAN}/tx/${h})`;
 const addr = (a) => `[\`${a}\`](${SCAN}/address/${a})`;
@@ -29,10 +29,12 @@ node evidence/verify.mjs          # re-reads every contract and transaction here
 node evidence/proof.mjs --check   # this page matches the records
 \`\`\`
 
-## The contrast
+## The same 250 U, twice
+
+U is United Stables, a dollar stablecoin with its own market on Venus. Here it is free test money.
 
 ${table(["Deposit", "What anyone can read", "Transaction"], [
-  ["Straight into Venus", "**100 USDT**, in the transfer and in Venus's event", tx(P.steps.find((x) => x.step.startsWith("supply")).tx)],
+  ["Straight into Venus", "**250 U**, in the call, the transfer and Venus's event", tx(P.steps.supply.tx)],
   ["Through Lattice", "A wallet, a vault and a time. The amount is encrypted", tx(S["A-join"].tx)],
 ])}
 
@@ -41,7 +43,7 @@ ${table(["Deposit", "What anyone can read", "Transaction"], [
 ${table(["Contract", "Address", "Deployed"], [
   ...Object.entries(V.contracts).map(([k, c]) => [name[k], addr(c.address), tx(c.tx)]),
   ["Venus's U market (vU)", addr(V.market.vToken), "by Venus"],
-  ["U, the test stablecoin", addr(V.market.asset), "by Venus's testnet"],
+  ["U, United Stables", addr(V.market.asset), "by Venus's testnet"],
 ])}
 
 ## Two wallets, the full loop, 21 Dec 2026

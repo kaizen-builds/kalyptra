@@ -12,10 +12,10 @@ import { CHAIN } from "../lib/config";
 import { confirmTx, retryWhile } from "../lib/tx";
 import {
   BATCHER_ABI, U_ABI, VENUS, VTOKEN_ABI, WRAPPER_ABI,
-  countdown, sharesToU, stage, supplyApy, toAsset, uToShares, type Side, type Stage,
+  TOKEN_LINE, countdown, sharesToU, stage, supplyApy, toAsset, uToShares, type Side, type Stage,
 } from "../lib/venus";
 import { SAMPLE_APY_BPS } from "../lib/sample";
-import { ActionStatus, AddrLink, ConnectBox, HIDDEN, SealsIn, TxLink, WrongNetwork, useAction, useNow, useReveal } from "./Chain";
+import { ActionStatus, AddrLink, ConnectBox, HIDDEN, SealsIn, SmallGroup, TxLink, WrongNetwork, useAction, useNow, useReveal } from "./Chain";
 import { SamplePanel, type SampleState } from "./Sample";
 import { AmountField } from "./ui";
 
@@ -141,7 +141,7 @@ export function BatchRow({ b, account, now, onChange, onLeft }: { b: Batch; acco
   const step = b.stage === "open" || b.stage === "ready" ? 0 : b.stage === "closed" ? 1 : 2;
   const text: Record<Stage, ReactNode> = {
     open: <>Waiting <b>{countdown(b.readyAt - now)}</b> for other {out ? "withdrawals" : "deposits"}, so the amounts mix. {people} in.{b.joiners === 1 && " If you are still alone at the end, your amount would be public. You can leave before that."}</>,
-    ready: <>{people} in, ready to go.{b.joiners === 1 && " You are alone, so sending it now makes your amount public."}</>,
+    ready: <>{people} in, ready to go.{b.joiners === 1 && " You are alone, so sending it now makes your amount public."}{b.joiners === 2 && " With only two, the other wallet can work out your amount. With a third in, no single wallet can."}</>,
     closed: <>One more step. Zama decrypts the total only, and it goes {out ? "out of" : "to"} Venus.</>,
     claim: <>Done. The public total was {fromBaseUnits(b.total)} {out ? "vault shares" : "U"} from {people}. Your part is still private.</>,
     canceled: <>Canceled. Your full amount is waiting for you.</>,
@@ -325,9 +325,7 @@ function Panel({ price, now }: { price: bigint | undefined; now: number }) {
   const outOver = !outAll && parsedOut.ok && worth !== null && parsedOut.value > worth;
   const batches = [...dep.mine, ...red.mine];
   const openHere = (tab === "deposit" ? dep : red).open;
-  const alone = openHere !== null && openHere.joiners === 0;
   const busy = !!getA.pending || !!joinA.pending;
-  const first = "You would be first. After 10 minutes alone it can go anyway, and then your amount is public.";
   return (
     <>
       {batches.length > 0 && (
@@ -354,9 +352,10 @@ function Panel({ price, now }: { price: bigint | undefined; now: number }) {
             <>
               <button type="button" className="btn primary" disabled={busy || !parsed.ok || !openHere} onClick={() => parsed.ok && void join("deposit", parsed.value)}>Deposit privately</button>
               <p className="hint">
-                {alone ? first : "Your amount is encrypted before it leaves this page. Only the total of all deposits becomes public."}
+                Your amount is encrypted before it leaves this page. Only the total of all deposits becomes public.
                 {bal.hidden && " Not sure you have enough? Reveal your balance first."}
               </p>
+              <SmallGroup joiners={openHere?.joiners} />
             </>
           )}
         </>
@@ -374,7 +373,8 @@ function Panel({ price, now }: { price: bigint | undefined; now: number }) {
           <button type="button" className="btn primary" disabled={busy || !parsedOut.ok || outOver || outShares === 0n || !red.open} onClick={() => void join("redeem", outShares)}>
             Withdraw privately
           </button>
-          <p className="hint">No lock. It takes 2 to 10 minutes, like a deposit.{alone && ` ${first}`}</p>
+          <p className="hint">No lock. It takes 2 to 10 minutes, like a deposit.</p>
+          <SmallGroup joiners={openHere?.joiners} />
         </>
       )}
       <ActionStatus a={getA} />
@@ -425,6 +425,7 @@ export function VaultPage({ sample }: { sample?: SampleState }) {
           <div><span>Lock</span><b>None</b></div>
           <div><span>Time to deposit</span><b>2 to 10 <em>min</em></b></div>
         </div>
+        <p className="hint" data-testid="token-line">{TOKEN_LINE}</p>
       </div>
       <aside className="panel" aria-label="Deposit and withdraw">
         {sample ? <SamplePanel s={sample} /> : <Panel price={m.price} now={now} />}
@@ -440,6 +441,7 @@ export function VaultPage({ sample }: { sample?: SampleState }) {
         </section>
         <StaysPrivate />
         <dl className="drows vfacts">
+          <div><dt>Token</dt><dd><AddrLink address={VENUS.asset} label="U, United Stables" /></dd></div>
           <div><dt>Where the money goes</dt><dd><AddrLink address={VENUS.vToken} label="Venus's U market, testnet" /></dd></div>
           <div><dt>Next group</dt><dd>{open ? `${open.joiners} ${open.joiners === 1 ? "wallet" : "wallets"} in` : "…"}</dd></div>
           <div><dt>Fees</dt><dd>None</dd></div>

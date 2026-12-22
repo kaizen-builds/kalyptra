@@ -7,7 +7,7 @@ import {
   advance, batchTotal, join, leave, newSampleVenus, packVenus, unpackVenus, worth,
 } from "../src/lib/sample.ts";
 import { LOOP, parseLoop } from "../src/lib/loop.ts";
-import { canonicalUrl, holderFromHash, pathToHash, shareLink, tabFromHash } from "../src/lib/route.ts";
+import { canonicalUrl, holderFromHash, liveUrl, pathToHash, shareLink, tabFromHash, walletBrowserLinks } from "../src/lib/route.ts";
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const n = (v: bigint) => (Number(v) / 1e6).toLocaleString("en-US");
@@ -73,9 +73,12 @@ test("typed paths open the right page", () => {
 
 test("a share link opens the reader on the right wallet", () => {
   const who = `0x${"aB".repeat(20)}`;
-  const link = shareLink({ origin: "https://x.test", pathname: "/app/" }, who);
-  assert.equal(link, `https://x.test/app/#/position?from=${who}`);
-  assert.equal(holderFromHash(new URL(link).hash), who);
+  const link = shareLink({ origin: "https://x.test" }, who);
+  assert.equal(link, `https://x.test/app/position?from=${who}`);
+  const u = new URL(link);
+  assert.equal(canonicalUrl(u), `/app/#/position?from=${who}`);
+  assert.equal(holderFromHash(`#${canonicalUrl(u)!.split("#")[1]}`), who);
+  assert.equal(canonicalUrl(new URL("https://x.test/app/position?from=nope")), "/app/#/position");
   assert.equal(holderFromHash("#/position?from=0x123"), null);
   assert.equal(holderFromHash("#/position"), null);
 });
@@ -92,4 +95,17 @@ test("the guided tour reads back only steps it knows, in order", () => {
   assert.deepEqual(parseLoop(""), []);
   assert.deepEqual(parseLoop("share,nope,deposit"), ["deposit", "share"]);
   assert.equal(LOOP.length, 5);
+});
+
+test("links into a wallet app keep the page, since they can drop a #", () => {
+  const who = `0x${"aB".repeat(20)}`;
+  const at = (hash: string) => liveUrl({ origin: "https://x.test", hash });
+  assert.equal(at("#/proof"), "https://x.test/app/proof");
+  assert.equal(at(""), "https://x.test/app/vault");
+  const shared = at(`#/position?from=${who}`);
+  assert.equal(canonicalUrl(new URL(shared)), `/app/#/position?from=${who}`);
+  const [mm, trust] = walletBrowserLinks(shared);
+  assert.equal(mm.href, `https://metamask.app.link/dapp/x.test/app/position?from=${who}`);
+  assert.equal(new URL(trust.href).searchParams.get("url"), shared);
+  for (const l of [mm, trust]) assert.ok(!l.href.includes("#"));
 });

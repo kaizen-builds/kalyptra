@@ -30,10 +30,7 @@ export function AmountField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />
-        <span className="tok">
-          <i>$</i>
-          {token}
-        </span>
+        <span className="tok">{token}</span>
       </div>
       {children}
     </div>

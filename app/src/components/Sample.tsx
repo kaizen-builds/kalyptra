@@ -10,7 +10,7 @@ import {
   advance, batchTotal, batchWait, join, leave, packVenus, unpackVenus, worth, type SampleSide, type SampleVenus,
 } from "../lib/sample";
 import { whenTz } from "../lib/shares";
-import { HIDDEN, SealsIn, useReveal } from "./Chain";
+import { HIDDEN, SealsIn, useReveal, SmallGroup } from "./Chain";
 import { AmountField } from "./ui";
 
 const DAY = 86_400;
@@ -146,6 +146,7 @@ export function SamplePanel({ s: { state: s, set, clock, setClock, ...rest } }: 
           <button type="button" className="btn primary" disabled={!parsed.ok || over} onClick={go}>
             {tab === "deposit" ? "Deposit privately" : "Withdraw privately"}
           </button>
+          <SmallGroup joiners={1} />
           <p className="hint">Sample only. Interest runs at a fixed {(SAMPLE_APY_BPS / 100).toFixed(2)}% a year on the sample clock.</p>
         </>
       )}

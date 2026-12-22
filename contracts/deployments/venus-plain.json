@@ -1,0 +1,41 @@
+{
+  "chainId": 97,
+  "date": "2026-12-22",
+  "what": "250 U supplied straight into Venus's U market, without Lattice, then redeemed.",
+  "token": {
+    "address": "0x180Bc1a9843A65D4116e44886FD3558515a56A49",
+    "symbol": "U",
+    "name": "United Stables"
+  },
+  "vToken": {
+    "address": "0x93969F17d4c1C7B22000eA26D5C2766E0f616D90",
+    "symbol": "vU",
+    "name": "Venus United Stables"
+  },
+  "wallet": "0x625908eAF1df8873346D0E81cdB77dD41f58CC1B",
+  "amount": "250000000000000000000",
+  "vTokenReceived": "24976034521",
+  "back": "250.000000955399199036",
+  "steps": {
+    "faucet": {
+      "tx": "0xdda6b25f918ea27bfe0bb6cf31c089fca3976cb9957edf526fba845f6c95e9fb",
+      "block": 149881144,
+      "gasUsed": "50672"
+    },
+    "approve": {
+      "tx": "0x1e61fe9a1c3446d0307e667c2993d0a98ae2b003f6510044dfb20870b2bbff60",
+      "block": 149881155,
+      "gasUsed": "46256"
+    },
+    "supply": {
+      "tx": "0xdc5443206863c5831c45e0e466cb1473d524da3e4bae0a776f97aa62e6ba83bf",
+      "block": 149881165,
+      "gasUsed": "232907"
+    },
+    "redeem": {
+      "tx": "0xe1267996511fbaf0d0e422b0c7b2aa5798ec30499298e493ed4e5d70d55d08b4",
+      "block": 149881176,
+      "gasUsed": "204010"
+    }
+  }
+}

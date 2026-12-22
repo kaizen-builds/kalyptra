@@ -9,7 +9,7 @@ to finish on camera. A second browser with a second wallet plays the accountant.
 | Time | Screen | Say |
 |---|---|---|
 | 0:00 | Home page, the two deposits | "Every deposit on a public chain is a public number, tied to your address. Here are two real ones." |
-| 0:12 | Both transactions on BscScan | "This one went straight into Venus. You can read the 100. This one went through Lattice. A wallet, a vault, encrypted data. We sent 250. Try to find it." |
+| 0:12 | Both transactions on BscScan | "Both are 250 U, a dollar stablecoin on Venus. This one went straight in. You can read the 250. This one went through Lattice. A wallet, a vault, encrypted data. Try to find it." |
 | 0:35 | App, Vault | "Lattice is one private vault on top of Venus. The money earns Venus's rate. How much is mine stays encrypted." |
 | 0:50 | Deposit 100, confirm in the wallet | "My amount is encrypted in my browser before it leaves." |
 | 1:10 | The waiting deposit, then one ready to finish | "Deposits wait a few minutes, so they mix. Zama opens only the total, and that goes to Venus." |

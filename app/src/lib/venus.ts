@@ -18,6 +18,10 @@ const C_UNIT = 10n ** 12n; // one cU base unit (6 decimals) in U base units (18)
 const V_UNIT = 100n; // one cvU base unit (6 decimals) in vU base units (8)
 const WAD = 10n ** 18n;
 
+/** The one token in the vault. Symbol and name as they read on chain. */
+export const TOKEN = { symbol: "U", name: "United Stables", market: "vU" } as const;
+export const TOKEN_LINE = "U is United Stables, a dollar stablecoin with its own market on Venus. Here it is free test money.";
+
 export const U_ABI = parseAbi([
   "function faucet(uint256 amount)",
   "function approve(address spender, uint256 amount) returns (bool)",

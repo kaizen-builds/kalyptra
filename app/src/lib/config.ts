@@ -30,7 +30,7 @@ export const reownConnector = REOWN_PROJECT_ID
         name: "Lattice",
         description: "A private vault on Venus, encrypted with Zama FHE. BNB Chain testnet.",
         url: typeof window === "undefined" ? "https://github.com/kaizen-builds/lattice" : window.location.origin,
-        icons: typeof window === "undefined" ? [] : [`${window.location.origin}/favicon.svg`],
+        icons: typeof window === "undefined" ? [] : [`${window.location.origin}/img/icon-512.png`],
       },
     })
   : null;

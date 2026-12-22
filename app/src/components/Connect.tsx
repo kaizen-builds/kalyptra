@@ -5,6 +5,7 @@ import { useConnect, type Connector } from "wagmi";
 
 import { hasInjected, preferredConnector, reownQr } from "../lib/config";
 import { describeError } from "../lib/tx";
+import { isPhone } from "./WalletHelp";
 
 const QR_WAIT = 20_000;
 
@@ -28,7 +29,9 @@ export function useConnectWallet() {
           if (gotUri) return;
           timedOut = true;
           setProblem(
-            "No QR code arrived within 20 seconds. An ad blocker or your network may be blocking it, or this address is not allowed yet. You can open this page inside your wallet app's browser instead.",
+            isPhone()
+              ? "Your wallet app could not be reached in 20 seconds. An ad blocker or your network may be blocking it. Open Lattice inside your wallet app instead, with the links below."
+              : "No QR code arrived within 20 seconds. An ad blocker or your network may be blocking it. You can open this page inside your wallet app's browser instead.",
           );
           // Close the QR window so the button leaves "Connecting…".
           void connector
