@@ -5,24 +5,24 @@
 (() => {
   const RPC = "https://bsc-testnet.bnbchain.org";
   const TX = "https://testnet.bscscan.com/tx/";
-  const GATE = "0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a";
   const ACL = "0x9adac873ae2f737af011f0778305cff0b220ac36";
   const VU = "0x93969f17d4c1c7b22000ea26d5c2766e0f616d90";
+  const CU = "0x898da3ff667e6916ef181e5e670b47965ad01044";
+  const CONTRACTS = [CU, "0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93", "0x3894136fe93c2a236a49efce66889c143b70b30c", "0x4c2a6ea4d2f6c5fcd0d0775856ef5d0b588584ec"];
+  const DEPOSITS = CONTRACTS[2];
   const VENUS_MINT = "0xb4c03061fb5b7fed76389d5af8f2e0ddb09f8c70d1333abbb62582835e10accb";
-  const NOT_ELIGIBLE = "0x6fc842cf";
+  const VENUS_REDEEM = "0xbd5034ffbd47e4e72a94baa2cdb74c6fad73cb3bcdc13036b72ec8306f5a7646";
   const T = {
     venusSupply: "0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4",
+    wrap: "0x125b9dc2622aa6519c3a1a5bec4c3a741c57eb3e00ed3b181b02e01e16e9e914",
     batchA: "0x5b5d3b763942804f0f8b01392155d67940a1b6df723bb583e4c569d3d2afca21",
     batchB: "0xc97bac914572b4ebaaa94fe9fd81367ba3749a48e9ebc7d258fe2780d2bec6e4",
     batchSettle: "0xba97060030ade9337bc98c3727432be5f1582d8161b51f1a15d46aeaac3bc6de",
-    deposit: "0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e",
-    stranger: "0x595b882330a364d2c5764cbc275cdadb1f5974c5ffb253246e553215144dfeb6",
-    appShield: "0x746c818ab48291d53fb1a5e68beef664bfd55a49012acbd25e47516e94a70dab",
-    appDeposit: "0x2a803124d1e7403a69a14f08282332642b6e8559b57b9bc1b0ac73c467900e8d",
-    earlyExit: "0x0c0bce858d80930f6640cdbcca4b8119bfd75e45a1176dd3197ff0c454d04825",
-    exit: "0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77",
-    grant: "0x57105b65c5780523b1e3a4ab75888f4a2c32e0376a7b08ffa63eb7e378c79bdf",
-    revoke: "0xc4d3b5957fa7a4507a13e2e6e203aa69c365cf2166fc6ab186598fa5ed2e3d04",
+    exitSettle: "0x00ccfcdcaeed9111bee4ab72646120769417551b9a5ee9b67d26c858daafe2d3",
+    paidA: "0xb5cfaafceb2526ede240d18dbe159c19a925b04ae82343a58808e2c9a37ff630",
+    paidB: "0x299b307b79ed3daf6ae33825c148f81053a9e0a6c28938c01b42edb4a13e0cb2",
+    grant: "0x30a79dbbd33942b357e4e3e2b5f705128daa9fda9415f7691dcf63b62b2dec20",
+    revoke: "0x9cb9968849ed5c54cffd7bbae63d8a9a87530494f86b31ed9f4c27e57232ea5d",
   };
 
   let id = 0;
@@ -55,25 +55,48 @@
   const shows = (x, units) =>
     [x.t.input, ...x.r.logs.flatMap((l) => [l.data, ...l.topics])].some((h) => h.toLowerCase().includes(word(units)));
 
+  const event = (x, topic) => x.r.logs.some((l) => l.address.toLowerCase() === VU && l.topics[0] === topic);
+
+  // U itself has 18 decimals, so it appears as a 16-byte value.
+  const shows18 = (x, units) => {
+    const w = (BigInt(units) * 10n ** 18n).toString(16).padStart(32, "0");
+    return [x.t.input, ...x.r.logs.flatMap((l) => [l.data, ...l.topics])].some((h) => h.toLowerCase().includes(w));
+  };
+
   const CHECKS = [
     {
-      name: "The contract is live and its source is public",
-      hint: "Code on chain 97, and an exact match on Sourcify.",
-      link: ["Sourcify", "https://sourcify.dev/server/v2/contract/97/" + GATE],
+      name: "The four contracts are live and their source is public",
+      hint: "Code on chain 97, and an exact match on Sourcify for each.",
+      link: ["Sourcify", "https://sourcify.dev/server/v2/contract/97/" + DEPOSITS],
       async run() {
-        const [chain, code, src] = await Promise.all([
+        const [chain, ...all] = await Promise.all([
           rpc("eth_chainId", []),
-          rpc("eth_getCode", [GATE, "latest"]),
-          fetch("https://sourcify.dev/server/v2/contract/97/" + GATE, { signal: AbortSignal.timeout(15000) }).then((r) => {
-            if (!r.ok) throw new Error("Sourcify answered " + r.status);
-            return r.json();
+          ...CONTRACTS.map(async (a) => {
+            const [code, src] = await Promise.all([
+              rpc("eth_getCode", [a, "latest"]),
+              fetch("https://sourcify.dev/server/v2/contract/97/" + a, { signal: AbortSignal.timeout(15000) }).then((r) => {
+                if (!r.ok) throw new Error("Sourcify answered " + r.status);
+                return r.json();
+              }),
+            ]);
+            return code.length > 1000 && src.match === "exact_match";
           }),
         ]);
-        return [chain === "0x61" && code.length > 1000 && src.match === "exact_match", "Sourcify says: " + src.match];
+        const n = all.filter(Boolean).length;
+        return [chain === "0x61" && n === CONTRACTS.length, n + " of " + CONTRACTS.length + " are an exact match"];
       },
     },
     {
-      name: "On Venus, the amount is public",
+      name: "Venus pays interest on this market now",
+      hint: "Read from Venus's own contract.",
+      link: ["Open Venus's market", "https://testnet.bscscan.com/address/" + VU],
+      async run() {
+        const perBlock = Number(BigInt(await rpc("eth_call", [{ to: VU, data: "0xae9d70b0" }, "latest"])));
+        return [perBlock > 0, "About " + ((perBlock / 1e18) * (31536000 / 0.45) * 100).toFixed(2) + "% a year"];
+      },
+    },
+    {
+      name: "Straight into Venus, the amount is public",
       hint: "The control. The search below must be able to find an amount when there is one.",
       link: ["Open tx", TX + T.venusSupply],
       async run() {
@@ -82,64 +105,53 @@
       },
     },
     {
-      name: "On Lattice, it is not",
-      hint: "The same search on a 500 cUSDC deposit into Hestia.",
-      link: ["Open tx", TX + T.deposit],
+      name: "Through Lattice, it is not",
+      hint: "The same search on a real deposit of 250 U.",
+      link: ["Open tx", TX + T.batchA],
       async run() {
-        const x = await tx(T.deposit);
-        return [worked(x) && to(x, GATE) && !shows(x, 500), shows(x, 500) ? "500 found" : "Searched the calldata and " + x.r.logs.length + " logs. 500 is not there"];
+        const x = await tx(T.batchA);
+        const found = shows(x, 250) || shows18(x, 250);
+        return [worked(x) && to(x, CU) && !found, found ? "250 found" : "Searched the call and " + x.r.logs.length + " logs. 250 is not there"];
       },
     },
     {
-      name: "The same holds for a deposit made in the app",
-      hint: "50 is public when the wallet shields it, then hidden when it is deposited.",
-      link: ["Open tx", TX + T.appDeposit],
-      async run() {
-        const [s, d] = await Promise.all([tx(T.appShield), tx(T.appDeposit)]);
-        return [worked(s) && worked(d) && to(d, GATE) && shows(s, 50) && !shows(d, 50), (shows(s, 50) ? "Found in the shield" : "Not found in the shield") + (shows(d, 50) ? ", found in the deposit" : ", not in the deposit")];
-      },
-    },
-    {
-      name: "Real money market, one public total",
-      hint: "Two wallets put 250 and 100 test U into one batch. Venus should see 350 and nothing else.",
+      name: "Two deposits, one public total",
+      hint: "Two wallets put in 250 and 100. Venus should see 350 and nothing else.",
       link: ["Open tx", TX + T.batchSettle],
       async run() {
         const [a, b, s] = await Promise.all([tx(T.batchA), tx(T.batchB), tx(T.batchSettle)]);
-        const minted = s.r.logs.some((l) => l.address.toLowerCase() === VU && l.topics[0] === VENUS_MINT);
+        const minted = event(s, VENUS_MINT);
         const leak = [a, b, s].some((x) => shows(x, 250) || shows(x, 100));
         return [worked(a) && worked(b) && worked(s) && minted && shows(s, 350) && !leak, (minted ? "Venus took the deposit" : "No Venus deposit") + (shows(s, 350) ? ". Found 350" : ". 350 not found") + (leak ? ", and a single amount leaked" : ", not 250 or 100")];
       },
     },
     {
-      name: "A stranger is refused, then and now",
-      hint: "A wallet not on Ploutos's list. The recorded try failed, and we replay it now.",
-      link: ["Open tx", TX + T.stranger],
+      name: "Making money private is public",
+      hint: "We say so in the app. The first step showed 300 U.",
+      link: ["Open tx", TX + T.wrap],
       async run() {
-        const x = await tx(T.stranger);
-        const j = await post("eth_call", [{ from: x.t.from, to: x.t.to, data: x.t.input }, "latest"]);
-        if (!j.error) return [false, "The replay was not refused"];
-        const named = JSON.stringify(j.error).toLowerCase().includes(NOT_ELIGIBLE);
-        if (!named && !/revert/i.test(j.error.message || "")) throw new Error(j.error.message || "the RPC did not replay it");
-        return [x.r.status === "0x0" && named, named ? "Refused again just now: NotEligible" : "Refused, but not as NotEligible"];
+        const x = await tx(T.wrap);
+        return [worked(x) && to(x, CU) && shows18(x, 300), shows18(x, 300) ? "Found 300 U, as we warn" : "300 U not found"];
       },
     },
     {
-      name: "The lock holds, and it ends",
-      hint: "An exit one minute into a 1-day lock fails. An exit after a 2-minute lock pays out.",
-      link: ["Open the exit", TX + T.exit],
+      name: "Withdrawals came out of Venus and were paid",
+      hint: "Venus paid out one total. Both wallets then collected their money.",
+      link: ["Open tx", TX + T.exitSettle],
       async run() {
-        const [a, b] = await Promise.all([tx(T.earlyExit), tx(T.exit)]);
-        return [a.r.status === "0x0" && worked(b) && to(a, GATE) && to(b, GATE), (worked(a) ? "Early exit went through" : "Early exit refused") + (worked(b) ? ", later exit paid" : ", later exit failed")];
+        const [s, a, b] = await Promise.all([tx(T.exitSettle), tx(T.paidA), tx(T.paidB)]);
+        const paid = worked(a) && worked(b);
+        return [worked(s) && event(s, VENUS_REDEEM) && paid, (event(s, VENUS_REDEEM) ? "Venus paid out" : "No Venus payout") + (paid ? ", and both wallets were paid" : ", and a payment failed")];
       },
     },
     {
-      name: "Read access was given, then taken back",
+      name: "A position was shared, then taken back",
       hint: "Both went to Zama's access contract, in that order.",
-      link: ["Open the revoke", TX + T.revoke],
+      link: ["Open tx", TX + T.revoke],
       async run() {
         const [g, r] = await Promise.all([tx(T.grant), tx(T.revoke)]);
         const order = BigInt(g.r.blockNumber) < BigInt(r.r.blockNumber);
-        return [worked(g) && worked(r) && to(g, ACL) && to(r, ACL) && order, "Granted in block " + BigInt(g.r.blockNumber) + ", revoked in block " + BigInt(r.r.blockNumber)];
+        return [worked(g) && worked(r) && to(g, ACL) && to(r, ACL) && order, "Shared in block " + BigInt(g.r.blockNumber) + ", taken back in block " + BigInt(r.r.blockNumber)];
       },
     },
   ];
@@ -196,7 +208,7 @@
     const line = n("Passed") + " passed, " + n("Failed") + " failed, " + n("Not checked") + " not checked";
     const when = new Date().toISOString();
     $("sum").textContent = line + ".";
-    report = ["Lattice: checks run in the browser", when, "RPC: " + RPC, "Contract: " + GATE, "", ...out.map((o) => "[" + o.word + "] " + o.c.name + "\n  " + o.detail + "\n  " + o.c.link[1]), "", line, "", "Not covered here: every strategy but the Venus one is a mock with a simulated APY, and the contracts are unaudited."].join("\n");
+    report = ["Lattice: checks run in the browser", when, "RPC: " + RPC, "Contracts: " + CONTRACTS.join(", "), "", ...out.map((o) => "[" + o.word + "] " + o.c.name + "\n  " + o.detail + "\n  " + o.c.link[1]), "", line, "", "Not covered here: the decrypted values, which only the owner can read. The contracts are unaudited."].join("\n");
     $("save").hidden = false;
     btn.disabled = false;
     btn.textContent = "Run again";

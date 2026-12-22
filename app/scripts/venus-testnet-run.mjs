@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // Supply to and redeem from Venus's vUSDT market on BSC testnet, from a test
-// wallet, and record the receipts. Plain USDT, not Lattice's encrypted
-// cUSDC: this checks the planned mainnet route exists and works on testnet.
-// It is NOT connected to the gate.
+// wallet, and record the receipts. This is the control: a normal deposit, made
+// without Lattice, where the amount is public.
 //
 //   KEY_FILE=/path/outside/repo/key node app/scripts/venus-testnet-run.mjs
 //
@@ -76,7 +75,7 @@ writeFileSync(
     {
       chainId: 97,
       date: new Date().toISOString().slice(0, 10),
-      what: "A test wallet supplied 100 test USDT to Venus vUSDT on BSC testnet and redeemed it. Plain USDT, not connected to LatticeYieldGate.",
+      what: "A test wallet supplied 100 test USDT to Venus vUSDT on BSC testnet and redeemed it. Plain USDT, made without Lattice.",
       source: SOURCE,
       comptroller: COMPTROLLER,
       vUSDT: VUSDT,

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lattice · Confidential vaults on BNB Chain</title>
-<meta name="description" content="Confidential yield vaults on BNB Chain. Each depositor's position is encrypted with Zama FHE. One vault earns real testnet interest from Venus. Live on BNB Chain testnet.">
+<title>Lattice · Private yield on Venus</title>
+<meta name="description" content="Earn on Venus without showing how much you hold. Your deposit and position are encrypted with Zama FHE. Live on BNB Chain testnet.">
 <meta property="og:url" content="https://lattice-vaults.vercel.app/">
-<meta property="og:title" content="Lattice · Confidential vaults on BNB Chain">
-<meta property="og:description" content="Earn on BNB Chain without showing how much you hold. You choose who can see it. Testnet.">
+<meta property="og:title" content="Lattice · Private yield on Venus">
+<meta property="og:description" content="Earn on Venus without showing how much you hold. BNB Chain testnet.">
 <meta property="og:image" content="https://lattice-vaults.vercel.app/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
@@ -73,24 +73,11 @@ a.dep:hover{background:#ffffff1c}a.dep+a.dep:hover{background:#10b98138}
 .dep b.hid{letter-spacing:.08em}
 
 .sec{padding:0 0 88px}
-.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:28px}
-h2.t{font:800 clamp(32px,4vw,48px)/1.08 var(--font);letter-spacing:-.035em;color:var(--ink)}
+
+h2.t{text-wrap:balance;font:800 clamp(32px,4vw,48px)/1.08 var(--font);letter-spacing:-.035em;color:var(--ink)}
 .lead{margin-top:14px;max-width:600px;font-size:17px;color:var(--mute)}
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.mk{padding:24px;display:flex;flex-direction:column}
-.mk-h{display:flex;align-items:center;gap:12px}
-.mk-h h3{font:800 21px/1.1 var(--font);letter-spacing:-.02em;color:var(--ink)}
-.ico{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--gd);color:#fff;font:700 14px/1 var(--font)}
-.apy{margin:24px 0 20px}
-.apy b{display:block;font:800 46px/1 var(--font);letter-spacing:-.04em;color:var(--ink)}
-.apy small{display:block;margin-top:8px;font:600 13px/1 var(--font);color:var(--mute)}
-.mk dl{border-top:1px solid var(--line);margin-bottom:20px}
-.mk dl div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
-.mk dt{color:var(--mute)}.mk dd{font-weight:700;color:var(--ink);text-align:right}
-.mk .btn{margin-top:auto}
-.foot{margin-top:18px;font-size:13.5px;color:var(--mute)}
-@media(max-width:900px){.g3{grid-template-columns:minmax(0,1fr)}.sec{padding-bottom:64px}}
-@media(max-width:560px){.sh{flex-direction:column;align-items:flex-start}}
+
+@media(max-width:900px){.sec{padding-bottom:64px}}
 
 .five{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:28px;list-style:none;counter-reset:f}
 .five li{counter-increment:f;padding-top:16px;border-top:4px solid var(--gd);font:700 18px/1.3 var(--font);color:var(--ink)}
@@ -139,7 +126,7 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
 <header>
  <div class="wrap bar">
   <a class="logo" href="#top" aria-label="Lattice home"><svg class="mark"><use href="#m"/></svg>Lattice</a>
-  <nav aria-label="Main"><a href="/app/#/vaults">Vaults</a><a href="/app/#/portfolio">Portfolio</a><a href="#proof">Proof</a><a href="/judge/">For judges</a><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub</a></nav>
+  <nav aria-label="Main"><a href="/app/#/vault">Vault</a><a href="/app/#/position">My position</a><a href="/app/#/proof">Proof</a><a href="/judge/">For judges</a><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub</a></nav>
   <a class="btn go sm" href="/app/">Open app</a>
  </div>
 </header>
@@ -149,61 +136,51 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
   <section class="hero" aria-label="Lattice">
    <div>
     <span class="pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Amounts encrypted with Zama FHE</span>
-    <h1>Confidential<br><em>Yield</em><br>Vaults.</h1>
-    <p class="sub">Earn on BNB Chain without showing how much you hold. You choose who can see it.</p>
-    <div class="acts"><a class="btn pri" href="/app/#/vaults">Explore vaults</a><a class="btn" href="/app/?judge=1#/vault/ploutos">Try it in 90 seconds, no wallet</a></div>
-    <p class="note">BNB Chain testnet, unaudited. Aphrodite earns from Venus. Hestia and Ploutos are demos with a simulated APY.</p>
+    <h1>Private<br><em>yield</em><br>on Venus.</h1>
+    <p class="sub">Earn on Venus without showing how much you hold. You choose who can see it.</p>
+    <div class="acts"><a class="btn pri" href="/app/#/vault">Open the vault</a><a class="btn" href="/app/?judge=1#/vault">Try it in 90 seconds, no wallet</a></div>
+    <p class="note">Live on BNB Chain testnet, with test money. Unaudited.</p>
    </div>
    <div class="dark see">
     <span class="pill">Two real testnet deposits</span>
     <h2>What anyone can see on BscScan</h2>
-    <a class="dep" href="https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4" target="_blank" rel="noreferrer"><span>Supplied to Venus <u>Open tx</u></span><b>100 USDT</b><small>The amount is public, forever.</small></a>
-    <a class="dep" href="https://testnet.bscscan.com/tx/0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e" target="_blank" rel="noreferrer"><span>Deposited in Lattice <u>Open tx</u></span><b class="hid" aria-label="Hidden">••••••</b><small>The wallet, vault and time are public. The amount is encrypted.</small></a>
+    <a class="dep" href="https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4" target="_blank" rel="noreferrer"><span>Straight into Venus <u>Open tx</u></span><b>100 USDT</b><small>The amount is public, forever.</small></a>
+    <a class="dep" href="https://testnet.bscscan.com/tx/0x5b5d3b763942804f0f8b01392155d67940a1b6df723bb583e4c569d3d2afca21" target="_blank" rel="noreferrer"><span>Into Venus, through Lattice <u>Open tx</u></span><b class="hid" aria-label="Hidden">••••••</b><small>The wallet, vault and time are public. The amount is encrypted.</small></a>
     <svg class="dm" aria-hidden="true"><use href="#m"/></svg>
    </div>
   </section>
 
   <section class="sec" aria-label="How it works">
-   <h2 class="t">One simple loop.</h2>
-   <ol class="five"><li>Choose a vault</li><li>Deposit, sealed</li><li>Earn</li><li>Choose who sees it</li><li>Exit</li></ol>
-  </section>
-
-  <section class="sec" aria-label="Vaults">
-   <div class="sh"><h2 class="t">Pick a vault.</h2><a class="btn sm" href="/app/#/vaults">See all vaults</a></div>
-   <div class="g3">
-   <article class="box mk"><div class="mk-h"><span class="ico" aria-hidden="true">Αφ</span><h3>Aphrodite</h3></div><p class="apy"><b>Venus</b><small>Real testnet interest</small></p><dl><div><dt>Lock</dt><dd>None</dd></div><div><dt>Asset</dt><dd>U (test)</dd></div><div><dt>Who can join</dt><dd>Everyone</dd></div></dl><a class="btn sm" href="/app/#/vault/aphrodite">View Aphrodite</a></article>
-   <article class="box mk"><div class="mk-h"><span class="ico" aria-hidden="true">Εσ</span><h3>Hestia</h3></div><p class="apy"><b>4.80%</b><small>Simulated APY</small></p><dl><div><dt>Lock</dt><dd>1 day</dd></div><div><dt>Minimum</dt><dd>10 cUSDC</dd></div><div><dt>Who can join</dt><dd>Everyone</dd></div></dl><a class="btn sm" href="/app/#/vault/hestia">View Hestia</a></article>
-   <article class="box mk"><div class="mk-h"><span class="ico" aria-hidden="true">Πλ</span><h3>Ploutos</h3></div><p class="apy"><b>9.50%</b><small>Simulated APY</small></p><dl><div><dt>Lock</dt><dd>30 days</dd></div><div><dt>Minimum</dt><dd>1,000 cUSDC</dd></div><div><dt>Who can join</dt><dd>Approved wallets</dd></div></dl><a class="btn sm" href="/app/#/vault/ploutos">View Ploutos</a></article>
-   </div>
-   <p class="foot">Aphrodite earns whatever Venus's testnet market pays. Hestia and Ploutos are demos: nothing is invested, and their APY is simulated.</p>
+   <h2 class="t">The money goes to Venus.<br>Your amount stays with you.</h2>
+   <p class="lead">Lattice sits on top of Venus's own testnet market. Venus keeps its liquidity. You keep your privacy.</p>
+   <ol class="five"><li>Deposit, encrypted in your browser</li><li>Deposits go to Venus as one total</li><li>You earn Venus's rate</li><li>You choose who sees it</li><li>Withdraw any time</li></ol>
   </section>
 
   <section class="sec comp" aria-label="What stays private">
    <div>
     <h2 class="t">You choose who sees it.</h2>
-    <p class="lead">Zama FHE keeps your amounts encrypted while the vault still works on them. Here is exactly what that hides, and what it does not.</p>
-    <p style="margin-top:28px"><a class="btn pri" href="/app/?sample=1#/portfolio">Try the choice</a></p>
+    <p class="lead">An accountant may need your number. The whole internet does not. Share it with one address, for a set time, and take it back when you like.</p>
+    <p style="margin-top:28px"><a class="btn pri" href="/app/?sample=1#/position">Try sharing</a></p>
    </div>
    <ul class="box">
-    <li><b>Sealed</b><span>How much you deposit, what your position is worth, your interest and your payout.</span></li>
-    <li><b>Public</b><span>Your wallet, the vault and the time. In Aphrodite, each batch's total. So screening tools still work.</span></li>
-    <li><b>You can open it</b><span>Press Reveal. It seals itself on your screen again after 30 seconds.</span></li>
-    <li><b>A named auditor can read it</b><span>In Hestia and Ploutos, shown before you deposit. They can never move funds. Aphrodite has none.</span></li>
-    <li><b>You can share it, and take it back</b><span>Give anyone read access to Hestia and Ploutos for a set time, and revoke it sooner.</span></li>
+    <li><b>Encrypted</b><span>How much you deposit, what your position is worth, and how much you withdraw.</span></li>
+    <li><b>Public</b><span>Your wallet, the vault and the time. The total of each group of deposits. What you turn into private money first.</span></li>
+    <li><b>Hidden on your own screen too</b><span>Press Reveal to see it. It hides itself again after 30 seconds.</span></li>
+    <li><b>The honest limit</b><span>Deposit alone, and the total is your amount. With two people, each can work out the other's. More people, more privacy.</span></li>
    </ul>
   </section>
 
  <section class="sec" id="proof" aria-label="Proof on BNB Chain testnet">
-  <h2 class="t">Built on Zama FHE.<br>Checkable today.</h2>
-  <p class="lead" style="margin-bottom:28px">Real BNB Chain testnet transactions. Open any of them on BscScan and look for the amount.</p>
+  <h2 class="t">Don't trust us.<br>Open a transaction.</h2>
+  <p class="lead" style="margin-bottom:28px">These ran on BNB Chain testnet. Look for the amounts on BscScan.</p>
   <div class="box ptab">
-   <div class="prow"><b>Encrypted deposit</b><span>500 cUSDC into Hestia. The amount is a Zama FHE ciphertext, encrypted in the browser.</span><a href="https://testnet.bscscan.com/tx/0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e" target="_blank" rel="noreferrer">0x4b69…ea2e</a></div>
-   <div class="prow"><b>Under the minimum, no leak</b><span>5 cUSDC into a 10 minimum. No revert, the vault keeps 0 and returns it. Only the depositor can decrypt why.</span><a href="https://testnet.bscscan.com/tx/0x309371d0745b50307a569b67a1b0c753d3e5b157b2abd41b816c3e3173945e33" target="_blank" rel="noreferrer">0x3093…5e33</a></div>
-   <div class="prow"><b>Approved wallets only</b><span>A stranger tries the gated Ploutos vault and the contract refuses with NotEligible.</span><a href="https://testnet.bscscan.com/tx/0x595b882330a364d2c5764cbc275cdadb1f5974c5ffb253246e553215144dfeb6" target="_blank" rel="noreferrer">0x595b…feb6</a></div>
-   <div class="prow"><b>Read access revoked</b><span>An auditor read 500 cUSDC, the holder revoked, and the next read was refused.</span><a href="https://testnet.bscscan.com/tx/0xc4d3b5957fa7a4507a13e2e6e203aa69c365cf2166fc6ab186598fa5ed2e3d04" target="_blank" rel="noreferrer">0xc4d3…3d04</a></div>
-   <div class="prow"><b>Real interest from Venus</b><span>Two wallets put in 250 and 100 test U. Only the 350 total is public. They got 250.000033 and 100.000012 back.</span><a href="https://testnet.bscscan.com/tx/0xba97060030ade9337bc98c3727432be5f1582d8161b51f1a15d46aeaac3bc6de" target="_blank" rel="noreferrer">0xba97…c6de</a></div>
+   <div class="prow"><b>Two hidden deposits</b><span>One wallet put in 250 U, another 100 U. Neither number is on chain.</span><a href="https://testnet.bscscan.com/tx/0x5b5d3b763942804f0f8b01392155d67940a1b6df723bb583e4c569d3d2afca21" target="_blank" rel="noreferrer">0x5b5d…ca21</a></div>
+   <div class="prow"><b>One public total</b><span>Venus received 350 U. That is all anyone can read.</span><a href="https://testnet.bscscan.com/tx/0xba97060030ade9337bc98c3727432be5f1582d8161b51f1a15d46aeaac3bc6de" target="_blank" rel="noreferrer">0xba97…c6de</a></div>
+   <div class="prow"><b>Real interest</b><span>They got back 250.000033 U and 100.000012 U. Venus paid the difference.</span><a href="https://testnet.bscscan.com/tx/0xb5cfaafceb2526ede240d18dbe159c19a925b04ae82343a58808e2c9a37ff630" target="_blank" rel="noreferrer">0xb5cf…f630</a></div>
+   <div class="prow"><b>Shared with one reader</b><span>The reader saw exactly the owner's number. Before that, they were refused.</span><a href="https://testnet.bscscan.com/tx/0x30a79dbbd33942b357e4e3e2b5f705128daa9fda9415f7691dcf63b62b2dec20" target="_blank" rel="noreferrer">0x30a7…ec20</a></div>
+   <div class="prow"><b>Taken back</b><span>The owner took access back, and the reader's next try was refused.</span><a href="https://testnet.bscscan.com/tx/0x9cb9968849ed5c54cffd7bbae63d8a9a87530494f86b31ed9f4c27e57232ea5d" target="_blank" rel="noreferrer">0x9cb9…ea5d</a></div>
   </div>
-  <p class="pcmd">Re-check all of it with no keys and no gas: <code>node evidence/verify-gate.mjs</code> <a href="https://github.com/kaizen-builds/lattice/blob/main/docs/PROOF.md">How to replay</a></p>
+  <p class="pcmd">Re-check all of it, no keys and no gas: <code>node evidence/verify.mjs</code> <a href="https://github.com/kaizen-builds/lattice/blob/main/docs/PROOF.md">Every transaction</a></p>
  </section>
   <section class="dark cta" aria-label="Get started">
    <h2>Your balance is your business.</h2>
@@ -217,12 +194,12 @@ footer{padding:56px 0 40px;font-size:14.5px;color:var(--mute)}
 <footer>
  <div class="wrap">
   <div class="ft">
-   <div><a class="logo" href="#top"><svg class="mark"><use href="#m"/></svg>Lattice</a><p>Confidential vaults on BNB Chain. Made with Zama FHE for the BNB Privacy Hackathon.</p></div>
-   <div><p class="h">Product</p><ul><li><a href="/app/#/vaults">Vaults</a></li><li><a href="/app/#/portfolio">Portfolio</a></li><li><a href="/app/#/evidence">Evidence</a></li><li><a href="/judge/">For judges</a></li></ul></div>
-   <div><p class="h">Technology</p><ul><li><a href="https://docs.zama.ai/protocol" target="_blank" rel="noopener">Zama Protocol</a></li><li><a href="https://testnet.bscscan.com/address/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a" target="_blank" rel="noopener">Contract on BscScan</a></li><li><a href="https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a" target="_blank" rel="noopener">Verified source</a></li></ul></div>
-   <div><p class="h">Project</p><ul><li><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://github.com/kaizen-builds/lattice/blob/main/evidence/verify-gate.mjs" target="_blank" rel="noopener">Check every number</a></li></ul></div>
+   <div><a class="logo" href="/"><svg class="mark"><use href="#m"/></svg>Lattice</a><p>One private vault on Venus. Made with Zama FHE for the BNB Privacy Hackathon.</p></div>
+   <div><p class="h">Product</p><ul><li><a href="/app/#/vault">Vault</a></li><li><a href="/app/#/position">My position</a></li><li><a href="/app/#/proof">Proof</a></li><li><a href="/judge/">For judges</a></li></ul></div>
+   <div><p class="h">Technology</p><ul><li><a href="https://docs.zama.org/protocol" target="_blank" rel="noopener">Zama Protocol</a></li><li><a href="https://testnet.bscscan.com/address/0x3894136fe93c2a236a49efce66889c143b70b30c" target="_blank" rel="noopener">Contract on BscScan</a></li><li><a href="https://sourcify.dev/server/v2/contract/97/0x3894136fe93c2a236a49efce66889c143b70b30c" target="_blank" rel="noopener">Verified source</a></li></ul></div>
+   <div><p class="h">Project</p><ul><li><a href="https://github.com/kaizen-builds/lattice" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://github.com/kaizen-builds/lattice/blob/main/evidence/verify.mjs" target="_blank" rel="noopener">Check every number</a></li></ul></div>
   </div>
-  <p class="fine">© 2026 Lattice. Build __BUILD_ID__. BNB Chain testnet only, test tokens only, unaudited. Strategies are mocks with a simulated APY, except Aphrodite. Not investment advice.</p>
+  <p class="fine">© 2026 Lattice. Build __BUILD_ID__. BNB Chain testnet only, test money only, unaudited. Lattice is not affiliated with Venus or Zama. Not investment advice.</p>
  </div>
 </footer>
 </body>

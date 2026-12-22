@@ -1,35 +1,40 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useConnection, useDisconnect } from "wagmi";
 
-import { VaultsApp, type VaultView } from "./components/Vaults";
-import { CHAIN, CUSDC_MOCK, EXPLORER, GATE_ADDRESS, USDC_MOCK, hasInjected, warmReown } from "./lib/config";
+import { AddrLink } from "./components/Chain";
 import { useConnectWallet } from "./components/Connect";
+import { PositionPage } from "./components/Position";
+import { ProofPage } from "./components/Proof";
+import { useSample } from "./components/Sample";
 import { SampleBar } from "./components/SampleBar";
+import { VaultPage } from "./components/Vault";
 import { WalletHelp } from "./components/WalletHelp";
+import { CHAIN, hasInjected, warmReown } from "./lib/config";
 import { readLoop, startLoop } from "./lib/loop";
 import { MODE_KEY, SAMPLE_KEY, initialMode, modeSearch, type AppMode } from "./lib/mode";
+import { tabFromHash, type Tab } from "./lib/route";
+import { VENUS } from "./lib/venus";
 
-type Tab = VaultView;
 const TABS: { id: Tab; label: string }[] = [
-  { id: "vaults", label: "Vaults" },
-  { id: "portfolio", label: "Portfolio" },
-  { id: "evidence", label: "Evidence" },
+  { id: "vault", label: "Vault" },
+  { id: "position", label: "My position" },
+  { id: "proof", label: "Proof" },
 ];
 
 const ICONS: Record<Tab, ReactNode> = {
-  vaults: (
+  vault: (
     <>
       <path d="M3 9.5 12 4l9 5.5H3z" />
       <path d="M5 9.5V18M9.7 9.5V18M14.3 9.5V18M19 9.5V18M3 20h18" />
     </>
   ),
-  portfolio: (
+  position: (
     <>
       <rect x="3.5" y="7" width="17" height="12.5" />
       <path d="M9 7V4.5h6V7M3.5 12.5h17" />
     </>
   ),
-  evidence: (
+  proof: (
     <>
       <path d="M12 3l7 2.7V11c0 4.8-3 7.9-7 9.5C8 18.9 5 15.8 5 11V5.7z" />
       <path d="M9 11.5l2.2 2.2L15.5 9.5" />
@@ -72,13 +77,6 @@ function Lockup() {
       </span>
     </div>
   );
-}
-
-/** The page a hash names. Nothing, or something unknown, is the vault list. */
-function tabFromHash(h: string): Tab {
-  if (h.startsWith("#/portfolio")) return "portfolio";
-  if (h.startsWith("#/evidence")) return "evidence";
-  return "vaults";
 }
 
 type Mode = AppMode;
@@ -139,10 +137,20 @@ function TryIt({ onSample }: { onSample: () => void }) {
   if (isConnected) return null;
   return (
     <div className="wrap tryit">
-      <p>New here? A sample account runs the whole loop in your browser.</p>
+      <p>New here? The sample account runs the whole thing in your browser.</p>
       <button type="button" className="btn sm" onClick={onSample}>Try it without a wallet</button>
     </div>
   );
+}
+
+function SamplePages({ tab, go }: { tab: Tab; go: (t: Tab) => void }) {
+  const s = useSample();
+  if (tab === "proof") return <ProofPage />;
+  return tab === "position" ? <PositionPage sample={s} goVault={() => go("vault")} /> : <VaultPage sample={s} />;
+}
+function LivePages({ tab, go }: { tab: Tab; go: (t: Tab) => void }) {
+  if (tab === "proof") return <ProofPage />;
+  return tab === "position" ? <PositionPage goVault={() => go("vault")} /> : <VaultPage />;
 }
 
 export default function App() {
@@ -177,12 +185,13 @@ export default function App() {
       history.replaceState(null, "", url);
     } catch { /* private mode: mode still changes for this page */ }
   };
-  // Deep links: #/portfolio, #/evidence, #/vault/hestia (the vault itself opens in VaultsApp).
+  // Deep links: #/vault, #/position, #/proof.
   const [tab, setTab] = useState<Tab>(() => tabFromHash(hash));
 
   const go = (t: Tab) => {
     setTab(t);
     try { history.pushState(null, "", `#/${t}`); } catch { /* file preview */ }
+    window.dispatchEvent(new PopStateEvent("popstate")); // the tour watches the address too
     window.scrollTo({ top: 0 });
   };
   // Manual hash edits and Back/Forward switch tabs without a reload.
@@ -207,11 +216,7 @@ export default function App() {
                 key={t.id}
                 type="button"
                 aria-current={tab === t.id ? "page" : undefined}
-                onClick={() => {
-                  go(t.id);
-                  // Closes an open vault when "Vaults" is pressed from inside one.
-                  window.dispatchEvent(new PopStateEvent("popstate"));
-                }}
+                onClick={() => go(t.id)}
               >
                 <Icon tab={t.id} />
                 {t.label}
@@ -229,24 +234,13 @@ export default function App() {
       </header>
 
       <main className="amain">
-        {mode === "sample" ? <SampleBar onReset={resetSample} /> : tab === "vaults" && <TryIt onSample={() => setMode("sample")} />}
-        <VaultsApp key={run} view={tab} live={mode === "live"} go={go} goSample={() => setMode("sample")} />
+        {mode === "sample" ? <SampleBar onReset={resetSample} /> : tab === "vault" && <TryIt onSample={() => setMode("sample")} />}
+        {mode === "sample" ? <SamplePages key={run} tab={tab} go={go} /> : <LivePages tab={tab} go={go} />}
 
         <footer className="wrap foot-note">
           <p>
-            Testnet only, unaudited. Strategies are mocks, except Aphrodite. cUSDC wrapper{" "}
-            <a href={`${EXPLORER}/address/${CUSDC_MOCK}`} target="_blank" rel="noreferrer">
-              {CUSDC_MOCK.slice(0, 10)}…
-            </a>{" "}
-            · USDCMock{" "}
-            <a href={`${EXPLORER}/address/${USDC_MOCK}`} target="_blank" rel="noreferrer">
-              {USDC_MOCK.slice(0, 10)}…
-            </a>{" "}
-            · Vault contract{" "}
-            <a href={`${EXPLORER}/address/${GATE_ADDRESS}`} target="_blank" rel="noreferrer">
-              {GATE_ADDRESS.slice(0, 10)}…
-            </a>{" "}
-            · <a href="/">Back to site</a>
+            Testnet only, unaudited. Money goes to <AddrLink address={VENUS.vToken} label="Venus's U market" />.{" "}
+            <a href="/">Back to site</a>
           </p>
           <p>
             Made with Zama FHE for the BNB Privacy Hackathon, Zama track.{" "}

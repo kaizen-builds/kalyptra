@@ -1,65 +1,88 @@
 {
   "chainId": 97,
-  "date": "2026-12-21",
-  "how": "The app in Chromium, on the redesigned pages. The wallet is a test harness injected as a browser wallet, not MetaMask. One wallet closed each batch and the other settled it.",
+  "date": "2026-12-22",
+  "how": "The app in Chromium. The wallets are test wallets injected into the browser, not MetaMask. One wallet sent each group on and the other finished it.",
   "viewports": [
-    "desktop 1360 px",
+    "desktop 1280 px",
     "phone 390 px"
   ],
   "wallets": [
     "0xF6cF34C03A6897551bCebc2c30aC378E7C8F8B98",
     "0x1977E469C4486e9674010C7b64De86BA8a8094eE"
   ],
-  "note": "The first page load was restarted after the batch closed, to load a fix for a message that vanished. The batch and wallets are the same.",
+  "note": "The app was rebuilt between the deposit and the withdrawal, so a Reveal also clears deposits collected in another browser.",
+  "share": {
+    "grant": "0xe91e1a03073f1a71c94709a6fb370ddb156319ae1cba049ced31944d8e3f6ace",
+    "revoke": "0x2d22330c6c2eb0a60a246b4aa7d54e27d204cb5e8f970d88f2681a07ce0d2f80",
+    "ownerSaw": "440.00 U",
+    "readerSaw": "440.00 U",
+    "afterRevoke": "refused"
+  },
   "in": {
-    "batchId": 2,
+    "batchId": 4,
     "deposits": [
-      "120000000",
-      "80000000"
+      "60000000",
+      "40000000"
     ],
     "joins": [
-      "0xd1cf7c1507f9c9e7cf0b257f97d89391da7003cce2c1b3e95304d0b0c395ed3e",
-      "0x93a34fe93d435a7306d3e4130b0eb5a7c2c444396973bc5ef8e5153ee1edb54f"
+      "0x1119580d3c4b2cef857d0f6ac1fba013bbf403e707a5717608a0460f8042ad67",
+      "0x558f38280a00bf43d7ad9c36e503c63e0f852f2f47f28c1ffe63ce55741af467"
     ],
-    "dispatch": "0x5832e236de7448f41fd430755562a70809b09fd28cd21e6120caadaeb440099c",
-    "settle": "0x4a451e85800ce9ccebc3b0d82db60521a6449c1aca078a02e5492935debfc5cd",
-    "total": "200000000",
+    "dispatch": "0x8f3b6d9c63dc0b8f0ed99b72303be33e729f890ffa9c73b836d1d0dc29940ae3",
+    "settle": "0x3bf9f49978d454f22f93b8d134106c7e7ee0c62a674f29576ca6d6c8c03f8433",
+    "total": "100000000",
     "claims": [
-      "0xcd65610ba9f47cc02e9684830b2fabf8e80506efd6fd39fd9a18b5cdbbbb2190",
-      "0xe3f9de9dd117113cce4976b4ae4555dbe7c5bbb84ec972f22751dcd5c31f5c26"
+      "0x7eed805fbdffa44d1f84c526f72bddf6c8e68f20e96729909ddd0497d0f0dea6",
+      "0xf9357b47a69c99ee1899929e3a0447c28344e08eab4d07a5de572536abdbfb67"
     ]
   },
   "out": {
-    "batchId": 2,
+    "batchId": 3,
     "asked": [
       "50 U",
-      "30 U"
+      "all of it"
     ],
     "joins": [
-      "0x06e17ac82a8707a8b32eabef307d9d0dd8a7690b6044912c9ebef00773de101d",
-      "0x20f80b93da646b45f4bd4b3910899e3677d78acb867fb4557a7756102d955b81"
+      "0xb4ea80a83386df74f825e5409920bbf2a22b1ea22108320fd1d219ef9807abe9",
+      "0x70059ff525c5e5766302afdbf6d598e3a1e091b4b82f9931512c31abef211384"
     ],
-    "dispatch": "0xb276ab256e32d11fa194ad83a3e73d816cc5df4167cca63f1c914e2d8913291e",
-    "settle": "0xb3d8680dc3cda8b4ae1b5c2fd8163e2f99a7bbe7df44b3fc9bac8a6f4c1c2f10",
+    "dispatch": "0x3aed8c92cff6ed111a1024d35c207d2cd5e1ab39c2a3efccf8987aaed555ec46",
+    "settle": "0x34942b8a5677adc1f764a64b825b07593d0e7f68a80546455d6e1d3e8e17b162",
     "claims": [
-      "0xbee636536080ec44b81df446a79d18d3c6b95e167cd1e3715ea2ea53c267131c",
-      "0x5deabc6bce6a9ec9bc2627f1cece95b646d978825bbf41cc20caa671b947f4f2"
+      "0x38e8e7e9176359f7885a6d421956543a3ade83cbe40b67f8ca4ddfbef0e0a2fc",
+      "0x9523021ab97b13a9f604ca605ebf8dda64c943ab70851e5418090f6ee4030f74"
     ]
   },
   "shownInApp": {
-    "afterDeposit": [
-      "120.00 U",
-      "80.00 U"
-    ],
+    "before": {
+      "A": {
+        "worth": "440.00 U",
+        "priv": "180.00 U"
+      },
+      "B": {
+        "worth": "50.00 U",
+        "priv": "400.00 U"
+      }
+    },
+    "afterDeposit": {
+      "A": {
+        "worth": "500.00 U",
+        "priv": "120.00 U"
+      },
+      "B": {
+        "worth": "90.00 U",
+        "priv": "360.00 U"
+      }
+    },
     "afterWithdrawal": {
-      "private": [
-        "50.00 U",
-        "30.00 U"
-      ],
-      "inVenus": [
-        "70.00 U",
-        "50.00 U"
-      ]
+      "A": {
+        "worth": "450.00 U",
+        "priv": "170.00 U"
+      },
+      "B": {
+        "worth": "0.00 U",
+        "priv": "580.00 U"
+      }
     }
   }
 }

@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
-  BATCH_WAIT, SAMPLE_OTHER, SAMPLE_START, SAMPLE_U, SAMPLE_USDC,
+  BATCH_WAIT, SAMPLE_OTHER, SAMPLE_START, SAMPLE_U,
   advance, batchTotal, join, leave, newSampleVenus, packVenus, unpackVenus, worth,
 } from "../src/lib/sample.ts";
 import { LOOP, parseLoop } from "../src/lib/loop.ts";
-import { canonicalUrl, pathToHash } from "../src/lib/route.ts";
+import { canonicalUrl, holderFromHash, pathToHash, shareLink, tabFromHash } from "../src/lib/route.ts";
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const n = (v: bigint) => (Number(v) / 1e6).toLocaleString("en-US");
@@ -15,12 +15,12 @@ const T = 1_800_000_000;
 const DAY = 86_400;
 
 test("the sample starts with what the copy says", () => {
-  assert.equal(SAMPLE_START, `${n(SAMPLE_USDC)} private cUSDC, ${n(SAMPLE_U)} private U and no positions`);
+  assert.equal(SAMPLE_START, `${n(SAMPLE_U)} private U and nothing in the vault`);
   for (const f of ["landing/judge/index.html", "README.md"]) assert.ok(read(f).replace(/\s+/g, " ").includes(SAMPLE_START), f);
   assert.equal(newSampleVenus().held, 0n);
 });
 
-test("sample Aphrodite: deposit, close, settle, claim, earn, withdraw, claim", () => {
+test("the sample: deposit, wait, send, claim, earn, withdraw", () => {
   let s = join(newSampleVenus(), "deposit", 400_000_000n, T)!;
   assert.equal(s.u, 600_000_000n);
   assert.equal(advance(s, T + BATCH_WAIT - 1).batch!.stage, "open", "too early to close");
@@ -42,7 +42,7 @@ test("sample Aphrodite: deposit, close, settle, claim, earn, withdraw, claim", (
   assert.equal(s.batch, null);
 });
 
-test("sample Aphrodite never moves more than you hold, and runs one batch at a time", () => {
+test("the sample never moves more than you hold, and does one thing at a time", () => {
   const s = newSampleVenus();
   assert.equal(join(s, "deposit", SAMPLE_U + 1n, T), null);
   assert.equal(join(s, "redeem", 1n, T), null);
@@ -63,25 +63,33 @@ test("the sample survives a reload, and bad data starts again", () => {
 
 test("typed paths open the right page", () => {
   for (const [p, h] of [
-    ["/app/vaults", "#/vaults"], ["/app/portfolio/", "#/portfolio"], ["/app/evidence", "#/evidence"],
-    ["/app/vault/Aphrodite", "#/vault/aphrodite"], ["/app/vaults/hestia", "#/vault/hestia"], ["/app/evidence", "#/evidence"],
-    ["/app/", null], ["/app/nope", null],
+    ["/app/vault", "#/vault"], ["/app/Position/", "#/position"], ["/app/proof", "#/proof"], ["/app/", null], ["/app/nope", null],
   ] as const) assert.equal(pathToHash(p), h, p);
-  assert.equal(canonicalUrl({ pathname: "/app/vault/hestia", search: "?sample=1", hash: "" }), "/app/?sample=1#/vault/hestia");
-  assert.equal(canonicalUrl({ pathname: "/app/vaults", search: "", hash: "#/evidence" }), "/app/#/evidence");
-  assert.equal(canonicalUrl({ pathname: "/app/", search: "", hash: "#/vaults" }), null);
+  assert.equal(canonicalUrl({ pathname: "/app/position", search: "?sample=1", hash: "" }), "/app/?sample=1#/position");
+  assert.equal(canonicalUrl({ pathname: "/app/vault", search: "", hash: "#/proof" }), "/app/#/proof");
+  assert.equal(canonicalUrl({ pathname: "/app/", search: "", hash: "#/vault" }), null);
+  assert.deepEqual(["", "#/nope", "#/position?from=0x1", "#/proof"].map(tabFromHash), ["vault", "vault", "position", "proof"]);
+});
+
+test("a share link opens the reader on the right wallet", () => {
+  const who = `0x${"aB".repeat(20)}`;
+  const link = shareLink({ origin: "https://x.test", pathname: "/app/" }, who);
+  assert.equal(link, `https://x.test/app/#/position?from=${who}`);
+  assert.equal(holderFromHash(new URL(link).hash), who);
+  assert.equal(holderFromHash("#/position?from=0x123"), null);
+  assert.equal(holderFromHash("#/position"), null);
 });
 
 test("the server sends every short link to a page the app knows", () => {
   const cfg = JSON.parse(read("vercel.json"));
   const pages = cfg.redirects.filter((r: { destination: string }) => /^\/app\/[a-z]/.test(r.destination));
-  assert.ok(pages.length >= 5);
-  for (const r of pages) assert.ok(pathToHash(r.destination.replace(":name", "hestia")), r.source);
+  assert.ok(pages.length >= 2);
+  for (const r of pages) assert.ok(pathToHash(r.destination), r.source);
 });
 
-test("the judge loop reads back only steps it knows, in order", () => {
+test("the guided tour reads back only steps it knows, in order", () => {
   assert.equal(parseLoop(null), null);
   assert.deepEqual(parseLoop(""), []);
-  assert.deepEqual(parseLoop("exit,nope,refusal"), ["refusal", "exit"]);
+  assert.deepEqual(parseLoop("share,nope,deposit"), ["deposit", "share"]);
   assert.equal(LOOP.length, 5);
 });

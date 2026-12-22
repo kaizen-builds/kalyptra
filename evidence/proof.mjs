@@ -1,157 +1,105 @@
 #!/usr/bin/env node
-// Writes docs/PROOF.md from the deployment records: every transaction hash,
-// what it shows, and how to replay or re-check it. No keys, no network.
-//
-//   node evidence/proof.mjs          rewrite docs/PROOF.md
-//   node evidence/proof.mjs --check  exit 1 if docs/PROOF.md is out of date
-//
-// Sources: contracts/deployments/yield-gate.json, delegation-testnet.json,
-// venus-testnet.json, and wallet-run.json when a real-wallet run is recorded.
-
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+// Writes docs/PROOF.md from the deployment records, so the page can't drift
+// from them. With --check, fails if the page is out of date instead.
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const rec = (f) => JSON.parse(readFileSync(join(ROOT, "contracts/deployments", f), "utf8"));
-const G = rec("yield-gate.json");
-const D = rec("delegation-testnet.json");
-const V = rec("venus-testnet.json");
-const W = existsSync(join(ROOT, "contracts/deployments/wallet-run.json")) ? rec("wallet-run.json") : null;
-const A = existsSync(join(ROOT, "contracts/deployments/app-run.json")) ? rec("app-run.json") : null;
+const V = rec("venus-vault.json"), A = rec("venus-app-run.json"), H = rec("venus-share.json"), P = rec("venus-testnet.json");
+const SCAN = "https://testnet.bscscan.com";
+const tx = (h) => `[\`${h.slice(0, 6)}…${h.slice(-4)}\`](${SCAN}/tx/${h})`;
+const addr = (a) => `[\`${a}\`](${SCAN}/address/${a})`;
+const U = (v) => `${Number(v) / 1e6} U`;
+const table = (head, rows) => [`| ${head.join(" | ")} |`, `|${head.map(() => "---|").join("")}`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
+const S = V.run.steps, h = H.steps;
+const name = { cU: "cU, private U", cvU: "cvU, private vault share", depositBatcher: "Deposits", redeemBatcher: "Withdrawals" };
 
-const X = G.explorer || "https://testnet.bscscan.com";
-const short = (h) => `${h.slice(0, 6)}…${h.slice(-4)}`;
-const tx = (h) => `[\`${short(h)}\`](${X}/tx/${h})`;
-const addr = (a) => `[\`${short(a)}\`](${X}/address/${a})`;
-const row = (cells) => `| ${cells.join(" | ")} |`;
+const page = `# Proof on chain
 
-const L = [];
-L.push("# Proof on chain");
-L.push("");
-L.push("<!-- Written by evidence/proof.mjs from contracts/deployments/*.json. Do not edit by hand. -->");
-L.push("");
-L.push(
-  "Every transaction below is on BNB Chain testnet (chain 97). Open any of them on BscScan and look for the amount. " +
-    "Strategies are mocks, the APY is simulated, and nothing here is audited.",
-);
-L.push("");
-L.push("## Re-check it yourself");
-L.push("");
-L.push("No keys, no gas, no installs. Node 22 or newer.");
-L.push("");
-L.push("```sh");
-L.push("git clone https://github.com/kaizen-builds/lattice && cd lattice");
-L.push("node evidence/verify-gate.mjs   # re-reads the vault contract, its terms and every transaction below");
-L.push("node evidence/proof.mjs --check # this page matches the records");
-L.push("```");
-L.push("");
-L.push(
-  "Behind a proxy, add `NODE_USE_ENV_PROXY=1`. To use your own node, set `RPC_BSC_TESTNET`. " +
-    "The scripts that made these runs are in [app/scripts](../app/scripts); they need a funded key.",
-);
-L.push("");
-L.push("## The contrast");
-L.push("");
-L.push(row(["Deposit", "What anyone sees on BscScan", "Transaction"]));
-L.push(row(["---", "---", "---"]));
-const venusSupply = V.steps.find((s) => /supply/i.test(s.step));
-const hestia = G.liveRun.steps.find((s) => s.step === "deposit-hestia");
-if (venusSupply) L.push(row(["Venus vUSDT supply, plain USDT", "100 USDT, in the transfer and the Mint event", tx(venusSupply.tx)]));
-if (hestia) L.push(row(["Lattice deposit into Hestia", "The wallet, the vault and the time. The amount is a Zama FHE ciphertext", tx(hestia.tx)]));
-L.push("");
-L.push("## Contracts");
-L.push("");
-L.push(row(["Contract", "Address", "Deployed"]));
-L.push(row(["---", "---", "---"]));
-L.push(row(["Vault contract", addr(G.gate), `${tx(G.deployTx)}, block ${G.deployBlock}`]));
-L.push(row(["cUSDC (Zama ERC-7984 wrapper)", addr(G.token), ""]));
-L.push(row(["USDCMock", addr(G.usdcMock), ""]));
-L.push(row(["Curator", addr(G.curator), ""]));
-L.push(row(["Demo auditor", addr(G.auditor), ""]));
-if (G.sourceVerification?.url)
-  L.push("");
-if (G.sourceVerification?.url)
-  L.push(`Source: Sourcify **${G.sourceVerification.sourcify.replace("_", " ")}**, ${G.sourceVerification.url}`);
-L.push("");
-L.push("## Vaults");
-L.push("");
-L.push(row(["Vault", "Simulated APY", "Lock", "Entry", "Created", "Reserve funded"]));
-L.push(row(["---", "---:", "---", "---", "---", "---"]));
-for (const v of G.vaults) {
-  const t = v.terms;
-  const n = t.lockSeconds >= 86400 ? t.lockSeconds / 86400 : t.lockSeconds / 60;
-  const lock = `${n} ${t.lockSeconds >= 86400 ? "day" : "minute"}${n === 1 ? "" : "s"}`;
-  L.push(row([v.name, `${(t.apyBps / 100).toFixed(2)}%`, lock, t.gated ? "Approved only" : "Open to all", tx(v.createTx), tx(v.reserveTx)]));
-}
-L.push("");
-L.push(`## Fresh-wallet run, ${G.liveRun.date}`);
-L.push("");
-L.push(`${G.liveRun.how}.`);
-L.push("");
-L.push(row(["Step", "What it shows", "Transaction"]));
-L.push(row(["---", "---", "---"]));
-for (const s of G.liveRun.steps) L.push(row([`\`${s.step}\``, s.detail, s.tx ? tx(s.tx) : "read off chain, no transaction"]));
-L.push("");
-L.push(`## Read access you give and take back, ${D.date}`);
-L.push("");
-L.push(`Through Zama's ACL at ${addr(D.acl)}. The holder ${addr(D.holder)} grants ${addr(D.auditor)} read access, then revokes it.`);
-L.push("");
-L.push(row(["Step", "Result", "Transaction"]));
-L.push(row(["---", "---", "---"]));
-for (const s of D.steps) {
-  const res = s.value ? `auditor decrypts ${Number(s.value) / 1e6} cUSDC` : s.ok === false ? "read refused, no active access" : s.expires ? `expires ${s.expires}` : s.step === "revoke" ? "access removed" : "";
-  L.push(row([`\`${s.step}\``, res, s.tx ? tx(s.tx) : "off chain read"]));
-}
-if (D.earlierGateInApp) {
-  L.push("");
-  L.push("The same flow also ran in the app, on the earlier gate before the redeploy:");
-  L.push("");
-  L.push(row(["Run", "Result", "Transactions"]));
-  L.push(row(["---", "---", "---"]));
-  for (const r of D.earlierGateInApp.runs) L.push(row([`in the app, ${r.viewport}`, r.auditorRead, `${tx(r.grant)} grant, ${tx(r.revoke)} revoke`]));
-}
-L.push("");
-if (A) {
-  L.push(`## In the app, with a browser wallet, ${A.date}`);
-  L.push("");
-  L.push(`${A.how} Current gate, two fresh wallets.`);
-  L.push("");
-  L.push(row(["Step", ...A.runs.map((r) => `${r.viewport}, ${addr(r.wallet)}`)]));
-  L.push(row(["---", ...A.runs.map(() => "---")]));
-  for (const [k, label] of [["mint", "Get test USDC"], ["approve", "Approve the wrapper"], ["shield", "Shield into cUSDC (public)"], ["allow", "Allow the vault contract for 10 minutes"], ["deposit", "Encrypted deposit into Hestia"], ["exit", "Exit after the lock"]])
-    if (A.runs.some((r) => r.txs[k])) L.push(row([label, ...A.runs.map((r) => (r.txs[k] ? tx(r.txs[k]) : "not yet"))]));
-  L.push(row(["Position, decrypted", ...A.runs.map((r) => r.decrypted)]));
-  L.push(row(["Share read access, then revoke", ...A.runs.map((r) => `${tx(r.share.grant)} grant, ${tx(r.share.revoke)} revoke`)]));
-  L.push(row(["What the auditor read", ...A.runs.map((r) => r.share.read)]));
-  L.push("");
-}
-L.push("## Real wallet in the app");
-L.push("");
-if (W) {
-  L.push(`${W.wallet} on ${W.date}, ${W.device}. App build ${W.build}.`);
-  L.push("");
-  L.push(row(["Step", "Transaction"]));
-  L.push(row(["---", "---"]));
-  for (const s of W.steps) L.push(row([s.step, s.tx ? tx(s.tx) : s.result ?? ""]));
-} else {
-  L.push(
-    "Not recorded yet. The 21 Dec in-app run used an injected test wallet, not MetaMask itself. " +
-      "Steps to record a real-wallet run: [WALLET_RUN.md](submission/WALLET_RUN.md).",
-  );
-}
-L.push("");
+<!-- Written by evidence/proof.mjs from contracts/deployments/*.json. Do not edit by hand. -->
 
-const out = L.join("\n");
-const path = join(ROOT, "docs/PROOF.md");
+Every transaction below is on BNB Chain testnet, chain 97. Open any of them on BscScan and look for the amount. The
+amounts in these tables come from our own records. We tell them so you can check they are not on chain.
+
+\`\`\`sh
+git clone https://github.com/kaizen-builds/lattice && cd lattice
+node evidence/verify.mjs          # re-reads every contract and transaction here. No keys, no installs
+node evidence/proof.mjs --check   # this page matches the records
+\`\`\`
+
+## The contrast
+
+${table(["Deposit", "What anyone can read", "Transaction"], [
+  ["Straight into Venus", "**100 USDT**, in the transfer and in Venus's event", tx(P.steps.find((x) => x.step.startsWith("supply")).tx)],
+  ["Through Lattice", "A wallet, a vault and a time. The amount is encrypted", tx(S["A-join"].tx)],
+])}
+
+## Contracts
+
+${table(["Contract", "Address", "Deployed"], [
+  ...Object.entries(V.contracts).map(([k, c]) => [name[k], addr(c.address), tx(c.tx)]),
+  ["Venus's U market (vU)", addr(V.market.vToken), "by Venus"],
+  ["U, the test stablecoin", addr(V.market.asset), "by Venus's testnet"],
+])}
+
+## Two wallets, the full loop, 21 Dec 2026
+
+Run by [\`venus-vault-run.mjs\`](../app/scripts/venus-vault-run.mjs) with Zama's SDK.
+
+${table(["Step", "Wallet A", "Wallet B"], [
+  ["Deposit, encrypted", `${U(V.run.deposits.A)}: ${tx(S["A-join"].tx)}`, `${U(V.run.deposits.B)}: ${tx(S["B-join"].tx)}`],
+  ["Sent to Venus as one total", `**${U(S["deposit-settle"].total)}, public**: ${tx(S["deposit-settle"].tx)}`, "same transaction"],
+  ["Get a private share", tx(S["A-claim"].tx), tx(S["B-claim"].tx)],
+  ["B asks to read A's balance", "", "**refused** by Zama"],
+  ["Ask to withdraw, encrypted", tx(S["A-exit-join"].tx), tx(S["B-exit-join"].tx)],
+  ["Taken out of Venus", tx(S["exit-settle"].tx), "same transaction"],
+  ["Get the money", `**${U(S["A-exit-claim"].received)}**: ${tx(S["A-exit-claim"].tx)}`, `**${U(S["B-exit-claim"].received)}**: ${tx(S["B-exit-claim"].tx)}`],
+])}
+
+## Shared with one reader, then taken back, 22 Dec 2026
+
+Run by [\`venus-share-run.mjs\`](../app/scripts/venus-share-run.mjs) on this vault. Sharing goes through Zama's access
+contract, so no Lattice contract takes part.
+
+${table(["Step", "Result", "Transaction"], [
+  ["The reader asks before anything is shared", "refused", "no transaction"],
+  ["The owner shares, with an end date", "", tx(h.share.tx)],
+  ["The reader asks again", h["reader-reads"].shares === h["A-reads"].shares ? "reads the exact number the owner reads" : "MISMATCH", "no transaction"],
+  ["The owner takes it back", "", tx(h.revoke.tx)],
+  ["The reader asks once more", "refused", "no transaction"],
+  ["The owner shares again, for about an hour", "the reader can read", tx(h["share-hour"].tx)],
+  ["The hour ends and nobody does anything", h["after-expiry"] ? "**refused**, by itself" : "not recorded yet", "no transaction"],
+])}
+
+## All of it in the app, 22 Dec 2026
+
+${A.how ?? "Two browser wallets."}
+
+${table(["Step", A.viewports[0], A.viewports[1]], [
+  ["Share the position with the other wallet", tx(A.share.grant), `reads **${A.share.readerSaw}**, the same number`],
+  ["Take it back", tx(A.share.revoke), "**refused**"],
+  ["Deposit, encrypted", `${U(A.in.deposits[0])}: ${tx(A.in.joins[0])}`, `${U(A.in.deposits[1])}: ${tx(A.in.joins[1])}`],
+  ["Sent to Venus as one total", `**${U(A.in.total)}, public**: ${tx(A.in.settle)}`, "same transaction"],
+  ["Get a private share", tx(A.in.claims[0]), tx(A.in.claims[1])],
+  ["Ask to withdraw", tx(A.out.joins[0]), tx(A.out.joins[1])],
+  ["Get the money", tx(A.out.claims[0]), tx(A.out.claims[1])],
+])}
+
+## Not proven
+
+- A run with MetaMask or a phone wallet. The app runs used a test wallet in a real browser. Steps to record one:
+  [WALLET_RUN.md](submission/WALLET_RUN.md).
+- More than two wallets in one group on the real chain.
+- Venus refusing a deposit on the real chain. That path is covered by the contract tests only.
+`;
+
+const out = join(ROOT, "docs/PROOF.md");
 if (process.argv.includes("--check")) {
-  const cur = existsSync(path) ? readFileSync(path, "utf8") : "";
-  if (cur !== out) {
-    console.error("docs/PROOF.md is out of date. Run: node evidence/proof.mjs");
-    process.exit(1);
-  }
+  if (readFileSync(out, "utf8") !== page) { console.error("docs/PROOF.md is out of date. Run: node evidence/proof.mjs"); process.exit(1); }
   console.log("docs/PROOF.md matches the records");
 } else {
-  writeFileSync(path, out);
-  console.log("wrote docs/PROOF.md");
+  writeFileSync(out, page);
+  console.log("docs/PROOF.md written");
 }

@@ -6,46 +6,42 @@ For the team to post. Attach the demo video ([landing/demo/lattice-demo.mp4](../
 
 **1/** Every deposit you make on a public chain is a number anyone can look up.
 
-Lattice: earn on @BNBCHAIN without showing how much you hold. You choose who can see it.
+Lattice: earn on Venus without showing how much you hold.
 
-Encrypted with @zama FHE. Live on BNB testnet.
+Encrypted with @zama FHE. Live on @BNBCHAIN testnet.
 
 https://lattice-vaults.vercel.app
 
 **2/** Two real testnet deposits.
 
-100 USDT into Venus: "100" is right there in the transaction.
-500 cUSDC into Lattice: a vault, an address, encrypted data. No 500 anywhere.
+100 USDT straight into Venus: "100" is right there in the transaction.
+250 U through Lattice: a wallet, a vault, encrypted data. No 250 anywhere.
 
 Both are linked on the site. Go and look for the number.
 
-**3/** One loop:
+**3/** How?
 
-Choose a vault
-Deposit, sealed
-Earn
-Choose who sees it
-Exit
+Deposits are added up while they are still encrypted.
+Zama opens only the total.
+Venus gets one number and pays interest.
+You hold a private share of it.
 
-One vault, Aphrodite, earns real interest from Venus's testnet market.
+**4/** Two wallets put in 250 and 100. The chain shows 350.
 
-**4/** The hard part: rules on a number nobody can see.
-
-If a small deposit failed, everyone would learn it was small. So it goes through, the money comes straight back, and only
-you can decrypt why.
+They got back 250.000033 and 100.000012. That is real interest from Venus's testnet market.
 
 **5/** Private does not mean no oversight.
 
-Share your position with an accountant for a set time, then take it back. We ran it on testnet: they read 500, access was
-revoked, the next read was refused.
+Share your position with an accountant for a set time, then take it back. We ran it on testnet: refused, then they read the
+exact number, then refused again.
 
-**6/** What is not done: it is testnet only and unaudited. Two of the three vaults are demos with a simulated APY. A
-MetaMask run is not recorded yet.
+**6/** What is not done: it is testnet only and unaudited. Deposit alone and the total is your amount. A MetaMask run is not
+recorded yet.
 
 We list our own gaps for judges: https://lattice-vaults.vercel.app/judge/
 
 **7/** Try it in 90 seconds, no wallet:
-https://lattice-vaults.vercel.app/app/?judge=1#/vault/ploutos
+https://lattice-vaults.vercel.app/app/?judge=1#/vault
 
 Code: https://github.com/kaizen-builds/lattice
 

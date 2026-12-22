@@ -1,20 +1,20 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { MAX_BASE_UNITS, parseUsdcAmount, requireAmount, toBaseUnits } from "../src/lib/amount.ts";
+import { MAX_BASE_UNITS, parseAmount, toBaseUnits } from "../src/lib/amount.ts";
 
 const ok = (input: string) => {
-  const r = parseUsdcAmount(input);
+  const r = parseAmount(input);
   assert.ok(r.ok, `expected "${input}" to be valid`);
   return r.value;
 };
 const bad = (input: string, pattern: RegExp) => {
-  const r = parseUsdcAmount(input);
+  const r = parseAmount(input);
   assert.ok(!r.ok, `expected "${input}" to be rejected`);
   assert.match(r.error, pattern);
 };
 
-void describe("parseUsdcAmount", () => {
+void describe("parseAmount", () => {
   void it("converts valid amounts exactly", () => {
     assert.equal(ok("25"), 25_000_000n);
     assert.equal(ok("25.5"), 25_500_000n);
@@ -24,8 +24,8 @@ void describe("parseUsdcAmount", () => {
   });
 
   void it("rejects more than 6 decimals instead of sending a different amount", () => {
-    bad("10.1234567", /6 decimals/);
-    bad("0.0000001", /6 decimals/);
+    bad("10.1234567", /6 digits/);
+    bad("0.0000001", /6 digits/);
   });
 
   void it("rejects empty, zero, negative, commas, exponents and other text", () => {
@@ -43,16 +43,11 @@ void describe("parseUsdcAmount", () => {
   void it("rejects amounts an euint64 cannot hold", () => {
     bad("18446744073709.551616", /too large/);
   });
-
-  void it("requireAmount returns the value or throws the message", () => {
-    assert.equal(requireAmount(parseUsdcAmount("2")), 2_000_000n);
-    assert.throws(() => requireAmount(parseUsdcAmount("2.1234567")), /6 decimals/);
-  });
 });
 
 void describe("toBaseUnits", () => {
   void it("refuses unvalidated text instead of miscounting it", () => {
-    assert.throws(() => toBaseUnits("10.1234567"), /not a valid USDC amount/);
-    assert.throws(() => toBaseUnits("1,000"), /not a valid USDC amount/);
+    assert.throws(() => toBaseUnits("10.1234567"), /not a valid amount/);
+    assert.throws(() => toBaseUnits("1,000"), /not a valid amount/);
   });
 });

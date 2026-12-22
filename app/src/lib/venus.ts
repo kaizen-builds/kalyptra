@@ -1,12 +1,11 @@
-// The Venus vault. Unlike the other vaults, its interest is not simulated: it
-// comes from Venus's own Core Pool market for U on BNB Chain testnet. Wallets
-// join a batch with encrypted amounts, and only the batch total goes to Venus.
+// The vault's contracts and maths. Interest comes from Venus's own Core Pool
+// market for U on BNB Chain testnet. Wallets join a batch with encrypted
+// amounts, and only the batch total goes to Venus.
 // Addresses are checked against contracts/deployments/venus-vault.json by
 // app/test/venus.test.ts.
 import { parseAbi, type Address } from "viem";
 
 export const VENUS = {
-  name: "Aphrodite",
   asset: "0x180Bc1a9843A65D4116e44886FD3558515a56A49" as Address, // U, 18 decimals
   vToken: "0x93969F17d4c1C7B22000eA26D5C2766E0f616D90" as Address, // vU, 8 decimals
   cU: "0x898da3ff667e6916ef181e5e670b47965ad01044" as Address, // 6 decimals
@@ -19,7 +18,7 @@ const C_UNIT = 10n ** 12n; // one cU base unit (6 decimals) in U base units (18)
 const V_UNIT = 100n; // one cvU base unit (6 decimals) in vU base units (8)
 const WAD = 10n ** 18n;
 
-export const VENUS_ERC20_ABI = parseAbi([
+export const U_ABI = parseAbi([
   "function faucet(uint256 amount)",
   "function approve(address spender, uint256 amount) returns (bool)",
   "function allowance(address owner, address spender) view returns (uint256)",
@@ -72,7 +71,6 @@ export function stage(state: number, readyAt: number, now: number, claimed = fal
 
 /** Public U needed to back an amount of cU. */
 export const toAsset = (cu: bigint) => cu * C_UNIT;
-export const fromAsset = (u: bigint) => u / C_UNIT;
 
 /** What cvU is worth in cU at Venus's exchange rate. Rounds down, as Venus does. */
 export const sharesToU = (cvu: bigint, exchangeRate: bigint) => (cvu * V_UNIT * exchangeRate) / WAD / C_UNIT;

@@ -10,7 +10,7 @@ import {
   type Hash,
 } from "viem";
 
-import { GATE_ABI } from "../src/lib/abi.ts";
+import { BATCHER_ABI } from "../src/lib/venus.ts";
 import { ERROR_ABI, confirmTx, describeError, isNoDelegation, retryWhile } from "../src/lib/tx.ts";
 
 const HASH = `0x${"ab".repeat(32)}` as Hash;
@@ -46,11 +46,11 @@ void describe("confirmTx", () => {
 });
 
 void describe("describeError", () => {
-  void it("names a vault custom error with a plain-language hint", () => {
-    const data = encodeErrorResult({ abi: GATE_ABI, errorName: "NoPosition" });
-    const revert = new ContractFunctionRevertedError({ abi: GATE_ABI, data, functionName: "exit" });
-    const err = new ContractFunctionExecutionError(revert, { abi: GATE_ABI, functionName: "exit", args: [0n] });
-    assert.equal(describeError(err), "The contract rejected this (NoPosition): you have no position in this vault.");
+  void it("names a contract error with a plain-language hint", () => {
+    const data = encodeErrorResult({ abi: BATCHER_ABI, errorName: "BatchEmpty", args: [3n] });
+    const revert = new ContractFunctionRevertedError({ abi: BATCHER_ABI, data, functionName: "dispatchBatch" });
+    const err = new ContractFunctionExecutionError(revert, { abi: BATCHER_ABI, functionName: "dispatchBatch", args: [] });
+    assert.equal(describeError(err), "The contract rejected this (BatchEmpty): nobody has deposited yet.");
   });
 
   void it("recognises a wallet rejection", () => {
@@ -65,25 +65,20 @@ void describe("describeError", () => {
 });
 
 void describe("describeError, revert data inside the wallet's message", () => {
-  void it("names NotEligible when the wallet only gives the hex in its text", () => {
-    const msg =
-      "Execution reverted with reason: 0x6fc842cf0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000f0e2ebe14b7e8f8b74c6f5a982d647ba6fd072ae.";
-    assert.match(describeError(new Error(msg)), /NotEligible\): this vault is for approved wallets only/);
+  const hex = encodeErrorResult({ abi: BATCHER_ABI, errorName: "BatchTooYoung", args: [3n, 1_800_000_000n] });
+  void it("names the error when the wallet only gives the hex in its text", () => {
+    assert.match(describeError(new Error(`Execution reverted with reason: ${hex}.`)), /\(BatchTooYoung\): it is still waiting for others/);
   });
-  void it("names Locked from a ContractFunctionRevertedError whose reason is raw hex", () => {
-    const err = new ContractFunctionRevertedError({
-      abi: [],
-      functionName: "exit",
-      message: "Execution reverted with reason: 0xeada2658000000000000000000000000000000000000000000000000000000006b29d7ec.",
-    });
-    assert.match(describeError(err), /\(Locked\): your lock has not ended/);
+  void it("names it from a ContractFunctionRevertedError whose reason is raw hex", () => {
+    const err = new ContractFunctionRevertedError({ abi: [], functionName: "dispatchBatch", message: `Execution reverted with reason: ${hex}.` });
+    assert.match(describeError(err), /\(BatchTooYoung\)/);
   });
 });
 
 void describe("ERROR_ABI", () => {
-  void it("holds exactly the custom errors of the vault contract's ABI", () => {
+  void it("holds exactly the custom errors the app's ABI names", () => {
     const sig = (x: { name: string; inputs: readonly { type: string }[] }) => `${x.name}(${x.inputs.map((i) => i.type).join(",")})`;
-    const want = new Set(GATE_ABI.filter((x) => x.type === "error").map(sig));
+    const want = new Set(BATCHER_ABI.filter((x) => x.type === "error").map(sig));
     const have = new Set(ERROR_ABI.map(sig));
     assert.deepEqual([...have].sort(), [...want].sort());
   });

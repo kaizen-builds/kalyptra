@@ -1,12 +1,11 @@
-// The sample account: what it starts with, and Aphrodite's batches in it.
+// The sample account: what it starts with, and how its deposits move.
 // Nothing here touches the chain. The starting amounts are quoted in the app,
 // on the judge page and in the README; app/test/sample.test.ts keeps them equal.
 import { countdown } from "./venus.ts";
 
-export const SAMPLE_USDC = 4_280_000_000n;
 export const SAMPLE_U = 1_000_000_000n;
 /** One line, used wherever the sample is introduced. */
-export const SAMPLE_START = "4,280 private cUSDC, 1,000 private U and no positions";
+export const SAMPLE_START = "1,000 private U and nothing in the vault";
 
 /** The other wallet in every sample batch, so the public total is not yours alone. */
 export const SAMPLE_OTHER = 150_000_000n;

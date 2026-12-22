@@ -1,25 +1,25 @@
 // Amounts as people type them, and as the contracts store them (6 decimals).
 const AMOUNT_RE = /^\d+(\.\d{1,6})?$/;
 
-/** Largest amount an euint64 can hold, in base units (≈ 18.4 trillion USDC). */
+/** Largest amount an euint64 can hold, in base units (about 18.4 trillion). */
 export const MAX_BASE_UNITS = 2n ** 64n - 1n;
 
 export type AmountCheck = { ok: true; value: bigint } | { ok: false; error: string };
 
 /**
- * Validate a USDC amount typed by the user and convert it to base units.
+ * Validate an amount typed by the user and convert it to base units.
  * Accepts digits with up to 6 decimals ("25", "25.5", "0.000001"); rejects
  * empty, zero, negative, commas, exponents, more than 6 decimals and
  * anything above what an euint64 can hold.
  */
-export function parseUsdcAmount(input: string): AmountCheck {
+export function parseAmount(input: string): AmountCheck {
   const s = input.trim();
   if (s === "") return { ok: false, error: "Enter an amount." };
   if (!AMOUNT_RE.test(s)) {
     return {
       ok: false,
       error: /^\d*\.\d{7,}$/.test(s)
-        ? "USDC has 6 decimals: use at most 6 digits after the point."
+        ? "Use at most 6 digits after the point."
         : "Enter a number like 25 or 25.50 (digits only, no commas).",
     };
   }
@@ -29,17 +29,11 @@ export function parseUsdcAmount(input: string): AmountCheck {
   return { ok: true, value };
 }
 
-/** The validated value, or throws the validation message (defence in depth). */
-export function requireAmount(check: AmountCheck): bigint {
-  if (!check.ok) throw new Error(check.error);
-  return check.value;
-}
-
-/** Decimal USDC string -> euint64 base units (6 decimals), exact. */
+/** Decimal string -> euint64 base units (6 decimals), exact. */
 export function toBaseUnits(amount: string): bigint {
   // Never convert unvalidated text: "10.1234567" would otherwise silently
-  // become 11.234567 USDC.
-  if (!AMOUNT_RE.test(amount)) throw new Error(`"${amount}" is not a valid USDC amount (max 6 decimals)`);
+  // become 11.234567.
+  if (!AMOUNT_RE.test(amount)) throw new Error(`"${amount}" is not a valid amount (max 6 decimals)`);
   const [whole, frac = ""] = amount.split(".");
   return BigInt(whole) * 1_000_000n + BigInt(frac.padEnd(6, "0"));
 }

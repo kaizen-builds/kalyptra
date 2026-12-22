@@ -1,0 +1,91 @@
+{
+  "chainId": 97,
+  "how": "app/scripts/venus-share-run.mjs with Zama's official SDK (Node relayer)",
+  "token": "0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93",
+  "wallets": {
+    "A": "0xF6cF34C03A6897551bCebc2c30aC378E7C8F8B98",
+    "B": "0x1977E469C4486e9674010C7b64De86BA8a8094eE",
+    "reader": "0x625908eAF1df8873346D0E81cdB77dD41f58CC1B"
+  },
+  "deposits": {
+    "A": "370000000",
+    "B": "130000000"
+  },
+  "steps": {
+    "A-wrap": {
+      "faucetTx": "0xef63e4716e767a0e2a985f87050c3be8d9800215f65c4fec24e174f42b751ec5",
+      "approveTx": "0x2c9e3c0781fa52986898d7780a8d2dcc109c3777db02435e5eab077a2bdb5ed5",
+      "tx": "0xe541a7eca5bd1897f52c9bf0284a9a02150cb5e730c1ed1849eb627042e0e577",
+      "amount": "500000000000000000000",
+      "at": "2026-12-22T01:49:33.711Z"
+    },
+    "B-wrap": {
+      "faucetTx": "0x3b0089c00460b79259207b62c84573ca68279c74f7a3138a1da46571a9111683",
+      "approveTx": "0x09ff5ac6d3935b9a203d608198958876697d59de08008cc54562d79214d6f954",
+      "tx": "0x67fde5d769cf47296ad7397bac6985c7a95c881ac2ebb4b95a798c26f8b6eeaf",
+      "amount": "500000000000000000000",
+      "at": "2026-12-22T01:49:47.460Z"
+    },
+    "A-join": {
+      "tx": "0x1ba939a26864045485165580825b1fee2b7f7a485562235be70ce5f68605d900",
+      "batchId": 3,
+      "at": "2026-12-22T01:50:02.513Z"
+    },
+    "B-join": {
+      "tx": "0x0bf87c246cba29b5dcd829adeebba651ecfbdb36044ea668acb89641370ca17a",
+      "batchId": 3,
+      "at": "2026-12-22T01:50:14.872Z"
+    },
+    "dispatch": {
+      "tx": "0x0e2a134cd1508f5b64818eadaff40cd58dcc4728617a66aaaf8bba602499a338",
+      "at": "2026-12-22T01:52:12.855Z"
+    },
+    "settle": {
+      "tx": "0x2a7a82bd97769f3cf85faaf8f066041c215aefef319cfaf32df8c8b2198dbb73",
+      "total": "500000000",
+      "at": "2026-12-22T01:52:23.173Z"
+    },
+    "A-claim": {
+      "tx": "0xd48f818246ee55e197f61c8448272f757fffda6ae567b83be029800b6b247f38",
+      "at": "2026-12-22T01:52:27.953Z"
+    },
+    "A-reads": {
+      "shares": "439579639",
+      "at": "2026-12-22T01:52:35.975Z"
+    },
+    "reader-before": {
+      "ok": false,
+      "error": "DelegationNotFoundError: No active delegation from 0xF6cF34C03A6897551bCebc2c30aC378E7C8F8B98 to 0x625908eAF1df8873346D0E81cdB77dD41f58CC1B for 0x70332E53e0E1d8A88A2736BDCB3cdEe1b291bC9",
+      "at": "2026-12-22T01:52:36.477Z"
+    },
+    "share": {
+      "tx": "0x30a79dbbd33942b357e4e3e2b5f705128daa9fda9415f7691dcf63b62b2dec20",
+      "expires": "2026-12-22T03:52:36.478Z",
+      "at": "2026-12-22T01:52:41.395Z"
+    },
+    "reader-reads": {
+      "ok": true,
+      "shares": "439579639",
+      "at": "2026-12-22T01:52:45.391Z"
+    },
+    "revoke": {
+      "tx": "0x9cb9968849ed5c54cffd7bbae63d8a9a87530494f86b31ed9f4c27e57232ea5d",
+      "at": "2026-12-22T01:52:50.495Z"
+    },
+    "reader-after": {
+      "ok": false,
+      "error": "DelegationNotFoundError: No active delegation from 0xF6cF34C03A6897551bCebc2c30aC378E7C8F8B98 to 0x625908eAF1df8873346D0E81cdB77dD41f58CC1B for 0x70332E53e0E1d8A88A2736BDCB3cdEe1b291bC9",
+      "at": "2026-12-22T01:52:59.025Z"
+    },
+    "share-hour": {
+      "tx": "0x2b6a83b0b84324a3241c00b55484c9be17777a6dc71a2b5092fd83192e39ae18",
+      "expires": "2026-12-22T02:57:59.026Z",
+      "at": "2026-12-22T01:53:03.868Z"
+    },
+    "reader-reads-again": {
+      "ok": true,
+      "shares": "439579639",
+      "at": "2026-12-22T01:53:04.378Z"
+    }
+  }
+}

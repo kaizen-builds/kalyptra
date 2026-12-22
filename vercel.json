@@ -6,54 +6,18 @@
   "outputDirectory": "site-dist",
   "redirects": [
     {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "kalyptra-orcin.vercel.app"
-        }
-      ],
-      "destination": "https://lattice-vaults.vercel.app/:path*",
-      "permanent": true
-    },
-    {
       "source": "/app",
       "destination": "/app/",
       "permanent": false
     },
     {
-      "source": "/claim",
-      "destination": "/app/",
+      "source": "/vault",
+      "destination": "/app/vault",
       "permanent": false
     },
     {
-      "source": "/vaults",
-      "destination": "/app/vaults",
-      "permanent": false
-    },
-    {
-      "source": "/vaults/:name",
-      "destination": "/app/vault/:name",
-      "permanent": false
-    },
-    {
-      "source": "/vault/:name",
-      "destination": "/app/vault/:name",
-      "permanent": false
-    },
-    {
-      "source": "/portfolio",
-      "destination": "/app/portfolio",
-      "permanent": false
-    },
-    {
-      "source": "/evidence",
-      "destination": "/app/evidence",
-      "permanent": false
-    },
-    {
-      "source": "/dashboard",
-      "destination": "/app/vaults",
+      "source": "/position",
+      "destination": "/app/position",
       "permanent": false
     },
     {
@@ -82,13 +46,8 @@
       "permanent": false
     },
     {
-      "source": "/app/judge",
-      "destination": "/judge/",
-      "permanent": false
-    },
-    {
       "source": "/proof",
-      "destination": "/#proof",
+      "destination": "/app/proof",
       "permanent": false
     }
   ],

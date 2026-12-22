@@ -1,4 +1,4 @@
-// What the sample account is, a way to start it again, and the judge loop.
+// What the sample account is, a way to start it again, and the guided tour.
 import { useEffect, useState } from "react";
 
 import { LOOP, mark, onLoop, readLoop, startLoop, stopLoop } from "../lib/loop";
@@ -20,14 +20,14 @@ export function SampleBar({ onReset }: { onReset: () => void }) {
   return (
     <div className="wrap sbar">
       <p>
-        <b>Sample account.</b> It starts with {SAMPLE_START}. Nothing is sent on chain.{" "}
-        <button type="button" className="linkish" onClick={() => { onReset(); if (done) startLoop(); }}>Reset sample</button>
-        {!done && <>{" · "}<button type="button" className="linkish" onClick={startLoop}>Start the judge loop</button></>}
+        <b>Sample account.</b> You start with {SAMPLE_START}. Nothing is sent on chain.{" "}
+        <button type="button" className="linkish" onClick={() => { onReset(); if (done) startLoop(); }}>Start over</button>
+        {!done && <>{" · "}<button type="button" className="linkish" onClick={startLoop}>Take the guided tour</button></>}
       </p>
       {done && (
-        <section className="loop" aria-label="Judge loop" data-testid="loop">
+        <section className="loop" aria-label="Guided tour" data-testid="loop">
           <div className="loop-h">
-            <b>Judge loop, about 90 seconds</b>
+            <b>Guided tour, about 90 seconds</b>
             <button type="button" className="linkish" onClick={stopLoop}>Close</button>
           </div>
           <ol>
@@ -60,15 +60,4 @@ export function SampleBar({ onReset }: { onReset: () => void }) {
       )}
     </div>
   );
-}
-
-/** Counts down to the moment a revealed amount hides itself. */
-export function SealsIn({ seconds = 30 }: { seconds?: number }) {
-  const [left, setLeft] = useState(seconds);
-  useEffect(() => {
-    const end = Date.now() + seconds * 1000;
-    const t = window.setInterval(() => setLeft(Math.max(0, Math.ceil((end - Date.now()) / 1000))), 500);
-    return () => window.clearInterval(t);
-  }, [seconds]);
-  return <small className="seals" data-testid="seals">Seals again in {left} s</small>;
 }

@@ -7,16 +7,10 @@ review of the then-current Zama FHEVM / ERC-7984 versions.
 
 ## Trust model in one paragraph
 
-Amount confidentiality rests on Zama's threshold KMS and coprocessors (no
-single party holds the FHE secret key; a threshold collusion breaks it)
-and on relayer availability for decryption. Addresses, timing and shield/unshield amounts are public. ERC-7984
-operator grants are unlimited-amount until expiry, Lattice requests
-10-minute windows, but during a window a compromised vault could move a
-wallet's full cUSDC balance. A vault auditor's access is permanent.
-The official cUSDC wrapper is owned and upgradeable by its issuer, who can
-pause it, block addresses and add observers able to decrypt wrapper-held
-balances and amounts (see docs/CONFIDENTIALITY.md, "Token owner powers").
-Details: [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md).
+Amounts stay private as long as Zama's network does: no single party holds the decryption key, but enough of them
+together could decrypt. Reading an amount also needs Zama's relayer to be up. Addresses, timing, each group's total and
+the first step into private money are public. The money sits in Venus's market. The contracts have no owner, no pause and
+no upgrade. Details: [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md).
 
 ## Secrets
 
@@ -28,9 +22,9 @@ The shared Zama testnet relayer needs no API key. `.gitignore` excludes
 
 ## Reporting
 
-Found a vulnerability in the vault contract or app? Please report it
+Found a vulnerability in the contracts or the app? Please report it
 privately to the maintainers (GitHub security advisory on this repo once
 published) rather than opening a public issue with exploit details.
 Include the contract address, transaction hash and a minimal reproduction
 on BSC testnet if possible. Testnet mock funds are worthless, so please
-don't "test" against other people's wallets or operator grants.
+don't "test" against other people's wallets.

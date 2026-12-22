@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 
 import {
   CANCELED, DISPATCHED, FINALIZED, PENDING, VENUS,
-  countdown, fromAsset, sharesToU, stage, supplyApy, toAsset, uToShares,
+  countdown, sharesToU, stage, supplyApy, toAsset, uToShares,
 } from "../src/lib/venus.ts";
 
 const RATE = 10004407044991455730839619605n; // read from vU on 21 Dec 2026
@@ -28,7 +28,7 @@ describe("Venus vault", () => {
     assert.equal(stage(DISPATCHED, 200, 300, true), "closed", "nothing to claim before it settles");
   });
   it("converts between U and Venus shares without giving anything away", () => {
-    assert.equal(fromAsset(toAsset(100_000_000n)), 100_000_000n);
+    assert.equal(toAsset(100_000_000n), 100n * 10n ** 18n);
     const held = 99_955_949n; // cvU for about 100 U
     const worth = sharesToU(held, RATE);
     assert.ok(worth > 99_990_000n && worth <= 100_000_000n, String(worth));

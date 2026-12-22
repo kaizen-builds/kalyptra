@@ -1,7 +1,5 @@
-// Transaction confirmation and error messages for Lattice's own contract
-// calls (minting test USDC, the vaults and the Venus batches). The Zama SDK hooks
-// (shield, unshield, confidential transfer, operator grant) already check
-// receipts themselves and throw TransactionRevertedError.
+// Transaction confirmation and plain error messages for the vault's calls. The
+// Zama SDK hooks already check their own receipts.
 
 import {
   BaseError,
@@ -12,23 +10,18 @@ import {
   type Hash,
 } from "viem";
 
-import { unlockLabel } from "./time.ts";
-
-/** Custom errors of the vault contract. app/test/tx.test.ts checks this list equals abi.ts. */
+/** Custom errors of the vault's contracts. app/test/tx.test.ts checks this list equals BATCHER_ABI. */
 export const ERROR_ABI = parseAbi([
-  "error ZeroAddress()",
-  "error UnknownVault(uint256 vaultId)",
-  "error NotCurator()",
-  "error BadTerms()",
-  "error VaultPaused(uint256 vaultId)",
-  "error NotEligible(uint256 vaultId, address account)",
-  "error Locked(uint64 until)",
-  "error NoPosition()",
+  "error BatchEmpty(uint256 batchId)",
+  "error BatchTooYoung(uint256 batchId, uint256 readyAt)",
+  "error BatchUnexpectedState(uint256 batchId, uint8 current, bytes32 expectedStates)",
+  "error MarketRefused(uint256 batchId, uint256 cancelableAt)",
+  "error ZeroDeposits(uint256 batchId, address account)",
 ]);
 
 /**
  * Some wallets put the revert data inside the message text ("reverted with
- * reason: 0x6fc842cf…") instead of the error's data field. Find it and name it.
+ * reason: 0x…") instead of the error's data field. Find it and name it.
  */
 function errorNameIn(text: string | undefined): string | null {
   for (const hex of text?.match(/0x[0-9a-fA-F]{8,}/g) ?? []) {
@@ -88,21 +81,11 @@ export async function confirmTx<R extends { status: "success" | "reverted" }>(
 
 /** Plain-language hints for the contracts' custom errors. */
 const VAULT_ERROR_HINTS: Record<string, string> = {
-  // the Venus batches
-  BatchTooYoung: "the batch is still open. Wait for the countdown to end",
-  BatchEmpty: "nobody is in this batch yet",
+  BatchTooYoung: "it is still waiting for others. Wait for the countdown to end",
+  BatchEmpty: "nobody has deposited yet",
   BatchUnexpectedState: "someone has already done this step. The page will catch up in a few seconds",
-  MarketRefused: "Venus is not taking this batch right now. Try again later, or take your money back after one day",
-  ZeroDeposits: "you have nothing in this batch",
-  ZeroAddress: "an address is missing",
-  // the vault contract
-  NotEligible: "this vault is for approved wallets only, and yours is not on the list",
-  VaultPaused: "the curator has paused new deposits. Exits stay open",
-  Locked: "your lock has not ended yet. Exit after the lock is never blocked",
-  NoPosition: "you have no position in this vault",
-  NotCurator: "only the curator can do that",
-  UnknownVault: "there is no vault with this number",
-  BadTerms: "the vault terms are outside the contract bounds",
+  MarketRefused: "Venus is not taking deposits or withdrawals right now. Try again later, or take your money back after one day",
+  ZeroDeposits: "you have nothing waiting here",
 };
 
 /** Library wording turned into a sentence that says what to do. First match wins. */
@@ -129,8 +112,6 @@ export function describeError(e: unknown): string {
     const revert = e.walk((x) => x instanceof ContractFunctionRevertedError);
     if (revert instanceof ContractFunctionRevertedError) {
       const name = revert.data?.errorName ?? errorNameIn(revert.reason);
-      const until = name === "Locked" ? Number(revert.data?.args?.[0] ?? 0) : 0;
-      if (name && until > 0) return `${rejected(name)} Unlocks ${unlockLabel(until)}.`;
       if (name) return rejected(name);
       if (revert.reason) return `The contract rejected this: ${revert.reason}`;
     }

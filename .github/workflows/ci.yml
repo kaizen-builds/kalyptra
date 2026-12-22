@@ -62,7 +62,7 @@ jobs:
         run: |
           pip install -q slither-analyzer==0.11.6 solc-select
           solc-select install 0.8.27 && solc-select use 0.8.27
-          for c in LatticeYieldGate venus/LatticeWrapper venus/VenusBatcher; do
+          for c in venus/LatticeWrapper venus/VenusBatcher; do
             slither contracts/$c.sol \
               --solc-remaps "@fhevm/solidity/=node_modules/@fhevm/solidity/ encrypted-types/=node_modules/encrypted-types/ @openzeppelin/=node_modules/@openzeppelin/" \
               --filter-paths "node_modules|mocks" --exclude-dependencies --fail-high

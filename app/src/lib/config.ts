@@ -5,27 +5,11 @@ import { bscTestnet } from "wagmi/chains";
 import { createConfig as createZamaConfig } from "@zama-fhe/react-sdk/wagmi";
 import { bscTestnet as fheBscTestnet } from "@zama-fhe/sdk/chains";
 import { web } from "@zama-fhe/sdk/web";
-import { isAddress, type Address } from "viem";
 
 // BNB Smart Chain testnet (97), the only network Lattice targets.
 // Zama Protocol went live here 15 Dec 2026; BSC mainnet is planned Q1 2027.
 export const CHAIN = bscTestnet;
 export const EXPLORER = "https://testnet.bscscan.com";
-
-// Official Zama test tokens on chain 97 (verified on-chain 17 Dec 2026,
-// both 6 decimals). cUSDCMock is the ERC-7984 confidential wrapper;
-// USDCMock is its public ERC-20 underlying. Re-verify in
-// zama-ai/protocol-registry before relying on these.
-export const USDC_MOCK: Address = "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC";
-export const CUSDC_MOCK: Address = "0xbD875FBC6048461f703691793049Da082CeF9e78";
-
-// the vault contract, deployed on BSC testnet 21 Dec 2026
-// (contracts/deployments/yield-gate.json). Public address, safe to ship;
-// VITE_LATTICE_YIELD_GATE_ADDRESS overrides it for preview builds.
-const gateEnv = import.meta.env.VITE_LATTICE_YIELD_GATE_ADDRESS as string | undefined;
-export const GATE_ADDRESS: Address =
-  gateEnv && isAddress(gateEnv) ? gateEnv : "0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a";
-export const GATE_DEPLOY_BLOCK = 149798530n;
 
 // Reown (formerly WalletConnect) QR connect. The project id is public and
 // ships in the bundle; without one the app offers browser wallets and the
@@ -44,7 +28,7 @@ export const reownConnector = REOWN_PROJECT_ID
       },
       metadata: {
         name: "Lattice",
-        description: "Confidential vaults on BNB Chain, encrypted with Zama FHE. Testnet.",
+        description: "A private vault on Venus, encrypted with Zama FHE. BNB Chain testnet.",
         url: typeof window === "undefined" ? "https://github.com/kaizen-builds/lattice" : window.location.origin,
         icons: typeof window === "undefined" ? [] : [`${window.location.origin}/favicon.svg`],
       },

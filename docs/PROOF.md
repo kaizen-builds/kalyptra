@@ -2,99 +2,79 @@
 
 <!-- Written by evidence/proof.mjs from contracts/deployments/*.json. Do not edit by hand. -->
 
-Every transaction below is on BNB Chain testnet (chain 97). Open any of them on BscScan and look for the amount. Strategies are mocks, the APY is simulated, and nothing here is audited.
-
-## Re-check it yourself
-
-No keys, no gas, no installs. Node 22 or newer.
+Every transaction below is on BNB Chain testnet, chain 97. Open any of them on BscScan and look for the amount. The
+amounts in these tables come from our own records. We tell them so you can check they are not on chain.
 
 ```sh
 git clone https://github.com/kaizen-builds/lattice && cd lattice
-node evidence/verify-gate.mjs   # re-reads the vault contract, its terms and every transaction below
-node evidence/proof.mjs --check # this page matches the records
+node evidence/verify.mjs          # re-reads every contract and transaction here. No keys, no installs
+node evidence/proof.mjs --check   # this page matches the records
 ```
-
-Behind a proxy, add `NODE_USE_ENV_PROXY=1`. To use your own node, set `RPC_BSC_TESTNET`. The scripts that made these runs are in [app/scripts](../app/scripts); they need a funded key.
 
 ## The contrast
 
-| Deposit | What anyone sees on BscScan | Transaction |
-| --- | --- | --- |
-| Venus vUSDT supply, plain USDT | 100 USDT, in the transfer and the Mint event | [`0xf2e4…2bb4`](https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4) |
-| Lattice deposit into Hestia | The wallet, the vault and the time. The amount is a Zama FHE ciphertext | [`0x4b69…ea2e`](https://testnet.bscscan.com/tx/0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e) |
+| Deposit | What anyone can read | Transaction |
+|---|---|---|
+| Straight into Venus | **100 USDT**, in the transfer and in Venus's event | [`0xf2e4…2bb4`](https://testnet.bscscan.com/tx/0xf2e4de3adb093399b973057537a4fca39028b44509e3b1c6a7c1905e61222bb4) |
+| Through Lattice | A wallet, a vault and a time. The amount is encrypted | [`0x5b5d…ca21`](https://testnet.bscscan.com/tx/0x5b5d3b763942804f0f8b01392155d67940a1b6df723bb583e4c569d3d2afca21) |
 
 ## Contracts
 
 | Contract | Address | Deployed |
-| --- | --- | --- |
-| Vault contract | [`0xb6ca…352a`](https://testnet.bscscan.com/address/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a) | [`0x2b75…2467`](https://testnet.bscscan.com/tx/0x2b75d0634b9bad89708d64a499563bce2f9ab1eac3d57554020500a3b72c2467), block 149798530 |
-| cUSDC (Zama ERC-7984 wrapper) | [`0xbD87…9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |  |
-| USDCMock | [`0xF468…24DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) |  |
-| Curator | [`0xcF5B…EF9A`](https://testnet.bscscan.com/address/0xcF5B17894160Dd4302ade1159dE75A3a3705EF9A) |  |
-| Demo auditor | [`0x9558…5501`](https://testnet.bscscan.com/address/0x9558A770BE5013A702B4086112d7Cf8776655501) |  |
+|---|---|---|
+| cU, private U | [`0x898da3ff667e6916ef181e5e670b47965ad01044`](https://testnet.bscscan.com/address/0x898da3ff667e6916ef181e5e670b47965ad01044) | [`0xf254…ab62`](https://testnet.bscscan.com/tx/0xf254c6a92d168259d8a48237c1adf6a398bb50eb77215bee1734eef034e4ab62) |
+| cvU, private vault share | [`0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93`](https://testnet.bscscan.com/address/0x70332e53e0e1d8a88a2736bdcb3cdee1b291bc93) | [`0x197d…36d0`](https://testnet.bscscan.com/tx/0x197dea13ff5d0a059e3b88ced5ccc90d3a1f669fc080c029198434bda16f36d0) |
+| Deposits | [`0x3894136fe93c2a236a49efce66889c143b70b30c`](https://testnet.bscscan.com/address/0x3894136fe93c2a236a49efce66889c143b70b30c) | [`0x9240…33d5`](https://testnet.bscscan.com/tx/0x9240c32f088d44de9e6b597cff8f2cb80561a4a22c3366a98a5189a517de33d5) |
+| Withdrawals | [`0x4c2a6ea4d2f6c5fcd0d0775856ef5d0b588584ec`](https://testnet.bscscan.com/address/0x4c2a6ea4d2f6c5fcd0d0775856ef5d0b588584ec) | [`0xd1e9…ca4c`](https://testnet.bscscan.com/tx/0xd1e9af7d50b1bb3bfb114a57d341fda76485a452c35d63f55a3f46d3f559ca4c) |
+| Venus's U market (vU) | [`0x93969F17d4c1C7B22000eA26D5C2766E0f616D90`](https://testnet.bscscan.com/address/0x93969F17d4c1C7B22000eA26D5C2766E0f616D90) | by Venus |
+| U, the test stablecoin | [`0x180Bc1a9843A65D4116e44886FD3558515a56A49`](https://testnet.bscscan.com/address/0x180Bc1a9843A65D4116e44886FD3558515a56A49) | by Venus's testnet |
 
-Source: Sourcify **exact match**, https://sourcify.dev/server/v2/contract/97/0xb6ca49e675d29be4a44d6afc1ee47e8d8342352a
+## Two wallets, the full loop, 21 Dec 2026
 
-## Vaults
+Run by [`venus-vault-run.mjs`](../app/scripts/venus-vault-run.mjs) with Zama's SDK.
 
-| Vault | Simulated APY | Lock | Entry | Created | Reserve funded |
-| --- | ---: | --- | --- | --- | --- |
-| Hestia | 4.80% | 1 day | Open to all | [`0x419c…c98e`](https://testnet.bscscan.com/tx/0x419cd7c403b531bc921c645024c8c75b5b85df7566da669383821c894c7fc98e) | [`0x3357…dcf9`](https://testnet.bscscan.com/tx/0x33577f85cdfa1d38e6576e66e518e7d740294a87d185dbee5c3849c9adf8dcf9) |
-| Ploutos | 9.50% | 30 days | Approved only | [`0xf202…4f56`](https://testnet.bscscan.com/tx/0xf202c8efa52430e639df3f2cfe809cc7ea11894e9787c4b45875a08c2a984f56) | [`0x1863…61f2`](https://testnet.bscscan.com/tx/0x1863e9f2f8faa204270bd46a9589a1a93dfd2c3c14d7c7b4ad6de1bbfc1761f2) |
-| Hermes | 14.00% | 7 days | Approved only | [`0xfbbb…3563`](https://testnet.bscscan.com/tx/0xfbbb0fb16b22fb3256c2a4402c45b247440067f88fdc28b549a05944716f3563) | [`0x4ee8…ddf0`](https://testnet.bscscan.com/tx/0x4ee804a92b258fa5f10f2cc00e26c04a5be5cc595e049fd6c411ec2cbbf2ddf0) |
-| Dokime | 14.00% | 2 minutes | Open to all | [`0x69c4…3083`](https://testnet.bscscan.com/tx/0x69c49766a437a47ca7f5b8c1026cddc3c1310bf2f7db55995a8a3d6101513083) | [`0x2ca4…bcbe`](https://testnet.bscscan.com/tx/0x2ca486b9986bce9596af33d690a4cdeb1c0005656de99cb44d43818d3ef9bcbe) |
+| Step | Wallet A | Wallet B |
+|---|---|---|
+| Deposit, encrypted | 250 U: [`0x5b5d…ca21`](https://testnet.bscscan.com/tx/0x5b5d3b763942804f0f8b01392155d67940a1b6df723bb583e4c569d3d2afca21) | 100 U: [`0xc97b…c6e4`](https://testnet.bscscan.com/tx/0xc97bac914572b4ebaaa94fe9fd81367ba3749a48e9ebc7d258fe2780d2bec6e4) |
+| Sent to Venus as one total | **350 U, public**: [`0xba97…c6de`](https://testnet.bscscan.com/tx/0xba97060030ade9337bc98c3727432be5f1582d8161b51f1a15d46aeaac3bc6de) | same transaction |
+| Get a private share | [`0xda13…f504`](https://testnet.bscscan.com/tx/0xda133c210fd2f8cc1b5d744faf85f6b1e2b5f8c5b966b3f6f9d778743b06f504) | [`0xd188…9e81`](https://testnet.bscscan.com/tx/0xd188db1dfbdc9202c499297e88e7cd7bb89d158138d99f796be668e1952a9e81) |
+| B asks to read A's balance |  | **refused** by Zama |
+| Ask to withdraw, encrypted | [`0x7978…3177`](https://testnet.bscscan.com/tx/0x797802530428b3781bd0702cec2c38497339de2cad721bf111303a9d1e2c3177) | [`0xabc1…a6d0`](https://testnet.bscscan.com/tx/0xabc1bb7bf9ee0d468e04b110f4e0265897d94af5db8e12fbca075c092742a6d0) |
+| Taken out of Venus | [`0x00cc…e2d3`](https://testnet.bscscan.com/tx/0x00ccfcdcaeed9111bee4ab72646120769417551b9a5ee9b67d26c858daafe2d3) | same transaction |
+| Get the money | **250.000033 U**: [`0xb5cf…f630`](https://testnet.bscscan.com/tx/0xb5cfaafceb2526ede240d18dbe159c19a925b04ae82343a58808e2c9a37ff630) | **100.000012 U**: [`0x299b…0cb2`](https://testnet.bscscan.com/tx/0x299b307b79ed3daf6ae33825c148f81053a9e0a6c28938c01b42edb4a13e0cb2) |
 
-## Fresh-wallet run, 2026-12-21
+## Shared with one reader, then taken back, 22 Dec 2026
 
-app/scripts/gate-live-run.mjs with Zama's official SDK (@zama-fhe/sdk, Node relayer), fresh wallets.
-
-| Step | What it shows | Transaction |
-| --- | --- | --- |
-| `refusal-not-eligible` | stranger deposits into gated Ploutos, reverts NotEligible | [`0x595b…feb6`](https://testnet.bscscan.com/tx/0x595b882330a364d2c5764cbc275cdadb1f5974c5ffb253246e553215144dfeb6) |
-| `deposit-under-minimum` | 5 cUSDC into Hestia (min 10): refunded in full, lastTicketOk decrypts false, position 0 | [`0x3093…5e33`](https://testnet.bscscan.com/tx/0x309371d0745b50307a569b67a1b0c753d3e5b157b2abd41b816c3e3173945e33) |
-| `deposit-hestia` | 500 cUSDC encrypted, position decrypts 500, lastTicketOk true | [`0x4b69…ea2e`](https://testnet.bscscan.com/tx/0x4b697e1def532aa5314e3b64394ac0365d088db3ff0e63ba462b6aac846fea2e) |
-| `deposit-ploutos` | 1000 cUSDC encrypted, position decrypts 997.5 after 0.25% entry fee | [`0x77e4…11ee`](https://testnet.bscscan.com/tx/0x77e49cb0a987da497367c13302ae3a13f91f54f11a569be99d4596d0a5bf11ee) |
-| `auditor-reads-hestia` | named auditor decrypts the fresh wallet's Hestia position: 500000000 base units | read off chain, no transaction |
-| `curator-reads-reserve` | curator decrypts Hestia reserve: 500000000 base units | read off chain, no transaction |
-| `refusal-locked-exit` | exit Hestia before 1-day lock, reverts Locked | [`0x0c0b…4825`](https://testnet.bscscan.com/tx/0x0c0bce858d80930f6640cdbcca4b8119bfd75e45a1176dd3197ff0c454d04825) |
-| `refusal-no-position` | exit Hermes with no position, reverts NoPosition | [`0x37e3…7932`](https://testnet.bscscan.com/tx/0x37e34474dfd25593547749711e25886bfb7135efff96e036f249476ee9217932) |
-| `deposit-dokime` | 100 cUSDC into Dokime proof vault (2-minute lock) | [`0xe56c…60d1`](https://testnet.bscscan.com/tx/0xe56c1cb55762c786dd4d2f40b3959627494bce3021c3de167fab2a5cdde360d1) |
-| `exit-dokime` | exit after lock: principal plus simulated yield minus 0.10% exit fee, position decrypts 0 | [`0x469d…3f77`](https://testnet.bscscan.com/tx/0x469d37aee991f1ed911ce87bb59eb4f128e0ac55d6e8a1138a429a26f15d3f77) |
-
-## Read access you give and take back, 2026-12-21
-
-Through Zama's ACL at [`0x9Ada…ac36`](https://testnet.bscscan.com/address/0x9Adac873Ae2f737AF011f0778305Cff0B220ac36). The holder [`0xB654…eE05`](https://testnet.bscscan.com/address/0xB654dE433Cb176293A9c0bFA5D2A7Cb61959eE05) grants [`0x9558…5501`](https://testnet.bscscan.com/address/0x9558A770BE5013A702B4086112d7Cf8776655501) read access, then revokes it.
+Run by [`venus-share-run.mjs`](../app/scripts/venus-share-run.mjs) on this vault. Sharing goes through Zama's access
+contract, so no Lattice contract takes part.
 
 | Step | Result | Transaction |
-| --- | --- | --- |
-| `before-grant` | read refused, no active access | off chain read |
-| `grant` | expires 2026-12-21T18:20:29.025Z | [`0x5710…9bdf`](https://testnet.bscscan.com/tx/0x57105b65c5780523b1e3a4ab75888f4a2c32e0376a7b08ffa63eb7e378c79bdf) |
-| `auditor-reads` | auditor decrypts 500 cUSDC | off chain read |
-| `revoke` | access removed | [`0xc4d3…3d04`](https://testnet.bscscan.com/tx/0xc4d3b5957fa7a4507a13e2e6e203aa69c365cf2166fc6ab186598fa5ed2e3d04) |
-| `after-revoke` | read refused, no active access | off chain read |
+|---|---|---|
+| The reader asks before anything is shared | refused | no transaction |
+| The owner shares, with an end date |  | [`0x30a7…ec20`](https://testnet.bscscan.com/tx/0x30a79dbbd33942b357e4e3e2b5f705128daa9fda9415f7691dcf63b62b2dec20) |
+| The reader asks again | reads the exact number the owner reads | no transaction |
+| The owner takes it back |  | [`0x9cb9…ea5d`](https://testnet.bscscan.com/tx/0x9cb9968849ed5c54cffd7bbae63d8a9a87530494f86b31ed9f4c27e57232ea5d) |
+| The reader asks once more | refused | no transaction |
+| The owner shares again, for about an hour | the reader can read | [`0x2b6a…ae18`](https://testnet.bscscan.com/tx/0x2b6a83b0b84324a3241c00b55484c9be17777a6dc71a2b5092fd83192e39ae18) |
+| The hour ends and nobody does anything | not recorded yet | no transaction |
 
-The same flow also ran in the app, on the earlier gate before the redeploy:
+## All of it in the app, 22 Dec 2026
 
-| Run | Result | Transactions |
-| --- | --- | --- |
-| in the app, desktop 1280 | 170.00 cUSDC while active; refused after revoke | [`0x41e0…a217`](https://testnet.bscscan.com/tx/0x41e02d81fc6ae4ee680757cd3e85c3960a5b2cd9f7b75dda88d26b256a92a217) grant, [`0xec9c…ad6c`](https://testnet.bscscan.com/tx/0xec9cfaa9cb80059fcf888e4caad67b7ddb58a2aecfaa528574540298698dad6c) revoke |
-| in the app, mobile 390 | 170.00 cUSDC while active; refused after revoke | [`0x4f99…098e`](https://testnet.bscscan.com/tx/0x4f9917a670277ec3584fc8dc3f3d537566f7f9c6468282d982b54c7cd2c4098e) grant, [`0xc82a…b1d1`](https://testnet.bscscan.com/tx/0xc82acb64c8c006de2d600cbc71026f1436d3c7252965d16cd6303233c945b1d1) revoke |
+The app in Chromium. The wallets are test wallets injected into the browser, not MetaMask. One wallet sent each group on and the other finished it.
 
-## In the app, with a browser wallet, 2026-12-21
+| Step | desktop 1280 px | phone 390 px |
+|---|---|---|
+| Share the position with the other wallet | [`0xe91e…6ace`](https://testnet.bscscan.com/tx/0xe91e1a03073f1a71c94709a6fb370ddb156319ae1cba049ced31944d8e3f6ace) | reads **440.00 U**, the same number |
+| Take it back | [`0x2d22…2f80`](https://testnet.bscscan.com/tx/0x2d22330c6c2eb0a60a246b4aa7d54e27d204cb5e8f970d88f2681a07ce0d2f80) | **refused** |
+| Deposit, encrypted | 60 U: [`0x1119…ad67`](https://testnet.bscscan.com/tx/0x1119580d3c4b2cef857d0f6ac1fba013bbf403e707a5717608a0460f8042ad67) | 40 U: [`0x558f…f467`](https://testnet.bscscan.com/tx/0x558f38280a00bf43d7ad9c36e503c63e0f852f2f47f28c1ffe63ce55741af467) |
+| Sent to Venus as one total | **100 U, public**: [`0x3bf9…8433`](https://testnet.bscscan.com/tx/0x3bf9f49978d454f22f93b8d134106c7e7ee0c62a674f29576ca6d6c8c03f8433) | same transaction |
+| Get a private share | [`0x7eed…dea6`](https://testnet.bscscan.com/tx/0x7eed805fbdffa44d1f84c526f72bddf6c8e68f20e96729909ddd0497d0f0dea6) | [`0xf935…fb67`](https://testnet.bscscan.com/tx/0xf9357b47a69c99ee1899929e3a0447c28344e08eab4d07a5de572536abdbfb67) |
+| Ask to withdraw | [`0xb4ea…abe9`](https://testnet.bscscan.com/tx/0xb4ea80a83386df74f825e5409920bbf2a22b1ea22108320fd1d219ef9807abe9) | [`0x7005…1384`](https://testnet.bscscan.com/tx/0x70059ff525c5e5766302afdbf6d598e3a1e091b4b82f9931512c31abef211384) |
+| Get the money | [`0x38e8…a2fc`](https://testnet.bscscan.com/tx/0x38e8e7e9176359f7885a6d421956543a3ade83cbe40b67f8ca4ddfbef0e0a2fc) | [`0x9523…0f74`](https://testnet.bscscan.com/tx/0x9523021ab97b13a9f604ca605ebf8dda64c943ab70851e5418090f6ee4030f74) |
 
-The app itself in Chromium with an injected test wallet that signs in Node with a key kept outside this repository. Not MetaMask. Current gate, two fresh wallets.
+## Not proven
 
-| Step | desktop 1280, [`0xF6cF…8B98`](https://testnet.bscscan.com/address/0xF6cF34C03A6897551bCebc2c30aC378E7C8F8B98) | mobile 390, [`0x1977…94eE`](https://testnet.bscscan.com/address/0x1977E469C4486e9674010C7b64De86BA8a8094eE) |
-| --- | --- | --- |
-| Get test USDC | [`0xda5a…3b8f`](https://testnet.bscscan.com/tx/0xda5aec18e2f10e1ba8596a71e6a79b4f809fb55feffb01bbae70be1a802d3b8f) | [`0x79e6…e65e`](https://testnet.bscscan.com/tx/0x79e60f152c20b61e763f0f28d22241f337e8bff1a57b4258715e68a26b97e65e) |
-| Approve the wrapper | [`0x537d…fd37`](https://testnet.bscscan.com/tx/0x537db6f044307b069e6e6f881ecd858df288d9668c7942b8288cbfc1bdecfd37) | [`0xad13…b438`](https://testnet.bscscan.com/tx/0xad132d603f36c19fe815a709ef8f7d0aa36a260ad9359899d0beb30c0a9bb438) |
-| Shield into cUSDC (public) | [`0x746c…0dab`](https://testnet.bscscan.com/tx/0x746c818ab48291d53fb1a5e68beef664bfd55a49012acbd25e47516e94a70dab) | [`0x1b16…c2b5`](https://testnet.bscscan.com/tx/0x1b16694630dac8eec776ba2c6290994baa523fb66b768d26214e1ad721c7c2b5) |
-| Allow the vault contract for 10 minutes | [`0xfd8b…3131`](https://testnet.bscscan.com/tx/0xfd8b7aed6f859c8d4b8749721e1e09418c892ccd79d596c2182ff63c60bc3131) | [`0xd3be…2664`](https://testnet.bscscan.com/tx/0xd3bed10f0fde7eb0e2824058189b29a971f21e0ea567167eb58c9c1487e82664) |
-| Encrypted deposit into Hestia | [`0x2a80…0e8d`](https://testnet.bscscan.com/tx/0x2a803124d1e7403a69a14f08282332642b6e8559b57b9bc1b0ac73c467900e8d) | [`0x22f8…6ecd`](https://testnet.bscscan.com/tx/0x22f8e170186d2a445686adf181bea1e37d5c3c96872b8197b7921b95a0cc6ecd) |
-| Position, decrypted | 50.00 cUSDC, through shared access | 25.00 cUSDC |
-| Share read access, then revoke | [`0x04a9…5274`](https://testnet.bscscan.com/tx/0x04a97509cd0b8ba6e695e57b3be7b5ec972ea20f619a5efdca61a4d8c2b05274) grant, [`0xbf38…49b8`](https://testnet.bscscan.com/tx/0xbf387f6bf15e5c1eb498e2be305b4e50ceb44963d6c6d1f7ebc2f3d03d0249b8) revoke | [`0x274d…6f6d`](https://testnet.bscscan.com/tx/0x274db3d8982eb60ad566acaa20ad8182f9a857ab61309f8fcb5d76ef60506f6d) grant, [`0xb102…c225`](https://testnet.bscscan.com/tx/0xb1020f9463be05181eb4936e392dd256f0ed7da464a2b76b0d19d13b60c8c225) revoke |
-| What the auditor read | 50.00 cUSDC while active; refused before the grant and after the revoke | 25.00 cUSDC while active; refused before the grant and after the revoke |
-
-## Real wallet in the app
-
-Not recorded yet. The 21 Dec in-app run used an injected test wallet, not MetaMask itself. Steps to record a real-wallet run: [WALLET_RUN.md](submission/WALLET_RUN.md).
+- A run with MetaMask or a phone wallet. The app runs used a test wallet in a real browser. Steps to record one:
+  [WALLET_RUN.md](submission/WALLET_RUN.md).
+- More than two wallets in one group on the real chain.
+- Venus refusing a deposit on the real chain. That path is covered by the contract tests only.
