@@ -29,5 +29,6 @@ shows a QR for a phone wallet. That has not been recorded either, so note whethe
 | 8 | Open the link with the second wallet, Read it | The same amount | "read" |
 | 9 | Take it back, then Read it again | Refused. It can take up to a minute | the tx |
 | 10 | Withdraw all, then the same buttons | It is back as private U (cU), with interest | each tx |
+| 11 | Turn private U into plain U | Two prompts, then plain U in your wallet. This amount is public | both txs |
 
 Send us the list, or open an issue with it. We add it to the proof page and drop the line that says it is untested.

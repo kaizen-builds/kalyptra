@@ -5,14 +5,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useConnection, usePublicClient, useReadContract, useReadContracts, useWriteContract } from "wagmi";
 import { useDecryptPublicValues, useDecryptValues, useEncrypt, useGrantPermit, useHasPermit } from "@zama-fhe/react-sdk";
-import type { Address, Hex } from "viem";
+import { parseEventLogs, type Address, type Hex } from "viem";
 
 import { fromBaseUnits, parseAmount } from "../lib/amount";
 import { CHAIN } from "../lib/config";
 import { confirmTx, retryWhile } from "../lib/tx";
 import {
   BATCHER_ABI, U_ABI, VENUS, VTOKEN_ABI, WRAPPER_ABI,
-  TOKEN_LINE, WAIT_LINE, WITHDRAW_LINE, countdown, sharesToU, stage, supplyApy, toAsset, uToShares, type Side, type Stage,
+  PLAIN_LINE, PLAIN_LINK_LINE, TOKEN_LINE, WAIT_LINE, WITHDRAW_LINE, countdown, sharesToU, stage, supplyApy, toAsset, uToShares, type Side, type Stage,
 } from "../lib/venus";
 import { rateBps } from "../lib/sample";
 import { ActionStatus, AddrLink, ConnectBox, HIDDEN, SealsIn, SmallGroup, TxLink, WrongNetwork, useAction, useNow, useReveal } from "./Chain";
@@ -259,6 +259,92 @@ export function BalanceRows({ bal, price, shown, setShown }: { bal: Balances; pr
   );
 }
 
+const plainKey = (account: string) => `lat.plain.${account.toLowerCase()}`;
+const plainPending = (account: string): Hex | null => {
+  try { return localStorage.getItem(plainKey(account)) as Hex | null; } catch { return null; }
+};
+const savePlain = (account: string, id: Hex | null) => {
+  try { if (id) localStorage.setItem(plainKey(account), id); else localStorage.removeItem(plainKey(account)); } catch { /* private mode */ }
+};
+
+/** Private U (cU) back into plain U, in two transactions. If the second one never
+ *  happened, the request is remembered here and can be finished later. */
+export function PlainU({ bal, me, refresh }: { bal: Balances; me: Address; refresh: () => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [pending, setPending] = useState<Hex | null>(() => plainPending(me));
+  const a = useAction();
+  const publicClient = usePublicClient();
+  const { writeContractAsync } = useWriteContract();
+  const encrypt = useEncrypt();
+  const reveal = useDecryptPublicValues();
+  const parsed = parseAmount(text);
+  // The field shows cents, so "all" means all, not the rounded figure.
+  const all = bal.cU !== null ? fromBaseUnits(bal.cU).replace(/,/g, "") : "";
+  const value = all !== "" && text === all ? bal.cU! : parsed.ok ? parsed.value : 0n;
+  const over = bal.cU !== null && value > bal.cU;
+  const keep = (id: Hex | null) => { savePlain(me, id); setPending(id); };
+
+  const finish = async (id: Hex, say: (s: string) => void) => {
+    const to = await publicClient!.readContract({ address: VENUS.cU, abi: WRAPPER_ABI, functionName: "unwrapRequester", args: [id] });
+    if (/^0x0+$/.test(to)) { // someone already finished it
+      keep(null);
+      await refresh();
+      return <>Already done. It is plain U in your wallet.</>;
+    }
+    say("Zama is opening the amount…");
+    const r = await retryWhile(() => reveal.mutateAsync([id]), () => true, { tries: 6, waitMs: 5000 });
+    const clear = BigInt(r.clearValues[id] as bigint);
+    say("2 of 2: getting your plain U…");
+    const hash = await writeContractAsync({ address: VENUS.cU, abi: WRAPPER_ABI, functionName: "finalizeUnwrap", args: [id, clear, r.decryptionProof] });
+    await confirmTx(publicClient, hash);
+    keep(null);
+    setText("");
+    await refresh();
+    return <>Done. {u(clear)} is plain U in your wallet. <TxLink hash={hash} /></>;
+  };
+  const start = () => a.run("Encrypting your request…", async (say) => {
+    const enc = await encrypt.mutateAsync({ values: [{ value, type: "euint64" }], contractAddress: VENUS.cU, userAddress: me });
+    say("1 of 2: asking to turn it back…");
+    const hash = await writeContractAsync({
+      address: VENUS.cU, abi: WRAPPER_ABI, functionName: "unwrap",
+      args: [me, me, enc.encryptedValues[0] as Hex, enc.inputProof],
+    });
+    const receipt = await confirmTx(publicClient, hash);
+    const id = parseEventLogs({ abi: WRAPPER_ABI, eventName: "UnwrapRequested", logs: receipt.logs })[0]!.args.unwrapRequestId;
+    keep(id);
+    return finish(id, say);
+  });
+
+  return (
+    <div className="plain" data-testid="plain-u">
+      {pending && !a.pending ? (
+        <>
+          <p className="hint">You started turning private U into plain U. One step is left.</p>
+          <button type="button" className="btn primary" onClick={() => void a.run("Finishing…", (say) => finish(pending, say))}>Finish and get my plain U</button>
+        </>
+      ) : !open ? (
+        <button type="button" className="linkish" onClick={() => setOpen(true)}>Turn private U into plain U</button>
+      ) : bal.cU === null ? (
+        <p className="hint">{bal.hidden ? "Press Reveal first, so you can choose an amount." : "Reading your private U…"}</p>
+      ) : bal.cU === 0n && !a.pending ? (
+        <p className="hint">You have no private U to turn back.</p>
+      ) : (
+        <>
+          <AmountField id="v-plain" label="Turn into plain U" value={text} onChange={setText} token="U">
+            {text !== "" && !parsed.ok && <p className="err">{parsed.error}</p>}
+            {over && <p className="err">More than your private U.</p>}
+            <button type="button" className="linkish" onClick={() => setText(all)}>All of it</button>
+          </AmountField>
+          <button type="button" className="btn primary" disabled={!!a.pending || !parsed.ok || value === 0n || over} onClick={() => void start()}>Turn into plain U</button>
+          <p className="hint">{PLAIN_LINE} {PLAIN_LINK_LINE}</p>
+        </>
+      )}
+      <ActionStatus a={a} />
+    </div>
+  );
+}
+
 function Panel({ price, now }: { price: bigint | undefined; now: number }) {
   const { address, chainId, isConnected } = useConnection();
   const me = isConnected ? address : undefined;
@@ -380,6 +466,7 @@ function Panel({ price, now }: { price: bigint | undefined; now: number }) {
       <ActionStatus a={getA} />
       <ActionStatus a={joinA} />
       <BalanceRows bal={bal} price={price} shown={shown} setShown={setShown} />
+      <PlainU key={me} bal={bal} me={me} refresh={refresh} />
     </>
   );
 }

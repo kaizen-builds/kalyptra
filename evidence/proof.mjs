@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const rec = (f) => JSON.parse(readFileSync(join(ROOT, "contracts/deployments", f), "utf8"));
-const V = rec("venus-vault.json"), A = rec("venus-app-run.json"), H = rec("venus-share.json"), P = rec("venus-plain.json");
+const V = rec("venus-vault.json"), A = rec("venus-app-run.json"), H = rec("venus-share.json"), P = rec("venus-plain.json"), O = rec("venus-unwrap.json");
 const SCAN = "https://testnet.bscscan.com";
 const tx = (h) => `[\`${h.slice(0, 6)}…${h.slice(-4)}\`](${SCAN}/tx/${h})`;
 const addr = (a) => `[\`${a}\`](${SCAN}/address/${a})`;
@@ -87,6 +87,15 @@ ${table(["Step", A.viewports[0], A.viewports[1]], [
   ["Get a private share", tx(A.in.claims[0]), tx(A.in.claims[1])],
   ["Ask to withdraw", tx(A.out.joins[0]), tx(A.out.joins[1])],
   ["Get private U (cU) back", tx(A.out.claims[0]), tx(A.out.claims[1])],
+])}
+
+## Private U back into plain U, 23 Dec 2026
+
+${O.how} This step is public by design: plain U is an ordinary token.
+
+${table(["Step", "What anyone can read", "Transaction"], [
+  ["Ask to turn it back", "A wallet and a request", tx(O.request)],
+  ["Get plain U", `**${U(O.amount)}**`, tx(O.finish)],
 ])}
 
 ## Not proven

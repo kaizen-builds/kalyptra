@@ -74,6 +74,15 @@ The app in Chromium. The wallets are test wallets injected into the browser, not
 | Ask to withdraw | [`0xb4ea…abe9`](https://testnet.bscscan.com/tx/0xb4ea80a83386df74f825e5409920bbf2a22b1ea22108320fd1d219ef9807abe9) | [`0x7005…1384`](https://testnet.bscscan.com/tx/0x70059ff525c5e5766302afdbf6d598e3a1e091b4b82f9931512c31abef211384) |
 | Get private U (cU) back | [`0x38e8…a2fc`](https://testnet.bscscan.com/tx/0x38e8e7e9176359f7885a6d421956543a3ade83cbe40b67f8ca4ddfbef0e0a2fc) | [`0x9523…0f74`](https://testnet.bscscan.com/tx/0x9523021ab97b13a9f604ca605ebf8dda64c943ab70851e5418090f6ee4030f74) |
 
+## Private U back into plain U, 23 Dec 2026
+
+The app in Chromium at phone width, with a test wallet injected into the browser, not MetaMask. The second step was refused once on purpose, the page was reloaded, and the app finished it. This step is public by design: plain U is an ordinary token.
+
+| Step | What anyone can read | Transaction |
+|---|---|---|
+| Ask to turn it back | A wallet and a request | [`0xfcb5…0677`](https://testnet.bscscan.com/tx/0xfcb5174336decd50164f100ac6b33d0fa85a96b6c28c3031afc8e66f0aa90677) |
+| Get plain U | **5 U** | [`0x460e…274d`](https://testnet.bscscan.com/tx/0x460ee4f9de90a73cb57288c11976b7d397e25817a7e89539712776cc068b274d) |
+
 ## Not proven
 
 - A run with MetaMask or a phone wallet. The app runs used a test wallet in a real browser. Steps to record one:

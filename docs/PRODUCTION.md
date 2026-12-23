@@ -20,8 +20,7 @@
    group is sent, and say how many are in.
 5. **Someone to press the button.** Anyone can send a group on or settle it, and today that is a depositor in the app. A small
    public keeper would save people the wait. It would need no special rights.
-6. **Going back to public money in the app.** The contract supports turning private U back into U. The app has no button for it yet.
-7. **Hosting.** A Content Security Policy and the other security headers.
+6. **Hosting.** A Content Security Policy and the other security headers.
 
 ## More markets
 

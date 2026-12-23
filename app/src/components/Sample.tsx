@@ -114,7 +114,7 @@ export function SamplePanel({ s: { state: s, set, clock, setClock, ...rest } }: 
             {b.stage === "claim" && <>Done. The public total is <b data-testid="sample-total">{u(batchTotal(b))}</b> from 2 wallets. Your part is still private.</>}
           </p>
           {b.stage === "claim" && (
-            <p className="hint">The made-up wallet put in {u(SAMPLE_OTHER)}. With only two people, that wallet could subtract its part and learn yours.</p>
+            <p className="hint">The made-up wallet {outSide ? "took out" : "put in"} {u(SAMPLE_OTHER)}. With only two people, that wallet could subtract its part and learn yours.</p>
           )}
           <div className="btnrow">
             {wait ? (

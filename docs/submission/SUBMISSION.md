@@ -28,7 +28,7 @@ The vault holds U: United Stables, a dollar stablecoin with its own market on Ve
    contract checks, and that one number goes to Venus.
 3. **Earn.** Each person gets an encrypted share that grows at Venus's rate.
 4. **Share.** Give one address read access through Zama's access contract. It ends on a date, and you can take it back.
-5. **Withdraw.** The same way back, as private U (cU), with interest. No lock.
+5. **Withdraw.** The same way back, as private U (cU), with interest. No lock. A button turns it into plain U, and that step is public.
 
 No server, no owner, no pause, no upgrade, no fee.
 

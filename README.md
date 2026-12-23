@@ -154,7 +154,7 @@ wait longer, the Venus calls, and a refund for everyone if Venus refuses for a d
 | Share your position | 55,667 | [0x30a79dbb…](https://testnet.bscscan.com/tx/0x30a79dbbd33942b357e4e3e2b5f705128daa9fda9415f7691dcf63b62b2dec20) |
 | Take it back | 37,923 | [0x9cb99688…](https://testnet.bscscan.com/tx/0x9cb9968849ed5c54cffd7bbae63d8a9a87530494f86b31ed9f4c27e57232ea5d) |
 
-On-chain checks by `node evidence/verify.mjs`: **48 passed, 0 failed** (2026-12-22).
+On-chain checks by `node evidence/verify.mjs`: **50 passed, 0 failed** (2026-12-23).
 <!-- measured:end -->
 
 ## Limits
@@ -162,7 +162,8 @@ On-chain checks by `node evidence/verify.mjs`: **48 passed, 0 failed** (2026-12-
 **Not tested yet:** MetaMask or a phone wallet (the app runs used a test wallet in a real browser), more than two wallets in
 one group on the real chain, and Venus refusing a deposit on the real chain (contract tests cover that one).
 
-**Not in the app:** turning private U (cU) back into public U. The token contract can do it, but the app has no button for it yet.
+**Leaving is public:** turning private U (cU) back into plain U shows that amount. Do it with everything right after a
+withdrawal, and people can work out what you held. The app says so before you press it.
 
 **Not claimed:** Lattice is unaudited and runs on testnet with test money. Neither Zama nor Venus is a partner. Privacy
 rests on Zama's network, and on enough people using the vault at the same time.

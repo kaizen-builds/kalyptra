@@ -25,6 +25,10 @@ export const TOKEN_LINE = "U is United Stables, a dollar stablecoin with its own
 /** Said before you deposit, not after. */
 export const WAIT_LINE = "It then waits 2 to 10 minutes for other deposits, so the amounts mix. You can leave until it is sent.";
 
+/** Turning private U back into plain U is public, so say so first. */
+export const PLAIN_LINE = "This step is public: anyone can see how much you turn back. Your wallet asks twice.";
+export const PLAIN_LINK_LINE = "Turning back all of it right after a withdrawal shows what you held. Turn back only what you need.";
+
 /** What a withdrawal gives you, said before you ask for it. */
 export const WITHDRAW_LINE = "No lock, but it waits 2 to 10 minutes for other withdrawals, so the amounts mix. You get private U (cU) back, with interest.";
 
@@ -43,6 +47,10 @@ export const WRAPPER_ABI = parseAbi([
   "function confidentialBalanceOf(address account) view returns (bytes32)",
   "function confidentialTransferAndCall(address to, bytes32 encryptedAmount, bytes inputProof, bytes data) returns (bytes32)",
   "function unwrapAmount(bytes32 unwrapRequestId) view returns (bytes32)",
+  "function unwrap(address from, address to, bytes32 encryptedAmount, bytes inputProof) returns (bytes32)",
+  "function finalizeUnwrap(bytes32 unwrapRequestId, uint64 unwrapAmountCleartext, bytes decryptionProof)",
+  "function unwrapRequester(bytes32 unwrapRequestId) view returns (address)",
+  "event UnwrapRequested(address indexed receiver, bytes32 indexed unwrapRequestId, bytes32 amount)",
 ]);
 export const BATCHER_ABI = parseAbi([
   "function currentBatchId() view returns (uint256)",

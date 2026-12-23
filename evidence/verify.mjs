@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const record = (f) => JSON.parse(readFileSync(join(ROOT, "contracts/deployments", f), "utf8"));
-const V = record("venus-vault.json"), APP = record("venus-app-run.json"), SH = record("venus-share.json"), PLAIN = record("venus-plain.json");
+const V = record("venus-vault.json"), APP = record("venus-app-run.json"), SH = record("venus-share.json"), PLAIN = record("venus-plain.json"), OFF = record("venus-unwrap.json");
 const RPCS = process.env.RPC_BSC_TESTNET
   ? [process.env.RPC_BSC_TESTNET]
   : ["https://bsc-testnet.bnbchain.org", "https://data-seed-prebsc-1-s1.bnbchain.org:8545"];
@@ -77,6 +77,9 @@ const MINT = "0xb4c03061fb5b7fed76389d5af8f2e0ddb09f8c70d1333abbb62582835e10accb
 const REDEEM = "0xbd5034ffbd47e4e72a94baa2cdb74c6fad73cb3bcdc13036b72ec8306f5a7646"; // Venus: Redeem(address,uint256,uint256,uint256)
 const GRANT = "0x04f61a95"; // Zama ACL: delegateForUserDecryption(address,address,uint64)
 const REVOKE = "0x669e6316"; // Zama ACL: revokeDelegationForUserDecryption(address,address)
+const UNWRAP = "0x5bf4ef06"; // cU: unwrap(address,address,bytes32,bytes)
+const FINISH = "0x5bb67a05"; // cU: finalizeUnwrap(bytes32,uint64,bytes)
+const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"; // ERC-20 Transfer
 const ACL = "0x9adac873ae2f737af011f0778305cff0b220ac36";
 
 const C = V.contracts, S = V.run.steps, vU = lc(V.market.vToken);
@@ -157,6 +160,13 @@ if (want("app")) {
       check(R(h).status === "0x1" && lc(T(h).to) === ACL && lc(T(h).from) === lc(APP.wallets[0]) && T(h).input.startsWith(sel) && lc(T(h).input).includes(lc(APP.wallets[1]).slice(2)) && lc(T(h).input).includes(at.cvU.slice(2)), `one wallet ${what}`, h);
     check(x.readerSaw === x.ownerSaw && x.afterRevoke === "refused", "recorded: the other wallet read the same number on its screen, then was refused", x.readerSaw);
   }
+}
+
+if (want("app")) {
+  section("Private U back into plain U, in the app");
+  await Promise.all([load(OFF.request), load(OFF.finish)]);
+  check([[OFF.request, UNWRAP], [OFF.finish, FINISH]].every(([h, sel]) => R(h).status === "0x1" && lc(T(h).from) === lc(OFF.wallet) && lc(T(h).to) === at.cU && T(h).input.startsWith(sel)), "one wallet asked for it and finished it, on the cU contract", OFF.request);
+  check(R(OFF.finish).logs.some((l) => lc(l.address) === lc(V.market.asset) && l.topics[0] === TRANSFER && l.topics[2].endsWith(lc(OFF.wallet).slice(2)) && BigInt(l.data) === BigInt(OFF.amount) * 10n ** 12n), "that wallet received exactly the plain U, and the amount IS public", U(OFF.amount));
 }
 
 if (want("sharing")) {
