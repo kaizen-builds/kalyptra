@@ -62,5 +62,5 @@ Zama are not partners.
 - 90-second tour, no wallet: https://lattice-vaults.vercel.app/app/?judge=1#/vault
 - For judges: https://lattice-vaults.vercel.app/judge/
 - Code: https://github.com/kaizen-builds/lattice
-- Demo video, captioned, sample account: https://lattice-vaults.vercel.app/demo/
+- Pitch video, 1:49, narrated and captioned: https://lattice-vaults.vercel.app/demo/
 - X thread: (to post, draft in docs/submission/X_THREAD.md)

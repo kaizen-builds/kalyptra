@@ -1,50 +1,67 @@
 # X submission
 
-For the team to post. Attach the demo video ([landing/demo/lattice-demo.mp4](../../landing/demo/lattice-demo.mp4)) to post 1.
+For the team to post. Every post fits in 280 characters. Attach the narrated video to post 1.
 
 ---
 
-**1/** Every deposit you make on a public chain is a number anyone can look up.
+**1/**
 
-Lattice: earn on Venus without showing how much you hold.
+On a public chain, anyone can look up how much you deposited.
+
+Lattice fixes that. You earn on Venus, and your balance stays private.
 
 Encrypted with @zama FHE. Live on @BNBCHAIN testnet.
 
-https://lattice-vaults.vercel.app
+Try it, no wallet: https://lattice-vaults.vercel.app
 
-**2/** Two real testnet deposits.
+**2/**
 
-250 U straight into Venus: "250" is right there in the transaction.
-250 U through Lattice: a wallet, a vault, encrypted data. No 250 anywhere.
+We made the same deposit twice on testnet.
 
-(U is United Stables, a dollar stablecoin with its own market on Venus.)
+250 U straight into Venus: anyone can read the 250.
 
-Both are linked on the site. Go and look for the number.
+250 U through Lattice: a wallet, a vault, and encrypted data. No 250.
 
-**3/** How?
+Both links are on the site. Go and look.
 
-Deposits are added up while they are still encrypted.
-Zama opens only the total.
-Venus gets one number and pays interest.
-You hold a private share of it.
+(U is a dollar stablecoin.)
 
-**4/** Two wallets put in 250 and 100. The chain shows 350.
+**3/**
 
-They got back 250.000033 and 100.000012. That is real interest from Venus's testnet market.
+How it works:
 
-**5/** Private does not mean no oversight.
+1. Your amount is encrypted in your browser.
+2. Deposits are added up while still encrypted.
+3. Zama opens only the total, and it goes to Venus.
+4. You hold a private share that earns.
 
-Share your position with an accountant for a set time, then take it back. We ran it on testnet: refused, then they read the
-exact number, then refused again.
+**4/**
 
-**6/** What is not done: it is testnet only and unaudited. Deposit alone and the total is your amount. A MetaMask run is not
-recorded yet.
+Private does not mean nobody can check.
 
-We list our own gaps for judges: https://lattice-vaults.vercel.app/judge/
+Need to show an accountant? Share your position with one address, for one day. Take it back any time.
 
-**7/** Try it in 90 seconds, no wallet:
-https://lattice-vaults.vercel.app/app/?judge=1#/vault
+We ran it on testnet. They read the exact number. After we took it back, they were refused.
+
+**5/**
+
+What is not done:
+
+- Testnet only, not audited
+- Deposit alone, and the total is your amount
+- With two people, each can work out the other's
+- No MetaMask run recorded yet
+
+Our full list: https://lattice-vaults.vercel.app/judge/
+
+**6/**
+
+Don't trust us. Press "Run the checks" on the judge page, and your browser re-reads our transactions.
 
 Code: https://github.com/kaizen-builds/lattice
 
 Built for the BNB Privacy Hackathon, Zama track. #ZamaDeveloperProgram
+
+---
+
+Before posting: once a real MetaMask or phone wallet run is recorded, delete that line from post 5.

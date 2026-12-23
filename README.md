@@ -12,7 +12,7 @@
 Lattice is one private vault on top of Venus's own market on BNB Chain testnet. The money goes to Venus and earns Venus's
 rate. How much of it is yours stays encrypted with Zama FHE. You choose who else can see it, and you can take that back.
 
-**[Try it in 90 seconds, no wallet](https://lattice-vaults.vercel.app/app/?judge=1#/vault) · [60-second demo](https://lattice-vaults.vercel.app/demo/) · [Open the app](https://lattice-vaults.vercel.app/app/) · [For judges](https://lattice-vaults.vercel.app/judge/) · [Every transaction](docs/PROOF.md)**
+**[Try it in 90 seconds, no wallet](https://lattice-vaults.vercel.app/app/?judge=1#/vault) · [2-minute video](https://lattice-vaults.vercel.app/demo/) · [Open the app](https://lattice-vaults.vercel.app/app/) · [For judges](https://lattice-vaults.vercel.app/judge/) · [Every transaction](docs/PROOF.md)**
 
 ## The difference, on chain
 
@@ -108,7 +108,7 @@ marked "recorded" in the output. Every transaction, step by step: [docs/PROOF.md
 | **Use case** | Today a deposit is a public number tied to your address. Lattice hides it without moving anyone's liquidity: the market underneath is still Venus |
 | **Confidentiality design** | [What is hidden](#what-is-hidden-and-what-is-not), and [docs/CONFIDENTIALITY.md](docs/CONFIDENTIALITY.md) for every way an amount can still leak |
 | **Functionality on BSC testnet** | [Four contracts](#contracts) on Venus's real testnet market, re-checked daily by the [On-chain proof](https://github.com/kaizen-builds/lattice/actions/workflows/onchain.yml) workflow |
-| **User experience** | Three pages: Vault, My position, Proof. A sample account that needs no wallet, and a [60-second demo](https://lattice-vaults.vercel.app/demo/) |
+| **User experience** | Three pages: Vault, My position, Proof. A sample account that needs no wallet, and a [2-minute video](https://lattice-vaults.vercel.app/demo/) |
 | **Mainnet readiness** | 13 contract tests, 53 app tests, Slither with 0 high, exact Sourcify matches, and [docs/PRODUCTION.md](docs/PRODUCTION.md) |
 
 ## Contracts

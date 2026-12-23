@@ -278,6 +278,10 @@ export function PlainU({ bal, me, refresh }: { bal: Balances; me: Address; refre
   const { writeContractAsync } = useWriteContract();
   const encrypt = useEncrypt();
   const reveal = useDecryptPublicValues();
+  // The panel scrolls inside itself, so bring the button and the warning into view.
+  const box = useRef<HTMLDivElement>(null);
+  const ready = open && bal.cU !== null;
+  useEffect(() => { if (ready) box.current?.scrollIntoView({ block: "center" }); }, [ready]);
   const parsed = parseAmount(text);
   // The field shows cents, so "all" means all, not the rounded figure.
   const all = bal.cU !== null ? fromBaseUnits(bal.cU).replace(/,/g, "") : "";
@@ -317,7 +321,7 @@ export function PlainU({ bal, me, refresh }: { bal: Balances; me: Address; refre
   });
 
   return (
-    <div className="plain" data-testid="plain-u">
+    <div className="plain" data-testid="plain-u" ref={box}>
       {pending && !a.pending ? (
         <>
           <p className="hint">You started turning private U into plain U. One step is left.</p>
